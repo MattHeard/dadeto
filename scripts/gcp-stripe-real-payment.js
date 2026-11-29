@@ -140,6 +140,10 @@ if (phase === 'provision') {
       '-input=false',
       '-auto-approve',
       '-lock-timeout=5m',
+      // CLI arguments override prod.auto.tfvars. Never use its environment.
+      `-var=environment=${ENVIRONMENT}`,
+      `-var=database_id=${ENVIRONMENT}`,
+      '-var=create_default_firestore_database=false',
       '-var=billing_enabled=true',
       '-var=stripe_real_e2e=true',
       `-var=public_billing_origin=${billingOrigin}`,
