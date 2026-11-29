@@ -65,7 +65,7 @@ locals {
     eventarc         = "eventarc.googleapis.com"
     secretmanager    = "secretmanager.googleapis.com"
   }
-  runtime_secret_environment = var.environment == "prod" ? "prod" : "test"
+  runtime_secret_environment = var.environment == "prod" || local.playwright_enabled ? var.environment : "test"
   runtime_secret_names = {
     stripe_secret_key = "dadeto-stripe-secret-key-${local.runtime_secret_environment}"
     stripe_webhook    = "dadeto-stripe-webhook-secret-${local.runtime_secret_environment}"

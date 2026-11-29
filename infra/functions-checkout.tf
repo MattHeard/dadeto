@@ -36,7 +36,13 @@ resource "google_cloudfunctions2_function" "checkout_session" {
       version    = var.stripe_secret_key_version
     }
   }
-  depends_on = [google_project_service.project_level, google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"], google_service_account_iam_member.terraform_can_impersonate_runtime]
+  depends_on = [
+    google_project_service.project_level,
+    google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"],
+    google_service_account_iam_member.terraform_can_impersonate_runtime,
+    google_secret_manager_secret_iam_member.runtime_accessor,
+    google_secret_manager_secret_version.test_runtime,
+  ]
 }
 
 resource "google_cloud_run_service_iam_member" "checkout_session_public" {
