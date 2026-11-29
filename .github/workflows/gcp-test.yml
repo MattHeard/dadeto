@@ -327,6 +327,13 @@ jobs:
       - name: Terraform Plan
         run: terraform plan -lock-timeout=5m -input=false -var="environment=${ENVIRONMENT}" -out=tfplan
 
+      - name: Reserve and provision the real Stripe sandbox
+        if: needs.stripe_plan.outputs.real == 'true'
+        env:
+          STRIPE_APP_SANDBOX_KEY: ${{ secrets.STRIPE_APP_SANDBOX_KEY }}
+          STRIPE_SANDBOX_TEST_EMAIL: ${{ vars.STRIPE_SANDBOX_TEST_EMAIL }}
+        run: node ../scripts/gcp-stripe-real-payment.js provision
+
       - name: Terraform Apply
         run: terraform apply -lock-timeout=5m -auto-approve tfplan
 
@@ -342,10 +349,7 @@ jobs:
 
       - name: Prepare real Stripe sandbox and webhook
         if: needs.stripe_plan.outputs.real == 'true'
-        env:
-          STRIPE_APP_SANDBOX_KEY: ${{ secrets.STRIPE_APP_SANDBOX_KEY }}
-          STRIPE_SANDBOX_TEST_EMAIL: ${{ vars.STRIPE_SANDBOX_TEST_EMAIL }}
-        run: node ../scripts/gcp-stripe-real-payment.js
+        run: node ../scripts/gcp-stripe-real-payment.js prepare
 
       - name: Seed GCP fixture for Playwright
         if: success()

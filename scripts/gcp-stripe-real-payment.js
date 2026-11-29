@@ -12,6 +12,7 @@ if (
 ) {
   throw new Error('A temporary GCP workflow is required.');
 }
+const sandboxKey = join(RUNNER_TEMP, 'dadeto-real-stripe-key');
 const registration = join(RUNNER_TEMP, 'dadeto-real-stripe-registration.json');
 
 function capture(command, args, options = {}) {
@@ -64,21 +65,27 @@ async function stripeRequest(key, path, method = 'GET', fields) {
   return response.json();
 }
 
-if (process.argv[2] === 'cleanup') {
+const phase = process.argv[2];
+if (phase === 'provision') {
+  const key = await provisionStripeAppSandbox();
+  await writeFile(sandboxKey, key, { mode: 0o600, flag: 'wx' });
+} else if (phase === 'cleanup') {
   const saved = await readFile(registration, 'utf8').catch(error => {
     if (error.code === 'ENOENT') return null;
     throw error;
   });
-  if (saved) {
-    try {
+  try {
+    if (saved) {
       const { key, id } = JSON.parse(saved);
       await stripeRequest(key, `webhook_endpoints/${id}`, 'DELETE');
-    } finally {
-      await rm(registration, { force: true });
     }
+  } finally {
+    await rm(registration, { force: true });
+    await rm(sandboxKey, { force: true });
   }
-} else {
-  const key = await provisionStripeAppSandbox();
+} else if (phase === 'prepare') {
+  const key = await readFile(sandboxKey, 'utf8');
+  if (!key.startsWith('sk_test_')) throw new Error('Expected a sandbox key.');
   const url = capture('gcloud', [
     'run',
     'services',
@@ -152,4 +159,6 @@ if (process.argv[2] === 'cleanup') {
       '',
     ].join('\n')
   );
+} else {
+  throw new Error('Expected provision, prepare or cleanup.');
 }
