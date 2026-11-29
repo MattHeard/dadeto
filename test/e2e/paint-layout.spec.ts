@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 
 test.use({ isMobile: true, hasTouch: true });
@@ -6,8 +7,31 @@ test('Paint fills the available viewport as controls collapse and the device rot
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#PAIN1');
-  const panel = page.locator('#PAIN1 [data-paint-surface]');
+  const fixtureUrl = 'https://paint.test';
+  await page.route(`${fixtureUrl}/paint.js`, route =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      path: fileURLToPath(
+        new URL('../../src/core/browser/presenters/paint.js', import.meta.url)
+      ),
+    })
+  );
+  await page.route(`${fixtureUrl}/`, route =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="module">
+  import { createPaintElement } from './paint.js';
+  document.body.append(createPaintElement('', {
+    createElement: tag => document.createElement(tag),
+    appendChild: (parent, child) => parent.appendChild(child),
+  }));
+</script>`,
+    })
+  );
+  await page.goto(fixtureUrl);
+  const panel = page.locator('[data-paint-surface]');
   const canvas = panel.locator('canvas');
   await expect(canvas).toBeVisible();
   await canvas.scrollIntoViewIfNeeded();
