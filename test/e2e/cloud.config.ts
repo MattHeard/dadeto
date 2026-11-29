@@ -44,6 +44,7 @@ export default defineConfig({
     '**/dendrite-fixture.spec.ts',
     '**/new-story.spec.ts',
     '**/payment-webhook.spec.ts',
+    '**/stripe-real-payment.spec.ts',
     '**/search-function.spec.ts',
     '**/get-author-uuid-v2.spec.ts',
     '**/tetracube.spec.ts',

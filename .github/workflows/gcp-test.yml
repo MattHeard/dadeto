@@ -3,6 +3,10 @@ name: gcp-test
 on:
   workflow_dispatch:
     inputs:
+      stripe_real_e2e:
+        description: Validate the full payment path against a fresh Stripe sandbox
+        type: boolean
+        default: false
       stripe_app_probe:
         description: Test Stripe App sandbox provisioning without deploying GCP resources
         type: boolean
@@ -93,6 +97,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: schedule_gate
+    environment: ${{ inputs.stripe_real_e2e && 'stripe-sandbox-provisioning' || '' }}
+    concurrency:
+      group: ${{ inputs.stripe_real_e2e && 'stripe-sandbox-quota' || format('gcp-fixtures-{0}', github.run_id) }}
+      cancel-in-progress: false
     if: needs.schedule_gate.outputs.should_run == 'true' && !inputs.stripe_app_probe
     outputs:
       environment: ${{ steps.environment.outputs.environment }}
@@ -306,6 +314,13 @@ jobs:
             infra/.terraform
           if-no-files-found: warn
 
+      - name: Prepare real Stripe sandbox and webhook
+        if: inputs.stripe_real_e2e
+        env:
+          STRIPE_APP_SANDBOX_KEY: ${{ secrets.STRIPE_APP_SANDBOX_KEY }}
+          STRIPE_SANDBOX_TEST_EMAIL: ${{ vars.STRIPE_SANDBOX_TEST_EMAIL }}
+        run: node ../scripts/gcp-stripe-real-payment.js
+
       - name: Seed GCP fixture for Playwright
         if: success()
         run: |
@@ -323,6 +338,7 @@ jobs:
             PROJECT_ID="$GOOGLE_PROJECT" \
             DATABASE_ID="$TF_VAR_database_id" \
             ENVIRONMENT="$ENVIRONMENT" \
+            STRIPE_REAL_E2E="${{ inputs.stripe_real_e2e }}" \
             GET_AUTHOR_UUID_V2_BILLING_ENABLED="$TF_VAR_get_author_uuid_v2_billing_enabled" \
             TEST_STATIC_BUCKET="$TEST_STATIC_BUCKET" \
             STATIC_OBJECT_PREFIX="${ENVIRONMENT}/" \
@@ -599,6 +615,10 @@ jobs:
           name: cloud-function-logs-${{ steps.environment.outputs.environment }}
           path: /tmp/run-cloud-function-logs.json
           if-no-files-found: ignore
+
+      - name: Remove real Stripe webhook
+        if: always() && inputs.stripe_real_e2e && !inputs.stripe_app_probe
+        run: node ../scripts/gcp-stripe-real-payment.js cleanup
 
       - name: Terraform Destroy
         if: always() && steps.terraform_init.outcome == 'success'

@@ -1,0 +1,69 @@
+import { expect, test } from '@playwright/test';
+import { createFirebaseTenantIdToken } from './get-author-uuid-v2-auth.js';
+
+test.use({ screenshot: 'off', trace: 'off', video: 'off' });
+
+test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    process.env.STRIPE_REAL_E2E !== 'true',
+    'Uses an isolated Stripe sandbox'
+  );
+  test.setTimeout(180_000);
+
+  const uid = 'dadeto-gcp-test-real-stripe';
+  const token = await createFirebaseTenantIdToken({
+    apiKey: process.env.FIREBASE_API_KEY!,
+    projectId: process.env.FIREBASE_PROJECT_ID!,
+    tenantId: process.env.GET_AUTHOR_UUID_V2_TENANT_ID!,
+    signerServiceAccount:
+      process.env.GET_AUTHOR_UUID_V2_TEST_SIGNER_SERVICE_ACCOUNT!,
+    uid,
+  });
+  const headers = { Authorization: `Bearer ${token}` };
+
+  const checkout = await request.post(process.env.DADETO_CHECKOUT_URL!, {
+    headers: { ...headers, 'Idempotency-Key': 'real-stripe-checkout' },
+    data: { packageId: 'gcp-test-real-stripe' },
+  });
+  expect(checkout.status()).toBe(201);
+  const { checkoutSessionId, url } = await checkout.json();
+  expect(checkoutSessionId).toMatch(/^cs_test_/);
+  expect(new URL(url).origin).toBe('https://checkout.stripe.com');
+
+  await page.goto(url);
+  const email = page.locator('#email');
+  if (await email.isVisible()) await email.fill('stripe-ci@example.com');
+  await page.locator('#cardNumber').fill('4242424242424242');
+  await page.locator('#cardExpiry').fill('1235');
+  await page.locator('#cardCvc').fill('123');
+  await page.locator('#billingName').fill('Dadeto CI');
+  const postcode = page.locator('#billingPostalCode');
+  if (await postcode.isVisible()) await postcode.fill('10115');
+  await page.getByTestId('hosted-payment-submit-button').click();
+
+  const statusUrl = new URL(process.env.DADETO_PURCHASE_STATUS_URL!);
+  statusUrl.searchParams.set('session_id', checkoutSessionId);
+  async function status() {
+    const response = await request.get(statusUrl.href, { headers });
+    return response.ok() ? response.json() : { status: response.status() };
+  }
+
+  await expect
+    .poll(async () => (await status()).status, { timeout: 75_000 })
+    .toBe('paid');
+  const paid = await status();
+  expect(paid.creditsIssued).toBeGreaterThan(0);
+  expect(paid.credit).toBe(paid.creditsIssued);
+
+  const refund = await request.post(process.env.DADETO_BILLING_URL!, {
+    headers: { ...headers, 'Idempotency-Key': 'real-stripe-refund' },
+    data: { purchaseId: paid.purchaseId },
+  });
+  expect([200, 201, 202]).toContain(refund.status());
+  await expect
+    .poll(async () => (await status()).status, { timeout: 75_000 })
+    .toBe('refunded');
+});
