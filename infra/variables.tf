@@ -65,7 +65,7 @@ variable "test_static_site_bucket_name" {
 variable "cloud_functions_runtime" {
   description = "Runtime to use for all Cloud Functions"
   type        = string
-  default     = "nodejs20"
+  default     = "nodejs22"
 }
 
 variable "https_security_level" {
