@@ -2,6 +2,11 @@ name: gcp-test
 
 on:
   workflow_dispatch:
+    inputs:
+      stripe_sandbox:
+        description: Verify a fresh Stripe sandbox against the temporary GCP webhook
+        type: boolean
+        default: false
   schedule:
     - cron: '0 0 * * *'
 
@@ -109,6 +114,16 @@ jobs:
         with:
           node-version: '24'
           cache: 'npm'
+
+      - name: Provision a fresh Stripe sandbox
+        if: inputs.stripe_sandbox
+        env:
+          STRIPE_NO_AUTO_UPDATE: '1'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/dadeto-stripe" --no-audit --no-fund @stripe/cli@1.55.15
+          "$RUNNER_TEMP/dadeto-stripe/node_modules/.bin/stripe" version
+          STRIPE_CLI="$RUNNER_TEMP/dadeto-stripe/node_modules/.bin/stripe" \
+            node ../scripts/gcp-stripe-sandbox-smoke.js provision
 
       - name: Build cloud function sources
         working-directory: ./
@@ -397,6 +412,14 @@ jobs:
         if: always()
         run: terraform state list || true
 
+      - name: Verify a fresh Stripe sandbox
+        if: inputs.stripe_sandbox
+        run: node ../scripts/gcp-stripe-sandbox-smoke.js
+
+      - name: Remove temporary Stripe sandbox API key
+        if: always() && inputs.stripe_sandbox
+        run: rm -f -- "$RUNNER_TEMP/dadeto-stripe-sandbox-key"
+
       - name: Run Playwright job (print describe on failure)
         id: run_playwright_job
         if: success()
@@ -484,7 +507,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Download Playwright report from GCS
-        if: always()
+        if: always() && steps.run_playwright_job.outcome != 'skipped'
         run: |
           set -euo pipefail
           BUCKET="$(terraform output -raw reports_bucket 2>/dev/null || true)"
