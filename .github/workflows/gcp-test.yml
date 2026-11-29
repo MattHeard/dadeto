@@ -44,3 +44,17 @@ jobs:
             exit 1
           }
           terraform show -json recovery.tfplan | jq -r '.resource_changes[] | select(.change.actions != ["no-op"] and .mode == "managed") | [.address, (.change.actions | join(","))] | @tsv'
+          terraform show -json recovery.tfplan | jq -e '
+            [.resource_changes[] | select(.mode == "managed" and .change.actions != ["no-op"])] |
+            length == 18 and all(.[]; .change.actions == ["delete"] and
+              (if .address == "google_firebase_web_app.frontend" then
+                  (.change.before.id | endswith("/webApps/1:848377461162:web:71d7ea36a70e11c640d3d3"))
+                else
+                  (.type | test("^google_(firestore_(database|document|field|index)|identity_platform_tenant(_default_supported_idp_config)?)$")) and
+                  ([.change.before.id,.change.before.name,.change.before.database,.change.before.display_name] | map(strings) | any(contains("t-ca503b9f")))
+                end))' >/dev/null
+          terraform apply -input=false recovery.tfplan >"$RUNNER_TEMP/stripe-recovery-apply.log" || {
+            grep -A8 'Error:' "$RUNNER_TEMP/stripe-recovery-apply.log"
+            exit 1
+          }
+          grep 'Apply complete' "$RUNNER_TEMP/stripe-recovery-apply.log"
