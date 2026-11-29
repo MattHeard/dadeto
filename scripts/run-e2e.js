@@ -38,7 +38,19 @@ if (selectedSuite === 'all') {
 
 async function runSuite(suite, environment, playwrightArgs) {
   if (suite === 'cloud') {
-    await runCloudPlaywright(environment, playwrightArgs);
+    try {
+      await runCloudPlaywright(environment, playwrightArgs);
+    } catch (testError) {
+      try {
+        await uploadCloudArtifacts(environment);
+      } catch (uploadError) {
+        console.error(
+          'Could not upload reports from the failed test run.',
+          uploadError
+        );
+      }
+      throw testError;
+    }
     await uploadCloudArtifacts(environment);
     return;
   }
