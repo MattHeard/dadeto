@@ -1,0 +1,9 @@
+# Production checkout and browser error reports
+
+The checkout service `prod-create-checkout-session` was ready on revision `prod-create-checkout-session-00028-vos` in `europe-west1`. A read-only GET on November 29 returned HTTP 503 with `error.code=billing_disabled`. The checkout handler evaluates the billing flag before request validation. The issue records passing startup probes on November 26 and 28. Historical response bodies were unavailable.
+
+Keep the 503 as the expected response while billing is disabled. When the [billing launch gate](../../docs/billing-hardening-runbook.md#production-gate) is satisfied and production billing is intended, set `PROD_BILLING_ENABLED=true` in GitHub Actions repository variables and run `gcp-prod` on main. Confirm the deployed revision is ready and a read-only GET returns the method rejection instead of `billing_disabled`. Verify the checkout flow with test-mode payments before a live purchase.
+
+The November 24 module errors and November 25 blog error logged native exceptions as `{}` because the browser beacon serialized the entire console argument array. The beacon now serializes exception names and messages in that array. The affected module path is in the console message, and the sanitized page URL is already recorded as `context.reportLocation.filePath` in Cloud Error Reporting. Blog failures come from a request to `./blog.json`, and HTTP failures include the status in the exception message.
+
+The production blog JSON parsed successfully on November 29. Earlier spot checks recorded in dadeto-t8gc returned JavaScript for the Chronoflow, Tic Tac Toe and Mosslight Valley modules. The historical causes remain undetermined. After the browser deploy, use a fresh error report or the browser Network panel to identify the failing resource and response.
