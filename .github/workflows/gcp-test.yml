@@ -6,6 +6,7 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
       - uses: google-github-actions/auth@v2
         with:
           credentials_json: '${{ secrets.GOOGLE_CREDENTIALS }}'
@@ -20,3 +21,23 @@ jobs:
               [.attributes.id,.attributes.name,.attributes.member,.attributes.database,.attributes.display_name] |
               map(strings) | any(contains("t-ca503b9f")) as $mentions_run |
               [$resource.type,$resource.name,($instance.index_key // ""),$mentions_run] | @tsv'
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.13.3
+          terraform_wrapper: false
+      - name: Preview destruction of confirmed temporary resources
+        working-directory: infra
+        shell: bash
+        run: |
+          set -euo pipefail
+          terraform init -input=false -reconfigure -backend-config=prefix=terraform/test/46302624973-t-ca503b9f >/dev/null
+          mapfile -t targets < <(terraform state list | grep -E '^google_(firestore_(database|document|field|index)\.|identity_platform_tenant(_default_supported_idp_config)?\.|firebase_web_app\.)')
+          if (( ${#targets[@]} == 0 )); then exit 1; fi
+          args=()
+          for target in "${targets[@]}"; do args+=("-target=$target"); done
+          terraform plan -destroy -refresh=false -input=false -var=environment=t-ca503b9f -var=database_id=t-ca503b9f -var=create_default_firestore_database=false "${args[@]}" -out=recovery.tfplan >"$RUNNER_TEMP/stripe-recovery-plan.log" || {
+            grep -A8 'Error:' "$RUNNER_TEMP/stripe-recovery-plan.log"
+            exit 1
+          }
+          terraform show -json recovery.tfplan | jq -r '.resource_changes[] | select(.change.actions != ["no-op"] and .mode == "managed") | [.address, (.change.actions | join(","))] | @tsv'
