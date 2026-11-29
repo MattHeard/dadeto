@@ -5,6 +5,11 @@ const timestamp = now / 1000;
 const prefix = 'refs/tags/stripe-sandbox-quota/';
 const ref = (time, run) => `abc\t${prefix}${time}-${run}\n`;
 
+/**
+ * Capture Git commands against a simulated remote reservation list.
+ * @param {string} refs Remote Git ref listing.
+ * @returns {{ commands: string[][], git: (program: string, args: string[]) => string }} Recorded commands and Git stub.
+ */
 function mockGit(refs) {
   const commands = [];
   return {
