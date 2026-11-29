@@ -65,7 +65,8 @@ jobs:
               repo: context.repo.repo,
               workflow_id: 'gcp-test.yml',
               branch,
-              per_page: 1,
+              event: 'schedule',
+              per_page: 10,
             });
 
             // The current scheduled run may already be visible in the API. Do
@@ -80,12 +81,22 @@ jobs:
               return;
             }
 
-            if (latest.head_sha === context.sha) {
-              core.setOutput('should_run', 'false');
-              core.notice(
-                `Skipping scheduled gcp-test because the latest run already used ${context.sha} (${latest.html_url}).`,
-              );
-              return;
+            if (latest.head_sha === context.sha && latest.conclusion === 'success') {
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+                ...context.repo,
+                run_id: latest.id,
+                attempt_number: latest.run_attempt,
+              });
+              const tested = jobs.some(job => job.name === 'terraform' &&
+                job.conclusion === 'success' && job.steps?.some(step =>
+                  step.name === 'Run Playwright job (print describe on failure)' &&
+                  step.conclusion === 'success'
+                ));
+              if (tested) {
+                core.setOutput('should_run', 'false');
+                core.notice(`Skipping previously tested candidate ${context.sha} (${latest.html_url}).`);
+                return;
+              }
             }
 
             core.setOutput('should_run', 'true');
