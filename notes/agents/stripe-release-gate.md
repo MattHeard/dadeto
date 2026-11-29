@@ -1,21 +1,23 @@
 # Stripe release evidence
 
 Run `node scripts/stripe-payment-fingerprint.js <commit>` for a candidate. The
-initial input set is intentionally conservative until payment's shared code
-dependencies can be enumerated. Do not enable sandbox creation based on this
-initial set without measuring churn against the creation budget.
+fingerprint follows imports from payment entry points and includes dependency,
+build, workflow, and infrastructure configuration. A payment change can
+invalidate previous evidence even when a release leaves the Stripe SDK alone.
 
-Before enforcing promotion, require a full Dadeto Checkout run, signed Stripe
-webhook credit, and a refund verified against the Dadeto ledger. A successful
-sandbox provisioning probe alone is insufficient. Keep payment fixture tests
-on every release candidate. Persist successful evidence by fingerprint and
-reserve quota atomically across probe and end-to-end workflows before creating
-a real sandbox. Missing evidence must hold promotion and remain retryable.
+The scheduled GCP test always runs its fixture suite. When no successful
+scheduled default-branch run has published evidence for the candidate's
+payment fingerprint, the same ephemeral stack also runs a test-mode Stripe
+Checkout, verifies that the signed webhook credits the ledger, and checks that
+the Dadeto refund reverses the credit. Production promotion requires release
+evidence and an executed Playwright job for the exact scheduled candidate.
+A failed or quota-limited test leaves the candidate ineligible and the next
+scheduled run retries automatically.
 
-The probe now reserves a slot before requesting a sandbox. Reservations are
+The probe and the real payment test reserve a slot before requesting a sandbox.
+The gate budgets four reservations over a rolling 30-day window. Reservations are
 remote Git tags under `stripe-sandbox-quota/`, and the provisioning job uses
-the repository-wide Actions concurrency group of the same name. Any later
-real-Stripe job must use the same group and reservation code. Failed or
+the repository-wide Actions concurrency group of the same name. Both workflows use the same reservation code. Failed or
 interrupted attempts count, since Stripe may have created a sandbox before
 the runner received the response. Reruns with a recorded reservation cannot
 create another sandbox. The ledger does not include pre-existing sandboxes.
