@@ -27,6 +27,9 @@ jobs:
           terraform_version: 1.13.3
           terraform_wrapper: false
       - name: Preview destruction of confirmed temporary resources
+        env:
+          TF_VAR_google_oauth_client_id: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          TF_VAR_google_oauth_client_secret: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
         working-directory: infra
         shell: bash
         run: |
