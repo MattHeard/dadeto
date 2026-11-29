@@ -64,3 +64,9 @@ output "codex_vm_internal_ip" {
   description = "Internal IP address of the production Codex administration VM"
   value       = local.codex_vm_enabled ? google_compute_instance.codex_vm[0].network_interface[0].network_ip : null
 }
+
+
+output "playwright_billing_origin" {
+  description = "Ephemeral browser origin for Stripe Checkout returns"
+  value       = local.gcs_proxy_uri
+}

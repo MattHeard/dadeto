@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { provisionStripeAppSandbox } from './provision-stripe-app-sandbox.js';
 
@@ -119,6 +119,13 @@ if (process.argv[2] === 'cleanup') {
     `dadeto-stripe-webhook-secret-${ENVIRONMENT}`,
     endpoint.secret
   );
+  const billingOrigin = capture('terraform', [
+    'output',
+    '-raw',
+    'playwright_billing_origin',
+  ]);
+  if (!/^http:\/\/[0-9.]+$/.test(billingOrigin))
+    throw new Error('Expected the ephemeral billing return origin.');
   execFileSync(
     'terraform',
     [
@@ -128,9 +135,21 @@ if (process.argv[2] === 'cleanup') {
       '-lock-timeout=5m',
       '-var=billing_enabled=true',
       '-var=stripe_real_e2e=true',
+      `-var=public_billing_origin=${billingOrigin}`,
       `-var=stripe_secret_key_version=${apiVersion}`,
       `-var=stripe_webhook_secret_version=${webhookVersion}`,
     ],
     { stdio: 'inherit' }
+  );
+  await appendFile(
+    process.env.GITHUB_ENV,
+    [
+      'TF_VAR_billing_enabled=true',
+      'TF_VAR_stripe_real_e2e=true',
+      `TF_VAR_public_billing_origin=${billingOrigin}`,
+      `TF_VAR_stripe_secret_key_version=${apiVersion}`,
+      `TF_VAR_stripe_webhook_secret_version=${webhookVersion}`,
+      '',
+    ].join('\n')
   );
 }

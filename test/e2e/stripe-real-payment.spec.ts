@@ -66,4 +66,12 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   await expect
     .poll(async () => (await status()).status, { timeout: 75_000 })
     .toBe('refunded');
+  const balance = await request.get(
+    new URL(
+      '/api-keys/c80f1641-8d33-4930-bdc7-f5a73f1bdf39/credit',
+      process.env.API_BASE_URL!
+    ).href
+  );
+  expect(balance.status()).toBe(200);
+  await expect(balance.json()).resolves.toEqual({ credit: 0 });
 });
