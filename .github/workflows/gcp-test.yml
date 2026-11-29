@@ -507,7 +507,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Download Playwright report from GCS
-        if: always()
+        if: always() && steps.run_playwright_job.outcome != 'skipped'
         run: |
           set -euo pipefail
           BUCKET="$(terraform output -raw reports_bucket 2>/dev/null || true)"
