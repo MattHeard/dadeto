@@ -256,7 +256,7 @@ jobs:
             /tmp/tf-validate.txt
 
       - name: Enforce fmt/validate
-        if: always()
+        if: always() && steps.terraform_init.outcome == 'success'
         run: |
           FMT_OK='${{ steps.tffmt.outcome }}'
           VAL_OK='${{ steps.tfvalidate.outcome }}'
@@ -484,7 +484,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Download Playwright report from GCS
-        if: always()
+        if: always() && steps.run_playwright_job.outcome != 'skipped'
         run: |
           set -euo pipefail
           BUCKET="$(terraform output -raw reports_bucket 2>/dev/null || true)"
