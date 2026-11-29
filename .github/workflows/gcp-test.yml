@@ -15,4 +15,8 @@ jobs:
         run: |
           set -euo pipefail
           gcloud storage cat gs://terraform-state-irien-465710/terraform/test/46302624973-t-ca503b9f/default.tfstate |
-            jq -r '.resources | group_by(.type)[] | "\(.[0].type) \(length)"'
+            jq -r '.resources[] | select(.mode == "managed") as $resource |
+              $resource.instances[] | . as $instance |
+              [.attributes.id,.attributes.name,.attributes.member,.attributes.database,.attributes.display_name] |
+              map(strings) | any(contains("t-ca503b9f")) as $mentions_run |
+              [$resource.type,$resource.name,($instance.index_key // ""),$mentions_run] | @tsv'
