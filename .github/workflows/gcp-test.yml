@@ -46,7 +46,7 @@ jobs:
           terraform show -json recovery.tfplan | jq -r '.resource_changes[] | select(.change.actions != ["no-op"] and .mode == "managed") | [.address, (.change.actions | join(","))] | @tsv'
           terraform show -json recovery.tfplan | jq -e '
             [.resource_changes[] | select(.mode == "managed" and .change.actions != ["no-op"])] |
-            length == 18 and all(.[]; .change.actions == ["delete"] and
+            length == 19 and all(.[]; .change.actions == ["delete"] and
               (if .address == "google_firebase_web_app.frontend" then
                   (.change.before.id | endswith("/webApps/1:848377461162:web:71d7ea36a70e11c640d3d3"))
                 else
