@@ -1,3 +1,5 @@
+import { reserveStripeSandbox } from './stripe-sandbox-quota.js';
+
 const { STRIPE_APP_SANDBOX_KEY, STRIPE_SANDBOX_TEST_EMAIL, GITHUB_RUN_ID } =
   process.env;
 
@@ -7,6 +9,8 @@ if (!STRIPE_APP_SANDBOX_KEY?.startsWith('sk_test_')) {
 if (!STRIPE_SANDBOX_TEST_EMAIL || !/^\d+$/.test(GITHUB_RUN_ID ?? '')) {
   throw new Error('A test email and GitHub run ID are required.');
 }
+
+reserveStripeSandbox(GITHUB_RUN_ID);
 
 const response = await fetch(
   'https://api.stripe.com/v2/core/claimable_sandboxes',
