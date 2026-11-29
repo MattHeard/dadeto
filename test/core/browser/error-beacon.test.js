@@ -231,6 +231,27 @@ describe('normalizeErrorPayload', () => {
 });
 
 describe('createErrorBeaconHandlers', () => {
+  it.each([
+    ['Error loading module ./game.js:', new TypeError('Failed to fetch')],
+    ['Error fetching blog data:', new SyntaxError('Invalid JSON')],
+  ])('keeps the error details for %s', (message, error) => {
+    const reportBeacon = jest.fn();
+    const handlers = createErrorBeaconHandlers({
+      reportBeacon,
+      getUrl: () => 'https://example.test/page?token=secret',
+      getNow: () => 0,
+    });
+
+    handlers.logError(message, error);
+
+    const [payload] = reportBeacon.mock.calls[0];
+    expect(JSON.parse(payload.message)).toEqual([
+      message,
+      { name: error.name, message: error.message },
+    ]);
+    expect(payload.url).toBe('https://example.test/page');
+  });
+
   it('reports console errors once and forwards the original logger call', () => {
     const reportBeacon = jest.fn();
     const logError = jest.fn();

@@ -67,7 +67,11 @@ function toObjectMessage(value) {
  */
 function serializeObjectValue(value) {
   try {
-    return JSON.stringify(value);
+    return JSON.stringify(value, (_key, entry) =>
+      entry instanceof Error
+        ? { name: entry.name, message: entry.message }
+        : entry
+    );
   } catch {
     return Object.prototype.toString.call(value);
   }
