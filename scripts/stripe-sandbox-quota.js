@@ -43,7 +43,16 @@ export function reserveStripeSandbox(
     );
   }
 
-  git('git', ['push', 'origin', `HEAD:${namespace}${timestamp}-${runId}`], {
+  // A quota tag only records an attempt. Point it at the published default
+  // branch so the Actions token needs no permission to publish workflow files.
+  git('git', ['fetch', '--no-tags', '--depth=1', 'origin', 'HEAD'], {
     stdio: 'inherit',
   });
+  git(
+    'git',
+    ['push', 'origin', `FETCH_HEAD:${namespace}${timestamp}-${runId}`],
+    {
+      stdio: 'inherit',
+    }
+  );
 }

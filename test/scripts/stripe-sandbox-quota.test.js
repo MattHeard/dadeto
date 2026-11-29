@@ -24,10 +24,17 @@ function mockGit(refs) {
 test('reserves a slot before Stripe when the oldest slot has expired', () => {
   const { git, commands } = mockGit(ref(timestamp - 30 * 86400, 1));
   reserveStripeSandbox('2', now, git);
+  expect(commands.at(-2)).toEqual([
+    'fetch',
+    '--no-tags',
+    '--depth=1',
+    'origin',
+    'HEAD',
+  ]);
   expect(commands.at(-1)).toEqual([
     'push',
     'origin',
-    `HEAD:${prefix}${timestamp}-2`,
+    `FETCH_HEAD:${prefix}${timestamp}-2`,
   ]);
 });
 
