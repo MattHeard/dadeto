@@ -166,12 +166,14 @@ describe('gcp-test workflow report handling', () => {
     expect(source).toContain('Cleanup test static prefix');
   });
 
-  it('ignores the current scheduled run when checking the latest prior run', () => {
+  it('requires hosted Stripe assertions when no verified fingerprint exists', () => {
     const source = readFileSync('.github/workflows/gcp-test.yml', 'utf8');
-
+    expect(source).toContain('stripe_plan:');
+    expect(source).toContain('Verify hosted Stripe assertion ran');
     expect(source).toContain(
-      'const latest = data.workflow_runs.find(\n              run => run.id !== context.runId,\n            );'
+      'stripe-payments-${{ needs.stripe_plan.outputs.fingerprint }}'
     );
+    expect(source).toContain("run.event === 'schedule'");
   });
 
   it('records query latency as an observational artifact in gcp-test', () => {

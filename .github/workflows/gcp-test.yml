@@ -59,58 +59,68 @@ jobs:
               return;
             }
 
-            const branch = context.payload.repository.default_branch;
-            const { data } = await github.rest.actions.listWorkflowRuns({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'gcp-test.yml',
-              branch,
-              event: 'schedule',
-              per_page: 10,
-            });
+            core.setOutput('should_run', 'true');
 
-            // The current scheduled run may already be visible in the API. Do
-            // not compare the run with itself or the nightly check can skip
-            // before provisioning its test environment.
-            const latest = data.workflow_runs.find(
-              run => run.id !== context.runId,
-            );
-            if (!latest) {
-              core.setOutput('should_run', 'true');
-              core.notice(`No previous gcp-test runs found on ${branch}; continuing.`);
+  stripe_plan:
+    needs: schedule_gate
+    if: needs.schedule_gate.outputs.should_run == 'true' && !inputs.stripe_app_probe
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      fingerprint: ${{ steps.fingerprint.outputs.value }}
+      real: ${{ steps.evidence.outputs.real }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Compute payment fingerprint
+        id: fingerprint
+        run: echo "value=$(node scripts/stripe-payment-fingerprint.js)" >> "$GITHUB_OUTPUT"
+      - name: Resolve real Stripe evidence
+        id: evidence
+        uses: actions/github-script@v7
+        env:
+          PAYMENT_FINGERPRINT: ${{ steps.fingerprint.outputs.value }}
+          FORCE_REAL_STRIPE: ${{ inputs.stripe_real_e2e }}
+        with:
+          script: |
+            const fingerprint = process.env.PAYMENT_FINGERPRINT;
+            if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw new Error('Invalid payment fingerprint.');
+            if (context.eventName !== 'schedule') {
+              core.setOutput('real', process.env.FORCE_REAL_STRIPE === 'true');
               return;
             }
-
-            if (latest.head_sha === context.sha && latest.conclusion === 'success') {
-              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+              ...context.repo,
+              name: `stripe-payments-${fingerprint}`,
+              per_page: 100,
+            });
+            for (const artifact of artifacts) {
+              if (artifact.expired || !artifact.workflow_run?.id) continue;
+              const { data: run } = await github.rest.actions.getWorkflowRun({
                 ...context.repo,
-                run_id: latest.id,
-                attempt_number: latest.run_attempt,
+                run_id: artifact.workflow_run.id,
               });
-              const tested = jobs.some(job => job.name === 'terraform' &&
-                job.conclusion === 'success' && job.steps?.some(step =>
-                  step.name === 'Run Playwright job (print describe on failure)' &&
-                  step.conclusion === 'success'
-                ));
-              if (tested) {
-                core.setOutput('should_run', 'false');
-                core.notice(`Skipping previously tested candidate ${context.sha} (${latest.html_url}).`);
+              if (run.conclusion === 'success' &&
+                  run.event === 'schedule' &&
+                  run.head_branch === context.payload.repository.default_branch &&
+                  run.path === '.github/workflows/gcp-test.yml') {
+                core.setOutput('real', false);
+                core.notice(`Reusing real Stripe evidence from run ${run.id}.`);
                 return;
               }
             }
-
-            core.setOutput('should_run', 'true');
-            core.notice(
-              `Continuing scheduled gcp-test: latest run used ${latest.head_sha}, current head is ${context.sha}.`,
-            );
+            core.setOutput('real', true);
 
   terraform:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    needs: schedule_gate
-    environment: ${{ inputs.stripe_real_e2e && 'stripe-sandbox-provisioning' || '' }}
+    needs: [schedule_gate, stripe_plan]
+    environment: ${{ needs.stripe_plan.outputs.real == 'true' && 'stripe-sandbox-provisioning' || '' }}
     concurrency:
-      group: ${{ inputs.stripe_real_e2e && 'stripe-sandbox-quota' || format('gcp-fixtures-{0}', github.run_id) }}
+      group: ${{ needs.stripe_plan.outputs.real == 'true' && 'stripe-sandbox-quota' || format('gcp-fixtures-{0}', github.run_id) }}
       cancel-in-progress: false
     if: needs.schedule_gate.outputs.should_run == 'true' && !inputs.stripe_app_probe
     outputs:
@@ -326,7 +336,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Prepare real Stripe sandbox and webhook
-        if: inputs.stripe_real_e2e
+        if: needs.stripe_plan.outputs.real == 'true'
         env:
           STRIPE_APP_SANDBOX_KEY: ${{ secrets.STRIPE_APP_SANDBOX_KEY }}
           STRIPE_SANDBOX_TEST_EMAIL: ${{ vars.STRIPE_SANDBOX_TEST_EMAIL }}
@@ -349,7 +359,7 @@ jobs:
             PROJECT_ID="$GOOGLE_PROJECT" \
             DATABASE_ID="$TF_VAR_database_id" \
             ENVIRONMENT="$ENVIRONMENT" \
-            STRIPE_REAL_E2E="${{ inputs.stripe_real_e2e }}" \
+            STRIPE_REAL_E2E="${{ needs.stripe_plan.outputs.real }}" \
             GET_AUTHOR_UUID_V2_BILLING_ENABLED="$TF_VAR_get_author_uuid_v2_billing_enabled" \
             TEST_STATIC_BUCKET="$TEST_STATIC_BUCKET" \
             STATIC_OBJECT_PREFIX="${ENVIRONMENT}/" \
@@ -563,6 +573,18 @@ jobs:
           download_tree playwright-report
           download_tree test-results
 
+      - name: Verify hosted Stripe assertion ran
+        if: needs.stripe_plan.outputs.real == 'true'
+        run: node ../scripts/verify-stripe-playwright-result.js ../test-results/stripe-playwright-results.json
+
+      - name: Publish verified Stripe payment fingerprint
+        if: github.event_name == 'schedule' && needs.stripe_plan.outputs.real == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: stripe-payments-${{ needs.stripe_plan.outputs.fingerprint }}
+          path: test-results/stripe-playwright-results.json
+          if-no-files-found: error
+
       - name: Upload e2e artifacts
         if: always() && steps.run_playwright_job.outcome != 'skipped'
         uses: actions/upload-artifact@v6
@@ -628,7 +650,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Remove real Stripe webhook
-        if: always() && inputs.stripe_real_e2e && !inputs.stripe_app_probe
+        if: always() && needs.stripe_plan.outputs.real == 'true'
         run: node ../scripts/gcp-stripe-real-payment.js cleanup
 
       - name: Terraform Destroy
@@ -748,3 +770,11 @@ jobs:
           fi
           TEST_STATIC_BUCKET="${TF_VAR_test_static_site_bucket_name:-${GOOGLE_PROJECT}-${REGION}-dendrite-test-static}"
           gcloud storage rm --recursive "gs://${TEST_STATIC_BUCKET}/${ENVIRONMENT}/**" || true
+
+  release_evidence:
+    needs: [stripe_plan, terraform, cleanup]
+    if: github.event_name == 'schedule' && needs.stripe_plan.result == 'success' && needs.terraform.result == 'success' && needs.cleanup.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: echo 'Ephemeral GCP tests and Stripe payment evidence passed.'

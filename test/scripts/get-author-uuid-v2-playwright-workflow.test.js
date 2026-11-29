@@ -90,7 +90,7 @@ describe('get-author-uuid-v2 temporary Playwright coverage', () => {
     expect(playwrightStep).toContain('gcloud run jobs execute');
     expect(playwrightStep).toContain('exit "$STATUS"');
     expect(playwrightStep).not.toContain('continue-on-error');
-    expect(prodWorkflow).toContain('workflows: ["gcp-test"]');
+    expect(prodWorkflow).toMatch(/workflows: \[['"]gcp-test['"]\]/);
     expect(prodWorkflow).toContain(
       "github.event.workflow_run.conclusion == 'success'"
     );

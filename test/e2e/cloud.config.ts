@@ -36,6 +36,10 @@ export default defineConfig({
   outputDir: resolve('test-results'),
   reporter: [
     ['list'],
+    [
+      'json',
+      { outputFile: resolve('test-results/stripe-playwright-results.json') },
+    ],
     ['html', { outputFolder: resolve('playwright-report'), open: 'never' }],
   ],
   workers: 1,
