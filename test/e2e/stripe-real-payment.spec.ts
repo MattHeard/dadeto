@@ -60,15 +60,35 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   expect(new URL(url).origin).toBe('https://checkout.stripe.com');
 
   await page.goto(url);
-  const email = page.locator('#email');
+  const cardField = (frame: ReturnType<typeof page.mainFrame>) =>
+    frame.getByRole('textbox', { name: 'Card number', exact: true });
+  async function findPaymentFrame() {
+    for (const frame of page.frames()) {
+      if (
+        await cardField(frame)
+          .isVisible()
+          .catch(() => false)
+      )
+        return frame;
+    }
+  }
+  await expect
+    .poll(async () => Boolean(await findPaymentFrame()), { timeout: 30_000 })
+    .toBe(true);
+  const payment = (await findPaymentFrame())!;
+  const email = payment.getByRole('textbox', { name: 'Email', exact: true });
   if (await email.isVisible()) await email.fill('stripe-ci@example.com');
-  await page.locator('#cardNumber').fill('4242424242424242');
-  await page.locator('#cardExpiry').fill('1235');
-  await page.locator('#cardCvc').fill('123');
-  await page.locator('#billingName').fill('Dadeto CI');
-  const postcode = page.locator('#billingPostalCode');
+  await cardField(payment).fill('4242424242424242');
+  await payment
+    .getByRole('textbox', { name: 'Expiration (MM/YY)' })
+    .fill('1235');
+  await payment.getByRole('textbox', { name: 'Security code' }).fill('123');
+  await payment
+    .getByRole('textbox', { name: 'Name on card' })
+    .fill('Dadeto CI');
+  const postcode = payment.getByRole('textbox', { name: /ZIP|postal code/i });
   if (await postcode.isVisible()) await postcode.fill('10115');
-  await page.getByTestId('hosted-payment-submit-button').click();
+  await payment.getByTestId('hosted-payment-submit-button').click();
 
   const statusUrl = new URL(process.env.DADETO_PURCHASE_STATUS_URL!);
   statusUrl.searchParams.set('session_id', checkoutSessionId);
