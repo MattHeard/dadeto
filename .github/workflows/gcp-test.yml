@@ -7,6 +7,10 @@ on:
         description: Validate the full payment path against a fresh Stripe sandbox
         type: boolean
         default: false
+      stripe_quota_override_reason:
+        description: Reason to bypass Dadeto's normal quota once for a critical real Stripe test
+        type: string
+        required: false
       stripe_app_probe:
         description: Test Stripe App sandbox provisioning without deploying GCP resources
         type: boolean
@@ -21,7 +25,7 @@ concurrency:
 
 jobs:
   stripe_app_probe:
-    if: inputs.stripe_app_probe
+    if: inputs.stripe_app_probe && !inputs.stripe_quota_override_reason
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: stripe-sandbox-provisioning
@@ -53,6 +57,18 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
+            const reason = context.payload.inputs?.stripe_quota_override_reason ?? '';
+            if (reason) {
+              const owner = context.payload.repository.owner.login;
+              if (context.eventName !== 'workflow_dispatch' ||
+                  context.actor !== owner ||
+                  process.env.GITHUB_TRIGGERING_ACTOR !== owner ||
+                  context.payload.inputs.stripe_real_e2e !== 'true' ||
+                  context.payload.inputs.stripe_app_probe === 'true' ||
+                  !reason.trim() || reason.length > 500 || /[\r\n]/.test(reason)) {
+                throw new Error('A quota override requires an owner-dispatched real Stripe test and a one-line reason (500 characters maximum).');
+              }
+            }
             if (context.eventName !== 'schedule') {
               core.setOutput('should_run', 'true');
               core.info('Manual dispatch, continuing.');
@@ -334,6 +350,7 @@ jobs:
         env:
           STRIPE_APP_SANDBOX_KEY: ${{ secrets.STRIPE_APP_SANDBOX_KEY }}
           STRIPE_SANDBOX_TEST_EMAIL: ${{ vars.STRIPE_SANDBOX_TEST_EMAIL }}
+          STRIPE_QUOTA_OVERRIDE_REASON: ${{ inputs.stripe_quota_override_reason }}
         run: node ../scripts/gcp-stripe-real-payment.js provision
 
       - name: Terraform Apply

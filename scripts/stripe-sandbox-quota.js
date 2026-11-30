@@ -2,14 +2,16 @@ import { execFileSync } from 'node:child_process';
 
 const namespace = 'refs/tags/stripe-sandbox-quota/';
 const windowSeconds = 30 * 24 * 60 * 60;
-const limit = 4;
+const limit = 60;
+const absoluteLimit = 120;
 
 // Call only while holding the shared stripe-sandbox-quota Actions concurrency
 // group. Reserve before the Stripe request so ambiguous failures count.
 export function reserveStripeSandbox(
   runId,
   now = Date.now(),
-  git = execFileSync
+  git = execFileSync,
+  override = null
 ) {
   if (!/^\d+$/.test(runId ?? '')) throw new Error('Expected a GitHub run ID.');
 
@@ -34,10 +36,10 @@ export function reserveStripeSandbox(
       'This GitHub run already attempted to provision a Stripe sandbox.'
     );
   }
-  if (
-    reservations.filter(item => item.timestamp > timestamp - windowSeconds)
-      .length >= limit
-  ) {
+  const active = reservations.filter(
+    item => item.timestamp > timestamp - windowSeconds
+  ).length;
+  if (active >= absoluteLimit || (active >= limit && !override)) {
     throw new Error(
       'The rolling 30-day Stripe sandbox creation budget is exhausted.'
     );
@@ -48,11 +50,28 @@ export function reserveStripeSandbox(
   git('git', ['fetch', '--no-tags', '--depth=1', 'origin', 'HEAD'], {
     stdio: 'inherit',
   });
-  git(
-    'git',
-    ['push', 'origin', `FETCH_HEAD:${namespace}${timestamp}-${runId}`],
-    {
-      stdio: 'inherit',
-    }
-  );
+  const tag = `stripe-sandbox-quota/${timestamp}-${runId}`;
+  let source = 'FETCH_HEAD';
+  if (override) {
+    git(
+      'git',
+      [
+        '-c',
+        'user.name=GitHub Actions',
+        '-c',
+        'user.email=41898282+github-actions[bot]@users.noreply.github.com',
+        'tag',
+        '-a',
+        tag,
+        'FETCH_HEAD',
+        '-F',
+        '-',
+      ],
+      { input: JSON.stringify({ runId, ...override }) }
+    );
+    source = `refs/tags/${tag}`;
+  }
+  git('git', ['push', 'origin', `${source}:refs/tags/${tag}`], {
+    stdio: 'inherit',
+  });
 }

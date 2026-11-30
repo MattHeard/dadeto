@@ -15,7 +15,11 @@ A failed or quota-limited test leaves the candidate ineligible and the next
 scheduled run retries automatically.
 
 The probe and the real payment test reserve a slot before requesting a sandbox.
-The gate budgets four reservations over a rolling 30-day window. Reservations are
+The gate budgets 60 reservations over a rolling 30-day window. The repository
+owner can manually dispatch a real Stripe test with a one-line override reason
+for a critical change. Its annotated reservation records the actor, reason,
+commit and run ID, and counts against the same ledger. Even overrides stop at
+120 reservations per rolling 30 days. Reservations are
 remote Git tags under `stripe-sandbox-quota/`, and the provisioning job uses
 the repository-wide Actions concurrency group of the same name. Both workflows use the same reservation code. Failed or
 interrupted attempts count, since Stripe may have created a sandbox before

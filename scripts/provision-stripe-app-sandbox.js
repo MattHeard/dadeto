@@ -13,7 +13,11 @@ export async function provisionStripeAppSandbox(environment = process.env) {
     throw new Error('A test email and GitHub run ID are required.');
   }
 
-  reserveStripeSandbox(GITHUB_RUN_ID);
+  const reason = environment.STRIPE_QUOTA_OVERRIDE_REASON?.trim();
+  const override = reason
+    ? { actor: environment.GITHUB_ACTOR, reason, sha: environment.GITHUB_SHA }
+    : null;
+  reserveStripeSandbox(GITHUB_RUN_ID, undefined, undefined, override);
 
   const response = await fetch(
     'https://api.stripe.com/v2/core/claimable_sandboxes',
