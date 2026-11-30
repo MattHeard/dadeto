@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { getAuth } from 'firebase-admin/auth';
+import { verifyBillingIdToken } from './firebase-auth.js';
 import { Firestore } from '../get-api-key-credit-v2/get-api-key-credit-v2-gcf.js';
 import { createBillingRuntime } from './runtime-adapter.js';
 import { createBillingRefundRequestHandler } from '../../core/cloud/billing/refund-request-core.js';
@@ -30,7 +30,7 @@ const handleRefund = createBillingRefundRequestHandler({
   sha256Utf8,
   billingEnabled,
   stripeConfigured: Boolean(stripe),
-  verifyIdToken: token => getAuth().verifyIdToken(token),
+  verifyIdToken: verifyBillingIdToken,
   getPurchase: billing.getPurchase,
   createRefundIntent: billing.createRefundIntent,
   createStripeRefund: createStripeRefundAdapter(stripe),

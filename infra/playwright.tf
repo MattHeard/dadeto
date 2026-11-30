@@ -292,6 +292,26 @@ resource "google_cloud_run_v2_job" "playwright" {
         }
 
         env {
+          name  = "STRIPE_REAL_E2E"
+          value = tostring(var.stripe_real_e2e)
+        }
+
+        env {
+          name  = "DADETO_CHECKOUT_URL"
+          value = google_cloudfunctions2_function.checkout_session.service_config[0].uri
+        }
+
+        env {
+          name  = "DADETO_PURCHASE_STATUS_URL"
+          value = google_cloudfunctions2_function.billing_purchase_status.service_config[0].uri
+        }
+
+        env {
+          name  = "DADETO_BILLING_URL"
+          value = google_cloudfunctions2_function.billing.service_config[0].uri
+        }
+
+        env {
           name  = "PAYMENT_WEBHOOK_URL"
           value = google_cloudfunctions2_function.payment_webhook.service_config[0].uri
         }

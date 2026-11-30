@@ -32,7 +32,8 @@ const { Storage } = runtimeDepsRequire('@google-cloud/storage');
 const { OAuth2Client } = runtimeDepsRequire('google-auth-library');
 
 const DEFAULT_STORY_TITLE = 'E2E moderation fixture story';
-const DEFAULT_FIRST_CONTENT = 'The first seeded page invites the reader forward.';
+const DEFAULT_FIRST_CONTENT =
+  'The first seeded page invites the reader forward.';
 const DEFAULT_SECOND_CONTENT = 'The second seeded page closes the loop.';
 const DEFAULT_OPTION_TEXT = 'Continue to the second page';
 const STORY_ID = 'gcp-test-fixture-story';
@@ -101,11 +102,15 @@ function createStorageClient(projectId) {
 
 function createFirestoreDocumentRefs(db) {
   const storyRef = db.collection('stories').doc(STORY_ID);
-  const firstPageRef = storyRef.collection('pages').doc(String(FIRST_PAGE_NUMBER));
+  const firstPageRef = storyRef
+    .collection('pages')
+    .doc(String(FIRST_PAGE_NUMBER));
   const secondPageRef = storyRef
     .collection('pages')
     .doc(String(SECOND_PAGE_NUMBER));
-  const firstVariantRef = firstPageRef.collection('variants').doc(FIRST_VARIANT_NAME);
+  const firstVariantRef = firstPageRef
+    .collection('variants')
+    .doc(FIRST_VARIANT_NAME);
   const secondVariantRef = secondPageRef
     .collection('variants')
     .doc(SECOND_VARIANT_NAME);
@@ -220,28 +225,32 @@ async function seedFirestore(db) {
  */
 async function seedBillableAuthorUuidFixture(db, input) {
   await bindEffectBoundary(allowEffects =>
-    seedGcpTestAuthorUuidBillingCredit(
-      allowEffects,
-      input,
-      {
-        runTransaction: (permission, handler) => {
-          void permission;
-          return db.runTransaction(handler);
-        },
-        getDocument: (permission, transaction, path) => {
-          void permission;
-          const typedTransaction = /** @type {{get: (reference: unknown) => Promise<{exists: boolean, data: () => Record<string, unknown>|undefined}>}} */ (transaction);
-          return typedTransaction.get(db.doc(path)).then(snapshot =>
-            snapshot.exists ? snapshot.data() ?? null : null
+    seedGcpTestAuthorUuidBillingCredit(allowEffects, input, {
+      runTransaction: (permission, handler) => {
+        void permission;
+        return db.runTransaction(handler);
+      },
+      getDocument: (permission, transaction, path) => {
+        void permission;
+        const typedTransaction =
+          /** @type {{get: (reference: unknown) => Promise<{exists: boolean, data: () => Record<string, unknown>|undefined}>}} */ (
+            transaction
           );
-        },
-        createDocument: (permission, transaction, path, data) => {
-          void permission;
-          const typedTransaction = /** @type {{create: (reference: unknown, data: Record<string, unknown>) => unknown}} */ (transaction);
-          return typedTransaction.create(db.doc(path), data);
-        },
-      }
-    )
+        return typedTransaction
+          .get(db.doc(path))
+          .then(snapshot =>
+            snapshot.exists ? (snapshot.data() ?? null) : null
+          );
+      },
+      createDocument: (permission, transaction, path, data) => {
+        void permission;
+        const typedTransaction =
+          /** @type {{create: (reference: unknown, data: Record<string, unknown>) => unknown}} */ (
+            transaction
+          );
+        return typedTransaction.create(db.doc(path), data);
+      },
+    })
   );
 }
 
@@ -393,7 +402,8 @@ async function retryTransientSeedStep(stepFn) {
  */
 function isTransientSeedError(error) {
   const message = error instanceof Error ? error.message : String(error);
-  const code = typeof error === 'object' && error !== null ? error.code : undefined;
+  const code =
+    typeof error === 'object' && error !== null ? error.code : undefined;
   return (
     code === 5 ||
     message.includes('Premature close') ||
@@ -428,8 +438,7 @@ async function main() {
           createdAt: new Date(),
         }
       : null;
-  if (billingSeedInput)
-    createGcpTestAuthorUuidBillingSeed(billingSeedInput);
+  if (billingSeedInput) createGcpTestAuthorUuidBillingSeed(billingSeedInput);
   const staticBucket = requireEnv('TEST_STATIC_BUCKET');
   const staticObjectPrefix = requireEnv('STATIC_OBJECT_PREFIX');
   const webAppConfig = parseJsonEnv('FIREBASE_WEB_APP_CONFIG_JSON');
@@ -449,6 +458,30 @@ async function main() {
   await seedFirestore(db);
   if (billingSeedInput)
     await seedBillableAuthorUuidFixture(db, billingSeedInput);
+
+  if (process.env.STRIPE_REAL_E2E === 'true') {
+    if (
+      !billingSeedInput ||
+      databaseId !== environment ||
+      !/^t-[a-f0-9]{8}$/.test(databaseId)
+    ) {
+      throw new Error(
+        'Real Stripe fixtures require an isolated billing test database.'
+      );
+    }
+    const batch = db.batch();
+    batch.set(db.collection('billing-packages').doc('gcp-test-real-stripe'), {
+      active: true,
+      amountUsdMinor: 100,
+    });
+    batch.set(
+      db.collection('api-key-ownership').doc('dadeto-gcp-test-real-stripe'),
+      {
+        apiKeyUuid: 'c80f1641-8d33-4930-bdc7-f5a73f1bdf39',
+      }
+    );
+    await batch.commit();
+  }
 
   await retryTransientSeedStep(() =>
     renderSeededContents({

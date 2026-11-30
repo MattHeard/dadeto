@@ -249,3 +249,9 @@ variable "identity_platform_authorized_domains" {
     "localhost",
   ]
 }
+
+variable "stripe_real_e2e" {
+  description = "Run hosted Stripe Checkout in the temporary Playwright job"
+  type        = bool
+  default     = false
+}

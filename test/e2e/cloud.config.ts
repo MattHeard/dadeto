@@ -36,6 +36,10 @@ export default defineConfig({
   outputDir: resolve('test-results'),
   reporter: [
     ['list'],
+    [
+      'json',
+      { outputFile: resolve('test-results/stripe-playwright-results.json') },
+    ],
     ['html', { outputFolder: resolve('playwright-report'), open: 'never' }],
   ],
   workers: 1,
@@ -44,6 +48,7 @@ export default defineConfig({
     '**/dendrite-fixture.spec.ts',
     '**/new-story.spec.ts',
     '**/payment-webhook.spec.ts',
+    '**/stripe-real-payment.spec.ts',
     '**/search-function.spec.ts',
     '**/get-author-uuid-v2.spec.ts',
     '**/tetracube.spec.ts',
