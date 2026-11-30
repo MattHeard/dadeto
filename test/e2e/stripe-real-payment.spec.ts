@@ -31,7 +31,8 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   });
   if (checkout.status() !== 201) {
     const body = await checkout.json().catch(() => ({}));
-    const code = /^[a-z_]{1,64}$/.test(body.error) ? body.error : 'unknown';
+    const errorCode = body.error?.code ?? body.error;
+    const code = /^[a-z_]{1,64}$/.test(errorCode) ? errorCode : 'unknown';
     throw new Error(
       `Dadeto checkout returned HTTP ${checkout.status()} (${code}).`
     );

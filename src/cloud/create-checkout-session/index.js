@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { getAuth } from 'firebase-admin/auth';
+import { verifyBillingIdToken } from '../billing/firebase-auth.js';
 import { Firestore } from '../get-api-key-credit-v2/get-api-key-credit-v2-gcf.js';
 import { createDb } from '../../core/cloud/get-api-key-credit-v2/create-db.js';
 import { createBillingRuntime } from '../billing/runtime-adapter.js';
@@ -29,7 +29,7 @@ void createEffectInvocationBoundary(permission =>
 const dependencies = createCheckoutSessionDependencies({
   db,
   billing,
-  verifyIdToken: token => getAuth().verifyIdToken(token),
+  verifyIdToken: verifyBillingIdToken,
   ...createCheckoutStripeAdapters(stripe),
   saveCustomerMappings: createCustomerMappingWriter(db),
   publicBillingOrigin: process.env.PUBLIC_BILLING_ORIGIN,
