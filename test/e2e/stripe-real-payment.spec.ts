@@ -88,7 +88,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
     .fill('Dadeto CI');
   const postcode = payment.getByRole('textbox', { name: /ZIP|postal code/i });
   if (await postcode.isVisible()) await postcode.fill('10115');
-  await payment.getByTestId('hosted-payment-submit-button').click();
+  await payment.getByRole('button', { name: 'Pay', exact: true }).click();
 
   const statusUrl = new URL(process.env.DADETO_PURCHASE_STATUS_URL!);
   statusUrl.searchParams.set('session_id', checkoutSessionId);
