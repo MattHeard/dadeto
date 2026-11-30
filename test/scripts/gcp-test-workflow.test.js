@@ -171,6 +171,13 @@ describe('gcp-test workflow report handling', () => {
     expect(source).toContain('stripe_plan:');
     expect(source).toContain('Verify hosted Stripe assertion ran');
     expect(source).toContain(
+      'id: stripe_provision\n        continue-on-error: true'
+    );
+    expect(source).toContain("if: steps.stripe_provision.outcome == 'failure'");
+    expect(source).toContain(
+      'Hold release when the required Stripe sandbox was unavailable'
+    );
+    expect(source).toContain(
       'stripe-payments-${{ needs.stripe_plan.outputs.fingerprint }}'
     );
     expect(source).toContain("run.event === 'schedule'");

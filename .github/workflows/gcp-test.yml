@@ -328,6 +328,8 @@ jobs:
         run: terraform plan -lock-timeout=5m -input=false -var="environment=${ENVIRONMENT}" -out=tfplan
 
       - name: Reserve and provision the real Stripe sandbox
+        id: stripe_provision
+        continue-on-error: true
         if: needs.stripe_plan.outputs.real == 'true'
         env:
           STRIPE_APP_SANDBOX_KEY: ${{ secrets.STRIPE_APP_SANDBOX_KEY }}
@@ -348,7 +350,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Prepare real Stripe sandbox and webhook
-        if: needs.stripe_plan.outputs.real == 'true'
+        if: steps.stripe_provision.outcome == 'success'
         run: node ../scripts/gcp-stripe-real-payment.js prepare
 
       - name: Seed GCP fixture for Playwright
@@ -368,7 +370,7 @@ jobs:
             PROJECT_ID="$GOOGLE_PROJECT" \
             DATABASE_ID="$TF_VAR_database_id" \
             ENVIRONMENT="$ENVIRONMENT" \
-            STRIPE_REAL_E2E="${{ needs.stripe_plan.outputs.real }}" \
+            STRIPE_REAL_E2E="${{ steps.stripe_provision.outcome == 'success' }}" \
             GET_AUTHOR_UUID_V2_BILLING_ENABLED="$TF_VAR_get_author_uuid_v2_billing_enabled" \
             TEST_STATIC_BUCKET="$TEST_STATIC_BUCKET" \
             STATIC_OBJECT_PREFIX="${ENVIRONMENT}/" \
@@ -583,16 +585,22 @@ jobs:
           download_tree test-results
 
       - name: Verify hosted Stripe assertion ran
-        if: needs.stripe_plan.outputs.real == 'true'
+        if: steps.stripe_provision.outcome == 'success'
         run: node ../scripts/verify-stripe-playwright-result.js ../test-results/stripe-playwright-results.json
 
       - name: Publish verified Stripe payment fingerprint
-        if: github.event_name == 'schedule' && needs.stripe_plan.outputs.real == 'true'
+        if: github.event_name == 'schedule' && steps.stripe_provision.outcome == 'success'
         uses: actions/upload-artifact@v6
         with:
           name: stripe-payments-${{ needs.stripe_plan.outputs.fingerprint }}
           path: test-results/stripe-playwright-results.json
           if-no-files-found: error
+
+      - name: Hold release when the required Stripe sandbox was unavailable
+        if: steps.stripe_provision.outcome == 'failure'
+        run: |
+          echo '::error::Required real Stripe evidence is unavailable. See the sandbox provisioning step.'
+          exit 1
 
       - name: Upload e2e artifacts
         if: always() && steps.run_playwright_job.outcome != 'skipped'
