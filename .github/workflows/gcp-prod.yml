@@ -199,3 +199,8 @@ jobs:
           path: ${{ runner.temp }}/function-endpoint-registry-gcp-apply.json
           if-no-files-found: error
           retention-days: 90
+
+      - name: Check Stripe live account readiness in GCP
+        run: |
+          gcloud run jobs execute prod-stripe-live-readiness \
+            --project="$GOOGLE_PROJECT" --region="$REGION" --wait
