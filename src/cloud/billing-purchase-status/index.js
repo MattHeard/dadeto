@@ -1,4 +1,4 @@
-import { getApiKeyCreditSnapshot } from '../../core/cloud/get-api-key-credit-v2/get-api-key-credit-snapshot.js';
+import { createFetchCredit } from '../../core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
 import { verifyBillingIdToken } from '../billing/firebase-auth.js';
 import { Firestore } from '../get-api-key-credit-v2/get-api-key-credit-v2-gcf.js';
 import { createBillingRuntime } from '../billing/runtime-adapter.js';
@@ -14,7 +14,7 @@ const billing = createBillingRuntime(db, {
 const handleStatus = createPurchaseStatusHandler({
   verifyIdToken: verifyBillingIdToken,
   getPurchaseByCheckoutSession: billing.getPurchaseByCheckoutSession,
-  getBalance: async uuid => (await getApiKeyCreditSnapshot(db, uuid)).data()?.credit ?? 0,
+  getBalance: createFetchCredit(db),
 });
 
 export const handle = createPurchaseStatusHttpHandler(
