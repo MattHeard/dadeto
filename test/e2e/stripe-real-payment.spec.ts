@@ -4,6 +4,32 @@ import { createFirebaseTenantIdToken } from './get-author-uuid-v2-auth.js';
 
 test.use({ screenshot: 'off', trace: 'off', video: 'off' });
 
+function createBillingTestToken() {
+  return createFirebaseTenantIdToken({
+    apiKey: process.env.FIREBASE_API_KEY!,
+    projectId: process.env.FIREBASE_PROJECT_ID!,
+    tenantId: process.env.GET_AUTHOR_UUID_V2_TENANT_ID!,
+    signerServiceAccount:
+      process.env.GET_AUTHOR_UUID_V2_TEST_SIGNER_SERVICE_ACCOUNT!,
+    uid: 'dadeto-gcp-test-real-stripe',
+  });
+}
+
+test('purchase status authenticates a temporary Firebase tenant token', async ({
+  request,
+}) => {
+  const url = new URL(process.env.DADETO_PURCHASE_STATUS_URL!);
+  url.searchParams.set('session_id', 'cs_test_missing_fixture');
+  const token = await createBillingTestToken();
+  const response = await request.get(url.href, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(response.status()).toBe(404);
+  await expect(response.json()).resolves.toEqual({
+    error: 'purchase_not_found',
+  });
+});
+
 test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', async ({
   page,
   request,
@@ -14,15 +40,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   );
   test.setTimeout(180_000);
 
-  const uid = 'dadeto-gcp-test-real-stripe';
-  const token = await createFirebaseTenantIdToken({
-    apiKey: process.env.FIREBASE_API_KEY!,
-    projectId: process.env.FIREBASE_PROJECT_ID!,
-    tenantId: process.env.GET_AUTHOR_UUID_V2_TENANT_ID!,
-    signerServiceAccount:
-      process.env.GET_AUTHOR_UUID_V2_TEST_SIGNER_SERVICE_ACCOUNT!,
-    uid,
-  });
+  const token = await createBillingTestToken();
   const headers = { Authorization: `Bearer ${token}` };
 
   const checkout = await request.post(process.env.DADETO_CHECKOUT_URL!, {
