@@ -125,7 +125,7 @@ jobs:
                 run_id: artifact.workflow_run.id,
               });
               if (run.conclusion === 'success' &&
-                  run.event === 'schedule' &&
+                  ['schedule', 'workflow_dispatch'].includes(run.event) &&
                   run.head_branch === context.payload.repository.default_branch &&
                   run.path === '.github/workflows/gcp-test.yml') {
                 core.setOutput('real', false);
@@ -606,7 +606,7 @@ jobs:
         run: node ../scripts/verify-stripe-playwright-result.js ../test-results/stripe-playwright-results.json
 
       - name: Publish verified Stripe payment fingerprint
-        if: github.event_name == 'schedule' && steps.stripe_provision.outcome == 'success'
+        if: github.ref_name == github.event.repository.default_branch && steps.stripe_provision.outcome == 'success'
         uses: actions/upload-artifact@v6
         with:
           name: stripe-payments-${{ needs.stripe_plan.outputs.fingerprint }}

@@ -180,7 +180,12 @@ describe('gcp-test workflow report handling', () => {
     expect(source).toContain(
       'stripe-payments-${{ needs.stripe_plan.outputs.fingerprint }}'
     );
-    expect(source).toContain("run.event === 'schedule'");
+    expect(source).toContain(
+      "['schedule', 'workflow_dispatch'].includes(run.event)"
+    );
+    expect(source).toContain(
+      "github.ref_name == github.event.repository.default_branch && steps.stripe_provision.outcome == 'success'"
+    );
   });
 
   it('records query latency as an observational artifact in gcp-test', () => {
