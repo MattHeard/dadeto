@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { createFirebaseTenantIdToken } from './get-author-uuid-v2-auth.js';
 
@@ -25,10 +26,16 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   const headers = { Authorization: `Bearer ${token}` };
 
   const checkout = await request.post(process.env.DADETO_CHECKOUT_URL!, {
-    headers: { ...headers, 'Idempotency-Key': 'real-stripe-checkout' },
+    headers: { ...headers, 'Idempotency-Key': randomUUID() },
     data: { packageId: 'gcp-test-real-stripe' },
   });
-  expect(checkout.status()).toBe(201);
+  if (checkout.status() !== 201) {
+    const body = await checkout.json().catch(() => ({}));
+    const code = /^[a-z_]{1,64}$/.test(body.error) ? body.error : 'unknown';
+    throw new Error(
+      `Dadeto checkout returned HTTP ${checkout.status()} (${code}).`
+    );
+  }
   const { checkoutSessionId, url } = await checkout.json();
   expect(checkoutSessionId).toMatch(/^cs_test_/);
   expect(new URL(url).origin).toBe('https://checkout.stripe.com');
@@ -59,7 +66,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   expect(paid.credit).toBe(paid.creditsIssued);
 
   const refund = await request.post(process.env.DADETO_BILLING_URL!, {
-    headers: { ...headers, 'Idempotency-Key': 'real-stripe-refund' },
+    headers: { ...headers, 'Idempotency-Key': randomUUID() },
     data: { purchaseId: paid.purchaseId },
   });
   expect([200, 201, 202]).toContain(refund.status());
