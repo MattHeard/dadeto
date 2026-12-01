@@ -153,14 +153,12 @@ describe('gcp-test workflow report handling', () => {
     expect(source).toContain(
       'environment: ${{ steps.environment.outputs.environment }}'
     );
+    expect(source).toContain('needs:\n      - stripe_plan\n      - terraform');
     expect(source).toContain(
-      'needs:\n      - schedule_gate\n      - terraform'
+      'ENVIRONMENT: ${{ needs.stripe_plan.outputs.environment }}'
     );
     expect(source).toContain(
-      "ENVIRONMENT='${{ needs.terraform.outputs.environment }}'"
-    );
-    expect(source).toContain(
-      "if: always() && needs.schedule_gate.outputs.should_run == 'true'"
+      "if: always() && needs.stripe_plan.result == 'success'"
     );
     expect(source).toContain('Terraform Destroy');
     expect(source).toContain('Cleanup test static prefix');
@@ -209,9 +207,7 @@ describe('gcp-test workflow report handling', () => {
     expect(measurementStep).toContain('2035-01-01T00:00:00Z');
     expect(performanceScript).toContain('2030-01-02T19:00:00Z');
     expect(artifactStep).toContain('if: always()');
-    expect(artifactStep).toContain(
-      'query-performance-${{ steps.environment.outputs.environment }}'
-    );
+    expect(artifactStep).toContain('query-performance-${{ env.ENVIRONMENT }}');
     expect(artifactStep).toContain('path: /tmp/query-performance.json');
   });
 
