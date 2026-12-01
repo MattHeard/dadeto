@@ -41,3 +41,8 @@ requires it to advance production along trunk. Until the first apply records
 a SHA, the workflow uses the commit verified in production evidence run
 46377086776 as its baseline. A completed apply records the SHA before later
 readiness checks can fail.
+
+For canceled runs, check the independent cleanup job before treating the test
+stack as removed. Run 46596490489 lost its Terraform job outputs on
+cancellation. The planning job now publishes the environment ID before
+Terraform begins so the cleanup job can still locate the run-scoped state.
