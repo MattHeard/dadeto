@@ -70,3 +70,8 @@ output "playwright_billing_origin" {
   description = "Ephemeral browser origin for Stripe Checkout returns"
   value       = local.gcs_proxy_uri
 }
+
+output "gcp_release_commit" {
+  description = "Git commit recorded by the last production Terraform apply"
+  value       = var.gcp_release_commit
+}

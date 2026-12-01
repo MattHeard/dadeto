@@ -37,17 +37,26 @@ describe('gcp-prod workflow database selection', () => {
     );
   });
 
-  it('promotes only successful scheduled gcp-test runs and keeps direct dispatch available', async () => {
+  it('requires exact-commit release evidence before production Terraform', async () => {
     const source = readFileSync('.github/workflows/gcp-prod.yml', 'utf8');
 
-    expect(source).toMatch(/workflows: \[['"]gcp-test['"]\]/);
+    expect(source).toContain("workflows: ['gcp-test', 'Full Check']");
     expect(source).toContain(
       "github.event.workflow_run.conclusion == 'success'"
     );
-    expect(source).toContain("github.event.workflow_run.event == 'schedule'");
+    expect(source).toContain(
+      "['schedule', 'workflow_dispatch'].includes(run.event)"
+    );
     expect(source).toContain('workflow_dispatch:');
     expect(source).toContain("job.name === 'release_evidence'");
-    expect(source).toContain('candidate.head_sha === context.sha');
+    expect(source).toContain('run.head_sha !== sha');
+    expect(source).toContain('ref: ${{ needs.release_gate.outputs.sha }}');
+    expect(source).toContain("workflow_id: 'check.yml'");
+    expect(source).toContain("check.event === 'push'");
+    expect(source).toContain('queue: max');
+    expect(source).toContain(
+      'git merge-base --is-ancestor "$deployed" "$candidate"'
+    );
     expect(source).not.toContain('get-author-uuid-v2-deployment');
     expect(source).not.toContain('smoke deployment metadata');
     expect(source).not.toContain('id-token: write');
@@ -94,5 +103,101 @@ describe('gcp-prod workflow database selection', () => {
     expect(source).toContain('name: gcp-function-endpoint-registry-evidence');
     expect(source).toContain('if-no-files-found: error');
     expect(source).toContain('retention-days: 90');
+  });
+});
+
+describe('production release gate decisions', () => {
+  const repository = {
+    ['default_branch']: 'main',
+    ['full_name']: 'MattHeard/dadeto',
+  };
+  const path = '.github/workflows/gcp-test.yml';
+  const upstream = {
+    id: 1,
+    ['head_sha']: 'older',
+    ['head_branch']: 'main',
+    ['head_repository']: repository,
+    path,
+    ['run_attempt']: 1,
+    event: 'workflow_dispatch',
+    conclusion: 'success',
+  };
+
+  /**
+   *
+   * @param {{testOnly?: boolean, newerHasCi?: boolean}} root0 Mocked run conditions.
+   * @param {boolean} [root0.testOnly] Whether the upstream run is diagnostic.
+   * @param {boolean} [root0.newerHasCi] Whether the newer candidate passed CI.
+   * @returns {Promise<object>} Values published by the release gate.
+   */
+  function evaluate({ testOnly = false, newerHasCi = true } = {}) {
+    const source = readFileSync('.github/workflows/gcp-prod.yml', 'utf8');
+    const script = source
+      .split('          script: |\n')[1]
+      .split('\n  terraform:')[0];
+    const AsyncFunction = Object.getPrototypeOf(
+      async function () {}
+    ).constructor;
+    const run = new AsyncFunction('github', 'context', 'core', script);
+    const outputs = {};
+    const jobs = [
+      { name: 'release_evidence', conclusion: 'success' },
+      {
+        name: 'terraform',
+        conclusion: 'success',
+        steps: [
+          {
+            name: 'Run Playwright job (print describe on failure)',
+            conclusion: 'success',
+          },
+        ],
+      },
+    ];
+    const actions = {
+      listJobsForWorkflowRunAttempt: 'jobs',
+      listWorkflowRuns: async options => ({
+        data: {
+          ['workflow_runs']:
+            options.head_sha === 'older' || newerHasCi
+              ? [{ ...upstream, ['head_sha']: options.head_sha, event: 'push' }]
+              : [],
+        },
+      }),
+    };
+    const github = {
+      rest: { actions, repos: { compareCommits: 'compare' } },
+      async paginate(method, options) {
+        const id = options.run_id;
+        const sha = options.head_sha;
+        if (method === 'compare') return [{ commits: [{ sha: 'newer' }] }];
+        if (method === 'jobs') return testOnly && id === 1 ? [] : jobs;
+        return [
+          { ...upstream, ['head_sha']: sha, id: sha === 'older' ? 1 : 2 },
+        ];
+      },
+    };
+    const core = {
+      notice() {},
+      setOutput(key, value) {
+        outputs[key] = value;
+      },
+    };
+
+    return run(
+      github,
+      { payload: { repository, ['workflow_run']: upstream } },
+      core
+    ).then(() => outputs);
+  }
+
+  it('chooses the newest commit with both GCP evidence and Full Check', async () => {
+    await expect(evaluate()).resolves.toEqual({ sha: 'newer' });
+    await expect(evaluate({ newerHasCi: false })).resolves.toEqual({
+      sha: 'older',
+    });
+  });
+
+  it('skips deployment from a test-only completion even with eligible commits available', async () => {
+    await expect(evaluate({ testOnly: true })).resolves.toEqual({});
   });
 });

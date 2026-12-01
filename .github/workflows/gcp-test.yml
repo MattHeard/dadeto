@@ -3,6 +3,10 @@ name: gcp-test
 on:
   workflow_dispatch:
     inputs:
+      test_only:
+        description: Run tests without qualifying this commit for production
+        type: boolean
+        default: false
       stripe_real_e2e:
         description: Validate the full payment path against a fresh Stripe sandbox
         type: boolean
@@ -19,7 +23,7 @@ on:
     - cron: '0 0 * * *'
 
 concurrency:
-  group: gcp-test-${{ github.ref }}
+  group: gcp-test-${{ github.ref }}-${{ (github.ref_name == github.event.repository.default_branch && !inputs.test_only && !inputs.stripe_app_probe) && 'release' || 'test' }}
   cancel-in-progress: true
   # Prefer the newest run so stale queued or in-progress runs do not block fresh commits.
 
@@ -104,13 +108,15 @@ jobs:
         uses: actions/github-script@v7
         env:
           PAYMENT_FINGERPRINT: ${{ steps.fingerprint.outputs.value }}
+          RELEASE_CANDIDATE: ${{ github.ref_name == github.event.repository.default_branch && !inputs.test_only && !inputs.stripe_app_probe }}
           FORCE_REAL_STRIPE: ${{ inputs.stripe_real_e2e }}
         with:
           script: |
             const fingerprint = process.env.PAYMENT_FINGERPRINT;
             if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw new Error('Invalid payment fingerprint.');
-            if (context.eventName !== 'schedule') {
-              core.setOutput('real', process.env.FORCE_REAL_STRIPE === 'true');
+            const forceReal = process.env.FORCE_REAL_STRIPE === 'true';
+            if (forceReal || process.env.RELEASE_CANDIDATE !== 'true') {
+              core.setOutput('real', forceReal);
               return;
             }
             const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
@@ -807,7 +813,10 @@ jobs:
 
   release_evidence:
     needs: [stripe_plan, terraform, cleanup]
-    if: github.event_name == 'schedule' && needs.stripe_plan.result == 'success' && needs.terraform.result == 'success' && needs.cleanup.result == 'success'
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      !inputs.test_only && !inputs.stripe_app_probe &&
+      needs.stripe_plan.result == 'success' && needs.terraform.result == 'success' && needs.cleanup.result == 'success'
     runs-on: ubuntu-latest
     permissions: {}
     steps:
