@@ -3,6 +3,10 @@ name: gcp-test
 on:
   workflow_dispatch:
     inputs:
+      promote_to_production:
+        description: Promote this main commit after all release checks pass
+        type: boolean
+        default: false
       stripe_real_e2e:
         description: Validate the full payment path against a fresh Stripe sandbox
         type: boolean
@@ -19,7 +23,7 @@ on:
     - cron: '0 0 * * *'
 
 concurrency:
-  group: gcp-test-${{ github.ref }}
+  group: gcp-test-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.promote_to_production) && 'release' || 'test' }}
   cancel-in-progress: true
   # Prefer the newest run so stale queued or in-progress runs do not block fresh commits.
 
@@ -57,6 +61,11 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
+            if (context.payload.inputs?.promote_to_production === 'true' &&
+                (context.ref !== `refs/heads/${context.payload.repository.default_branch}` ||
+                 context.payload.inputs.stripe_app_probe === 'true')) {
+              throw new Error('Production promotion requires a full default-branch test.');
+            }
             const reason = context.payload.inputs?.stripe_quota_override_reason ?? '';
             if (reason) {
               const owner = context.payload.repository.owner.login;
@@ -104,13 +113,15 @@ jobs:
         uses: actions/github-script@v7
         env:
           PAYMENT_FINGERPRINT: ${{ steps.fingerprint.outputs.value }}
+          RELEASE_CANDIDATE: ${{ github.event_name == 'schedule' || inputs.promote_to_production }}
           FORCE_REAL_STRIPE: ${{ inputs.stripe_real_e2e }}
         with:
           script: |
             const fingerprint = process.env.PAYMENT_FINGERPRINT;
             if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw new Error('Invalid payment fingerprint.');
-            if (context.eventName !== 'schedule') {
-              core.setOutput('real', process.env.FORCE_REAL_STRIPE === 'true');
+            const forceReal = process.env.FORCE_REAL_STRIPE === 'true';
+            if (forceReal || process.env.RELEASE_CANDIDATE !== 'true') {
+              core.setOutput('real', forceReal);
               return;
             }
             const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
@@ -807,7 +818,10 @@ jobs:
 
   release_evidence:
     needs: [stripe_plan, terraform, cleanup]
-    if: github.event_name == 'schedule' && needs.stripe_plan.result == 'success' && needs.terraform.result == 'success' && needs.cleanup.result == 'success'
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'schedule' || inputs.promote_to_production) &&
+      needs.stripe_plan.result == 'success' && needs.terraform.result == 'success' && needs.cleanup.result == 'success'
     runs-on: ubuntu-latest
     permissions: {}
     steps:

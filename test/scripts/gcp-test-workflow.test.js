@@ -243,3 +243,15 @@ describe('gcp-test workflow report handling', () => {
     );
   });
 });
+
+it('keeps manual tests test-only unless production promotion is requested', () => {
+  const source = readFileSync('.github/workflows/gcp-test.yml', 'utf8');
+
+  expect(source).toMatch(/promote_to_production:[\s\S]*?type: boolean\s+default: false/);
+  expect(source).toContain(
+    "(github.event_name == 'schedule' || inputs.promote_to_production) &&"
+  );
+  expect(source).toContain(
+    'Production promotion requires a full default-branch test.'
+  );
+});

@@ -6,19 +6,71 @@ on:
     types: [completed]
   workflow_dispatch:
 jobs:
+  release_gate:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      sha: ${{ steps.evidence.outputs.sha }}
+    if: >-
+      ${{
+        (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch) ||
+        (github.event_name == 'workflow_run' &&
+         github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+         github.event.workflow_run.head_repository.full_name == github.repository)
+      }}
+    steps:
+      - name: Verify release tests ran
+        id: evidence
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const upstream = context.payload.workflow_run;
+            const candidateSha = upstream?.head_sha ?? context.sha;
+            const branch = context.payload.repository.default_branch;
+            const candidates = upstream ? [upstream] : await github.paginate(
+              github.rest.actions.listWorkflowRuns, {
+                ...context.repo,
+                workflow_id: 'gcp-test.yml',
+                branch,
+                head_sha: candidateSha,
+                status: 'success',
+              }
+            );
+            for (const run of candidates) {
+              if (run.head_sha !== candidateSha || run.head_branch !== branch ||
+                  run.head_repository?.full_name !== context.payload.repository.full_name ||
+                  run.path !== '.github/workflows/gcp-test.yml' || run.conclusion !== 'success' ||
+                  !['schedule', 'workflow_dispatch'].includes(run.event)) continue;
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+                ...context.repo,
+                run_id: run.id,
+                attempt_number: run.run_attempt,
+              });
+              const evidence = jobs.find(job => job.name === 'release_evidence');
+              if (!evidence || evidence.conclusion === 'skipped') continue;
+              const fixtureJob = jobs.find(job => job.name === 'terraform');
+              const playwright = fixtureJob?.steps?.find(step =>
+                step.name === 'Run Playwright job (print describe on failure)'
+              );
+              if (evidence.conclusion !== 'success' || fixtureJob?.conclusion !== 'success' ||
+                  playwright?.conclusion !== 'success') continue;
+              core.setOutput('sha', candidateSha);
+              return;
+            }
+            if (!upstream || upstream.event === 'schedule') {
+              throw new Error('No successful release test with Stripe evidence and Playwright covers this commit.');
+            }
+            core.notice('This test run did not request or qualify for production promotion.');
+
   terraform:
+    needs: release_gate
+    if: needs.release_gate.outputs.sha != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
-    # A successful nightly test remains the promotion trigger. Manual gcp-test
-    # runs are isolated validation runs. Direct dispatch uses the same evidence.
-    if: >-
-      ${{
-        github.event_name != 'workflow_run' ||
-        (github.event.workflow_run.conclusion == 'success' &&
-         github.event.workflow_run.event == 'schedule')
-      }}
     defaults:
       run:
         working-directory: infra
@@ -40,47 +92,11 @@ jobs:
       TF_VAR_codex_admin_member: ${{ secrets.CODEX_ADMIN_MEMBER }}
 
     steps:
-      - name: Verify scheduled release tests ran
-        uses: actions/github-script@v7
-        with:
-          script: |
-            let run = context.payload.workflow_run;
-            if (!run) {
-              const { data } = await github.rest.actions.listWorkflowRuns({
-                ...context.repo,
-                workflow_id: 'gcp-test.yml',
-                branch: context.payload.repository.default_branch,
-                head_sha: context.sha,
-                event: 'schedule',
-                status: 'success',
-              });
-              run = data.workflow_runs.find(candidate => candidate.head_sha === context.sha);
-            }
-            if (!run) throw new Error('No successful scheduled test run covers this commit.');
-            if (run.head_branch !== context.payload.repository.default_branch) {
-              throw new Error('Only default-branch GCP tests can promote production.');
-            }
-            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
-              ...context.repo,
-              run_id: run.id,
-              attempt_number: run.run_attempt,
-            });
-            if (!jobs.some(job => job.name === 'release_evidence' && job.conclusion === 'success')) {
-              throw new Error('The scheduled run did not confirm Stripe release evidence.');
-            }
-            const fixtureJob = jobs.find(job => job.name === 'terraform');
-            const playwright = fixtureJob?.steps?.find(step =>
-              step.name === 'Run Playwright job (print describe on failure)'
-            );
-            if (fixtureJob?.conclusion !== 'success' || playwright?.conclusion !== 'success') {
-              throw new Error('The scheduled run did not pass the ephemeral GCP Playwright tests.');
-            }
-
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
+          ref: ${{ needs.release_gate.outputs.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

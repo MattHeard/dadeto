@@ -37,17 +37,18 @@ describe('gcp-prod workflow database selection', () => {
     );
   });
 
-  it('promotes only successful scheduled gcp-test runs and keeps direct dispatch available', async () => {
+  it('requires exact-commit release evidence before production Terraform', async () => {
     const source = readFileSync('.github/workflows/gcp-prod.yml', 'utf8');
 
     expect(source).toMatch(/workflows: \[['"]gcp-test['"]\]/);
     expect(source).toContain(
       "github.event.workflow_run.conclusion == 'success'"
     );
-    expect(source).toContain("github.event.workflow_run.event == 'schedule'");
+    expect(source).toContain("['schedule', 'workflow_dispatch'].includes(run.event)");
     expect(source).toContain('workflow_dispatch:');
     expect(source).toContain("job.name === 'release_evidence'");
-    expect(source).toContain('candidate.head_sha === context.sha');
+    expect(source).toContain('run.head_sha !== candidateSha');
+    expect(source).toContain('ref: ${{ needs.release_gate.outputs.sha }}');
     expect(source).not.toContain('get-author-uuid-v2-deployment');
     expect(source).not.toContain('smoke deployment metadata');
     expect(source).not.toContain('id-token: write');
