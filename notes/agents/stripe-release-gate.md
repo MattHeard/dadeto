@@ -29,8 +29,15 @@ the runner received the response. Reruns with a recorded reservation cannot
 create another sandbox. The ledger does not include pre-existing sandboxes.
 
 
-For an urgent release, dispatch `gcp-test` on `main` with
-`promote_to_production` enabled. The successful run supplies the exact commit
-to production after the same Stripe, Playwright, and cleanup checks as the
-schedule. The checkbox defaults to off, so routine manual dispatches and
-Stripe provisioning probes provide test results only.
+For an urgent release, dispatch `gcp-test` on `main`. Scheduled and manual
+full runs qualify by default. Select `test_only` to run a diagnostic without
+producing release evidence. Branch runs and provisioning probes never qualify.
+Production waits for both the GCP evidence and Full Check on the same trunk
+commit. Either workflow finishing can trigger the decision.
+
+Production applies are serialized. While holding the queue slot, the deploy
+job compares the tested commit against the SHA stored in Terraform state and
+requires it to advance production along trunk. Until the first apply records
+a SHA, the workflow uses the commit verified in production evidence run
+46377086776 as its baseline. A completed apply records the SHA before later
+readiness checks can fail.

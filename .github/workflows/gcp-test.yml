@@ -3,8 +3,8 @@ name: gcp-test
 on:
   workflow_dispatch:
     inputs:
-      promote_to_production:
-        description: Promote this main commit after all release checks pass
+      test_only:
+        description: Run tests without qualifying this commit for production
         type: boolean
         default: false
       stripe_real_e2e:
@@ -23,7 +23,7 @@ on:
     - cron: '0 0 * * *'
 
 concurrency:
-  group: gcp-test-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.promote_to_production) && 'release' || 'test' }}
+  group: gcp-test-${{ github.ref }}-${{ (github.ref_name == github.event.repository.default_branch && !inputs.test_only && !inputs.stripe_app_probe) && 'release' || 'test' }}
   cancel-in-progress: true
   # Prefer the newest run so stale queued or in-progress runs do not block fresh commits.
 
@@ -61,11 +61,6 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            if (context.payload.inputs?.promote_to_production === 'true' &&
-                (context.ref !== `refs/heads/${context.payload.repository.default_branch}` ||
-                 context.payload.inputs.stripe_app_probe === 'true')) {
-              throw new Error('Production promotion requires a full default-branch test.');
-            }
             const reason = context.payload.inputs?.stripe_quota_override_reason ?? '';
             if (reason) {
               const owner = context.payload.repository.owner.login;
@@ -113,7 +108,7 @@ jobs:
         uses: actions/github-script@v7
         env:
           PAYMENT_FINGERPRINT: ${{ steps.fingerprint.outputs.value }}
-          RELEASE_CANDIDATE: ${{ github.event_name == 'schedule' || inputs.promote_to_production }}
+          RELEASE_CANDIDATE: ${{ github.ref_name == github.event.repository.default_branch && !inputs.test_only && !inputs.stripe_app_probe }}
           FORCE_REAL_STRIPE: ${{ inputs.stripe_real_e2e }}
         with:
           script: |
@@ -820,7 +815,7 @@ jobs:
     needs: [stripe_plan, terraform, cleanup]
     if: >-
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      (github.event_name == 'schedule' || inputs.promote_to_production) &&
+      !inputs.test_only && !inputs.stripe_app_probe &&
       needs.stripe_plan.result == 'success' && needs.terraform.result == 'success' && needs.cleanup.result == 'success'
     runs-on: ubuntu-latest
     permissions: {}

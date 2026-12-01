@@ -2,7 +2,7 @@ name: gcp-prod
 
 on:
   workflow_run:
-    workflows: ['gcp-test']
+    workflows: ['gcp-test', 'Full Check']
     types: [completed]
   workflow_dispatch:
 jobs:
@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      contents: read
     outputs:
       sha: ${{ steps.evidence.outputs.sha }}
     if: >-
@@ -29,43 +30,80 @@ jobs:
             const upstream = context.payload.workflow_run;
             const candidateSha = upstream?.head_sha ?? context.sha;
             const branch = context.payload.repository.default_branch;
-            const candidates = upstream ? [upstream] : await github.paginate(
-              github.rest.actions.listWorkflowRuns, {
+            if (upstream?.path === '.github/workflows/gcp-test.yml') {
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+                ...context.repo,
+                run_id: upstream.id,
+                attempt_number: upstream.run_attempt,
+              });
+              if (!jobs.some(job => job.name === 'release_evidence' && job.conclusion === 'success')) {
+                core.notice('This GCP run is test-only.');
+                return;
+              }
+            }
+            const comparisons = upstream ? await github.paginate(github.rest.repos.compareCommits, {
+              ...context.repo,
+              base: candidateSha,
+              head: branch,
+              per_page: 100,
+            }) : [];
+            const newerShas = comparisons.flatMap(page => page.commits.map(commit => commit.sha));
+            const releaseShas = [...newerShas.reverse(), candidateSha];
+            for (const sha of releaseShas) {
+              const candidates = await github.paginate(github.rest.actions.listWorkflowRuns, {
                 ...context.repo,
                 workflow_id: 'gcp-test.yml',
                 branch,
-                head_sha: candidateSha,
+                head_sha: sha,
                 status: 'success',
-              }
-            );
-            for (const run of candidates) {
-              if (run.head_sha !== candidateSha || run.head_branch !== branch ||
-                  run.head_repository?.full_name !== context.payload.repository.full_name ||
-                  run.path !== '.github/workflows/gcp-test.yml' || run.conclusion !== 'success' ||
-                  !['schedule', 'workflow_dispatch'].includes(run.event)) continue;
-              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
-                ...context.repo,
-                run_id: run.id,
-                attempt_number: run.run_attempt,
               });
-              const evidence = jobs.find(job => job.name === 'release_evidence');
-              if (!evidence || evidence.conclusion === 'skipped') continue;
-              const fixtureJob = jobs.find(job => job.name === 'terraform');
-              const playwright = fixtureJob?.steps?.find(step =>
-                step.name === 'Run Playwright job (print describe on failure)'
-              );
-              if (evidence.conclusion !== 'success' || fixtureJob?.conclusion !== 'success' ||
-                  playwright?.conclusion !== 'success') continue;
-              core.setOutput('sha', candidateSha);
-              return;
+              for (const run of candidates) {
+                if (run.head_sha !== sha || run.head_branch !== branch ||
+                    run.head_repository?.full_name !== context.payload.repository.full_name ||
+                    run.path !== '.github/workflows/gcp-test.yml' || run.conclusion !== 'success' ||
+                    !['schedule', 'workflow_dispatch'].includes(run.event)) continue;
+                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+                  ...context.repo,
+                  run_id: run.id,
+                  attempt_number: run.run_attempt,
+                });
+                const evidence = jobs.find(job => job.name === 'release_evidence');
+                if (!evidence || evidence.conclusion === 'skipped') continue;
+                const fixtureJob = jobs.find(job => job.name === 'terraform');
+                const playwright = fixtureJob?.steps?.find(step =>
+                  step.name === 'Run Playwright job (print describe on failure)'
+                );
+                if (evidence.conclusion !== 'success' || fixtureJob?.conclusion !== 'success' ||
+                    playwright?.conclusion !== 'success') continue;
+                const { data: checks } = await github.rest.actions.listWorkflowRuns({
+                  ...context.repo,
+                  workflow_id: 'check.yml',
+                  branch,
+                  head_sha: sha,
+                  event: 'push',
+                  status: 'success',
+                });
+                if (!checks.workflow_runs.some(check =>
+                  check.head_sha === sha && check.head_branch === branch &&
+                  check.event === 'push' && check.conclusion === 'success'
+                )) {
+                  core.notice('Waiting for Full Check on this commit.');
+                  continue;
+                }
+                core.setOutput('sha', sha);
+                return;
+              }
             }
-            if (!upstream || upstream.event === 'schedule') {
+            if (!upstream) {
               throw new Error('No successful release test with Stripe evidence and Playwright covers this commit.');
             }
-            core.notice('This test run did not request or qualify for production promotion.');
+            core.notice('No candidate has both GCP release evidence and Full Check yet.');
 
   terraform:
     needs: release_gate
+    concurrency:
+      group: gcp-production-apply
+      queue: max
     if: needs.release_gate.outputs.sha != ''
     runs-on: ubuntu-latest
     permissions:
@@ -79,6 +117,7 @@ jobs:
       GOOGLE_PROJECT: ${{ secrets.GOOGLE_PROJECT }}
       CLOUDSDK_CORE_PROJECT: ${{ secrets.GOOGLE_PROJECT }}
       ENVIRONMENT: prod
+      TF_VAR_gcp_release_commit: ${{ needs.release_gate.outputs.sha }}
       TF_VAR_environment: prod
       TF_VAR_project_level_environment: prod
       TF_VAR_database_id: production-restore-2026-07-01-08-59
@@ -154,10 +193,31 @@ jobs:
       - name: Terraform Init
         run: terraform init -migrate-state
 
+      - name: Confirm the release advances production
+        id: advance
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          candidate="$TF_VAR_gcp_release_commit"
+          git fetch origin "refs/heads/$DEFAULT_BRANCH"
+          git merge-base --is-ancestor "$candidate" FETCH_HEAD
+          deployed="$(terraform output -json | jq -er '.gcp_release_commit.value // "8ee6dc49b3beee070893e2747c11cf83f731442f"')"
+          [[ "$deployed" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "$deployed^{commit}"
+          if git merge-base --is-ancestor "$candidate" "$deployed"; then
+            echo "Production already includes $candidate"
+            exit 0
+          fi
+          git merge-base --is-ancestor "$deployed" "$candidate"
+          echo "apply=true" >> "$GITHUB_OUTPUT"
+
       - name: Remove stale Firestore field state
+        if: steps.advance.outputs.apply == 'true'
         run: terraform state rm google_firestore_field.pages_all || true
 
       - name: Import existing Firestore database
+        if: steps.advance.outputs.apply == 'true'
         run: |
           database_resource="google_firestore_database.database[0]"
           database_path="projects/${GOOGLE_PROJECT}/databases/${TF_VAR_database_id}"
@@ -181,25 +241,26 @@ jobs:
           import_if_missing "google_firestore_index.ratings_by_variant[0]" "projects/${GOOGLE_PROJECT}/databases/${TF_VAR_database_id}/collectionGroups/moderationRatings/indexes/CICAgOjXh4EK"
 
       - name: Terraform Plan
+        if: steps.advance.outputs.apply == 'true'
         run: terraform plan -lock-timeout=5m -input=false -out=tfplan
 
       - name: Terraform Apply
+        if: steps.advance.outputs.apply == 'true'
         id: terraform_apply
         run: terraform apply -lock-timeout=5m -auto-approve tfplan
 
       - name: Record Terraform Apply completion time
+        if: steps.advance.outputs.apply == 'true'
         id: terraform_apply_completed_at
         run: echo "completed_at=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
 
       - name: Capture GCP production endpoint registry evidence
         id: registry_evidence
-        if: >-
-          (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == github.event.repository.default_branch) ||
-          (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch)
+        if: steps.terraform_apply.outcome == 'success'
         env:
           FUNCTION_ENDPOINT_REGISTRY_EVIDENCE_PATH: ${{ runner.temp }}/function-endpoint-registry-gcp-apply.json
           GITHUB_RUN_ID: ${{ github.run_id }}
-          SOURCE_COMMIT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          SOURCE_COMMIT_SHA: ${{ needs.release_gate.outputs.sha }}
           TERRAFORM_APPLY_COMPLETED_AT: ${{ steps.terraform_apply_completed_at.outputs.completed_at }}
           TERRAFORM_APPLY_OUTCOME: ${{ steps.terraform_apply.outcome }}
         run: |
@@ -217,6 +278,7 @@ jobs:
           retention-days: 90
 
       - name: Check Stripe live account readiness in GCP
+        if: steps.advance.outputs.apply == 'true'
         run: |
           gcloud run jobs execute prod-stripe-live-readiness \
             --project="$GOOGLE_PROJECT" --region="$REGION" --wait

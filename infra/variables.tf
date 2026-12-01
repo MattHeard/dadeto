@@ -255,3 +255,9 @@ variable "stripe_real_e2e" {
   type        = bool
   default     = false
 }
+
+variable "gcp_release_commit" {
+  description = "Git commit deployed by the GCP production workflow"
+  type        = string
+  default     = null
+}
