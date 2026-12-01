@@ -78,7 +78,7 @@ describe('get-author-uuid-v2 temporary Playwright coverage', () => {
     expect(testFile).not.toContain('console.log');
   });
 
-  it('gates gcp-test on Playwright and excludes manual test runs from production apply', async () => {
+  it('requires Playwright evidence from a release-eligible GCP test', async () => {
     const [testWorkflow, prodWorkflow] = await Promise.all([
       readFile('.github/workflows/gcp-test.yml', 'utf8'),
       readFile('.github/workflows/gcp-prod.yml', 'utf8'),
@@ -90,12 +90,10 @@ describe('get-author-uuid-v2 temporary Playwright coverage', () => {
     expect(playwrightStep).toContain('gcloud run jobs execute');
     expect(playwrightStep).toContain('exit "$STATUS"');
     expect(playwrightStep).not.toContain('continue-on-error');
-    expect(prodWorkflow).toMatch(/workflows: \[['"]gcp-test['"]\]/);
-    expect(prodWorkflow).toContain(
-      "github.event.workflow_run.conclusion == 'success'"
-    );
-    expect(prodWorkflow).toContain(
-      "github.event.workflow_run.event == 'schedule'"
+    expect(prodWorkflow).toContain("workflows: ['gcp-test', 'Full Check']");
+    expect(prodWorkflow).toContain("playwright?.conclusion !== 'success'");
+    expect(testWorkflow).toContain(
+      '!inputs.test_only && !inputs.stripe_app_probe'
     );
     expect(prodWorkflow).toContain('workflow_dispatch:');
     expect(prodWorkflow).not.toContain('get-author-uuid-v2-deployment');
