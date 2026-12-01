@@ -11,7 +11,7 @@ resource "google_cloud_run_v2_job" "stripe_live_readiness" {
       max_retries     = 0
 
       containers {
-        image   = "docker.io/library/node@sha256:e0e989b967dacc279681ed81774b2ce9eeebbb0efb8e0c427573235bebf1eda1" # 24-bookworm-slim, linux/amd64
+        image   = "docker.io/library/node@sha256:8e12e31d005d7c14673383bdc64449a483168ec397230792c493fce5c28013e8" # 24-bookworm-slim, linux/amd64
         command = ["node"]
         args    = ["--input-type=module", "--eval", file("${path.module}/../scripts/gcp-stripe-live-readiness.js")]
 
