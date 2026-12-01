@@ -248,9 +248,7 @@ it('qualifies full default-branch tests unless test-only mode is requested', () 
   const source = readFileSync('.github/workflows/gcp-test.yml', 'utf8');
 
   expect(source).toMatch(/test_only:[\s\S]*?type: boolean\s+default: false/);
-  expect(source).toContain(
-    '!inputs.test_only && !inputs.stripe_app_probe &&'
-  );
+  expect(source).toContain('!inputs.test_only && !inputs.stripe_app_probe &&');
   expect(source).toContain(
     "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)"
   );
