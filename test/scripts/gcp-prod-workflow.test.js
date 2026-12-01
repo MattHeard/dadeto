@@ -62,6 +62,17 @@ describe('gcp-prod workflow database selection', () => {
     expect(source).not.toContain('id-token: write');
   });
 
+  it('requires explicit apply success before skipping a retry of the same commit', () => {
+    const source = readFileSync('.github/workflows/gcp-prod.yml', 'utf8');
+
+    expect(source).toContain('if [[ "$candidate" == "$recorded" ]]; then');
+    expect(source).toContain('select(.context == "dadeto/gcp-prod-apply")');
+    expect(source).toContain('if ! grep -Fxq success');
+    expect(source).toContain(
+      "name: Publish successful apply status\n        if: steps.terraform_apply.outcome == 'success'"
+    );
+  });
+
   it('captures GCP registry evidence only after the default-branch apply succeeds', () => {
     const source = readFileSync('.github/workflows/gcp-prod.yml', 'utf8');
     const applyIndex = source.indexOf('id: terraform_apply');
