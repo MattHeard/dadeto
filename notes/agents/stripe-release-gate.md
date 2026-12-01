@@ -39,8 +39,10 @@ Production applies are serialized. While holding the queue slot, the deploy
 job compares the tested commit against the SHA stored in Terraform state and
 requires it to advance production along trunk. Until the first apply records
 a SHA, the workflow uses the commit verified in production evidence run
-46377086776 as its baseline. A completed apply records the SHA before later
-readiness checks can fail.
+46377086776 as its baseline. Terraform can write an attempted SHA during a
+partial apply, so the exact SHA is eligible to retry until GitHub has a
+`dadeto/gcp-prod-apply` success status. The workflow publishes that status
+after Terraform succeeds and before running live readiness checks.
 
 For canceled runs, check the independent cleanup job before treating the test
 stack as removed. Run 46596490489 lost its Terraform job outputs on
