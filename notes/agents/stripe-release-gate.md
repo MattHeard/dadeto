@@ -48,3 +48,10 @@ For canceled runs, check the independent cleanup job before treating the test
 stack as removed. Run 46596490489 lost its Terraform job outputs on
 cancellation. The planning job now publishes the environment ID before
 Terraform begins so the cleanup job can still locate the run-scoped state.
+
+Live readiness reports an outcome and HTTP status from the production Cloud
+Run job. Two false booleans alone did not identify why execution
+prod-stripe-live-readiness-fwkfh failed, and live Workbench showed no requests
+on December 1. The outcome distinguishes a skipped key format, request
+failure, HTTP rejection, or account response without logging credentials or
+Stripe response bodies.
