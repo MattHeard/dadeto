@@ -330,3 +330,11 @@ checks Cloud Logging using the exact function execution ID and verifies
 that the report shadow event records zero completed data operations.
 This confirms log delivery for the deployed code path. Real report
 traffic is still needed for measured costs.
+
+On December 2, the ephemeral report function emitted a 405 observation
+for the exact execution of a non-mutating probe. Synthetic POST requests
+also produced accepted and duplicate observations. The daily summary
+counted five attempts, four completed lookups, and three completed writes.
+One earlier replay was accepted before a later replay returned 409, so
+these observations establish log delivery and aggregation only. Use
+production observations and reconciled usage for the pricing baseline.
