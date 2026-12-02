@@ -229,3 +229,10 @@ bounds. A Firestore call that fails at the client may still spend resources,
 and handler latency excludes startup and middleware. Pricing from these
 events still requires reconciliation with billed usage. The handler emits
 one event per execution, including a new attempt ID for a repeated request.
+
+Use `node scripts/summarize-dendrite-report-observations.js YYYY-MM-DD` with
+a JSON array of report observations from Cloud Logging. The summary uses a
+UTC window and omits attempt IDs. Identical event deliveries count once
+and conflicting observations stop the run. The accepted and duplicate
+counts can be compared to the catalog's initial even split. Rejected and
+unresolved attempts stay visible alongside the completed-call totals.
