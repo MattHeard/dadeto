@@ -263,6 +263,73 @@
         "Whether the second load succeeds",
         "Billed runtime"
       ]
+    },
+    {
+      "intentId": "browse-story-index",
+      "userAction": "Browse the Dendrite story index",
+      "completion": "Serve a page of the published story index",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "served-from-cache",
+          "weightBps": 5000,
+          "effects": [
+            "Serve the requested HTML from Cloud CDN"
+          ]
+        },
+        {
+          "pathId": "origin-fetch",
+          "weightBps": 5000,
+          "effects": [
+            "Route the request through the CDN backend bucket",
+            "Read the published index object on an origin fetch"
+          ]
+        }
+      ],
+      "initialAssumptions": {
+        "htmlRequests": 1
+      },
+      "costDrivers": [
+        "Index HTML bytes",
+        "CDN cache outcome",
+        "Ancillary asset requests"
+      ]
+    },
+    {
+      "intentId": "read-story-contribution",
+      "userAction": "Open a story contribution or follow a choice with a published destination",
+      "completion": "Serve the selected published contribution or return a missing-page response",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "served-from-cache",
+          "weightBps": 5000,
+          "effects": [
+            "Serve the requested HTML from Cloud CDN"
+          ]
+        },
+        {
+          "pathId": "origin-fetch",
+          "weightBps": 5000,
+          "effects": [
+            "Route the request through the CDN backend bucket",
+            "Read the published contribution object on an origin fetch"
+          ]
+        }
+      ],
+      "initialAssumptions": {
+        "htmlRequests": 1
+      },
+      "costDrivers": [
+        "Contribution HTML bytes",
+        "CDN cache outcome",
+        "Missing-page responses",
+        "Ancillary asset requests"
+      ]
     }
   ]
 }

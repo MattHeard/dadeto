@@ -143,6 +143,28 @@ work to opening a review when the initial load triggers it. In both cases,
 the assignment catalog entry describes the reusable stage. Give each
 observed execution one root intent so aggregate estimates count it once.
 
+### Browse the index and read a story contribution
+
+Dendrite serves rendered HTML through a
+[CDN-enabled Cloud Storage backend bucket](../infra/load-balancer.tf#L24).
+Browsing opens the [published story index](../src/core/cloud/render-contents/render-contents-core.js#L1090).
+Opening a story or following a choice to a published destination loads a
+[published contribution](../src/core/cloud/render-variant/render-variant-core.js#L551).
+Both can be served from the CDN cache or require an origin fetch. The main
+HTML request follows the static route. Firestore reads, HTML generation,
+storage writes, and cache invalidation from publishing belong to the action
+that caused publication.
+
+A choice without a destination opens the writing form. A choice marked
+for rewriting can do the same. Loading the form and submitting new writing
+are separate actions. Follow a choice to a published destination and open
+a contribution from the index both use the same reading entry.
+
+Use a 50/50 cache split as a provisional assumption for each reading intent.
+Measure the HTML response status, bytes, cache outcome, and origin fetches.
+Track ancillary assets and browser actions separately until they can be
+attributed to a navigation. The initial paths cover the main HTML request.
+
 ## Measurement and price model
 
 Issue an opaque intent ID at submission and carry it into the submission
