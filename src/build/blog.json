@@ -1,6 +1,23 @@
 {
   "posts": [
     {
+      "key": "BCC1",
+      "title": "Billing Cost Calculator",
+      "publicationDate": "2026-12-02",
+      "release": "beta",
+      "content": [
+        "How much should one API operation cost when different requests take different paths? Paste JSON with dated Google Cloud unit rates, resource counts and path weights. The calculator blends the path costs, applies markup and returns one JSON pricing registry entry. The example estimates the cost of retrieving or creating an author UUID."
+      ],
+      "relatedLinks": [
+        {
+          "url": "/billing-cost-calculator/",
+          "title": "Open the billing cost calculator",
+          "type": "tool"
+        }
+      ],
+      "tags": ["toy", "billing", "google-cloud"]
+    },
+    {
       "key": "SCN1",
       "title": "Supply-chain Nowcasting",
       "publicationDate": "2026-10-26",

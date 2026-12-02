@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #17241f;
+  background: #f3f5ef;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 88rem;
+  margin: auto;
+  padding: clamp(1rem, 3vw, 3rem);
+}
+
+a {
+  color: #22584a;
+}
+h1 {
+  margin-bottom: 0.5rem;
+}
+
+.editors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1.25rem;
+  margin-block: 1.5rem 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 650;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 27rem;
+  padding: 1rem;
+  border: 1px solid #648076;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font:
+    0.875rem/1.5 ui-monospace,
+    monospace;
+  resize: vertical;
+}
+
+textarea[readonly] {
+  background: #e8eee8;
+}
+
+button {
+  background: #22584a;
+  color: #fff;
+  border: 0;
+  border-radius: 0.4rem;
+  padding: 0.7rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #316d9b;
+  outline-offset: 3px;
+}
+#calculation-error {
+  color: #9c271c;
+}

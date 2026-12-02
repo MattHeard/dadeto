@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Billing Cost Calculator | Dadeto</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main>
+      <a href="/">← Dadeto</a>
+      <h1>Billing Cost Calculator</h1>
+      <p>
+        Turn dated cloud unit rates and weighted execution paths into a pricing
+        registry entry.
+      </p>
+      <form id="calculator">
+        <div class="editors">
+          <div>
+            <label for="json-input">JSON input</label>
+            <textarea id="json-input" spellcheck="false" autocapitalize="off">
+{
+  "operationId": "get-author-uuid-v2",
+  "valuationDate": "2026-12-02",
+  "rates": {
+    "read": { "unitCostUsd": "0.0000003" },
+    "write": { "unitCostUsd": "0.0000009" },
+    "request": { "unitCostUsd": "0.0000004" },
+    "billedMs": { "unitCostUsd": "0.0000000046234" }
+  },
+  "paths": [
+    {
+      "pathId": "returning-author",
+      "weightBps": 5000,
+      "usage": [
+        { "meter": "read", "quantity": 8 },
+        { "meter": "write", "quantity": 5 },
+        { "meter": "request", "quantity": 1 },
+        { "meter": "billedMs", "quantity": 100 }
+      ]
+    },
+    {
+      "pathId": "first-access",
+      "weightBps": 5000,
+      "usage": [
+        { "meter": "read", "quantity": 8 },
+        { "meter": "write", "quantity": 6 },
+        { "meter": "request", "quantity": 1 },
+        { "meter": "billedMs", "quantity": 200 }
+      ]
+    }
+  ],
+  "markupBps": 10000
+}</textarea
+            >
+          </div>
+          <div>
+            <label for="json-output">JSON output</label>
+            <textarea id="json-output" readonly spellcheck="false"></textarea>
+          </div>
+        </div>
+        <button type="submit">Calculate</button>
+        <p id="calculation-error" role="status"></p>
+      </form>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
