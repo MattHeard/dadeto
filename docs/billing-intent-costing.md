@@ -212,3 +212,20 @@ valuation date. Publishing the same bytes again succeeds. A different
 snapshot for the same date fails and leaves the original intact. Run the
 command without a directory to preview. The scheduled job still needs a
 durable destination and measured inputs.
+
+## Report shadow observations
+
+The deployed report handler emits a structured
+`dendrite.intent.observation` event after each handler attempt. Its random
+`attemptId` identifies that execution. A successful lookup or write sets
+its corresponding completion flag. The status identifies accepted,
+duplicate, and rejected responses. A null status records an attempt that
+threw before a response was sent. The event includes elapsed handler time
+in milliseconds. The payload omits report content, identifiers from the
+request, and errors.
+
+Treat elapsed time as a latency observation and completed calls as lower
+bounds. A Firestore call that fails at the client may still spend resources,
+and handler latency excludes startup and middleware. Pricing from these
+events still requires reconciliation with billed usage. The handler emits
+one event per execution, including a new attempt ID for a repeated request.

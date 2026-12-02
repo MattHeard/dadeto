@@ -48,6 +48,7 @@ describe('runReportForModeration', () => {
       if (typeof body === 'string') response.send(body);
       else response.json(body);
     });
+    const observeReport = jest.fn();
     const result = runReportForModeration(startupPermission, {
       functions,
       express,
@@ -62,6 +63,7 @@ describe('runReportForModeration', () => {
       createHttpBoundary: handler => (req, res) =>
         handler(requestPermission, req, res),
       getEnvironmentVariables,
+      observeReport,
     });
 
     expect(registerEndpoint).toHaveBeenCalledWith(
@@ -106,6 +108,39 @@ describe('runReportForModeration', () => {
       await respond(requestPermission, req, res);
     })();
 
+    moderationReportsCollection.get.mockRejectedValueOnce(
+      new Error('lookup unavailable')
+    );
+    await expect(respond(requestPermission, req, res)).rejects.toThrow(
+      'lookup unavailable'
+    );
+
+    expect(observeReport.mock.calls).toEqual([
+      [
+        {
+          status: 409,
+          lookupCompleted: true,
+          writeCompleted: false,
+          elapsedMs: expect.any(Number),
+        },
+      ],
+      [
+        {
+          status: 201,
+          lookupCompleted: true,
+          writeCompleted: true,
+          elapsedMs: expect.any(Number),
+        },
+      ],
+      [
+        {
+          status: null,
+          lookupCompleted: false,
+          writeCompleted: false,
+          elapsedMs: expect.any(Number),
+        },
+      ],
+    ]);
     expect(moderationReportsCollection.where).toHaveBeenCalledWith(
       'reporterIdentity',
       '==',
@@ -117,7 +152,6 @@ describe('runReportForModeration', () => {
       'slug'
     );
     expect(moderationReportsCollection.limit).toHaveBeenCalledWith(1);
-    expect(moderationReportsCollection.get).toHaveBeenCalled();
 
     expect(moderationReportsCollection.add).toHaveBeenCalledWith({
       variant: 'slug',
