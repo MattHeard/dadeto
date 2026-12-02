@@ -1,0 +1,67 @@
+import { linkSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { calculateCostRegistryEntry } from '../src/core/browser/cost-registry-core.js';
+
+const catalog = JSON.parse(
+  readFileSync(new URL('../docs/billing-intent-catalog.json', import.meta.url))
+);
+const { valuationDate, rates, sourceCommit, estimates, markupBps = 10_000 } =
+  JSON.parse(readFileSync(0, 'utf8'));
+
+if (!Array.isArray(estimates) || estimates.length === 0) {
+  throw new TypeError('Expected at least one intent estimate');
+}
+if (typeof sourceCommit !== 'string' || !/^[a-f0-9]{40}$/.test(sourceCommit)) {
+  throw new TypeError('Expected the full source commit SHA');
+}
+
+const remaining = new Set(catalog.intents.map(intent => intent.intentId));
+const entries = estimates.map(({ intentId, paths }) => {
+  if (!remaining.delete(intentId)) {
+    throw new TypeError(`Unknown or duplicate intent: ${intentId}`);
+  }
+  return calculateCostRegistryEntry({
+    operationId: intentId,
+    valuationDate,
+    sourceCommit,
+    paths,
+    rates,
+    markupBps,
+  });
+});
+entries.sort((first, second) => first.operationId.localeCompare(second.operationId, 'en'));
+
+const effectiveFrom = new Date(`${valuationDate}T00:00:00.000Z`);
+const effectiveUntil = new Date(effectiveFrom.getTime() + 86_400_000);
+const snapshot = {
+  schemaVersion: 1,
+  mode: 'shadow',
+  valuationDate,
+  currency: 'USD',
+  effectiveFrom: effectiveFrom.toISOString(),
+  effectiveUntil: effectiveUntil.toISOString(),
+  sourceCommit,
+  entries,
+  unpricedIntents: [...remaining].sort(),
+};
+const serialized = JSON.stringify(snapshot, null, 2) + '\n';
+
+const [historyDirectory] = process.argv.slice(2);
+if (historyDirectory) {
+  const snapshotPath = join(historyDirectory, `${valuationDate}.json`);
+  const scratch = mkdtempSync(join(historyDirectory, '.snapshot-'));
+  const tempPath = join(scratch, 'snapshot.json');
+  try {
+    writeFileSync(tempPath, serialized, { mode: 0o600 });
+    try {
+      linkSync(tempPath, snapshotPath);
+    } catch (error) {
+      if (error.code !== 'EEXIST' || readFileSync(snapshotPath, 'utf8') !== serialized) {
+        throw error;
+      }
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+process.stdout.write(serialized);

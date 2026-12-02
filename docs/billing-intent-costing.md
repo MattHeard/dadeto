@@ -196,3 +196,19 @@ observations.
 
 Publish one flat credit price per intent when a daily snapshot takes effect.
 As a first step, collect and compare estimates without enabling new charges.
+
+## Daily shadow snapshot
+
+`node scripts/publish-dendrite-shadow-prices.js [history-directory]`
+takes one JSON object with `valuationDate`, `sourceCommit`, `rates`, and
+`estimates`. Each estimate supplies an `intentId` and the calculator's
+`paths` array. The command emits one JSON snapshot for the UTC day starting
+on `valuationDate`. Markup defaults to 10,000 basis points. The snapshot
+retains its rates, path quantities and weights, and source commit so the
+calculation can be replayed. Intents without estimates are listed explicitly.
+
+Supply an existing local history directory to publish the JSON under its
+valuation date. Publishing the same bytes again succeeds. A different
+snapshot for the same date fails and leaves the original intact. Run the
+command without a directory to preview. The scheduled job still needs a
+durable destination and measured inputs.
