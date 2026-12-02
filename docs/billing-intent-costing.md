@@ -236,3 +236,9 @@ UTC window and omits attempt IDs. Identical event deliveries count once
 and conflicting observations stop the run. The accepted and duplicate
 counts can be compared to the catalog's initial even split. Rejected and
 unresolved attempts stay visible alongside the completed-call totals.
+
+For durable history, pass a `gs://bucket/prefix` destination instead of a
+local directory. The publisher uses Cloud Storage's generation-zero
+precondition to create each date's object. If a write fails, it accepts
+a retry only when the stored object matches byte for byte. Give the
+scheduled publisher permission to create and read snapshot objects.

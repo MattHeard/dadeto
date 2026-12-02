@@ -1,12 +1,25 @@
-import { linkSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import {
+  linkSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { calculateCostRegistryEntry } from '../src/core/browser/cost-registry-core.js';
 
 const catalog = JSON.parse(
   readFileSync(new URL('../docs/billing-intent-catalog.json', import.meta.url))
 );
-const { valuationDate, rates, sourceCommit, estimates, markupBps = 10_000 } =
-  JSON.parse(readFileSync(0, 'utf8'));
+const {
+  valuationDate,
+  rates,
+  sourceCommit,
+  estimates,
+  markupBps = 10_000,
+} = JSON.parse(readFileSync(0, 'utf8'));
 
 if (!Array.isArray(estimates) || estimates.length === 0) {
   throw new TypeError('Expected at least one intent estimate');
@@ -29,7 +42,9 @@ const entries = estimates.map(({ intentId, paths }) => {
     markupBps,
   });
 });
-entries.sort((first, second) => first.operationId.localeCompare(second.operationId, 'en'));
+entries.sort((first, second) =>
+  first.operationId.localeCompare(second.operationId, 'en')
+);
 
 const effectiveFrom = new Date(`${valuationDate}T00:00:00.000Z`);
 const effectiveUntil = new Date(effectiveFrom.getTime() + 86_400_000);
@@ -47,7 +62,40 @@ const snapshot = {
 const serialized = JSON.stringify(snapshot, null, 2) + '\n';
 
 const [historyDirectory] = process.argv.slice(2);
-if (historyDirectory) {
+if (historyDirectory?.startsWith('gs://')) {
+  const snapshotUrl = `${historyDirectory.replace(/\/+$/, '')}/${valuationDate}.json`;
+  const scratch = mkdtempSync(join(tmpdir(), 'dendrite-price-'));
+  const tempPath = join(scratch, 'snapshot.json');
+  try {
+    writeFileSync(tempPath, serialized, { mode: 0o600 });
+    const upload = spawnSync(
+      'gcloud',
+      [
+        'storage',
+        'cp',
+        '--quiet',
+        '--content-type=application/json',
+        '--if-generation-match=0',
+        tempPath,
+        snapshotUrl,
+      ],
+      { encoding: 'utf8' }
+    );
+    if (upload.error) throw upload.error;
+    if (upload.status !== 0) {
+      const current = spawnSync('gcloud', ['storage', 'cat', snapshotUrl], {
+        encoding: 'utf8',
+      });
+      if (current.status !== 0 || current.stdout !== serialized) {
+        throw new Error(
+          `Could not publish ${snapshotUrl}: ${upload.stderr.trim()}`
+        );
+      }
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+} else if (historyDirectory) {
   const snapshotPath = join(historyDirectory, `${valuationDate}.json`);
   const scratch = mkdtempSync(join(historyDirectory, '.snapshot-'));
   const tempPath = join(scratch, 'snapshot.json');
@@ -56,7 +104,10 @@ if (historyDirectory) {
     try {
       linkSync(tempPath, snapshotPath);
     } catch (error) {
-      if (error.code !== 'EEXIST' || readFileSync(snapshotPath, 'utf8') !== serialized) {
+      if (
+        error.code !== 'EEXIST' ||
+        readFileSync(snapshotPath, 'utf8') !== serialized
+      ) {
         throw error;
       }
     }
