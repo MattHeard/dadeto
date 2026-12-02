@@ -8,6 +8,7 @@ describe('process-new-story entry point', () => {
     const getFirestoreInstance = jest.fn(() => database);
     const createProcessNewStoryHandle = jest.fn(() => ({ handle: true }));
     const info = jest.fn();
+    const failure = new Error('commit failed');
     let mod;
 
     await jest.isolateModulesAsync(async () => {
@@ -48,7 +49,16 @@ describe('process-new-story entry point', () => {
       );
       await jest.unstable_mockModule(
         '../../../src/cloud/process-new-page/effect-adapters.js',
-        () => ({ createSubmissionBatch: jest.fn() })
+        () => ({
+          createSubmissionBatch: () => ({
+            set: jest.fn(),
+            update: jest.fn(),
+            commit: async permission => {
+              if (permission === failure) throw failure;
+              return [];
+            },
+          }),
+        })
       );
       await jest.unstable_mockModule(
         '../../../src/core/cloud/process-new-story/process-new-story-core.js',
@@ -87,6 +97,47 @@ describe('process-new-story entry point', () => {
         correlationId,
         completed: true,
       })
+    );
+    info.mockClear();
+    const failingId = '00000000-0000-4000-8000-000000000002';
+    const withBatch = options.bindEffectInvocationBoundary(
+      async (permission, snapshot, { fail }) => {
+        const batch = options.createBatch(database);
+        batch.set(permission, {}, {});
+        await Promise.resolve();
+        if (fail) {
+          batch.update(permission, {}, {});
+          await batch.commit(permission);
+          const unsuccessfulBatch = options.createBatch(database);
+          unsuccessfulBatch.set(permission, {}, {});
+          await unsuccessfulBatch.commit(failure);
+        }
+        await batch.commit(permission);
+        return null;
+      }
+    );
+    const results = await Promise.allSettled([
+      withBatch(startupPermission, { get: () => correlationId }, {}),
+      withBatch(startupPermission, { get: () => failingId }, { fail: true }),
+    ]);
+    expect(results).toEqual([
+      { status: 'fulfilled', value: null },
+      { status: 'rejected', reason: failure },
+    ]);
+    expect(info.mock.calls.map(([, observation]) => observation)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          correlationId,
+          attemptedWrites: 1,
+          confirmedWrites: 1,
+        }),
+        expect.objectContaining({
+          correlationId: failingId,
+          attemptedWrites: 3,
+          confirmedWrites: 2,
+          completed: false,
+        }),
+      ])
     );
     expect(mod.handle).toEqual({ handle: true });
     expect(initializeApp).toHaveBeenCalledTimes(1);

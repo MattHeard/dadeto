@@ -291,3 +291,10 @@ document. The contents index's Firestore creation trigger logs a
 handler returned and its latency. Direct index rebuilds and old story
 documents have no story creation ID. Index read and write counts still
 need their own instrumentation.
+
+Processor events include `attemptedWrites`, the number of queued
+document writes passed to Firestore commits, and `confirmedWrites`,
+the number from commits that resolved. A failed commit leaves its
+attempted writes visible without treating them as confirmed. Attempts
+that skip an already-processed submission have zero batch writes.
+These counters exclude internal SDK retries and Firestore reads.
