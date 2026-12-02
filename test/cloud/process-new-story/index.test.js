@@ -7,9 +7,15 @@ describe('process-new-story entry point', () => {
     const initializeApp = jest.fn(() => ({ app: true }));
     const getFirestoreInstance = jest.fn(() => database);
     const createProcessNewStoryHandle = jest.fn(() => ({ handle: true }));
+    const info = jest.fn();
     let mod;
 
     await jest.isolateModulesAsync(async () => {
+      await jest.unstable_mockModule(
+        'firebase-functions/logger',
+        () => ({ info }),
+        { virtual: true }
+      );
       await jest.unstable_mockModule('firebase-admin/app', () => ({
         initializeApp,
       }));
@@ -60,6 +66,28 @@ describe('process-new-story entry point', () => {
 
     const options = createProcessNewStoryHandle.mock.calls[0][0];
     expect(options.db).toBe(database);
+    const correlationId = '00000000-0000-4000-8000-000000000001';
+    const snapshot = {
+      get: jest
+        .fn()
+        .mockReturnValueOnce(correlationId)
+        .mockReturnValueOnce(undefined),
+    };
+    const handler = jest.fn().mockResolvedValue(null);
+    const invoke = options.bindEffectInvocationBoundary(handler);
+    await expect(invoke(startupPermission, snapshot, {})).resolves.toBeNull();
+    await expect(invoke(startupPermission, snapshot, {})).resolves.toBeNull();
+    expect(handler).toHaveBeenCalledTimes(2);
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(info).toHaveBeenCalledWith(
+      'Dendrite shadow intent observation',
+      expect.objectContaining({
+        intentId: 'start-story',
+        stage: 'process',
+        correlationId,
+        completed: true,
+      })
+    );
     expect(mod.handle).toEqual({ handle: true });
     expect(initializeApp).toHaveBeenCalledTimes(1);
   });

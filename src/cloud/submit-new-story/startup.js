@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { info } from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
 import { createEffectHttpBoundary, createEffectStartupBoundary } from '../allow-effects.js';
 import * as cloud from './submit-new-story-gcf.js';
@@ -33,7 +35,26 @@ export function createSubmitNewStoryStartup(allowEffects) {
     auth: cloud.getAuth(),
     getEnvironmentVariables: () => environment,
     getAllowedOrigins,
-    saveSubmission: saveSubmitNewStory,
+    saveSubmission: async (permission, database, id, data) => {
+      const correlationId = randomUUID();
+      const started = performance.now();
+      let writeCompleted = false;
+      try {
+        await saveSubmitNewStory(permission, database, id, { ...data, shadowIntentId: correlationId });
+        writeCompleted = true;
+      } finally {
+        info('Dendrite shadow intent observation', {
+          event: 'dendrite.intent.observation',
+          schemaVersion: 1,
+          intentId: 'start-story',
+          stage: 'enqueue',
+          correlationId,
+          attemptId: randomUUID(),
+          writeCompleted,
+          elapsedMs: Math.ceil(performance.now() - started),
+        });
+      }
+    },
     sendResponse: sendSubmitNewStoryResponse,
     logInfo: (permission, ...values) => logSubmitNewStory(permission, console.info, ...values),
     logError: (permission, ...values) => logSubmitNewStory(permission, console.error, ...values),

@@ -271,3 +271,16 @@ Identity Federation provider. Restrict its trust to repository ID
 `625580752` and workflow ref
 `MattHeard/dadeto/.github/workflows/dendrite-shadow-prices.yml@refs/heads/main`.
 The measured input producer and provider still need to be provisioned.
+
+## Story creation shadow observations
+
+New story submissions store a random `shadowIntentId` alongside the
+submission. The enqueue and processor stages log this value as
+`correlationId`, plus a fresh attempt ID per execution. The enqueue
+observation records the completed Firestore write. The processor
+observation records whether the handler returned and its latency.
+A returned handler can include an already-processed submission.
+A submission created before correlation was added still processes
+normally. The observations omit submission IDs, author IDs, and
+submitted text. Consumer-side batch counts and the downstream renders
+still need to be joined for a complete story price.
