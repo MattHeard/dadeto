@@ -1,0 +1,112 @@
+import { readFileSync } from 'node:fs';
+
+const observationDate = process.argv[2];
+const windowStart = new Date(`${observationDate}T00:00:00Z`);
+if (
+  Number.isNaN(+windowStart) ||
+  windowStart.toISOString().slice(0, 10) !== observationDate
+) {
+  throw new TypeError('Expected an observation date in YYYY-MM-DD format');
+}
+const windowEnd = new Date(+windowStart + 86_400_000);
+const entries = JSON.parse(readFileSync(0, 'utf8'));
+if (!Array.isArray(entries))
+  throw new TypeError('Expected a JSON array of load balancer logs');
+
+function classifyRoute(request) {
+  const url = new URL(request.requestUrl);
+  if (url.hostname !== 'www.dendritestories.co.nz') return null;
+  if (
+    url.pathname === '/' ||
+    url.pathname === '/index.html' ||
+    /^\/contents\/\d+\.html$/.test(url.pathname)
+  ) {
+    return 'browse-story-index';
+  }
+  if (/^\/p\/\d+[a-z]*\.html$/.test(url.pathname))
+    return 'read-story-contribution';
+  return null;
+}
+
+function readByteCount(value) {
+  const bytes = Number(value ?? 0);
+  if (!Number.isSafeInteger(bytes) || bytes < 0)
+    throw new TypeError('Invalid response byte count');
+  return bytes;
+}
+
+const totals = Object.fromEntries(
+  ['browse-story-index', 'read-story-contribution'].map(intent => [
+    intent,
+    {
+      requests: 0,
+      responses2xx: 0,
+      responses304: 0,
+      responseBytes: 0,
+      cacheFillBytes: 0,
+      cacheHits: 0,
+      validatedHits: 0,
+      backendResponses: 0,
+      otherResponses: 0,
+      loggedOriginSubrequests: 0,
+    },
+  ])
+);
+const cacheOutcomes = new Map([
+  ['response_from_cache', 'cacheHits'],
+  ['byte_range_caching', 'cacheHits'],
+  ['response_from_cache_validated', 'validatedHits'],
+  ['response_sent_by_backend', 'backendResponses'],
+]);
+const seen = new Set();
+for (const {
+  timestamp,
+  insertId,
+  logName,
+  httpRequest,
+  jsonPayload,
+} of entries) {
+  const loggedAt = new Date(timestamp);
+  if (typeof timestamp !== 'string' || Number.isNaN(+loggedAt))
+    throw new TypeError('Invalid log timestamp');
+  if (
+    loggedAt < windowStart ||
+    loggedAt >= windowEnd ||
+    httpRequest?.requestMethod !== 'GET'
+  )
+    continue;
+  const intent = classifyRoute(httpRequest);
+  if (!intent) continue;
+  if (!insertId || !logName) throw new TypeError('Missing log identity');
+  const logKey = JSON.stringify([logName, timestamp, insertId]);
+  if (seen.has(logKey)) continue;
+  seen.add(logKey);
+
+  const usage = totals[intent];
+  if (jsonPayload?.parentInsertId) {
+    usage.loggedOriginSubrequests++;
+    continue;
+  }
+
+  const status = httpRequest.status;
+  const outcome =
+    cacheOutcomes.get(jsonPayload?.statusDetails) ?? 'otherResponses';
+  usage.requests++;
+  usage.responses2xx += Number(status >= 200 && status < 300);
+  usage.responses304 += Number(status === 304);
+  usage.responseBytes += readByteCount(httpRequest.responseSize);
+  usage.cacheFillBytes += readByteCount(httpRequest.cacheFillBytes);
+  usage[outcome]++;
+}
+process.stdout.write(
+  JSON.stringify(
+    {
+      schemaVersion: 1,
+      observationDate,
+      inputRows: entries.length,
+      intents: totals,
+    },
+    null,
+    2
+  ) + '\n'
+);

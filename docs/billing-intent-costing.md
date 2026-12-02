@@ -346,3 +346,26 @@ index on the opaque correlation ID. The probe requires confirmed
 processor writes and a completed contents query. It establishes
 measurement for those stages in GCP. The synthetic story is subject
 to the existing environment teardown.
+
+## Observed Dendrite reader traffic
+
+The reader summary consumes a JSON array from the production load balancer.
+Project only timestamp, log identity, request method, URL, status and byte
+counts, plus the CDN status and parent request ID. The command discards
+URLs and IDs and emits daily totals by intent. It counts logged CDN child
+requests separately from the browser and crawler requests that prompted
+them. The response classes distinguish direct cache service, cache
+revalidation, and responses from the backend.
+[Cloud CDN logging](https://docs.cloud.google.com/cdn/docs/logging)
+
+Run `node scripts/summarize-dendrite-reader-observations.js YYYY-MM-DD`
+with the projected JSON on standard input. Check the returned input row
+count against the export limit before interpreting a daily sample.
+
+On December 1 UTC, 358 of 363 logged index requests were cache hits
+validated with the origin. Four got responses from the backend and one
+was served directly from cache. For logged contribution requests, 370 of
+403 got responses from the backend and 33 were revalidated. These
+observations differ from the initial 50/50 path assumption. They include
+automated traffic and missing-page responses, with no identity tracking.
+Convert the response classes and bytes to billed meters before pricing.
