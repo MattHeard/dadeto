@@ -284,3 +284,10 @@ A submission created before correlation was added still processes
 normally. The observations omit submission IDs, author IDs, and
 submitted text. Consumer-side batch counts and the downstream renders
 still need to be joined for a complete story price.
+
+The story processor copies this correlation ID to the created story
+document. The contents index's Firestore creation trigger logs a
+`render-contents` attempt under that same ID. It reports whether the
+handler returned and its latency. Direct index rebuilds and old story
+documents have no story creation ID. Index read and write counts still
+need their own instrumentation.

@@ -271,7 +271,9 @@ function queueSubmissionWrites(allowEffects, options) {
   // Stryker disable all -- new-story writes use the fixed Firestore document protocol.
   const { storyRef, pageRef, variantRef } = options.refs;
 
+  const shadowIntentId = options.submission.shadowIntentId;
   options.batch.set(allowEffects, storyRef, {
+    ...(typeof shadowIntentId === 'string' ? { shadowIntentId } : {}),
     title: options.submission.title,
     rootPage: pageRef,
     createdAt: options.getServerTimestamp(),

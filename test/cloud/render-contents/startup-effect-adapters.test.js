@@ -64,3 +64,36 @@ test('registers Firestore and HTTP functions behind the startup adapter', () => 
     handleTrigger: 'http-handle',
   });
 });
+
+test('observes correlated story rebuild attempts and preserves trigger results', async () => {
+  const onCreate = jest.fn();
+  const functions = {
+    region: () => ({
+      firestore: { document: () => ({ onCreate }) },
+      https: { onRequest: jest.fn() },
+    }),
+  };
+  const error = new Error('render failed');
+  const render = jest
+    .fn()
+    .mockResolvedValueOnce('rendered')
+    .mockRejectedValueOnce(error)
+    .mockResolvedValueOnce('legacy');
+  const observe = jest.fn();
+  const correlationId = '00000000-0000-4000-8000-000000000001';
+  const snapshot = { get: jest.fn(() => correlationId) };
+  registerRenderContentsTriggers({}, functions, render, jest.fn(), observe);
+  const handle = onCreate.mock.calls[0][0];
+
+  await expect(handle(snapshot)).resolves.toBe('rendered');
+  await expect(handle(snapshot)).rejects.toBe(error);
+  await expect(handle({ get: () => undefined })).resolves.toBe('legacy');
+
+  expect(observe).toHaveBeenCalledTimes(2);
+  const [success, failure] = observe.mock.calls.map(
+    ([observation]) => observation
+  );
+  expect(success).toMatchObject({ correlationId, completed: true });
+  expect(failure).toMatchObject({ correlationId, completed: false });
+  expect(failure.attemptId).not.toBe(success.attemptId);
+});

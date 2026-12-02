@@ -218,6 +218,7 @@ describe('createProcessNewStoryHandler', () => {
     const submission = {
       processed: false,
       title: 'Story Title',
+      shadowIntentId: '00000000-0000-4000-8000-000000000001',
       content: 'Story body',
       author: 'Author Name',
       authorId: 'author-123',
@@ -242,6 +243,7 @@ describe('createProcessNewStoryHandler', () => {
       expect.objectContaining({ path: 'stories/context-story' }),
       expect.objectContaining({
         title: 'Story Title',
+        shadowIntentId: submission.shadowIntentId,
         createdAt: 'timestamp',
         rootPage: expect.objectContaining({
           path: expect.stringContaining('pages/'),
