@@ -1,0 +1,88 @@
+# User intent cost catalog
+
+The [initial catalog](billing-intent-catalog.json) assigns costs to the outcome
+a user asked for. A Cloud Function call, document write, trigger, or retry is
+a contribution to that outcome. Counts and weights are initial assumptions
+until correlated measurements replace them.
+
+## Source traces
+
+### Access my author profile
+
+The [browser sign-in callback](../src/core/browser/google-auth-cache.js#L123)
+currently looks up the author UUID as a side effect of signing in. The desired
+paid intent is a standalone profile action. That action needs an idempotency
+key and a funded identity before we enable billing for it.
+The [author resolver](../src/core/cloud/get-author-uuid-v2/get-author-uuid-v2-core.js#L30)
+reads the author record and writes a UUID on first access.
+[Billing](../src/core/cloud/get-author-uuid-v2/billable-operation.js#L36)
+reserves and settles the credits against the same attempt. Both credit-lot and
+pricing-snapshot reads depend on the records present.
+
+The earlier 17-credit estimate uses the two synchronous paths and a 50/50
+blend. First access also writes to the collection watched by the
+[author trigger](../infra/main.tf#L1251). That trigger exits without rendering
+when the new record is clean under the normal first-access assumptions.
+Include the invocation in the eventual measurement even though it exits early.
+
+### Write a page on an existing story
+
+One submission is the intent. The
+[submission handler](../src/core/cloud/submit-new-page/submit-new-page-core.js#L549)
+resolves the target and stores a submission. A
+[Firestore create trigger](../infra/main.tf#L1112) processes it. The processor
+[creates a page and links the incoming option](../src/core/cloud/process-new-page/process-new-page-core.js#L592)
+if needed. It then writes the variant and one document for each outgoing
+option, increments story statistics, and marks the submission processed.
+It may also create a missing author record.
+[Finalization](../src/core/cloud/process-new-page/process-new-page-core.js#L1448)
+
+The variant write can trigger rendering. A new page can also mark the source
+variant dirty and trigger its render. A render persists HTML and alternate
+content in Cloud Storage, can write reverse links and clear render flags in
+Firestore, and requests cache invalidation. Where visibility changes propagate,
+the renderer can walk the incoming-option chain and update ancestors, so depth
+and thresholds matter. Marking the author dirty can trigger a read of their
+existing variants and the pages for visible variants, followed by a profile
+HTML write. These are concrete reasons to expect the cost to vary among
+stories and authors. Treat the size of that spread as a measurement question.
+[Render persistence](../src/core/cloud/render-variant/render-variant-core.js#L3494)
+· [Visibility propagation](../src/core/cloud/render-variant/render-variant-core.js#L185)
+· [Author profile rendering](../src/core/cloud/render-author/render-author-core.js#L104)
+
+Separate moderation actions get their own root intent. Background sweeps
+without a reliable causal link belong in shared overhead. The catalog assumes
+roughly equal weights across the three entry paths for now. It does not assign
+a credit price to writing a page while render and trigger counts are unknown.
+
+## Measurement and price model
+
+Issue an opaque intent ID at submission and carry it into the submission
+document and downstream effect records. For each stage report the intent ID,
+path, stable work or event ID, execution attempt, outcome, and meter
+quantities. Count repeated deliveries as separate resource usage when they
+actually ran, while deduplicating duplicate telemetry for the same execution.
+Avoid recording page text, credentials, or raw user identifiers. Count batch
+writes per document, query results per billable document, and function work
+from measured billed duration. Track skipped triggers and failed attempts.
+Use a correlated event stream or sampled logs before introducing a Firestore
+write for every measurement.
+
+A root HTTP response is an acknowledgment for writing a page. Use the async
+completion and an observation window to distinguish settled samples from work
+whose triggers are still in flight. Track missing correlations and late events
+before trusting the totals. Attributable failure and retry costs belong in the
+numerator when estimating cost per successful intent, with the successful
+intent count as the denominator.
+
+Keep raw metered quantities apart from price. Compute observed path frequency
+and mean quantities per path, then calculate the expected cost from dated
+Google Cloud rates. Start with a running mean or an exponentially weighted
+mean when costs drift. Keep sample size and tail summaries alongside the
+average. For page submission, first examine outgoing options, ancestor depth,
+and author variant count as predictors. A Kalman filter is an option if a
+latent-cost model and its noise assumptions improve prediction on held-out
+observations.
+
+Publish one flat credit price per intent when a daily snapshot takes effect.
+As a first step, collect and compare estimates without enabling new charges.

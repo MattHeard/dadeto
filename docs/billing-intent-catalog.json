@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "valuationCurrency": "USD",
+  "intents": [
+    {
+      "intentId": "access-author-profile",
+      "userAction": "Access my author profile",
+      "completion": "Return the existing public author UUID or persist and return a new one",
+      "supplierScope": "google-cloud",
+      "billingOperationId": "get-author-uuid-v2",
+      "estimateStatus": "provisional",
+      "paths": [
+        {
+          "pathId": "returning-author",
+          "weightBps": 5000,
+          "effects": ["Read the author record and return its UUID", "Reserve and settle credits for a new billable attempt"],
+          "initialAssumptions": { "pricingSnapshots": 1, "eligibleCreditLots": 1, "billedMs": 100 },
+          "usage": [
+            { "meter": "firestore.document_read", "quantity": 8 },
+            { "meter": "firestore.document_write", "quantity": 5 },
+            { "meter": "cloud_run.request", "quantity": 1 },
+            { "meter": "cloud_run.billed_ms", "quantity": 100 }
+          ]
+        },
+        {
+          "pathId": "first-access",
+          "weightBps": 5000,
+          "effects": ["Generate and save the author UUID", "Trigger the author-write handler, which exits without rendering when dirty is unset", "Reserve and settle credits for a new billable attempt"],
+          "initialAssumptions": { "pricingSnapshots": 1, "eligibleCreditLots": 1, "billedMs": 200 },
+          "usage": [
+            { "meter": "firestore.document_read", "quantity": 8 },
+            { "meter": "firestore.document_write", "quantity": 6 },
+            { "meter": "cloud_run.request", "quantity": 1 },
+            { "meter": "cloud_run.billed_ms", "quantity": 200 }
+          ],
+          "unpricedEffects": ["Author-write trigger invocation and runtime"]
+        }
+      ],
+      "costDrivers": ["Pricing snapshots queried", "Credit lot documents scanned and reread", "Transaction retries", "First-access author trigger", "Billed duration"]
+    },
+    {
+      "intentId": "write-story-page",
+      "userAction": "Submit a page on an existing story",
+      "completion": "Persist the submitted variant and finish its initial rendering and directly triggered updates",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "direct-existing-page",
+          "weightBps": 3333,
+          "effects": ["Resolve an existing page by number", "Write the submission and a new variant with its options", "Increment story variant count and mark submission processed", "Render the new variant and related artifacts"]
+        },
+        {
+          "pathId": "linked-existing-page",
+          "weightBps": 3333,
+          "effects": ["Resolve an incoming option that already targets a page", "Write the submission and a new variant with its options", "Increment story variant count and mark submission processed", "Render the new variant and related artifacts"]
+        },
+        {
+          "pathId": "linked-new-page",
+          "weightBps": 3334,
+          "effects": ["Resolve an incoming option with no usable target page", "Allocate a page number, create the page, and link the incoming option", "Mark the source variant dirty when present", "Write the submission and its first variant with options, increment story variant count, and mark submission processed", "Render the new variant and any source variant made dirty"]
+        }
+      ],
+      "initialAssumptions": { "outgoingOptions": 1, "ancestorLinks": 1, "authorRecordExists": true, "additionalDeliveryAttempts": 0 },
+      "costDrivers": ["Outgoing option count", "Page-number collision attempts", "Ancestor depth and dirty marks", "Reverse links saved", "Variant and storage renders", "Author's existing and visible variants", "Trigger retries and billed duration"]
+    }
+  ]
+}
