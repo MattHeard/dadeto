@@ -361,6 +361,10 @@ jobs:
       - name: Terraform Apply
         run: terraform apply -lock-timeout=5m -auto-approve tfplan
 
+      - name: Verify Dendrite report shadow observation
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/check-dendrite-report-shadow.sh" "${ENVIRONMENT}-report-for-moderation" "${GOOGLE_PROJECT}"
+
       - name: Upload tf artifacts
         if: always() && steps.terraform_init.outcome == 'success'
         uses: actions/upload-artifact@v6

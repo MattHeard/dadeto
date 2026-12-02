@@ -323,3 +323,10 @@ document, and a query that returns zero documents still counts as a
 query. The daily summary identifies observations that predate these
 counters. These measurements do not include index entries, retries
 internal to the SDK, or Firestore billing adjustments.
+
+The ephemeral GCP test probes the deployed report endpoint with GET.
+The handler returns HTTP 405 before touching Firestore. The test
+checks Cloud Logging using the exact function execution ID and verifies
+that the report shadow event records zero completed data operations.
+This confirms log delivery for the deployed code path. Real report
+traffic is still needed for measured costs.
