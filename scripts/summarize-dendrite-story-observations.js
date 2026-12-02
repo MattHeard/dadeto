@@ -29,6 +29,12 @@ const isUuid = value =>
   typeof value === 'string' &&
   /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 
+const outputMeters = [
+  'objectsWritten',
+  'htmlBytesWritten',
+  'invalidationsAttempted',
+  'invalidationsAccepted',
+];
 const attempts = new Map();
 for (const { timestamp, jsonPayload: event } of entries) {
   const loggedAt = new Date(timestamp);
@@ -49,6 +55,8 @@ for (const { timestamp, jsonPayload: event } of entries) {
     attemptedWrites,
     confirmedWrites,
   } = event;
+  const outputUsage = outputMeters.map(meter => event[meter]);
+  const hasOutputUsage = outputUsage.some(value => value !== undefined);
   const returned = stage === 'enqueue' ? writeCompleted : completed;
   const hasWrites =
     attemptedWrites !== undefined || confirmedWrites !== undefined;
@@ -61,6 +69,10 @@ for (const { timestamp, jsonPayload: event } of entries) {
     !isUuid(attemptId) ||
     typeof returned !== 'boolean' ||
     !isCount(elapsedMs) ||
+    (hasOutputUsage &&
+      (stage !== 'render-contents' ||
+        !outputUsage.every(isCount) ||
+        event.invalidationsAccepted > event.invalidationsAttempted)) ||
     (hasWrites &&
       (stage !== 'process' ||
         !isCount(attemptedWrites) ||
@@ -76,6 +88,7 @@ for (const { timestamp, jsonPayload: event } of entries) {
     elapsedMs,
     attemptedWrites,
     confirmedWrites,
+    outputUsage: hasOutputUsage ? outputUsage : null,
     inEnqueueWindow: stage === 'enqueue' && loggedAt < windowEnd,
   };
   const existing = attempts.get(attemptId);
@@ -94,6 +107,8 @@ for (const observation of attempts.values()) {
 const totals = Object.fromEntries(
   stages.map(stage => [stage, { attempts: 0, returned: 0, elapsedMs: 0 }])
 );
+const indexOutputs = Object.fromEntries(outputMeters.map(meter => [meter, 0]));
+let indexAttemptsWithoutOutputCounts = 0;
 let attemptedProcessorWrites = 0;
 let confirmedProcessorWrites = 0;
 let processorAttemptsWithoutWriteCounts = 0;
@@ -113,6 +128,14 @@ for (const observation of attempts.values()) {
   totals[stage].returned += Number(returned);
   totals[stage].elapsedMs += elapsedMs;
   if (returned) returnedStages.add(stage);
+  if (stage === 'render-contents') {
+    indexAttemptsWithoutOutputCounts += Number(
+      observation.outputUsage === null
+    );
+    outputMeters.forEach((meter, index) => {
+      indexOutputs[meter] += observation.outputUsage?.[index] ?? 0;
+    });
+  }
   if (stage === 'process') {
     attemptedProcessorWrites += attemptedWrites ?? 0;
     confirmedProcessorWrites += confirmedWrites ?? 0;
@@ -141,6 +164,8 @@ process.stdout.write(
       attemptedProcessorWrites,
       confirmedProcessorWrites,
       processorAttemptsWithoutWriteCounts,
+      indexOutputs,
+      indexAttemptsWithoutOutputCounts,
     },
     null,
     2

@@ -1,6 +1,9 @@
 import { jest } from '@jest/globals';
 import { createRenderContentsStartup } from '../../../src/cloud/render-contents/startup-effect-adapter.js';
-import { registerRenderContentsTriggers } from '../../../src/cloud/render-contents/trigger-effect-adapters.js';
+import {
+  contentsUsage,
+  registerRenderContentsTriggers,
+} from '../../../src/cloud/render-contents/trigger-effect-adapters.js';
 
 test('composes initialized Firestore inside the startup capability boundary', () => {
   const ensureFirebaseApp = jest.fn();
@@ -96,4 +99,36 @@ test('observes correlated story rebuild attempts and preserves trigger results',
   expect(success).toMatchObject({ correlationId, completed: true });
   expect(failure).toMatchObject({ correlationId, completed: false });
   expect(failure.attemptId).not.toBe(success.attemptId);
+});
+
+test('keeps output meters isolated across overlapping index renders', async () => {
+  const onCreate = jest.fn();
+  const functions = {
+    region: () => ({
+      firestore: { document: () => ({ onCreate }) },
+      https: { onRequest: jest.fn() },
+    }),
+  };
+  const observe = jest.fn();
+  const render = async (_snapshot, bytes) => {
+    await Promise.resolve();
+    const counts = contentsUsage.getStore();
+    counts.objectsWritten++;
+    counts.htmlBytesWritten += bytes;
+  };
+  registerRenderContentsTriggers({}, functions, render, jest.fn(), observe);
+  const handle = onCreate.mock.calls[0][0];
+  const snapshot = { get: () => '00000000-0000-4000-8000-000000000001' };
+
+  await Promise.all([handle(snapshot, 17), handle(snapshot, 22)]);
+  expect(
+    observe.mock.calls.map(([event]) => [
+      event.objectsWritten,
+      event.htmlBytesWritten,
+    ])
+  ).toEqual([
+    [1, 17],
+    [1, 22],
+  ]);
+  expect(contentsUsage.getStore()).toBeUndefined();
 });

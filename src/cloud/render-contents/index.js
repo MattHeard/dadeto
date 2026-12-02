@@ -3,7 +3,7 @@ import {functions, Storage, getAuth, ensureFirebaseApp, getFirestoreInstance, AD
 import {setHttpResponseHeader, sendHttpResponse, logRenderContentsError} from './response-effects.js';
 import { createRenderContentsEntrypoint } from '../../core/cloud/render-contents/index.js';
 import { createRenderContentsStartup } from './startup-effect-adapter.js';
-import { registerRenderContentsTriggers } from './trigger-effect-adapters.js';
+import { contentsUsage, registerRenderContentsTriggers } from './trigger-effect-adapters.js';
 
 const entrypoint = createRenderContentsStartup({
   ensureFirebaseApp,
@@ -28,8 +28,25 @@ const entrypoint = createRenderContentsStartup({
   setHttpResponseHeader,
   sendHttpResponse,
   logError: logRenderContentsError,
-  effectFetchFn,
-  createSaveRenderedPage,
+  effectFetchFn: async (permission, url, init) => {
+    const usage = contentsUsage.getStore();
+    if (usage) usage.invalidationsAttempted++;
+    const response = await effectFetchFn(permission, url, init);
+    if (usage && response.ok) usage.invalidationsAccepted++;
+    return response;
+  },
+  createSaveRenderedPage: (storage, bucket) => {
+    const savePage = createSaveRenderedPage(storage, bucket);
+    return async (permission, path, html, options) => {
+      const result = await savePage(permission, path, html, options);
+      const usage = contentsUsage.getStore();
+      if (usage) {
+        usage.objectsWritten++;
+        usage.htmlBytesWritten += Buffer.byteLength(html);
+      }
+      return result;
+    };
+  },
   crypto,
   getEnvironmentVariables,
 });

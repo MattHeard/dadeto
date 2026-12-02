@@ -1,6 +1,11 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 
-/** @typedef {{correlationId: string, attemptId: string, completed: boolean, elapsedMs: number}} ContentsObservation */
+/** @typedef {{objectsWritten: number, htmlBytesWritten: number, invalidationsAttempted: number, invalidationsAccepted: number}} ContentsUsage */
+/** @type {AsyncLocalStorage<ContentsUsage>} */
+export const contentsUsage = new AsyncLocalStorage();
+
+/** @typedef {ContentsUsage & {correlationId: string, attemptId: string, completed: boolean, elapsedMs: number}} ContentsObservation */
 
 /**
  * Register the render-contents Firestore and HTTP functions.
@@ -26,8 +31,16 @@ export function registerRenderContentsTriggers(allowEffects, functions, onCreate
 
         const started = performance.now();
         let completed = false;
+        const usage = {
+          objectsWritten: 0,
+          htmlBytesWritten: 0,
+          invalidationsAttempted: 0,
+          invalidationsAccepted: 0,
+        };
         try {
-          const result = await onCreate(snapshot, ...args);
+          const result = await contentsUsage.run(usage, () =>
+            onCreate(snapshot, ...args)
+          );
           completed = true;
           return result;
         } finally {
@@ -35,6 +48,7 @@ export function registerRenderContentsTriggers(allowEffects, functions, onCreate
             correlationId,
             attemptId: randomUUID(),
             completed,
+            ...usage,
             elapsedMs: Math.ceil(performance.now() - started),
           });
         }

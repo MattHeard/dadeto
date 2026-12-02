@@ -309,3 +309,10 @@ their runtime and any write counts. Missing stages and older processor
 events without write counts remain explicit. The output omits attempt
 and correlation IDs. It covers the observed stages only and is not yet a
 reconciled pricing input.
+
+Correlated index rebuilds also report successful Cloud Storage object
+writes and their HTML bytes, along with attempted and accepted CDN
+invalidation requests. The daily story summary includes these totals
+and counts older rebuild attempts that lack the fields. These counts
+cover output operations at the application boundary. Firestore reads
+and provider retries still require measurement.
