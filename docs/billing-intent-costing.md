@@ -258,3 +258,16 @@ count, then converts to credits and rounds up once. It stores the totals
 and denominator so the mean can be reproduced without rounding meter counts.
 Report completion flags and handler latency still need reconciliation before
 they can supply these measured pricing inputs.
+
+The `Dendrite shadow prices` GitHub workflow runs at 00:17 UTC. It reads
+`inputs/YYYY-MM-DD.json` in the private history bucket and accepts only
+measured estimates for the run's UTC date. It writes the resulting
+snapshot to `prices/YYYY-MM-DD.json`. The original run date is preserved
+on reruns. Missing or invalid inputs fail the run before publication.
+
+The workflow uses the dedicated service account and requires the repository
+variable `DENDRITE_SHADOW_WIF_PROVIDER` to identify a Google Cloud Workload
+Identity Federation provider. Restrict its trust to repository ID
+`625580752` and workflow ref
+`MattHeard/dadeto/.github/workflows/dendrite-shadow-prices.yml@refs/heads/main`.
+The measured input producer and provider still need to be provisioned.
