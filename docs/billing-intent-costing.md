@@ -92,6 +92,34 @@ direct trace ends at report persistence. A later moderation decision is a
 separate intent. This catalog entry records resource use without proposing
 that people pay to report content.
 
+### Request a story contribution to review
+
+The [deployed assignment wiring](../src/core/cloud/assign-moderation-job/index.js#L208)
+uses a [collection-group query](../src/core/cloud/assign-moderation-job/assign-moderation-job-core.js#L861)
+over all variants and a query for the requesting moderator’s prior ratings.
+After identity and eligibility checks, it filters out already-rated variants
+and ranks the remaining candidates in memory. Selecting a candidate writes
+the assignment to the moderator record. An eligible request with no candidate
+still incurs the reads. The initial even split covers eligible requests only.
+Meter total variants and prior ratings read separately.
+
+### Submit an approval or rejection
+
+The [rating submission](../src/core/cloud/submit-moderation-rating/submit-moderation-rating-core.js#L399)
+loads the moderator’s assignment, creates a rating, and clears the assignment
+in a separate write. Measure partial failures between those writes. Requests
+without an assignment exit before creating a rating.
+
+The [rating create trigger](../infra/main.tf#L1088) reads the variant, moderator
+reputation, and story root information. It can [update the variant’s statistics
+and visibility](../src/core/cloud/update-variant-visibility/update-variant-visibility-core.js#L538),
+causing the render and visibility handlers to run. Admin ratings can add a
+visibility-lock write. If the rated variant is on the root page and its
+calculated visibility crosses 0.5, the [update handler rebuilds the story index](../src/core/cloud/update-variant-visibility/update-variant-visibility-core.js#L656).
+The equal prior covers accepted non-admin ratings with and without that index
+rebuild. Track admin ratings and no-assignment outcomes separately. Measure
+index work and ancestor propagation as separate effects of the rating.
+
 ## Measurement and price model
 
 Issue an opaque intent ID at submission and carry it into the submission

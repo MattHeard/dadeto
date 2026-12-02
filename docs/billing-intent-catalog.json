@@ -147,6 +147,79 @@
         "Request duration",
         "Concurrent reports and repeated submissions"
       ]
+    },
+    {
+      "intentId": "request-moderation-assignment",
+      "userAction": "Request a story contribution to review",
+      "completion": "Persist the selected assignment or return that no candidate is available",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "candidate-available",
+          "weightBps": 5000,
+          "effects": [
+            "Verify identity and check moderator eligibility",
+            "Read all variant documents and this moderator’s prior ratings",
+            "Select a candidate and persist the moderator assignment"
+          ]
+        },
+        {
+          "pathId": "no-candidate",
+          "weightBps": 5000,
+          "effects": [
+            "Read the same candidate and rating collections after eligibility checks",
+            "Return without updating the assignment"
+          ]
+        }
+      ],
+      "initialAssumptions": {
+        "additionalDeliveryAttempts": 0
+      },
+      "costDrivers": [
+        "Total variant documents",
+        "Moderator rating history",
+        "Candidate ranking and billed runtime"
+      ]
+    },
+    {
+      "intentId": "submit-moderation-rating",
+      "userAction": "Submit an approval or rejection for an assigned story contribution",
+      "completion": "Store the rating, clear the assignment, and finish directly triggered visibility updates",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "normal-update",
+          "weightBps": 5000,
+          "effects": [
+            "Look up the assignment, store the rating, and clear the assignment",
+            "Read variant, moderator reputation, and story root information",
+            "Update variant statistics and visibility when applicable, triggering variant-write handlers"
+          ]
+        },
+        {
+          "pathId": "root-visibility-crossing",
+          "weightBps": 5000,
+          "effects": [
+            "Run rating persistence and visibility processing",
+            "Rebuild the story index when the calculated visibility of a root-page variant crosses the threshold"
+          ]
+        }
+      ],
+      "initialAssumptions": {
+        "adminRating": false,
+        "additionalDeliveryAttempts": 0
+      },
+      "costDrivers": [
+        "Moderator reputation and existing visibility",
+        "Admin visibility lock write",
+        "Ancestor propagation and variant rendering",
+        "Story index rebuild reads and publishes",
+        "Retries between rating persistence and assignment cleanup"
+      ]
     }
   ]
 }
