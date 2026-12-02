@@ -68,8 +68,11 @@ const DEFAULT_PAGE_SIZE = 100;
  * @property {(name: string) => StoryCollectionReference} collection Firestore collection accessor.
  */
 
+/** @typedef {(kind: 'point' | 'query', documents: number) => void} ObserveRead */
+
 /**
  * @typedef {object} RenderOptions
+ * @property {ObserveRead} [observeRead] Completed Firestore read observer.
  * @property {DbInstance} [db] Firestore-like instance used for lookup helpers.
  * @property {(permission: AllowEffects, path: string, content: string, options: object) => Promise<unknown>} saveRenderedPage Permission-aware storage write adapter.
  * @property {(permission: AllowEffects, input: string, init?: object) => Promise<FetchResponse>} fetchFn Permission-aware fetch implementation.
@@ -88,6 +91,7 @@ const DEFAULT_PAGE_SIZE = 100;
 
 /**
  * @typedef {object} RenderHandlerDependencies
+ * @property {ObserveRead} [observeRead] Completed Firestore read observer.
  * @property {DbInstance | undefined} db Firestore-like instance for lookups.
  * @property {RenderOptions['saveRenderedPage']} saveRenderedPage Storage write adapter.
  * @property {string} objectPrefix Normalized output object prefix.
@@ -311,9 +315,10 @@ export function buildHtml(items) {
 /**
  * Create a helper that retrieves the most popular story ids.
  * @param {DbInstance} db Firestore-like instance.
+ * @param {ObserveRead} [observeRead] Completed Firestore read observer.
  * @returns {() => Promise<string[]>} Function that loads the top story ids.
  */
-export function createFetchTopStoryIds(db) {
+export function createFetchTopStoryIds(db, observeRead) {
   assertDb(db);
 
   return async function fetchTopStoryIds() {
@@ -323,6 +328,7 @@ export function createFetchTopStoryIds(db) {
       .limit(1000)
       .get();
 
+    observeRead?.('query', snapshot.docs.length);
     return snapshot.docs.map(
       /**
        * Extract story ID from document.
@@ -337,41 +343,49 @@ export function createFetchTopStoryIds(db) {
 /**
  * Create a helper that resolves story metadata for rendering.
  * @param {DbInstance} db Firestore-like instance.
+ * @param {ObserveRead} [observeRead] Completed Firestore read observer.
  * @returns {(storyId: string) => Promise<{title: string, pageNumber: number|null}|null>} Story loader.
  */
-export function createFetchStoryInfo(db) {
+export function createFetchStoryInfo(db, observeRead) {
   assertDb(db);
 
   return async function fetchStoryInfo(storyId) {
     const storySnap = await db.collection('stories').doc(storyId).get();
-    return buildStoryInfoFromSnap(storySnap);
+    observeRead?.('point', Number(Boolean(storySnap.exists)));
+    return buildStoryInfoFromSnap(storySnap, observeRead);
   };
 }
 
 /**
  * Build summary metadata from a story snapshot when it exists.
  * @param {{ exists?: boolean, data: () => Record<string, unknown> }} storySnap Story document snapshot.
+ * @param {ObserveRead} [observeRead] Completed Firestore read observer.
  * @returns {Promise<StoryInfo | null>} Story info with title and page number or null when missing.
  */
-async function buildStoryInfoFromSnap(storySnap) {
+async function buildStoryInfoFromSnap(storySnap, observeRead) {
   if (!storySnap.exists) {
     return null;
   }
 
-  return resolveStoryInfoFromStory(storySnap.data());
+  return resolveStoryInfoFromStory(storySnap.data(), observeRead);
 }
 
 /**
  * Resolve a story's metadata once the document is present.
  * @param {Record<string, unknown>} story Firestore story document data.
+ * @param {ObserveRead} [observeRead] Completed Firestore read observer.
  * @returns {Promise<StoryInfo | null>} Story metadata or null if the root page reference is missing.
  */
-async function resolveStoryInfoFromStory(story) {
+async function resolveStoryInfoFromStory(story, observeRead) {
   if (!hasStoryRootPage(story)) {
     return null;
   }
 
-  const result = await resolveStoryInfoFromRoot(story.rootPage, story);
+  const result = await resolveStoryInfoFromRoot(
+    story.rootPage,
+    story,
+    observeRead
+  );
   return result;
 }
 
@@ -379,11 +393,13 @@ async function resolveStoryInfoFromStory(story) {
  * Resolve story information once the root page return value arrives.
  * @param {StoryDocumentReference} rootRef Document reference for the root page.
  * @param {Record<string, unknown>} story Firestore story document data.
+ * @param {ObserveRead} [observeRead] Completed Firestore read observer.
  * @returns {Promise<StoryInfo | null>} Story metadata or null when the page snapshot is missing.
  */
-async function resolveStoryInfoFromRoot(rootRef, story) {
+async function resolveStoryInfoFromRoot(rootRef, story, observeRead) {
   const pageSnap = await rootRef.get();
-  return buildStoryInfoFromPage(rootRef, pageSnap, story);
+  observeRead?.('point', Number(Boolean(pageSnap?.exists)));
+  return buildStoryInfoFromPage(rootRef, pageSnap, story, observeRead);
 }
 
 /**
@@ -411,13 +427,15 @@ function isValidSnapshot(pageSnap) {
 /**
  * Check whether the page has visible variants.
  * @param {{ collection?: (name: string) => { get: () => Promise<{ docs: Array<{ data: () => Record<string, unknown> }> }> } }} pageRef Page document reference.
+ * @param {ObserveRead} [observeRead] Completed Firestore read observer.
  * @returns {Promise<boolean>} True when at least one visible variant exists.
  */
-async function hasVisibleVariants(pageRef) {
+async function hasVisibleVariants(pageRef, observeRead) {
   if (!pageRef || typeof pageRef.collection !== 'function') {
     return true;
   }
   const variantsSnap = await pageRef.collection('variants').get();
+  observeRead?.('query', variantsSnap.docs.length);
   return variantsSnap.docs.some(doc => {
     const visibility = extractVisibility(doc.data());
     return visibility >= 0.5;
@@ -441,13 +459,14 @@ function extractVisibility(data) {
  * @param {{ get: () => Promise<{ exists: boolean, data: () => Record<string, unknown> }>, collection?: (name: string) => { get: () => Promise<{ docs: Array<{ data: () => Record<string, unknown> }> }> } }} rootRef Root page reference.
  * @param {{ exists?: boolean, data: () => Record<string, unknown> }} pageSnap Page snapshot returned by Firestore.
  * @param {Record<string, unknown>} story Story document data that owns the page.
+ * @param {ObserveRead} [observeRead] Completed Firestore read observer.
  * @returns {Promise<StoryInfo | null>} Story metadata or null when the page is missing.
  */
-async function buildStoryInfoFromPage(rootRef, pageSnap, story) {
+async function buildStoryInfoFromPage(rootRef, pageSnap, story, observeRead) {
   if (!isValidSnapshot(pageSnap)) {
     return null;
   }
-  if (!(await hasVisibleVariants(rootRef))) {
+  if (!(await hasVisibleVariants(rootRef, observeRead))) {
     return null;
   }
   return createStoryInfo(story, pageSnap);
@@ -857,6 +876,7 @@ function normalizeRenderContentsOptions(
 ) {
   const {
     db,
+    observeRead,
     saveRenderedPage,
     fetchFn,
     bindEffectBoundary,
@@ -884,6 +904,7 @@ function normalizeRenderContentsOptions(
   return {
     rendering: {
       db: /** @type {DbInstance | undefined} */ (db),
+      observeRead,
       saveRenderedPage: /** @type {RenderOptions['saveRenderedPage']} */ (
         saveRenderedPage
       ),
@@ -937,7 +958,7 @@ function instantiateRenderContents(invalidation, rendering) {
   );
 
   return createRenderContentsHandler(
-    { db: rendering.db },
+    { db: rendering.db, observeRead: rendering.observeRead },
     {
       saveRenderedPage: rendering.saveRenderedPage,
       objectPrefix: rendering.objectPrefix,
@@ -949,6 +970,7 @@ function instantiateRenderContents(invalidation, rendering) {
 
 /**
  * @typedef {object} RenderContentsQueryDependencies
+ * @property {ObserveRead} [observeRead] Completed Firestore read observer.
  * @property {DbInstance | undefined} db Firestore instance for story queries.
  */
 
@@ -967,13 +989,11 @@ function instantiateRenderContents(invalidation, rendering) {
  * @returns {(permission: AllowEffects, deps?: RenderDependencies) => Promise<null>} Renderer factory.
  */
 function createRenderContentsHandler(query, output) {
-  const resolveTopStoryIds = createFetcherResolver(
-    query.db,
-    createFetchTopStoryIds
+  const resolveTopStoryIds = createFetcherResolver(query.db, db =>
+    createFetchTopStoryIds(db, query.observeRead)
   );
-  const resolveStoryInfo = createFetcherResolver(
-    query.db,
-    createFetchStoryInfo
+  const resolveStoryInfo = createFetcherResolver(query.db, db =>
+    createFetchStoryInfo(db, query.observeRead)
   );
   const publishPages = createStoryPagePublisher(
     output.pageSize,

@@ -255,9 +255,11 @@ describe('createFetchTopStoryIds', () => {
       })),
     };
 
-    const fetchTopStoryIds = createFetchTopStoryIds(db);
+    const observeRead = jest.fn();
+    const fetchTopStoryIds = createFetchTopStoryIds(db, observeRead);
     await expect(fetchTopStoryIds()).resolves.toEqual(['one', 'two']);
     expect(db.collection).toHaveBeenCalledWith('storyStats');
+    expect(observeRead).toHaveBeenCalledWith('query', 2);
   });
 });
 
@@ -307,11 +309,17 @@ describe('createFetchStoryInfo', () => {
       })),
     };
 
-    const fetchStoryInfo = createFetchStoryInfo(db);
+    const observeRead = jest.fn();
+    const fetchStoryInfo = createFetchStoryInfo(db, observeRead);
     await expect(fetchStoryInfo('id')).resolves.toEqual({
       title: 'Story',
       pageNumber: 7,
     });
+    expect(observeRead.mock.calls).toEqual([
+      ['point', 1],
+      ['point', 1],
+      ['query', 1],
+    ]);
   });
 
   it('defaults missing story titles to empty string', async () => {

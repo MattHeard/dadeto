@@ -316,3 +316,10 @@ invalidation requests. The daily story summary includes these totals
 and counts older rebuild attempts that lack the fields. These counts
 cover output operations at the application boundary. Firestore reads
 and provider retries still require measurement.
+
+Index rebuilds record completed Firestore point lookups and queries
+separately from returned documents. The lookup count includes a missing
+document, and a query that returns zero documents still counts as a
+query. The daily summary identifies observations that predate these
+counters. These measurements do not include index entries, retries
+internal to the SDK, or Firestore billing adjustments.

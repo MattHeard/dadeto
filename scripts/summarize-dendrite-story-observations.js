@@ -35,6 +35,7 @@ const outputMeters = [
   'invalidationsAttempted',
   'invalidationsAccepted',
 ];
+const readMeters = ['pointLookups', 'queries', 'documentsReturned'];
 const attempts = new Map();
 for (const { timestamp, jsonPayload: event } of entries) {
   const loggedAt = new Date(timestamp);
@@ -55,6 +56,8 @@ for (const { timestamp, jsonPayload: event } of entries) {
     attemptedWrites,
     confirmedWrites,
   } = event;
+  const readUsage = readMeters.map(meter => event[meter]);
+  const hasReadUsage = readUsage.some(value => value !== undefined);
   const outputUsage = outputMeters.map(meter => event[meter]);
   const hasOutputUsage = outputUsage.some(value => value !== undefined);
   const returned = stage === 'enqueue' ? writeCompleted : completed;
@@ -69,6 +72,8 @@ for (const { timestamp, jsonPayload: event } of entries) {
     !isUuid(attemptId) ||
     typeof returned !== 'boolean' ||
     !isCount(elapsedMs) ||
+    (hasReadUsage &&
+      (stage !== 'render-contents' || !readUsage.every(isCount))) ||
     (hasOutputUsage &&
       (stage !== 'render-contents' ||
         !outputUsage.every(isCount) ||
@@ -88,6 +93,7 @@ for (const { timestamp, jsonPayload: event } of entries) {
     elapsedMs,
     attemptedWrites,
     confirmedWrites,
+    readUsage: hasReadUsage ? readUsage : null,
     outputUsage: hasOutputUsage ? outputUsage : null,
     inEnqueueWindow: stage === 'enqueue' && loggedAt < windowEnd,
   };
@@ -108,6 +114,8 @@ const totals = Object.fromEntries(
   stages.map(stage => [stage, { attempts: 0, returned: 0, elapsedMs: 0 }])
 );
 const indexOutputs = Object.fromEntries(outputMeters.map(meter => [meter, 0]));
+const indexReads = Object.fromEntries(readMeters.map(meter => [meter, 0]));
+let indexAttemptsWithoutReadCounts = 0;
 let indexAttemptsWithoutOutputCounts = 0;
 let attemptedProcessorWrites = 0;
 let confirmedProcessorWrites = 0;
@@ -129,6 +137,10 @@ for (const observation of attempts.values()) {
   totals[stage].elapsedMs += elapsedMs;
   if (returned) returnedStages.add(stage);
   if (stage === 'render-contents') {
+    indexAttemptsWithoutReadCounts += Number(observation.readUsage === null);
+    readMeters.forEach((meter, index) => {
+      indexReads[meter] += observation.readUsage?.[index] ?? 0;
+    });
     indexAttemptsWithoutOutputCounts += Number(
       observation.outputUsage === null
     );
@@ -164,6 +176,8 @@ process.stdout.write(
       attemptedProcessorWrites,
       confirmedProcessorWrites,
       processorAttemptsWithoutWriteCounts,
+      indexReads,
+      indexAttemptsWithoutReadCounts,
       indexOutputs,
       indexAttemptsWithoutOutputCounts,
     },

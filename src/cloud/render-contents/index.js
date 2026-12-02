@@ -35,6 +35,14 @@ const entrypoint = createRenderContentsStartup({
     if (usage && response.ok) usage.invalidationsAccepted++;
     return response;
   },
+  observeRead: (kind, documents) => {
+    const usage = contentsUsage.getStore();
+    if (usage) {
+      if (kind === 'point') usage.pointLookups++;
+      else usage.queries++;
+      usage.documentsReturned += documents;
+    }
+  },
   createSaveRenderedPage: (storage, bucket) => {
     const savePage = createSaveRenderedPage(storage, bucket);
     return async (permission, path, html, options) => {

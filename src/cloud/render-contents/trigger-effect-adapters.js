@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 
-/** @typedef {{objectsWritten: number, htmlBytesWritten: number, invalidationsAttempted: number, invalidationsAccepted: number}} ContentsUsage */
+/** @typedef {{objectsWritten: number, htmlBytesWritten: number, invalidationsAttempted: number, invalidationsAccepted: number, pointLookups: number, queries: number, documentsReturned: number}} ContentsUsage */
 /** @type {AsyncLocalStorage<ContentsUsage>} */
 export const contentsUsage = new AsyncLocalStorage();
 
@@ -32,6 +32,9 @@ export function registerRenderContentsTriggers(allowEffects, functions, onCreate
         const started = performance.now();
         let completed = false;
         const usage = {
+          pointLookups: 0,
+          queries: 0,
+          documentsReturned: 0,
           objectsWritten: 0,
           htmlBytesWritten: 0,
           invalidationsAttempted: 0,

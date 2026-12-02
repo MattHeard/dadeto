@@ -22,6 +22,7 @@ import * as renderSupport from '../render-support.js';
  *   db: import('firebase-admin/firestore').Firestore,
  *   functions: {region: (region: string) => {firestore: {document: (path: string) => {onCreate: (handler: (...args: never[]) => unknown) => unknown}}, https: {onRequest: (handler: (...args: never[]) => unknown) => unknown}}},
  *   Storage: new () => unknown,
+ *   observeRead?: Parameters<typeof createRenderContents>[0]["observeRead"],
  *   createSaveRenderedPage: (storage: unknown, bucketName: string) => Parameters<typeof createRenderContents>[0]['saveRenderedPage'],
  *   getAuth: () => {verifyIdToken: (token: string) => Promise<{uid?: string}>},
  *   registerRenderContentsTriggers: typeof import('../../../cloud/render-contents/trigger-effect-adapters.js').registerRenderContentsTriggers,
@@ -185,6 +186,7 @@ export function createRenderContentsEntrypoint(startupAllowEffects, deps) {
           /** @type {Parameters<typeof createRenderContents>[0]} */ ({
             ...rendererDependencies,
             ...effectDependencies,
+            observeRead: typedDeps.observeRead,
             saveRenderedPage: typedDeps.createSaveRenderedPage(
               storage,
               bucketName
