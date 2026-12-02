@@ -55,6 +55,43 @@ without a reliable causal link belong in shared overhead. The catalog assumes
 roughly equal weights across the three entry paths for now. It does not assign
 a credit price to writing a page while render and trigger counts are unknown.
 
+### Start a story with its opening page
+
+The [submission handler](../src/core/cloud/submit-new-story/submit-new-story-core.js#L326)
+saves the request. The [create trigger](../infra/main.tf#L1051) allocates a
+page number and [commits a batch](../src/core/cloud/process-new-story/process-new-story-core.js#L549)
+containing the story, root page, opening variant, one document per outgoing
+option, initial story statistics, and the processed marker. The processor
+skips the author lookup for anonymous submissions, reads the author record
+for an identified author, and creates a UUID record if it is missing. Use
+roughly equal weights as a starting prior.
+
+The opening variant write reaches both the [variant renderer](../infra/main.tf#L1164)
+and the [visibility handler](../infra/main.tf#L1300). Story creation also
+[triggers the contents index](../infra/main.tf#L1524). The
+[index renderer](../src/core/cloud/render-contents/render-contents-core.js#L316)
+reads up to 1,000 story statistics records, looks up story and root-page
+metadata, and reads each root page’s variant collection to check for a visible
+variant. It writes paginated HTML and requests cache invalidation. The index
+work depends on both catalog size and the number of variants on those root pages. Its trigger is on story
+creation, so the trace attributes this rebuild to starting a story. Measure
+index reads and pages published separately from opening-page and author work.
+
+### Report a story contribution for moderation
+
+The [report handler](../src/core/cloud/report-for-moderation/report-for-moderation-core.js#L59)
+checks the supplied variant and reporter identity. Its
+[duplicate query](../src/core/cloud/report-for-moderation/run.js#L39) returns
+at most one matching document. An accepted report adds one document to
+`moderationReports`. A duplicate returns HTTP 409 after the query. Missing
+fields exit before the query. The read and write are separate, so simultaneous
+requests can race. The 50/50 prior covers well-formed attempts only.
+
+The checked-in trigger wiring has no consumer on `moderationReports`. The
+direct trace ends at report persistence. A later moderation decision is a
+separate intent. This catalog entry records resource use without proposing
+that people pay to report content.
+
 ## Measurement and price model
 
 Issue an opaque intent ID at submission and carry it into the submission

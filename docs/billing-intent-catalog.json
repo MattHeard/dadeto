@@ -64,6 +64,89 @@
       ],
       "initialAssumptions": { "outgoingOptions": 1, "ancestorLinks": 1, "authorRecordExists": true, "additionalDeliveryAttempts": 0 },
       "costDrivers": ["Outgoing option count", "Page-number collision attempts", "Ancestor depth and dirty marks", "Reverse links saved", "Variant and storage renders", "Author's existing and visible variants", "Trigger retries and billed duration"]
+    },
+    {
+      "intentId": "start-story",
+      "userAction": "Start a story with its opening page",
+      "completion": "Persist the story and opening variant, and finish directly triggered renders",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "anonymous-author",
+          "weightBps": 3333,
+          "effects": [
+            "Save the story submission and allocate a page number",
+            "Write the story, root page, opening variant, options, story statistics, and processed marker",
+            "Trigger opening variant rendering, the visibility handler, and story index rendering"
+          ]
+        },
+        {
+          "pathId": "existing-author",
+          "weightBps": 3333,
+          "effects": [
+            "Run the common story creation path",
+            "Look up the existing author and allow for downstream author profile rendering"
+          ]
+        },
+        {
+          "pathId": "missing-author-record",
+          "weightBps": 3334,
+          "effects": [
+            "Run the common story creation path",
+            "Create the missing author UUID record and account for its write trigger"
+          ]
+        }
+      ],
+      "initialAssumptions": {
+        "outgoingOptions": 1,
+        "pageNumberChecks": 1,
+        "additionalDeliveryAttempts": 0
+      },
+      "costDrivers": [
+        "Page-number allocation attempts",
+        "Outgoing option count",
+        "Story statistics, story, root-page, and root-variant documents read by the index renderer",
+        "Index pages written and invalidated",
+        "Opening variant and author rendering",
+        "Trigger retries and billed duration"
+      ]
+    },
+    {
+      "intentId": "report-story-variant",
+      "userAction": "Report a story contribution for moderation",
+      "completion": "Store the report for the supplied variant and reporter identity",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "first-report",
+          "weightBps": 5000,
+          "effects": [
+            "Query for a matching variant and reporter identity, limited to one result",
+            "Write one moderation report document and return HTTP 201"
+          ]
+        },
+        {
+          "pathId": "duplicate-report",
+          "weightBps": 5000,
+          "effects": [
+            "Find an existing report using the same query",
+            "Return HTTP 409 without a report write"
+          ]
+        }
+      ],
+      "initialAssumptions": {
+        "additionalDeliveryAttempts": 0
+      },
+      "costDrivers": [
+        "Duplicate query billing",
+        "Report write",
+        "Request duration",
+        "Concurrent reports and repeated submissions"
+      ]
     }
   ]
 }
