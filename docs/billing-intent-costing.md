@@ -338,3 +338,11 @@ counted five attempts, four completed lookups, and three completed writes.
 One earlier replay was accepted before a later replay returned 409, so
 these observations establish log delivery and aggregation only. Use
 production observations and reconciled usage for the pricing baseline.
+
+After Playwright, the ephemeral GCP release test submits a synthetic
+story to the disposable database. It checks the database name before
+writing and joins logs from enqueue, processing, and the contents
+index on the opaque correlation ID. The probe requires confirmed
+processor writes and a completed contents query. It establishes
+measurement for those stages in GCP. The synthetic story is subject
+to the existing environment teardown.

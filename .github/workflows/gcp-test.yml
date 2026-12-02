@@ -610,6 +610,10 @@ jobs:
           download_tree playwright-report
           download_tree test-results
 
+      - name: Verify Dendrite story shadow trace
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/check-dendrite-story-shadow.sh" "${ENVIRONMENT}" "${GOOGLE_PROJECT}"
+
       - name: Verify hosted Stripe assertion ran
         if: steps.stripe_provision.outcome == 'success'
         run: node ../scripts/verify-stripe-playwright-result.js ../test-results/stripe-playwright-results.json
