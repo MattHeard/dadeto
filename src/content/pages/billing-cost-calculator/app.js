@@ -1,4 +1,4 @@
-import { calculateCostRegistryEntry } from '/core/cost-registry-core.js';
+import { calculateCostRegistryEntry } from '/core/browser/cost-registry-core.js';
 
 const form = document.querySelector('#calculator');
 const input = document.querySelector('#json-input');

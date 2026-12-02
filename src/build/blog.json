@@ -6,7 +6,13 @@
       "publicationDate": "2026-12-02",
       "release": "beta",
       "content": [
-        "How much should one API operation cost when different requests take different paths? Paste JSON with dated Google Cloud unit rates, resource counts and path weights. The calculator blends the path costs, applies markup and returns one JSON pricing registry entry. The example estimates the cost of retrieving or creating an author UUID."
+        "How much should one API operation cost when different requests take different paths? Paste JSON with dated Google Cloud unit rates, resource counts and path weights. The calculator blends the path costs, applies markup and returns one JSON pricing registry entry. The example estimates the cost of retrieving or creating an author UUID.",
+        {
+          "type": "manual",
+          "id": "BCC1-manual",
+          "title": "Field guide",
+          "src": "/manuals/billing-cost-calculator.md"
+        }
       ],
       "relatedLinks": [
         {

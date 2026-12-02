@@ -1,4 +1,4 @@
-import { calculateCostRegistryEntry } from '../../../../src/core/cost-registry-core.js';
+import { calculateCostRegistryEntry } from '../../../../src/core/browser/cost-registry-core.js';
 
 const input = {
   operationId: 'get-author-uuid-v2',
