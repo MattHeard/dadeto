@@ -369,3 +369,22 @@ was served directly from cache. For logged contribution requests, 370 of
 observations differ from the initial 50/50 path assumption. They include
 automated traffic and missing-page responses, with no identity tracking.
 Convert the response classes and bytes to billed meters before pricing.
+
+For a reader preview, pass a JSON object with `summary`, `valuationDate`,
+`sourceCommit`, and `rates` to
+`node scripts/prepare-dendrite-reader-price-preview.js`. Pipe its JSON
+output to the daily publisher in preview mode. Include
+`httpRequest.cacheLookup` in the projected Cloud Logging query.
+The model uses logged cache lookups, bytes delivered from cached
+responses, and logged cache-fill bytes. Its denominator is the count
+of 2xx and 304 responses. Scheduled publication requires an explicit
+`reconciled-billing` basis. The partial CDN preview is ineligible for
+publication.
+
+For the December 2 valuation using December 1 observations, illustrative
+rates of USD 0.0075 per 10,000 lookups, USD 0.08 per GiB served, and USD
+0.01 per GiB filled produced a 3-credit candidate for each intent at
+100% markup. The transfer rates assume a low-volume Europe pricing
+scenario. This omits other charges, including origin operations,
+non-cache egress, regional differences, and shared load balancer cost.
+[Cloud CDN pricing](https://cloud.google.com/cdn/pricing)

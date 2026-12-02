@@ -29,9 +29,17 @@ if (typeof sourceCommit !== 'string' || !/^[a-f0-9]{40}$/.test(sourceCommit)) {
 }
 
 function priceObservedIntent(input, observed) {
-  const { observationDate, successfulIntents, usage } = observed;
+  const {
+    observationDate,
+    successfulIntents,
+    usage,
+    basis = 'unspecified',
+  } = observed;
   const day = new Date(`${observationDate}T00:00:00Z`);
   if (
+    !['unspecified', 'partial-cdn-observation', 'reconciled-billing'].includes(
+      basis
+    ) ||
     Number.isNaN(+day) ||
     day.toISOString().slice(0, 10) !== observationDate ||
     observationDate >= input.valuationDate ||
@@ -48,7 +56,7 @@ function priceObservedIntent(input, observed) {
 
   const total = calculateCostRegistryEntry({
     ...input,
-    paths: [{ pathId: 'reconciled-observed-total', weightBps: 10_000, usage }],
+    paths: [{ pathId: 'observed-total', weightBps: 10_000, usage }],
   });
   const [whole, fraction = ''] = total.priceBeforeRoundingUsd.split('.');
   const numerator = BigInt(whole + fraction) * 1_000_000n;
@@ -61,7 +69,7 @@ function priceObservedIntent(input, observed) {
     currency: total.currency,
     sourceCommit: total.sourceCommit,
     markupBps: total.markupBps,
-    observed: { observationDate, successfulIntents, usage },
+    observed: { observationDate, successfulIntents, usage, basis },
     rates: total.rates,
     totalDirectCostUsd: total.blendedDirectCostUsd,
     totalPriceBeforeRoundingUsd: total.priceBeforeRoundingUsd,
@@ -108,6 +116,14 @@ const snapshot = {
 const serialized = JSON.stringify(snapshot, null, 2) + '\n';
 
 const [historyDirectory] = process.argv.slice(2);
+if (
+  historyDirectory &&
+  entries.some(entry => entry.observed?.basis === 'partial-cdn-observation')
+) {
+  throw new TypeError(
+    'Partial CDN observations are available for preview only'
+  );
+}
 if (historyDirectory?.startsWith('gs://')) {
   const snapshotUrl = `${historyDirectory.replace(/\/+$/, '')}/${valuationDate}.json`;
   const scratch = mkdtempSync(join(tmpdir(), 'dendrite-price-'));

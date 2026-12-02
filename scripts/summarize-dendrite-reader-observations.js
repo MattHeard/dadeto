@@ -43,6 +43,8 @@ const totals = Object.fromEntries(
       responses2xx: 0,
       responses304: 0,
       responseBytes: 0,
+      cacheLookups: 0,
+      servedCacheBytes: 0,
       cacheFillBytes: 0,
       cacheHits: 0,
       validatedHits: 0,
@@ -94,7 +96,12 @@ for (const {
   usage.requests++;
   usage.responses2xx += Number(status >= 200 && status < 300);
   usage.responses304 += Number(status === 304);
-  usage.responseBytes += readByteCount(httpRequest.responseSize);
+  const responseBytes = readByteCount(httpRequest.responseSize);
+  usage.responseBytes += responseBytes;
+  usage.cacheLookups += Number(httpRequest.cacheLookup === true);
+  if (outcome === 'cacheHits' || outcome === 'validatedHits') {
+    usage.servedCacheBytes += responseBytes;
+  }
   usage.cacheFillBytes += readByteCount(httpRequest.cacheFillBytes);
   usage[outcome]++;
 }

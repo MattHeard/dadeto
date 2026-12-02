@@ -44,6 +44,6 @@ jobs:
           gcloud storage cp --quiet "$history/inputs/$valuation_date.json" "$input_file"
           jq -e --arg day "$valuation_date" '
             .valuationDate == $day and
-            (.estimates | length > 0 and all(.[]; has("observed") and (has("paths") | not)))
+            (.estimates | length > 0 and all(.[]; .observed.basis == "reconciled-billing" and (has("paths") | not)))
           ' "$input_file" > /dev/null
           node scripts/publish-dendrite-shadow-prices.js "$history/prices" < "$input_file" > /dev/null
