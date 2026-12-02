@@ -242,3 +242,9 @@ local directory. The publisher uses Cloud Storage's generation-zero
 precondition to create each date's object. If a write fails, it accepts
 a retry only when the stored object matches byte for byte. Give the
 scheduled publisher permission to create and read snapshot objects.
+
+Production Terraform defines the private history bucket
+`gs://<project-id>-dendrite-shadow-prices` and the
+`dendrite-shadow-prices` publisher service account. The account has
+create and read access scoped to that bucket. Use it for the scheduled
+publisher once the measured pricing inputs are available.
