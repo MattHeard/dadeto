@@ -1,0 +1,148 @@
+import { readFileSync } from 'node:fs';
+
+const [observationDate, cutoff] = process.argv.slice(2);
+const windowStart = new Date(`${observationDate}T00:00:00Z`);
+if (
+  Number.isNaN(+windowStart) ||
+  windowStart.toISOString().slice(0, 10) !== observationDate
+) {
+  throw new TypeError('Expected an observation date in YYYY-MM-DD format');
+}
+const windowEnd = new Date(+windowStart + 86_400_000);
+const cutoffTime = new Date(cutoff);
+if (
+  Number.isNaN(+cutoffTime) ||
+  cutoffTime < windowEnd ||
+  cutoffTime.toISOString() !== cutoff
+) {
+  throw new TypeError(
+    'Expected a UTC ISO cutoff at or after the end of the observation day'
+  );
+}
+const entries = JSON.parse(readFileSync(0, 'utf8'));
+if (!Array.isArray(entries))
+  throw new TypeError('Expected a JSON array of log entries');
+
+const stages = ['enqueue', 'process', 'render-contents'];
+const isCount = value => Number.isSafeInteger(value) && value >= 0;
+const isUuid = value =>
+  typeof value === 'string' &&
+  /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+
+const attempts = new Map();
+for (const { timestamp, jsonPayload: event } of entries) {
+  const loggedAt = new Date(timestamp);
+  if (typeof timestamp !== 'string' || Number.isNaN(+loggedAt)) {
+    throw new TypeError('Missing or invalid log timestamp');
+  }
+  if (loggedAt < windowStart || loggedAt >= cutoffTime) continue;
+  const {
+    event: eventName,
+    schemaVersion,
+    intentId,
+    correlationId,
+    attemptId,
+    stage,
+    writeCompleted,
+    completed,
+    elapsedMs,
+    attemptedWrites,
+    confirmedWrites,
+  } = event;
+  const returned = stage === 'enqueue' ? writeCompleted : completed;
+  const hasWrites =
+    attemptedWrites !== undefined || confirmedWrites !== undefined;
+  if (
+    eventName !== 'dendrite.intent.observation' ||
+    schemaVersion !== 1 ||
+    intentId !== 'start-story' ||
+    !stages.includes(stage) ||
+    !isUuid(correlationId) ||
+    !isUuid(attemptId) ||
+    typeof returned !== 'boolean' ||
+    !isCount(elapsedMs) ||
+    (hasWrites &&
+      (stage !== 'process' ||
+        !isCount(attemptedWrites) ||
+        !isCount(confirmedWrites) ||
+        confirmedWrites > attemptedWrites))
+  ) {
+    throw new TypeError('Invalid story creation observation');
+  }
+  const observation = {
+    correlationId,
+    stage,
+    returned,
+    elapsedMs,
+    attemptedWrites,
+    confirmedWrites,
+    inEnqueueWindow: stage === 'enqueue' && loggedAt < windowEnd,
+  };
+  const existing = attempts.get(attemptId);
+  if (existing && JSON.stringify(existing) !== JSON.stringify(observation)) {
+    throw new Error('Conflicting story observations for one attempt');
+  }
+  attempts.set(attemptId, observation);
+}
+
+const cohort = new Map();
+for (const observation of attempts.values()) {
+  if (observation.inEnqueueWindow) {
+    cohort.set(observation.correlationId, new Set());
+  }
+}
+const totals = Object.fromEntries(
+  stages.map(stage => [stage, { attempts: 0, returned: 0, elapsedMs: 0 }])
+);
+let attemptedProcessorWrites = 0;
+let confirmedProcessorWrites = 0;
+let processorAttemptsWithoutWriteCounts = 0;
+for (const observation of attempts.values()) {
+  const {
+    correlationId,
+    stage,
+    returned,
+    elapsedMs,
+    attemptedWrites,
+    confirmedWrites,
+  } = observation;
+  const returnedStages = cohort.get(correlationId);
+  if (!returnedStages || (stage === 'enqueue' && !observation.inEnqueueWindow))
+    continue;
+  totals[stage].attempts++;
+  totals[stage].returned += Number(returned);
+  totals[stage].elapsedMs += elapsedMs;
+  if (returned) returnedStages.add(stage);
+  if (stage === 'process') {
+    attemptedProcessorWrites += attemptedWrites ?? 0;
+    confirmedProcessorWrites += confirmedWrites ?? 0;
+    processorAttemptsWithoutWriteCounts += Number(
+      attemptedWrites === undefined
+    );
+  }
+}
+
+const withoutReturnedStage = Object.fromEntries(
+  stages.map(stage => [
+    stage,
+    [...cohort.values()].filter(returned => !returned.has(stage)).length,
+  ])
+);
+process.stdout.write(
+  JSON.stringify(
+    {
+      schemaVersion: 1,
+      intentId: 'start-story',
+      observationDate,
+      cutoff,
+      submissions: cohort.size,
+      withoutReturnedStage,
+      stages: totals,
+      attemptedProcessorWrites,
+      confirmedProcessorWrites,
+      processorAttemptsWithoutWriteCounts,
+    },
+    null,
+    2
+  ) + '\n'
+);

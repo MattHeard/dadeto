@@ -298,3 +298,14 @@ the number from commits that resolved. A failed commit leaves its
 attempted writes visible without treating them as confirmed. Attempts
 that skip an already-processed submission have zero batch writes.
 These counters exclude internal SDK retries and Firestore reads.
+
+Use `node scripts/summarize-dendrite-story-observations.js YYYY-MM-DD CUTOFF`
+with a JSON array of start-story observations. Supply a cutoff such as
+`2026-12-04T00:00:00.000Z` to allow a full extra day for background work
+after December 2. The summary anchors on enqueue attempts within the
+observation date and joins later processor and index observations until
+the cutoff. Identical deliveries count once. Distinct attempts contribute
+their runtime and any write counts. Missing stages and older processor
+events without write counts remain explicit. The output omits attempt
+and correlation IDs. It covers the observed stages only and is not yet a
+reconciled pricing input.
