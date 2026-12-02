@@ -248,3 +248,13 @@ Production Terraform defines the private history bucket
 `dendrite-shadow-prices` publisher service account. The account has
 create and read access scoped to that bucket. Use it for the scheduled
 publisher once the measured pricing inputs are available.
+
+For measured pricing, replace an estimate's `paths` with `observed`,
+containing `observationDate` (an earlier UTC date),
+`successfulIntents`, and `usage` (reconciled total quantities by meter).
+Include resource usage from attributable failures and retries in the totals.
+The publisher divides the marked-up total USD cost by the successful intent
+count, then converts to credits and rounds up once. It stores the totals
+and denominator so the mean can be reproduced without rounding meter counts.
+Report completion flags and handler latency still need reconciliation before
+they can supply these measured pricing inputs.
