@@ -120,6 +120,29 @@ The equal prior covers accepted non-admin ratings with and without that index
 rebuild. Track admin ratings and no-assignment outcomes separately. Measure
 index work and ancestor propagation as separate effects of the rating.
 
+### Open a moderation review
+
+The [Dendrite browser flow](../src/core/browser/moderate.js#L304) tries to
+load the current assignment first. The
+[lookup](../src/core/cloud/get-moderation-variant/get-moderation-variant-core.js#L302)
+reads the moderator record and, if referenced, the assigned variant.
+A successful lookup reads the parent story for its title and queries the
+variant's outgoing options. This part of the flow has no writes.
+
+On HTTP 404, the [browser tries to assign a job once](../src/core/browser/moderate.js#L225)
+and reloads the contribution if assignment succeeds. The cost can jump
+from those few lookups to an all-variant scan, a read of the moderator's
+rating history, an assignment write, and a second lookup. If the assignment
+or second lookup fails, count the work already performed. The three
+roughly equal weights are an initial prior for authenticated review opens.
+
+The [rating UI](../src/core/browser/moderate.js#L357) automatically requests
+the next assignment and loads it after saving a rating. Attribute that
+follow-on work to the rating click when it starts there. Attribute replacement
+work to opening a review when the initial load triggers it. In both cases,
+the assignment catalog entry describes the reusable stage. Give each
+observed execution one root intent so aggregate estimates count it once.
+
 ## Measurement and price model
 
 Issue an opaque intent ID at submission and carry it into the submission

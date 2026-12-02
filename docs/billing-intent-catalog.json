@@ -220,6 +220,49 @@
         "Story index rebuild reads and publishes",
         "Retries between rating persistence and assignment cleanup"
       ]
+    },
+    {
+      "intentId": "open-moderation-review",
+      "userAction": "Open Dendrite moderation and see a contribution to review",
+      "completion": "Display an assigned contribution or finish the attempt to obtain one",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "existing-assignment",
+          "weightBps": 3333,
+          "effects": [
+            "Read the moderator assignment, variant, parent story and outgoing options",
+            "Display the assigned contribution"
+          ]
+        },
+        {
+          "pathId": "replacement-assigned",
+          "weightBps": 3333,
+          "effects": [
+            "Read the moderator assignment and check the variant when referenced",
+            "On HTTP 404, run the assignment selection and persistence stage once",
+            "Fetch the assigned contribution again and display it if available"
+          ]
+        },
+        {
+          "pathId": "replacement-fails",
+          "weightBps": 3334,
+          "effects": [
+            "Handle the initial HTTP 404 and attempt assignment once",
+            "Attribute candidate and prior-rating reads when selection runs",
+            "Finish without a contribution if assignment or the second load fails"
+          ]
+        }
+      ],
+      "costDrivers": [
+        "Outgoing option documents",
+        "Missing assignment versus missing variant",
+        "Whether replacement scans all variants and the moderator’s ratings",
+        "Whether the second load succeeds",
+        "Billed runtime"
+      ]
     }
   ]
 }
