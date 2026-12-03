@@ -25,7 +25,7 @@ describe('process-new-page startup effect adapter', () => {
     expect(source).toContain('createEffectStartupBoundary');
     expect(source).toContain('createEffectInvocationBoundary');
     expect(source).toContain(
-      '})(updateSubmissionDocument)(createSubmissionBatch)'
+      'createObservedBatch(createSubmissionBatch, writeCounts, database)'
     );
     expect(source).toContain(
       'getProcessNewPageStartupFirestore(allowEffects, getFirestoreInstance)'

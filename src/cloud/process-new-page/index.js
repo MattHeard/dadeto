@@ -1,3 +1,6 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { info } from 'firebase-functions/logger';
+import { createObservedBatch, createStoryProcessingObserver } from '../../core/cloud/process-new-story/shadow.js';
 import { randomUUID } from 'node:crypto';
 import functions from './firebase-functions.js';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -17,14 +20,20 @@ const db = createEffectStartupBoundary(allowEffects =>
   getProcessNewPageStartupFirestore(allowEffects, getFirestoreInstance)
 );
 
+const writeCounts = new AsyncLocalStorage();
+const observeProcessing = createStoryProcessingObserver(writeCounts, () => performance.now(), randomUUID, (message, event) =>
+  info(message, { ...event, intentId: 'write-story-page' })
+);
 const processNewPage = createProcessNewPageHandler({
   db,
   fieldValue: FieldValue,
   randomUUID,
   random: Math.random,
-})(updateSubmissionDocument)(createSubmissionBatch);
+})(updateSubmissionDocument)(database =>
+  createObservedBatch(createSubmissionBatch, writeCounts, database)
+);
 
-const handleProcessNewPage = createEffectInvocationBoundary(processNewPage);
+const handleProcessNewPage = createEffectInvocationBoundary(observeProcessing(processNewPage));
 
 export const handle = functions
   .region('europe-west1')

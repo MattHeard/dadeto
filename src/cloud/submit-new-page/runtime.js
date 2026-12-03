@@ -14,16 +14,20 @@ export function createSubmitNewPageRuntime(allowEffects, deps) {
   deps.ensureFirebaseInitialized(allowEffects, ensureFirebaseApp);
   const db = deps.getFirestoreInstance(allowEffects);
   const auth = deps.getAuth();
+  const save = (
+    /** @type {import('../../../types/allow-effects').AllowEffects} */ permission,
+    database,
+    id,
+    data
+  ) => {
+    void permission;
+    return database.collection('pageFormSubmissions').doc(id).set(data);
+  };
+  const saveSubmission = deps.observeSubmission?.(save) ?? save;
   return deps.createHandleSubmit({
     verifyIdToken: token => auth.verifyIdToken(token),
-    saveSubmission: (
-      /** @type {import('../../../types/allow-effects').AllowEffects} */ allowEffects,
-      id,
-      data
-    ) => {
-      void allowEffects;
-      return db.collection('pageFormSubmissions').doc(id).set(data);
-    },
+    saveSubmission: (permission, id, data) =>
+      saveSubmission(permission, db, id, data),
     randomUUID: () => deps.crypto.randomUUID(),
     serverTimestamp: () => deps.FieldValue.serverTimestamp(),
     parseIncomingOption: deps.parseIncomingOption,

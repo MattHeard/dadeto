@@ -1,3 +1,5 @@
+import { info } from 'firebase-functions/logger';
+import { createObservedSaveSubmission } from '../submit-new-story/shadow.js';
 import { initializeApp } from 'firebase-admin/app';
 import { createEffectHttpBoundary } from '../allow-effects.js';
 import { getAllowedOrigins } from './cors-config.js';
@@ -20,6 +22,10 @@ export function createSubmitNewPageStartup(allowEffects) {
     ...helpers,
     createHandleSubmit: core.createHandleSubmit,
     initializeApp,
+    observeSubmission: save =>
+      createObservedSaveSubmission(save, cloud.crypto.randomUUID, () => performance.now(), (message, event) =>
+        info(message, { ...event, intentId: 'write-story-page' })
+      ),
     ensureFirebaseInitialized: ensureSubmitNewPageFirebase,
   });
   const app = core.createSubmitNewPageApp(allowEffects, {

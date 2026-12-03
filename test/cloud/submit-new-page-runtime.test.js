@@ -39,3 +39,30 @@ test('initializes Firebase with the startup capability before resolving services
     })
   );
 });
+
+test('passes the page write through the submission observer', async () => {
+  const permission = createAllowEffects();
+  const set = jest.fn().mockResolvedValue('saved');
+  const doc = jest.fn(() => ({ set }));
+  const db = { collection: jest.fn(() => ({ doc })) };
+  const createHandleSubmit = jest.fn(({ saveSubmission }) => saveSubmission);
+  const save = createSubmitNewPageRuntime(permission, {
+    createFirebaseAppManager: () => ({ ensureFirebaseApp: jest.fn() }),
+    ensureFirebaseInitialized: jest.fn(),
+    getFirestoreInstance: () => db,
+    getAuth: () => ({}),
+    createHandleSubmit,
+    observeSubmission: write => (allowEffects, database, id, data) =>
+      write(allowEffects, database, id, { ...data, shadowIntentId: 'fixture' }),
+  });
+
+  await expect(
+    save(permission, 'submission', { content: 'page' })
+  ).resolves.toBe('saved');
+  expect(db.collection).toHaveBeenCalledWith('pageFormSubmissions');
+  expect(doc).toHaveBeenCalledWith('submission');
+  expect(set).toHaveBeenCalledWith({
+    content: 'page',
+    shadowIntentId: 'fixture',
+  });
+});

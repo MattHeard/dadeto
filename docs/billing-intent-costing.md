@@ -431,3 +431,8 @@ The scheduled workflow invokes
 Use the original GitHub run creation timestamp for replay. The command
 downloads the dated input, verifies the evidence and reconciles the
 totals again, then attempts a create-only upload.
+
+Page submission and processing now emit `write-story-page` observations.
+The submission's opaque correlation ID links the enqueue and processor
+attempts. Batch counters cover commits from the page processor. Standalone
+writes, reads, and downstream renders still need their own measurements.
