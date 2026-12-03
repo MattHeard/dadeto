@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 
-const [observationDate, cutoff] = process.argv.slice(2);
+const [observationDate, cutoff, requestedIntent = 'start-story'] =
+  process.argv.slice(2);
+if (!['start-story', 'write-story-page'].includes(requestedIntent)) {
+  throw new TypeError('Expected start-story or write-story-page');
+}
 const windowStart = new Date(`${observationDate}T00:00:00Z`);
 if (
   Number.isNaN(+windowStart) ||
@@ -23,7 +27,8 @@ const entries = JSON.parse(readFileSync(0, 'utf8'));
 if (!Array.isArray(entries))
   throw new TypeError('Expected a JSON array of log entries');
 
-const stages = ['enqueue', 'process', 'render-contents'];
+const stages = ['enqueue', 'process'];
+if (requestedIntent === 'start-story') stages.push('render-contents');
 const isCount = value => Number.isSafeInteger(value) && value >= 0;
 const isUuid = value =>
   typeof value === 'string' &&
@@ -66,7 +71,7 @@ for (const { timestamp, jsonPayload: event } of entries) {
   if (
     eventName !== 'dendrite.intent.observation' ||
     schemaVersion !== 1 ||
-    intentId !== 'start-story' ||
+    intentId !== requestedIntent ||
     !stages.includes(stage) ||
     !isUuid(correlationId) ||
     !isUuid(attemptId) ||
@@ -167,7 +172,7 @@ process.stdout.write(
   JSON.stringify(
     {
       schemaVersion: 1,
-      intentId: 'start-story',
+      intentId: requestedIntent,
       observationDate,
       cutoff,
       submissions: cohort.size,
@@ -176,10 +181,12 @@ process.stdout.write(
       attemptedProcessorWrites,
       confirmedProcessorWrites,
       processorAttemptsWithoutWriteCounts,
-      indexReads,
-      indexAttemptsWithoutReadCounts,
-      indexOutputs,
-      indexAttemptsWithoutOutputCounts,
+      ...(requestedIntent === 'start-story' && {
+        indexReads,
+        indexAttemptsWithoutReadCounts,
+        indexOutputs,
+        indexAttemptsWithoutOutputCounts,
+      }),
     },
     null,
     2

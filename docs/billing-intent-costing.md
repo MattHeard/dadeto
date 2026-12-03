@@ -436,3 +436,8 @@ Page submission and processing now emit `write-story-page` observations.
 The submission's opaque correlation ID links the enqueue and processor
 attempts. Batch counters cover commits from the page processor. Standalone
 writes, reads, and downstream renders still need their own measurements.
+
+Pass `write-story-page` as the third argument to the correlated story
+summarizer for page-writing observations. Supply only logs for that
+intent. The summary joins enqueues and processor attempts through the
+same cutoff and omits the index counters, which belong to start-story.
