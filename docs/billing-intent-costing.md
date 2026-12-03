@@ -259,11 +259,12 @@ and denominator so the mean can be reproduced without rounding meter counts.
 Report completion flags and handler latency still need reconciliation before
 they can supply these measured pricing inputs.
 
-The `Dendrite shadow prices` GitHub workflow runs at 00:17 UTC. It reads
+The `Dendrite shadow prices` GitHub workflow runs at 23:17 UTC to prepare the next UTC day. It reads
 `inputs/YYYY-MM-DD.json` in the private history bucket and accepts only
-measured estimates for the run's UTC date. It writes the resulting
-snapshot to `prices/YYYY-MM-DD.json`. The original run date is preserved
-on reruns. Missing or invalid inputs fail the run before publication.
+measured estimates for the next UTC day. It writes the resulting
+snapshot to `prices/YYYY-MM-DD.json`. The target date is derived from the original run creation timestamp
+so reruns write the same date. The snapshot records the SHA-256 digest
+of the exact input bytes alongside the rates and usage totals. Missing or invalid inputs fail the run before publication.
 
 The workflow uses the dedicated service account and requires the repository
 variable `DENDRITE_SHADOW_WIF_PROVIDER` to identify a Google Cloud Workload

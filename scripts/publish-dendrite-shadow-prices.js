@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import {
@@ -13,13 +14,14 @@ import { calculateCostRegistryEntry } from '../src/core/browser/cost-registry-co
 const catalog = JSON.parse(
   readFileSync(new URL('../docs/billing-intent-catalog.json', import.meta.url))
 );
+const inputJson = readFileSync(0);
 const {
   valuationDate,
   rates,
   sourceCommit,
   estimates,
   markupBps = 10_000,
-} = JSON.parse(readFileSync(0, 'utf8'));
+} = JSON.parse(inputJson.toString('utf8'));
 
 if (!Array.isArray(estimates) || estimates.length === 0) {
   throw new TypeError('Expected at least one intent estimate');
@@ -104,6 +106,7 @@ const effectiveFrom = new Date(`${valuationDate}T00:00:00.000Z`);
 const effectiveUntil = new Date(effectiveFrom.getTime() + 86_400_000);
 const snapshot = {
   schemaVersion: 1,
+  inputSha256: createHash('sha256').update(inputJson).digest('hex'),
   mode: 'shadow',
   valuationDate,
   currency: 'USD',
