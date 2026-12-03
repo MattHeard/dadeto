@@ -441,3 +441,9 @@ Pass `write-story-page` as the third argument to the correlated story
 summarizer for page-writing observations. Supply only logs for that
 intent. The summary joins enqueues and processor attempts through the
 same cutoff and omits the index counters, which belong to start-story.
+
+For production writing observations, run
+`bash scripts/collect-dendrite-writing-observations.sh YYYY-MM-DD CUTOFF INTENT PROJECT`.
+The cutoff must have elapsed and include the full UTC enqueue day.
+The collector projects only the shadow fields and passes them in memory
+to the correlated summarizer. Saturated exports fail before aggregation.
