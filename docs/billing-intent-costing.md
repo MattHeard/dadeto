@@ -414,3 +414,14 @@ after the production publisher service account exists. Set
 `github_workload_identity_provider`. The federation provider accepts
 tokens only from the named publishing workflow on main in the numeric
 repository. Routine deploys do not manage the federation pool.
+
+Three additional static reading intents share the same CDN delivery
+boundary. **Browse alternate contributions** opens the
+[page's alternate list](../src/core/cloud/render-variant/render-variant-core.js#L891).
+**Read a public author page** opens the
+[rendered profile object](../src/core/cloud/render-author/render-author-core.js#L24).
+Author UUID retrieval is a separate action. **View Dendrite statistics**
+opens the [published statistics object](../src/core/cloud/generate-stats/generate-stats-core.js#L553).
+Scheduled statistics rendering belongs to shared work, while opening the
+published page is attributable to the request. The reader collector now
+reports these three routes separately.

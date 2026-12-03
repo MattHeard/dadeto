@@ -13,19 +13,23 @@ const entries = JSON.parse(readFileSync(0, 'utf8'));
 if (!Array.isArray(entries))
   throw new TypeError('Expected a JSON array of load balancer logs');
 
+const readerRoutes = [
+  ['browse-story-index', /^(?:\/|\/index\.html|\/contents\/\d+\.html)$/],
+  ['read-story-contribution', /^\/p\/\d+[a-z]*\.html$/],
+  ['browse-story-alternatives', /^\/p\/\d+-alts\.html$/],
+  [
+    'read-public-author-page',
+    /^\/a\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.html$/i,
+  ],
+  ['view-dendrite-stats', /^\/stats\.html$/],
+];
+
 function classifyRoute(request) {
   const url = new URL(request.requestUrl);
   if (url.hostname !== 'www.dendritestories.co.nz') return null;
-  if (
-    url.pathname === '/' ||
-    url.pathname === '/index.html' ||
-    /^\/contents\/\d+\.html$/.test(url.pathname)
-  ) {
-    return 'browse-story-index';
-  }
-  if (/^\/p\/\d+[a-z]*\.html$/.test(url.pathname))
-    return 'read-story-contribution';
-  return null;
+  return (
+    readerRoutes.find(([, pattern]) => pattern.test(url.pathname))?.[0] ?? null
+  );
 }
 
 function readByteCount(value) {
@@ -36,7 +40,7 @@ function readByteCount(value) {
 }
 
 const totals = Object.fromEntries(
-  ['browse-story-index', 'read-story-contribution'].map(intent => [
+  readerRoutes.map(([intent]) => [
     intent,
     {
       requests: 0,

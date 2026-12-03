@@ -330,6 +330,102 @@
         "Missing-page responses",
         "Ancillary asset requests"
       ]
+    },
+    {
+      "intentId": "browse-story-alternatives",
+      "userAction": "Browse alternate contributions for a story page",
+      "completion": "Serve the published alternate contributions list or return a missing-page response",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "served-from-cache",
+          "weightBps": 5000,
+          "effects": [
+            "Serve the requested HTML from Cloud CDN"
+          ]
+        },
+        {
+          "pathId": "origin-fetch",
+          "weightBps": 5000,
+          "effects": [
+            "Fetch the published alternate contributions list from the Cloud Storage backend when needed"
+          ]
+        }
+      ],
+      "initialAssumptions": {
+        "htmlRequests": 1
+      },
+      "costDrivers": [
+        "HTML bytes",
+        "CDN cache outcome",
+        "Ancillary asset requests"
+      ]
+    },
+    {
+      "intentId": "read-public-author-page",
+      "userAction": "Read a public Dendrite author page",
+      "completion": "Serve the published author profile or return a missing-page response",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "served-from-cache",
+          "weightBps": 5000,
+          "effects": [
+            "Serve the requested HTML from Cloud CDN"
+          ]
+        },
+        {
+          "pathId": "origin-fetch",
+          "weightBps": 5000,
+          "effects": [
+            "Fetch the published author profile from the Cloud Storage backend when needed"
+          ]
+        }
+      ],
+      "initialAssumptions": {
+        "htmlRequests": 1
+      },
+      "costDrivers": [
+        "HTML bytes",
+        "CDN cache outcome",
+        "Ancillary asset requests"
+      ]
+    },
+    {
+      "intentId": "view-dendrite-stats",
+      "userAction": "View Dendrite statistics",
+      "completion": "Serve the published statistics page or return a missing-page response",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "awaiting-meter-counts",
+      "paths": [
+        {
+          "pathId": "served-from-cache",
+          "weightBps": 5000,
+          "effects": [
+            "Serve the requested HTML from Cloud CDN"
+          ]
+        },
+        {
+          "pathId": "origin-fetch",
+          "weightBps": 5000,
+          "effects": [
+            "Fetch the published statistics page from the Cloud Storage backend when needed"
+          ]
+        }
+      ],
+      "initialAssumptions": {
+        "htmlRequests": 1
+      },
+      "costDrivers": [
+        "HTML bytes",
+        "CDN cache outcome",
+        "Ancillary asset requests"
+      ]
     }
   ]
 }
