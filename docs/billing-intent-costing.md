@@ -425,3 +425,9 @@ opens the [published statistics object](../src/core/cloud/generate-stats/generat
 Scheduled statistics rendering belongs to shared work, while opening the
 published page is attributable to the request. The reader collector now
 reports these three routes separately.
+
+The scheduled workflow invokes
+`bash scripts/publish-dendrite-shadow-day.sh PROJECT RUN_CREATED_AT`.
+Use the original GitHub run creation timestamp for replay. The command
+downloads the dated input, verifies the evidence and reconciles the
+totals again, then attempts a create-only upload.

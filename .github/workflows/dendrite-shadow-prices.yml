@@ -38,23 +38,4 @@ jobs:
         run: |
           set -euo pipefail
           created_at=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
-          valuation_date=$(date -u -d "${created_at%%T*} +1 day" +%F)
-          history="gs://$PROJECT-dendrite-shadow-prices"
-          input_file="$RUNNER_TEMP/dendrite-shadow-price-input.json"
-          gcloud storage cp --quiet "$history/inputs/$valuation_date.json" "$input_file"
-          jq -e --arg day "$valuation_date" '
-            .valuationDate == $day and
-            (.reconciliation | type == "object") and
-            (.reconciliation as $evidence |
-             .estimates | length > 0 and all(.[];
-               .observed.basis == "reconciled-billing" and
-               .observed.billingEvidence == $evidence.billingEvidence and
-               .observed.observationDate == $evidence.observationDate and
-               (has("paths") | not)))
-          ' "$input_file" > /dev/null
-          jq '{
-            valuationDate, sourceCommit, rates,
-            intents: [.estimates[] | {intentId, successfulIntents: .observed.successfulIntents, usage: .observed.usage}]
-          } + .reconciliation' "$input_file" |
-            node scripts/prepare-dendrite-reconciled-price-input.js > /dev/null
-          node scripts/publish-dendrite-shadow-prices.js "$history/prices" < "$input_file" > /dev/null
+          bash scripts/publish-dendrite-shadow-day.sh "$PROJECT" "$created_at"
