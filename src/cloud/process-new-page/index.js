@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { info } from 'firebase-functions/logger';
-import { createObservedBatch, createStoryProcessingObserver } from '../../core/cloud/process-new-story/shadow.js';
+import { createObservedBatch, createObservedDocumentUpdate, createStoryProcessingObserver } from '../../core/cloud/process-new-story/shadow.js';
 import { randomUUID } from 'node:crypto';
 import functions from './firebase-functions.js';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -29,7 +29,7 @@ const processNewPage = createProcessNewPageHandler({
   fieldValue: FieldValue,
   randomUUID,
   random: Math.random,
-})(updateSubmissionDocument)(database =>
+})(createObservedDocumentUpdate(updateSubmissionDocument, writeCounts))(database =>
   createObservedBatch(createSubmissionBatch, writeCounts, database)
 );
 

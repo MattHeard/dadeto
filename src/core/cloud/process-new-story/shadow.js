@@ -71,3 +71,19 @@ export function createStoryProcessingObserver(
       );
     };
 }
+
+/**
+ * Include a standalone document update in the attempt's write tally.
+ * @param {Batch['update']} update Firestore write adapter.
+ * @param {WriteCounts} writeCounts Attempt counters.
+ * @returns {Batch['update']} Observed writer.
+ */
+export function createObservedDocumentUpdate(update, writeCounts) {
+  return async (permission, reference, data) => {
+    const counts = writeCounts.getStore();
+    if (counts) counts.attemptedWrites++;
+    const result = await update(permission, reference, data);
+    if (counts) counts.confirmedWrites++;
+    return result;
+  };
+}

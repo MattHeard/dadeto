@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createObservedDocumentUpdate } from '../../../src/core/cloud/process-new-story/shadow.js';
 import { describe, expect, it, jest } from '@jest/globals';
 import { readFile } from 'node:fs/promises';
 import { createAllowEffects } from '../../../src/cloud/allow-effects.js';
@@ -68,4 +70,20 @@ describe('process-new-page startup effect adapter', () => {
     expect(batch.update).toHaveBeenCalledWith(reference, data);
     expect(batch.commit).toHaveBeenCalledTimes(1);
   });
+});
+
+test('attributes standalone writes to the active processor attempt', async () => {
+  const update = jest.fn().mockResolvedValue('updated');
+  const failure = new Error('write rejected');
+  const store = new AsyncLocalStorage();
+  const write = createObservedDocumentUpdate(update, store);
+  const counts = { attemptedWrites: 0, confirmedWrites: 0 };
+
+  await expect(write({}, {}, {})).resolves.toBe('updated');
+  await store.run(counts, async () => {
+    await expect(write({}, {}, {})).resolves.toBe('updated');
+    update.mockRejectedValueOnce(failure);
+    await expect(write({}, {}, {})).rejects.toBe(failure);
+  });
+  expect(counts).toEqual({ attemptedWrites: 2, confirmedWrites: 1 });
 });

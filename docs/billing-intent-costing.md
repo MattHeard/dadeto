@@ -447,3 +447,8 @@ For production writing observations, run
 The cutoff must have elapsed and include the full UTC enqueue day.
 The collector projects only the shadow fields and passes them in memory
 to the correlated summarizer. Saturated exports fail before aggregation.
+
+Page processor counters now include standalone processed-marker
+updates. Older processor observations count batch writes only. A
+failed standalone update contributes an attempted write without a
+confirmed write.
