@@ -405,3 +405,12 @@ requires every billed quantity to be accounted for. The scheduled job
 rechecks that balance. History preserves the original reference, billed
 totals and unallocated remainder alongside the prices. The allocation step
 still needs verified billing exports and attributable meter quantities.
+
+The separate Terraform root at `infra/bootstrap/dendrite-shadow-federation`
+defines this provider and its service-account binding. Apply it under the
+project's IAM administration identity with a dedicated GCS backend prefix
+after the production publisher service account exists. Set
+`DENDRITE_SHADOW_WIF_PROVIDER` to the Terraform output
+`github_workload_identity_provider`. The federation provider accepts
+tokens only from the named publishing workflow on main in the numeric
+repository. Routine deploys do not manage the federation pool.
