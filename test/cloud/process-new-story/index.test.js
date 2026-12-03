@@ -75,6 +75,8 @@ describe('process-new-story entry point', () => {
     expect(initializeApp).toHaveBeenCalledTimes(1);
 
     const options = createProcessNewStoryHandle.mock.calls[0][0];
+    const legacyBatch = options.createBatch(database);
+    await expect(legacyBatch.commit(startupPermission)).resolves.toEqual([]);
     expect(options.db).toBe(database);
     const correlationId = '00000000-0000-4000-8000-000000000001';
     const snapshot = {

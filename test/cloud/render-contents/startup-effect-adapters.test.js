@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import { createObservedContentsEffects } from '../../../src/core/cloud/render-contents/shadow.js';
 import { createRenderContentsStartup } from '../../../src/cloud/render-contents/startup-effect-adapter.js';
 import {
   contentsUsage,
@@ -131,4 +132,54 @@ test('keeps output meters isolated across overlapping index renders', async () =
     [1, 22],
   ]);
   expect(contentsUsage.getStore()).toBeUndefined();
+});
+
+test('meters real index effects only within a correlated render', async () => {
+  const save = jest.fn().mockResolvedValue('saved');
+  const fetch = jest
+    .fn()
+    .mockResolvedValueOnce({ ok: true })
+    .mockResolvedValueOnce({ ok: false })
+    .mockResolvedValueOnce({ ok: true });
+  const effects = createObservedContentsEffects({
+    contentsUsage,
+    effectFetchFn: fetch,
+    createSaveRenderedPage: () => save,
+  });
+  const savePage = effects.createSaveRenderedPage({}, 'bucket');
+  const counts = {
+    pointLookups: 0,
+    queries: 0,
+    documentsReturned: 0,
+    objectsWritten: 0,
+    htmlBytesWritten: 0,
+    invalidationsAttempted: 0,
+    invalidationsAccepted: 0,
+  };
+
+  await contentsUsage.run(counts, async () => {
+    effects.observeRead('point', 0);
+    effects.observeRead('query', 2);
+    await expect(savePage({}, 'index.html', 'é', {})).resolves.toBe('saved');
+    await expect(effects.effectFetchFn({}, 'first')).resolves.toEqual({
+      ok: true,
+    });
+    await expect(effects.effectFetchFn({}, 'second')).resolves.toEqual({
+      ok: false,
+    });
+  });
+
+  effects.observeRead('query', 20);
+  await savePage({}, 'direct.html', 'unattributed', {});
+  await effects.effectFetchFn({}, 'direct');
+
+  expect(counts).toEqual({
+    pointLookups: 1,
+    queries: 1,
+    documentsReturned: 2,
+    objectsWritten: 1,
+    htmlBytesWritten: 2,
+    invalidationsAttempted: 2,
+    invalidationsAccepted: 1,
+  });
 });
