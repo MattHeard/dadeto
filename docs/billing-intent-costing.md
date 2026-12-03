@@ -395,3 +395,13 @@ to collect a completed UTC day from production without saving the raw
 request logs. The command projects the fields used for aggregation and
 emits the same aggregate JSON. It fails before emitting a summary when
 the query reaches its row limit or Cloud Logging returns an error.
+
+Prepare scheduled input with
+`node scripts/prepare-dendrite-reconciled-price-input.js`. Supply approved
+billed meter quantities, a dated billing evidence reference, the per-intent
+allocations and successful counts, and any unallocated remainder. The
+builder rejects overlapping allocations that exceed billed totals and
+requires every billed quantity to be accounted for. The scheduled job
+rechecks that balance. History preserves the original reference, billed
+totals and unallocated remainder alongside the prices. The allocation step
+still needs verified billing exports and attributable meter quantities.

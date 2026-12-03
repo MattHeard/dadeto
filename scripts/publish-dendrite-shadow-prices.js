@@ -20,6 +20,7 @@ const {
   rates,
   sourceCommit,
   estimates,
+  reconciliation,
   markupBps = 10_000,
 } = JSON.parse(inputJson.toString('utf8'));
 
@@ -36,6 +37,7 @@ function priceObservedIntent(input, observed) {
     successfulIntents,
     usage,
     basis = 'unspecified',
+    billingEvidence,
   } = observed;
   const day = new Date(`${observationDate}T00:00:00Z`);
   if (
@@ -71,7 +73,13 @@ function priceObservedIntent(input, observed) {
     currency: total.currency,
     sourceCommit: total.sourceCommit,
     markupBps: total.markupBps,
-    observed: { observationDate, successfulIntents, usage, basis },
+    observed: {
+      observationDate,
+      successfulIntents,
+      usage,
+      basis,
+      billingEvidence,
+    },
     rates: total.rates,
     totalDirectCostUsd: total.blendedDirectCostUsd,
     totalPriceBeforeRoundingUsd: total.priceBeforeRoundingUsd,
@@ -106,6 +114,7 @@ const effectiveFrom = new Date(`${valuationDate}T00:00:00.000Z`);
 const effectiveUntil = new Date(effectiveFrom.getTime() + 86_400_000);
 const snapshot = {
   schemaVersion: 1,
+  reconciliation,
   inputSha256: createHash('sha256').update(inputJson).digest('hex'),
   mode: 'shadow',
   valuationDate,
