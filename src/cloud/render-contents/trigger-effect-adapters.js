@@ -13,7 +13,7 @@ const observeContentsCreate = createContentsObserver(contentsUsage, randomUUID, 
  * @param {{region: (region: string) => {firestore: {document: (path: string) => {onCreate: (handler: (...args: never[]) => unknown) => unknown}}, https: {onRequest: (handler: (...args: never[]) => unknown) => unknown}}}} functions Cloud Functions API.
  * @param {import("../../core/cloud/render-contents/shadow.js").ContentsCreateHandler} onCreate Firestore handler.
  * @param {(...args: never[]) => unknown} onRequest HTTP handler.
- * @param {import("../../core/cloud/render-contents/shadow.js").ObserveContents} [observe] Shadow event writer.
+ * @param {import("../../core/cloud/story-shadow.js").EventWriter} [observe] Shadow event writer.
  * @returns {{handle: unknown, handleTrigger: unknown}} Registered function handles.
  */
 export function registerRenderContentsTriggers(allowEffects, functions, onCreate, onRequest, observe) {

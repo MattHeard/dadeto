@@ -94,7 +94,7 @@ test('observes correlated story rebuild attempts and preserves trigger results',
 
   expect(observe).toHaveBeenCalledTimes(2);
   const [success, failure] = observe.mock.calls.map(
-    ([observation]) => observation
+    ([, observation]) => observation
   );
   expect(success).toMatchObject({ correlationId, completed: true });
   expect(failure).toMatchObject({ correlationId, completed: false });
@@ -122,7 +122,7 @@ test('keeps output meters isolated across overlapping index renders', async () =
 
   await Promise.all([handle(snapshot, 17), handle(snapshot, 22)]);
   expect(
-    observe.mock.calls.map(([event]) => [
+    observe.mock.calls.map(([, event]) => [
       event.objectsWritten,
       event.htmlBytesWritten,
     ])

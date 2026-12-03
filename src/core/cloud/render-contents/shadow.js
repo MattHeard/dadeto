@@ -1,50 +1,36 @@
+import { createStoryStageObserver, isStoryShadowId } from '../story-shadow.js';
+
 /** @typedef {{objectsWritten: number, htmlBytesWritten: number, invalidationsAttempted: number, invalidationsAccepted: number, pointLookups: number, queries: number, documentsReturned: number}} ContentsUsage */
-/** @typedef {ContentsUsage & {correlationId: string, attemptId: string, completed: boolean, elapsedMs: number}} ContentsObservation */
-/** @typedef {(observation: ContentsObservation) => void} ObserveContents */
 /** @typedef {(snapshot: import('firebase-admin/firestore').DocumentSnapshot, context?: unknown) => unknown} ContentsCreateHandler */
 
 /**
  * @param {import('node:async_hooks').AsyncLocalStorage<ContentsUsage>} contentsUsage Attempt-local counters.
  * @param {() => string} randomUUID Attempt identifier.
  * @param {() => number} now Monotonic time.
- * @returns {(onCreate: ContentsCreateHandler, observe: ObserveContents) => ContentsCreateHandler} Observed Firestore render.
+ * @returns {(onCreate: ContentsCreateHandler, info: import("../story-shadow.js").EventWriter) => ContentsCreateHandler} Observed Firestore render.
  */
 export function createContentsObserver(contentsUsage, randomUUID, now) {
-  return (onCreate, observe) => async (snapshot, context) => {
-    const correlationId = snapshot?.get('shadowIntentId');
-    if (
-      typeof correlationId !== 'string' ||
-      !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(correlationId)
-    ) {
-      return onCreate(snapshot, context);
-    }
-
-    const started = now();
-    let completed = false;
-    const usage = {
-      pointLookups: 0,
-      queries: 0,
-      documentsReturned: 0,
-      objectsWritten: 0,
-      htmlBytesWritten: 0,
-      invalidationsAttempted: 0,
-      invalidationsAccepted: 0,
-    };
-    try {
-      const result = await contentsUsage.run(usage, () =>
-        onCreate(snapshot, context)
-      );
-      completed = true;
-      return result;
-    } finally {
-      observe({
+  return (onCreate, info) => {
+    const observe = createStoryStageObserver(now, randomUUID, info);
+    return (snapshot, context) => {
+      const correlationId = snapshot?.get('shadowIntentId');
+      if (!isStoryShadowId(correlationId)) return onCreate(snapshot, context);
+      const usage = {
+        pointLookups: 0,
+        queries: 0,
+        documentsReturned: 0,
+        objectsWritten: 0,
+        htmlBytesWritten: 0,
+        invalidationsAttempted: 0,
+        invalidationsAccepted: 0,
+      };
+      return observe(
+        'render-contents',
         correlationId,
-        attemptId: randomUUID(),
-        completed,
-        ...usage,
-        elapsedMs: Math.ceil(now() - started),
-      });
-    }
+        completed => ({ completed, ...usage }),
+        () => contentsUsage.run(usage, () => onCreate(snapshot, context))
+      );
+    };
   };
 }
 
@@ -101,13 +87,5 @@ export function createObservedContentsEffects({
  */
 export function createObservedContentsRegistration(register, info) {
   return (permission, runtime, onCreate, onRequest) =>
-    register(permission, runtime, onCreate, onRequest, observation => {
-      info('Dendrite shadow intent observation', {
-        event: 'dendrite.intent.observation',
-        schemaVersion: 1,
-        intentId: 'start-story',
-        stage: 'render-contents',
-        ...observation,
-      });
-    });
+    register(permission, runtime, onCreate, onRequest, info);
 }

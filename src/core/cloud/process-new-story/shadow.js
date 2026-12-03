@@ -1,3 +1,5 @@
+import { createStoryStageObserver, isStoryShadowId } from '../story-shadow.js';
+
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {import('firebase-admin/firestore').Firestore} Firestore */
 /** @typedef {import('firebase-admin/firestore').DocumentReference} DocumentReference */
@@ -53,36 +55,19 @@ export function createStoryProcessingObserver(
   randomUUID,
   info
 ) {
+  const observe = createStoryStageObserver(now, randomUUID, info);
   return handler =>
-    async (...args) => {
+    (...args) => {
       const [, snapshot] = args;
       const correlationId = snapshot?.get('shadowIntentId');
-      if (
-        typeof correlationId !== 'string' ||
-        !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(correlationId)
-      ) {
-        return handler(...args);
-      }
+      if (!isStoryShadowId(correlationId)) return handler(...args);
 
-      const started = now();
-      let completed = false;
       const counts = { attemptedWrites: 0, confirmedWrites: 0 };
-      try {
-        const result = await writeCounts.run(counts, () => handler(...args));
-        completed = true;
-        return result;
-      } finally {
-        info('Dendrite shadow intent observation', {
-          event: 'dendrite.intent.observation',
-          schemaVersion: 1,
-          intentId: 'start-story',
-          stage: 'process',
-          correlationId,
-          attemptId: randomUUID(),
-          completed,
-          ...counts,
-          elapsedMs: Math.ceil(now() - started),
-        });
-      }
+      return observe(
+        'process',
+        correlationId,
+        completed => ({ completed, ...counts }),
+        () => writeCounts.run(counts, () => handler(...args))
+      );
     };
 }

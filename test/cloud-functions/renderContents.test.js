@@ -23,6 +23,11 @@ async function loadRender() {
 
   try {
     jest.resetModules();
+    jest.unstable_mockModule(
+      'firebase-functions/logger',
+      () => ({ info: jest.fn() }),
+      { virtual: true }
+    );
     const mod = await import('../../src/cloud/render-contents/index.js');
     const { createEffectInvocationBoundary } = await import(
       '../../src/cloud/allow-effects.js'
