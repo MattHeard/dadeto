@@ -388,3 +388,9 @@ rates of USD 0.0075 per 10,000 lookups, USD 0.08 per GiB served, and USD
 scenario. This omits other charges, including origin operations,
 non-cache egress, regional differences, and shared load balancer cost.
 [Cloud CDN pricing](https://cloud.google.com/cdn/pricing)
+
+Use `bash scripts/collect-dendrite-reader-observations.sh YYYY-MM-DD PROJECT`
+to collect a completed UTC day from production without saving the raw
+request logs. The command projects the fields used for aggregation and
+emits the same aggregate JSON. It fails before emitting a summary when
+the query reaches its row limit or Cloud Logging returns an error.
