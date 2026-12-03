@@ -427,8 +427,9 @@ published page is attributable to the request. The reader collector now
 reports these three routes separately.
 
 The scheduled workflow invokes
-`bash scripts/publish-dendrite-shadow-day.sh PROJECT RUN_CREATED_AT`.
-Use the original GitHub run creation timestamp for replay. The command
+`bash scripts/publish-dendrite-shadow-day.sh PROJECT YYYY-MM-DD`.
+GitHub derives the valuation date from the original run creation timestamp.
+Pass the same explicit UTC valuation date on every retry. The command
 downloads the dated input, verifies the evidence and reconciles the
 totals again, then attempts a create-only upload.
 

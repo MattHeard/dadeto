@@ -2,9 +2,12 @@
 set -euo pipefail
 
 project=${1:?Google Cloud project is required}
-created_at=${2:?Original run creation timestamp is required}
-[[ $project =~ ^[a-z0-9-]+$ && $created_at =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]
-valuation_date=$(date -u -d "${created_at%%T*} +1 day" +%F)
+valuation_date=${2:?UTC valuation date is required}
+if [[ ! $project =~ ^[a-z0-9-]+$ || ! $valuation_date =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] ||
+   [[ $(date -u -d "$valuation_date" +%F 2>/dev/null) != "$valuation_date" ]]; then
+  printf '%s\n' 'Expected a Google Cloud project and a valid UTC valuation date (YYYY-MM-DD).' >&2
+  exit 1
+fi
 script_directory=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 history="gs://$project-dendrite-shadow-prices"
 input_file=$(mktemp)

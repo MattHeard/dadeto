@@ -38,4 +38,5 @@ jobs:
         run: |
           set -euo pipefail
           created_at=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
-          bash scripts/publish-dendrite-shadow-day.sh "$PROJECT" "$created_at"
+          valuation_date=$(date -u -d "${created_at%%T*} +1 day" +%F)
+          bash scripts/publish-dendrite-shadow-day.sh "$PROJECT" "$valuation_date"
