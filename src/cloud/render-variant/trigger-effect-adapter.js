@@ -1,4 +1,9 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createStoryStageObserver } from '../../core/cloud/story-shadow.js';
 import { observeInitialVariantWrite } from '../../core/cloud/render-variant/shadow.js';
+
+/** @type {import("../../core/cloud/render-variant/shadow.js").UsageStore} */
+export const variantUsage = new AsyncLocalStorage();
 
 /**
  * Register the render-variant Firestore trigger.
@@ -21,7 +26,8 @@ export function registerVariantWriteTrigger(allowEffects, options) {
  */
 export function createObservedVariantRegistration(info, randomUUID) {
   return (permission, options) => {
-    const observe = observeInitialVariantWrite(options.handler, info, randomUUID, () => performance.now());
+    const observe = observeInitialVariantWrite(options.handler, intent =>
+      createStoryStageObserver(() => performance.now(), randomUUID, info, intent), variantUsage);
     return registerVariantWriteTrigger(permission, {
       ...options,
       handler: change => observe(/** @type {import('../../core/cloud/render-variant/shadow.js').VariantWrite} */ (change)),

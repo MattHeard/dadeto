@@ -1,5 +1,7 @@
 import { info } from 'firebase-functions/logger';
-import { createObservedVariantRegistration } from './trigger-effect-adapter.js';
+import { createObservedDocumentUpdate } from '../../core/cloud/process-new-story/shadow.js';
+import { observeVariantStorage } from '../../core/cloud/render-variant/shadow.js';
+import { createObservedVariantRegistration, variantUsage } from './trigger-effect-adapter.js';
 import {
   functions,
   FieldValue,
@@ -27,9 +29,9 @@ const { renderVariant: handle, render, regenerationHandles } =
     getFirestoreInstance,
     getEnvironmentVariables,
     bindEffectBoundary,
-    updateFirestoreDocument,
-    setFirestoreDocument,
-    saveStorageFile,
+    updateFirestoreDocument: createObservedDocumentUpdate(updateFirestoreDocument, variantUsage),
+    setFirestoreDocument: createObservedDocumentUpdate(setFirestoreDocument, variantUsage),
+    saveStorageFile: observeVariantStorage(variantUsage, saveStorageFile),
     registerVariantWriteTrigger: createObservedVariantRegistration(info, crypto.randomUUID),
     effectFetchFn,
     logError: logRenderVariantError,

@@ -64,7 +64,12 @@ for (const { timestamp, jsonPayload: event } of entries) {
   const readUsage = readMeters.map(meter => event[meter]);
   const hasReadUsage = readUsage.some(value => value !== undefined);
   const outputUsage = outputMeters.map(meter => event[meter]);
-  const hasOutputUsage = outputUsage.some(value => value !== undefined);
+  const variantUsage =
+    stage === 'render-variant' ? outputUsage.slice(0, 2) : [];
+  const hasVariantUsage = variantUsage.some(value => value !== undefined);
+  const hasOutputUsage = (
+    stage === 'render-variant' ? outputUsage.slice(2) : outputUsage
+  ).some(value => value !== undefined);
   const returned = stage === 'enqueue' ? writeCompleted : completed;
   const hasWrites =
     attemptedWrites !== undefined || confirmedWrites !== undefined;
@@ -83,8 +88,9 @@ for (const { timestamp, jsonPayload: event } of entries) {
       (stage !== 'render-contents' ||
         !outputUsage.every(isCount) ||
         event.invalidationsAccepted > event.invalidationsAttempted)) ||
+    (hasVariantUsage && !variantUsage.every(isCount)) ||
     (hasWrites &&
-      (stage !== 'process' ||
+      (!['process', 'render-variant'].includes(stage) ||
         !isCount(attemptedWrites) ||
         !isCount(confirmedWrites) ||
         confirmedWrites > attemptedWrites))
@@ -99,6 +105,7 @@ for (const { timestamp, jsonPayload: event } of entries) {
     attemptedWrites,
     confirmedWrites,
     readUsage: hasReadUsage ? readUsage : null,
+    variantUsage: hasVariantUsage ? variantUsage : null,
     outputUsage: hasOutputUsage ? outputUsage : null,
     inEnqueueWindow: stage === 'enqueue' && loggedAt < windowEnd,
   };
@@ -122,6 +129,13 @@ const indexOutputs = Object.fromEntries(outputMeters.map(meter => [meter, 0]));
 const indexReads = Object.fromEntries(readMeters.map(meter => [meter, 0]));
 let indexAttemptsWithoutReadCounts = 0;
 let indexAttemptsWithoutOutputCounts = 0;
+const variantOutputs = {
+  attemptedWrites: 0,
+  confirmedWrites: 0,
+  objectsWritten: 0,
+  htmlBytesWritten: 0,
+  attemptsWithoutCounts: 0,
+};
 let attemptedProcessorWrites = 0;
 let confirmedProcessorWrites = 0;
 let processorAttemptsWithoutWriteCounts = 0;
@@ -153,6 +167,15 @@ for (const observation of attempts.values()) {
       indexOutputs[meter] += observation.outputUsage?.[index] ?? 0;
     });
   }
+  if (stage === 'render-variant') {
+    variantOutputs.attemptedWrites += attemptedWrites ?? 0;
+    variantOutputs.confirmedWrites += confirmedWrites ?? 0;
+    variantOutputs.objectsWritten += observation.variantUsage?.[0] ?? 0;
+    variantOutputs.htmlBytesWritten += observation.variantUsage?.[1] ?? 0;
+    variantOutputs.attemptsWithoutCounts += Number(
+      observation.variantUsage === null || attemptedWrites === undefined
+    );
+  }
   if (stage === 'process') {
     attemptedProcessorWrites += attemptedWrites ?? 0;
     confirmedProcessorWrites += confirmedWrites ?? 0;
@@ -178,6 +201,7 @@ process.stdout.write(
       submissions: cohort.size,
       withoutReturnedStage,
       stages: totals,
+      variantOutputs,
       attemptedProcessorWrites,
       confirmedProcessorWrites,
       processorAttemptsWithoutWriteCounts,

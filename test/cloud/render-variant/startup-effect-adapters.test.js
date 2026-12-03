@@ -1,4 +1,9 @@
-import { observeInitialVariantWrite } from '../../../src/core/cloud/render-variant/shadow.js';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createStoryStageObserver } from '../../../src/core/cloud/story-shadow.js';
+import {
+  observeInitialVariantWrite,
+  observeVariantStorage,
+} from '../../../src/core/cloud/render-variant/shadow.js';
 import { jest } from '@jest/globals';
 import { initializeRenderVariantFirebase } from '../../../src/cloud/render-variant/firebase-startup-effect-adapter.js';
 import { registerVariantWriteTrigger } from '../../../src/cloud/render-variant/trigger-effect-adapter.js';
@@ -131,9 +136,14 @@ test('attributes initial variant writes and ignores later writes with old proven
   const handler = jest.fn().mockResolvedValue('rendered');
   const callback = observeInitialVariantWrite(
     handler,
-    logger,
-    () => 'attempt',
-    () => 10
+    intent =>
+      createStoryStageObserver(
+        () => 10,
+        () => 'attempt',
+        logger,
+        intent
+      ),
+    new AsyncLocalStorage()
   );
   const correlationId = '00000000-0000-4000-8000-000000000001';
   const after = intent => ({
@@ -170,4 +180,18 @@ test('attributes initial variant writes and ignores later writes with old proven
       completed: true,
     }),
   ]);
+});
+
+test('counts successful object writes and UTF-8 bytes only in the active render', async () => {
+  const store = new AsyncLocalStorage();
+  const save = jest.fn().mockResolvedValue('saved');
+  const write = observeVariantStorage(store, save);
+  const counters = { objectsWritten: 0, htmlBytesWritten: 0 };
+  await expect(write({}, {}, 'outside', {})).resolves.toBe('saved');
+  await store.run(counters, async () => {
+    await expect(write({}, {}, 'é', {})).resolves.toBe('saved');
+    save.mockRejectedValueOnce(new Error('save failed'));
+    await expect(write({}, {}, 'discarded', {})).rejects.toThrow('save failed');
+  });
+  expect(counters).toEqual({ objectsWritten: 1, htmlBytesWritten: 2 });
 });

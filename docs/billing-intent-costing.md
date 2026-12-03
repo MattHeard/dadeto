@@ -458,3 +458,9 @@ correlation ID. The variant trigger observes the creation event and
 ignores this metadata on later updates and deletes. The daily summary
 includes the initial trigger stage. Renderer-side resource counts and
 renders caused by subsequent writes still need attribution.
+
+Initial variant-render observations now record attempted and confirmed
+Firestore writes and successful Cloud Storage object writes and HTML
+bytes. The daily summary records partial work from failures and flags
+older render observations without counters. Reads and later render
+cascades still need separate measurement.
