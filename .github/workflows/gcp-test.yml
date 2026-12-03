@@ -359,7 +359,7 @@ jobs:
         run: node ../scripts/gcp-stripe-real-payment.js provision
 
       - name: Terraform Apply
-        run: terraform apply -lock-timeout=5m -auto-approve tfplan
+        run: bash "$GITHUB_WORKSPACE/scripts/apply-gcp-test-plan.sh" "$ENVIRONMENT"
 
       - name: Verify Dendrite report shadow observation
         run: |
