@@ -475,6 +475,7 @@ describe('createProcessNewPageHandler', () => {
       ref: { id: 'submission-123', update: jest.fn() },
       data: () => ({
         pageNumber: 5,
+        shadowIntentId: 'page-correlation',
         processed: false,
         authorId: 'author-1',
         author: 'Author Name',
@@ -495,6 +496,8 @@ describe('createProcessNewPageHandler', () => {
     );
     expect(variantWrite?.[1]).toMatchObject({
       name: 'a',
+      shadowIntentId: 'page-correlation',
+      shadowIntentType: 'write-story-page',
       content: 'Story content',
       authorId: 'author-1',
       authorName: 'Author Name',

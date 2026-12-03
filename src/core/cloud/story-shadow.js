@@ -17,9 +17,15 @@ export function isStoryShadowId(value) {
  * @param {() => number} now Monotonic time.
  * @param {() => string} randomUUID Attempt identifier.
  * @param {EventWriter} info Log writer.
+ * @param {string} [intentId] Originating writing intent.
  * @returns {(stage: string, correlationId: string, fields: (completed: boolean) => object, work: () => unknown) => Promise<unknown>} Stage observer.
  */
-export function createStoryStageObserver(now, randomUUID, info) {
+export function createStoryStageObserver(
+  now,
+  randomUUID,
+  info,
+  intentId = 'start-story'
+) {
   return async (stage, correlationId, fields, work) => {
     const started = now();
     let completed = false;
@@ -31,7 +37,7 @@ export function createStoryStageObserver(now, randomUUID, info) {
       info('Dendrite shadow intent observation', {
         event: 'dendrite.intent.observation',
         schemaVersion: 1,
-        intentId: 'start-story',
+        intentId,
         stage,
         correlationId,
         attemptId: randomUUID(),

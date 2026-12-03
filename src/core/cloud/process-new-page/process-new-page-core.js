@@ -5,6 +5,7 @@
 
 /**
  * @typedef {object} SubmissionData
+ * @property {string} [shadowIntentId] Opaque writing correlation ID.
  * @property {string} [content] Page content.
  * @property {string} [author] Author identifier.
  * @property {string} [authorId] Author user ID.
@@ -1000,6 +1001,12 @@ function buildVariantSubmissionPayload(
       random,
       getServerTimestamp,
     }),
+    ...(typeof submission.shadowIntentId === 'string'
+      ? {
+          shadowIntentId: submission.shadowIntentId,
+          shadowIntentType: 'write-story-page',
+        }
+      : {}),
     treeVisibilitySum: submission.visibility ?? 1,
     targetTreeWeightsDirty: false,
   };

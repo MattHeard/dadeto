@@ -23,7 +23,7 @@ export function createRenderVariantStartup(dependencies) {
       ...deps,
       db,
       startupAllowEffects: allowEffects,
-      registerVariantWriteTrigger,
+      registerVariantWriteTrigger: deps.registerVariantWriteTrigger ?? registerVariantWriteTrigger,
     });
     const runRegeneration = createTreeVisibilityRegenerationRunner(
       permission =>

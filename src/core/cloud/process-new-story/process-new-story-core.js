@@ -286,6 +286,9 @@ function queueSubmissionWrites(allowEffects, options) {
   });
 
   options.batch.set(allowEffects, variantRef, {
+    ...(typeof shadowIntentId === 'string'
+      ? { shadowIntentId, shadowIntentType: 'start-story' }
+      : {}),
     name: 'a',
     content: options.submission.content,
     authorId: normalizeHeaderValue(options.submission.authorId),

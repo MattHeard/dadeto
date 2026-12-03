@@ -452,3 +452,9 @@ Page processor counters now include standalone processed-marker
 updates. Older processor observations count batch writes only. A
 failed standalone update contributes an attempted write without a
 confirmed write.
+
+New variants carry the originating writing intent and its opaque
+correlation ID. The variant trigger observes the creation event and
+ignores this metadata on later updates and deletes. The daily summary
+includes the initial trigger stage. Renderer-side resource counts and
+renders caused by subsequent writes still need attribution.

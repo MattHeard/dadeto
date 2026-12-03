@@ -1,3 +1,4 @@
+import { observeInitialVariantWrite } from '../../../src/core/cloud/render-variant/shadow.js';
 import { jest } from '@jest/globals';
 import { initializeRenderVariantFirebase } from '../../../src/cloud/render-variant/firebase-startup-effect-adapter.js';
 import { registerVariantWriteTrigger } from '../../../src/cloud/render-variant/trigger-effect-adapter.js';
@@ -123,4 +124,50 @@ test('writes tree-visibility HTTP responses through the permission adapter', () 
 
   expect(response.status).toHaveBeenCalledWith(200);
   expect(json).toHaveBeenCalledWith({ processed: 1, failed: 0 });
+});
+
+test('attributes initial variant writes and ignores later writes with old provenance', async () => {
+  const logger = jest.fn();
+  const handler = jest.fn().mockResolvedValue('rendered');
+  const callback = observeInitialVariantWrite(
+    handler,
+    logger,
+    () => 'attempt',
+    () => 10
+  );
+  const correlationId = '00000000-0000-4000-8000-000000000001';
+  const after = intent => ({
+    exists: true,
+    get: field => (field === 'shadowIntentId' ? correlationId : intent),
+  });
+  const create = intent => ({
+    before: { exists: false },
+    after: after(intent),
+  });
+
+  await expect(callback(create('start-story'))).resolves.toBe('rendered');
+  await expect(callback(create('write-story-page'))).resolves.toBe('rendered');
+  await callback({ before: { exists: true }, after: after('start-story') });
+  await callback({ before: { exists: false }, after: { exists: false } });
+  await callback(create('unknown'));
+  await callback({
+    before: { exists: false },
+    after: { exists: true, get: () => undefined },
+  });
+
+  expect(handler).toHaveBeenCalledTimes(6);
+  expect(logger.mock.calls.map(([, event]) => event)).toEqual([
+    expect.objectContaining({
+      intentId: 'start-story',
+      correlationId,
+      stage: 'render-variant',
+      completed: true,
+    }),
+    expect.objectContaining({
+      intentId: 'write-story-page',
+      correlationId,
+      stage: 'render-variant',
+      completed: true,
+    }),
+  ]);
 });

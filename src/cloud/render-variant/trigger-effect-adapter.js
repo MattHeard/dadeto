@@ -1,3 +1,5 @@
+import { observeInitialVariantWrite } from '../../core/cloud/render-variant/shadow.js';
+
 /**
  * Register the render-variant Firestore trigger.
  * @param {import('../../../types/allow-effects').AllowEffects} allowEffects Startup permission.
@@ -10,4 +12,19 @@ export function registerVariantWriteTrigger(allowEffects, options) {
     .region(options.region)
     .firestore.document(options.documentPath)
     .onWrite(change => options.handler(change));
+}
+
+/**
+ * @param {import('../../core/cloud/story-shadow.js').EventWriter} info Observation writer.
+ * @param {() => string} randomUUID Attempt identifier.
+ * @returns {typeof registerVariantWriteTrigger} Observed registration.
+ */
+export function createObservedVariantRegistration(info, randomUUID) {
+  return (permission, options) => {
+    const observe = observeInitialVariantWrite(options.handler, info, randomUUID, () => performance.now());
+    return registerVariantWriteTrigger(permission, {
+      ...options,
+      handler: change => observe(/** @type {import('../../core/cloud/render-variant/shadow.js').VariantWrite} */ (change)),
+    });
+  };
 }

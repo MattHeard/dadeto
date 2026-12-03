@@ -27,7 +27,7 @@ const entries = JSON.parse(readFileSync(0, 'utf8'));
 if (!Array.isArray(entries))
   throw new TypeError('Expected a JSON array of log entries');
 
-const stages = ['enqueue', 'process'];
+const stages = ['enqueue', 'process', 'render-variant'];
 if (requestedIntent === 'start-story') stages.push('render-contents');
 const isCount = value => Number.isSafeInteger(value) && value >= 0;
 const isUuid = value =>
