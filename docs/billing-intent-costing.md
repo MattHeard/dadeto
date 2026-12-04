@@ -259,19 +259,18 @@ and denominator so the mean can be reproduced without rounding meter counts.
 Report completion flags and handler latency still need reconciliation before
 they can supply these measured pricing inputs.
 
-The `Dendrite shadow prices` GitHub workflow runs at 23:17 UTC to prepare the next UTC day. It reads
-`inputs/YYYY-MM-DD.json` in the private history bucket and accepts only
-measured estimates for the next UTC day. It writes the resulting
-snapshot to `prices/YYYY-MM-DD.json`. The target date is derived from the original run creation timestamp
-so reruns write the same date. The snapshot records the SHA-256 digest
-of the exact input bytes alongside the rates and usage totals. Missing or invalid inputs fail the run before publication.
+Cloud Scheduler invokes the private Dendrite price publisher at 23:17 UTC.
+The function uses the original scheduled timestamp to target the next UTC
+day, including on retries. It reads `inputs/YYYY-MM-DD.json` from the private
+history bucket, verifies the billing reconciliation, and creates
+`prices/YYYY-MM-DD.json`. A byte-identical repeat succeeds and a conflicting
+snapshot fails. The snapshot records the SHA-256 digest of the input bytes
+alongside the rates and usage totals.
 
-The workflow uses the dedicated service account and requires the repository
-variable `DENDRITE_SHADOW_WIF_PROVIDER` to identify a Google Cloud Workload
-Identity Federation provider. Restrict its trust to repository ID
-`625580752` and workflow ref
-`MattHeard/dadeto/.github/workflows/dendrite-shadow-prices.yml@refs/heads/main`.
-The measured input producer and provider still need to be provisioned.
+The scheduler identity can invoke the function. The function runs as the
+dedicated publisher identity with object read and create permissions on
+the history bucket. Daily publication requires reconciled input for the
+target date. Missing or invalid input fails without writing a snapshot.
 
 ## Story creation shadow observations
 
@@ -406,15 +405,6 @@ rechecks that balance. History preserves the original reference, billed
 totals and unallocated remainder alongside the prices. The allocation step
 still needs verified billing exports and attributable meter quantities.
 
-The separate Terraform root at `infra/bootstrap/dendrite-shadow-federation`
-defines this provider and its service-account binding. Apply it under the
-project's IAM administration identity with a dedicated GCS backend prefix
-after the production publisher service account exists. Set
-`DENDRITE_SHADOW_WIF_PROVIDER` to the Terraform output
-`github_workload_identity_provider`. The federation provider accepts
-tokens only from the named publishing workflow on main in the numeric
-repository. Routine deploys do not manage the federation pool.
-
 Three additional static reading intents share the same CDN delivery
 boundary. **Browse alternate contributions** opens the
 [page's alternate list](../src/core/cloud/render-variant/render-variant-core.js#L891).
@@ -426,9 +416,8 @@ Scheduled statistics rendering belongs to shared work, while opening the
 published page is attributable to the request. The reader collector now
 reports these three routes separately.
 
-The scheduled workflow invokes
+For an operator replay, use
 `bash scripts/publish-dendrite-shadow-day.sh PROJECT YYYY-MM-DD`.
-GitHub derives the valuation date from the original run creation timestamp.
 Pass the same explicit UTC valuation date on every retry. The command
 downloads the dated input, verifies the evidence and reconciles the
 totals again, then attempts a create-only upload.

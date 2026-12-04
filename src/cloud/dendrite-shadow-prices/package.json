@@ -1,0 +1,9 @@
+{
+  "name": "dendrite-shadow-prices",
+  "private": true,
+  "type": "module",
+  "main": "src/cloud/dendrite-shadow-prices/index.js",
+  "dependencies": {
+    "@google-cloud/storage": "^7.17.2"
+  }
+}
