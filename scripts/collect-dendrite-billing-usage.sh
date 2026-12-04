@@ -37,9 +37,15 @@ ORDER BY service_id, sku_id, resource_name, location, pricing_unit, currency
 SQL
 )
 
-bq --project_id="$project" --format=json query --use_legacy_sql=false \
+if output=$(bq --project_id="$project" --format=json query --use_legacy_sql=false \
   --maximum_bytes_billed="$maximum_bytes" --max_rows=10001 \
   --parameter="usage_project:STRING:$project" --parameter="usage_day:DATE:$usage_day" \
-  "$query" |
+  "$query"); then
+  printf '%s\n' "$output" |
   jq -e 'if type == "array" and length > 0 and length <= 10000 then .
     else error("Expected 1 to 10000 billed usage groups") end'
+else
+  status=$?
+  printf '%s\n' "$output" >&2
+  exit "$status"
+fi
