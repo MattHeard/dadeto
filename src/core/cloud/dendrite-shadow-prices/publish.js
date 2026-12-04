@@ -12,7 +12,8 @@ export function nextValuationDate(scheduleTime) {
       'Expected the original Cloud Scheduler invocation time'
     );
   }
-  return new Date(instant + 86_400_000).toISOString().slice(0, 10);
+  const nextDay = new Date(instant + 86_400_000);
+  return nextDay.toISOString().split('T', 1)[0];
 }
 
 /**
