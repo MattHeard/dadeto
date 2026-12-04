@@ -1,0 +1,12 @@
+**
+!package.json
+!docs/
+!docs/billing-intent-catalog.json
+!scripts/
+!scripts/prepare-dendrite-reconciled-price-input.js
+!scripts/publish-dendrite-shadow-day.sh
+!scripts/publish-dendrite-shadow-prices.js
+!src/
+!src/core/
+!src/core/browser/
+!src/core/browser/cost-registry-core.js
