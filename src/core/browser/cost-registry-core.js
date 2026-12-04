@@ -105,7 +105,7 @@ function pricePaths({ rates, paths }) {
  * Calculate one operation's daily cost entry in nominal USD.
  * Meter quantities are integers in the units supplied by each rate.
  * @param {CostInput} input Dated rates, paths, and pricing assumptions.
- * @returns {object} JSON-safe registry entry.
+ * @returns {{operationId: string, valuationDate: string, sourceCommit?: string, currency: string, rates: CostInput["rates"], paths: object[], blendedDirectCostUsd: string, allocatedOverheadUsd: string|null, markupBps: number, priceBeforeRoundingUsd: string, candidatePriceCredits: number}} JSON-safe registry entry.
  */
 export function calculateCostRegistryEntry(input) {
   const identity = registryIdentity(input);

@@ -1,28 +1,26 @@
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { calculateCostRegistryEntry } from '../src/core/browser/cost-registry-core.js';
-
-function priceObservedIntent(input, observed) {
-  const {
-    observationDate,
-    successfulIntents,
-    usage,
-    basis = 'unspecified',
-    billingEvidence,
-  } = observed;
-  const day = new Date(`${observationDate}T00:00:00Z`);
+/**
+ * Calculate a mean price from reconciled usage.
+ * @param {any} input Validated pricing context.
+ * @param {{observationDate: string, successfulIntents: number, usage: {meter: string, quantity: number}[], basis?: string, billingEvidence?: string}} observed Observed usage.
+ * @param {typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry} calculateCostRegistryEntry Cost calculator.
+ * @returns {{operationId: string, [key: string]: unknown}} Observed intent price.
+ */
+function priceObservedIntent(input, observed, calculateCostRegistryEntry) {
+  const basis = observed.basis ?? 'unspecified';
+  const day = new Date(`${observed.observationDate}T00:00:00Z`);
   if (
     !['unspecified', 'partial-cdn-observation', 'reconciled-billing'].includes(
       basis
     ) ||
-    Number.isNaN(+day) ||
-    day.toISOString().slice(0, 10) !== observationDate ||
-    observationDate >= input.valuationDate ||
-    !Number.isSafeInteger(successfulIntents) ||
-    successfulIntents < 1 ||
-    !Array.isArray(usage) ||
-    usage.length === 0 ||
-    new Set(usage.map(item => item.meter)).size !== usage.length
+    Number.isNaN(Number(day)) ||
+    day.toISOString().slice(0, 10) !== observed.observationDate ||
+    observed.observationDate >= input.valuationDate ||
+    !Number.isSafeInteger(observed.successfulIntents) ||
+    observed.successfulIntents < 1 ||
+    !Array.isArray(observed.usage) ||
+    observed.usage.length === 0 ||
+    new Set(observed.usage.map(item => item.meter)).size !==
+      observed.usage.length
   ) {
     throw new TypeError(
       'Expected reconciled measured usage and successful intents for an earlier UTC day'
@@ -31,12 +29,14 @@ function priceObservedIntent(input, observed) {
 
   const total = calculateCostRegistryEntry({
     ...input,
-    paths: [{ pathId: 'observed-total', weightBps: 10_000, usage }],
+    paths: [
+      { pathId: 'observed-total', weightBps: 10_000, usage: observed.usage },
+    ],
   });
   const [whole, fraction = ''] = total.priceBeforeRoundingUsd.split('.');
   const numerator = BigInt(whole + fraction) * 1_000_000n;
   const denominator =
-    10n ** BigInt(fraction.length) * BigInt(successfulIntents);
+    10n ** BigInt(fraction.length) * BigInt(observed.successfulIntents);
   const credits = (numerator + denominator - 1n) / denominator;
   return {
     operationId: input.operationId,
@@ -45,11 +45,11 @@ function priceObservedIntent(input, observed) {
     sourceCommit: total.sourceCommit,
     markupBps: total.markupBps,
     observed: {
-      observationDate,
-      successfulIntents,
-      usage,
+      observationDate: observed.observationDate,
+      successfulIntents: observed.successfulIntents,
+      usage: observed.usage,
       basis,
-      billingEvidence,
+      billingEvidence: observed.billingEvidence,
     },
     rates: total.rates,
     totalDirectCostUsd: total.blendedDirectCostUsd,
@@ -58,12 +58,17 @@ function priceObservedIntent(input, observed) {
   };
 }
 
-export function serializeDendritePriceSnapshot(inputJson) {
-  const catalog = JSON.parse(
-    readFileSync(
-      new URL('../docs/billing-intent-catalog.json', import.meta.url)
-    )
-  );
+/**
+ * Create the canonical price snapshot from the original input bytes.
+ * @param {Uint8Array} inputJson UTF-8 input bytes.
+ * @param {{catalog: {intents: {intentId: string}[]}, calculateCostRegistryEntry: typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry, hashInput: (bytes: Uint8Array) => string}} dependencies Snapshot dependencies.
+ * @returns {string} Serialized snapshot.
+ */
+export function serializeDendritePriceSnapshot(
+  inputJson,
+  { catalog, calculateCostRegistryEntry, hashInput }
+) {
+  /** @type {{valuationDate: string, rates: any, sourceCommit: string, estimates: {intentId: string, paths?: any, observed?: any}[], reconciliation?: any, markupBps?: number}} */
   const {
     valuationDate,
     rates,
@@ -71,7 +76,7 @@ export function serializeDendritePriceSnapshot(inputJson) {
     estimates,
     reconciliation,
     markupBps = 10_000,
-  } = JSON.parse(inputJson.toString('utf8'));
+  } = JSON.parse(new TextDecoder().decode(inputJson));
 
   if (!Array.isArray(estimates) || estimates.length === 0) {
     throw new TypeError('Expected at least one intent estimate');
@@ -100,7 +105,7 @@ export function serializeDendritePriceSnapshot(inputJson) {
     };
     return observed === undefined
       ? calculateCostRegistryEntry({ ...input, paths })
-      : priceObservedIntent(input, observed);
+      : priceObservedIntent(input, observed, calculateCostRegistryEntry);
   });
   entries.sort((first, second) =>
     first.operationId.localeCompare(second.operationId, 'en')
@@ -111,7 +116,7 @@ export function serializeDendritePriceSnapshot(inputJson) {
   const snapshot = {
     schemaVersion: 1,
     reconciliation,
-    inputSha256: createHash('sha256').update(inputJson).digest('hex'),
+    inputSha256: hashInput(inputJson),
     mode: 'shadow',
     valuationDate,
     currency: 'USD',
@@ -121,5 +126,5 @@ export function serializeDendritePriceSnapshot(inputJson) {
     entries,
     unpricedIntents: [...remaining].sort(),
   };
-  return JSON.stringify(snapshot, null, 2) + '\n';
+  return `${JSON.stringify(snapshot, null, 2)}\n`;
 }

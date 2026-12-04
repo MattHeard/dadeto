@@ -1,0 +1,109 @@
+import { reconcileDendriteUsage } from './dendrite-price-reconciliation.js';
+
+/**
+ * Find the next UTC day from the original invocation timestamp.
+ * @param {string} scheduleTime Original schedule time.
+ * @returns {string} UTC valuation date.
+ */
+export function nextValuationDate(scheduleTime) {
+  const instant = Date.parse(scheduleTime);
+  if (!Number.isFinite(instant)) {
+    throw new TypeError(
+      'Expected the original Cloud Scheduler invocation time'
+    );
+  }
+  return new Date(instant + 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Write a reconciled price snapshot with a create-only precondition.
+ * @param {any} bucket Cloud Storage bucket interface.
+ * @param {string} valuationDate UTC valuation date.
+ * @param {(bytes: Uint8Array) => string} serializeSnapshot Snapshot serializer.
+ * @returns {Promise<void>} Publication result.
+ */
+export async function publishDendritePrices(
+  bucket,
+  valuationDate,
+  serializeSnapshot
+) {
+  const [input] = await bucket.file(`inputs/${valuationDate}.json`).download();
+  const data = JSON.parse(input.toString('utf8'));
+  /** @type {{reconciliation: any, estimates: {intentId: string, paths?: unknown, observed: any}[]}} */
+  const { reconciliation, estimates } = data;
+  if (
+    data.valuationDate !== valuationDate ||
+    !reconciliation ||
+    !Array.isArray(estimates) ||
+    !estimates.every(
+      ({ paths, observed }) =>
+        paths === undefined &&
+        observed?.basis === 'reconciled-billing' &&
+        observed.observationDate === reconciliation.observationDate &&
+        observed.billingEvidence === reconciliation.billingEvidence
+    )
+  ) {
+    throw new TypeError('Expected dated reconciled billing evidence');
+  }
+
+  reconcileDendriteUsage({
+    ...reconciliation,
+    intents: estimates.map(({ intentId, observed }) => ({
+      intentId,
+      successfulIntents: observed.successfulIntents,
+      usage: observed.usage,
+    })),
+  });
+
+  const snapshot = serializeSnapshot(input);
+  const target = bucket.file(`prices/${valuationDate}.json`);
+  try {
+    await target.save(snapshot, {
+      contentType: 'application/json',
+      resumable: false,
+      preconditionOpts: { ifGenerationMatch: 0 },
+    });
+  } catch (error) {
+    if (error.code !== 412) throw error;
+    const [existing] = await target.download();
+    if (existing.toString('utf8') !== snapshot) throw error;
+  }
+}
+
+/**
+ * Bind the scheduled publisher to its HTTP and Storage adapters.
+ * @param {{getBucket: () => any, serializeSnapshot: (bytes: Uint8Array) => string, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
+ * @returns {(request: any, response: any) => Promise<void>} Scheduled HTTP handler.
+ */
+export function createPublisherHandle({
+  getBucket,
+  serializeSnapshot,
+  logger,
+}) {
+  return async function handle(request, response) {
+    if (request.method !== 'POST') {
+      response.set('Allow', 'POST').sendStatus(405);
+      return;
+    }
+
+    const scheduledAt = request.get('x-cloudscheduler-scheduletime');
+    if (!scheduledAt) {
+      response.sendStatus(400);
+      return;
+    }
+
+    try {
+      const valuationDate = nextValuationDate(scheduledAt);
+      const bucket = getBucket();
+      await publishDendritePrices(bucket, valuationDate, serializeSnapshot);
+      logger.info('Dendrite shadow prices published', { valuationDate });
+      response.status(204).end();
+    } catch (error) {
+      logger.error('Dendrite shadow price publication failed', {
+        code: error.code,
+        name: error.name,
+      });
+      response.sendStatus(500);
+    }
+  };
+}

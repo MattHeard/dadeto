@@ -1,31 +1,25 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { calculateCostRegistryEntry } from '../../core/browser/cost-registry-core.js';
+import { serializeDendritePriceSnapshot } from '../../core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js';
 import { Storage } from '@google-cloud/storage';
-import { nextValuationDate, publishDendritePrices } from './publish.js';
+import { createPublisherHandle } from '../../core/cloud/dendrite-shadow-prices/publish.js';
 
-export async function handle(request, response) {
-  if (request.method !== 'POST') {
-    response.set('Allow', 'POST').sendStatus(405);
-    return;
-  }
+const snapshotDependencies = {
+  catalog: JSON.parse(
+    readFileSync(
+      new URL('../../../docs/billing-intent-catalog.json', import.meta.url)
+    )
+  ),
+  calculateCostRegistryEntry,
+  hashInput: input => createHash('sha256').update(input).digest('hex'),
+};
 
-  const scheduledAt = request.get('x-cloudscheduler-scheduletime');
-  if (!scheduledAt) {
-    response.sendStatus(400);
-    return;
-  }
-
-  try {
-    const valuationDate = nextValuationDate(scheduledAt);
-    const bucket = new Storage().bucket(
-      process.env.DENDRITE_PRICE_HISTORY_BUCKET
-    );
-    await publishDendritePrices(bucket, valuationDate);
-    console.info('Dendrite shadow prices published', { valuationDate });
-    response.status(204).end();
-  } catch (error) {
-    console.error('Dendrite shadow price publication failed', {
-      code: error.code,
-      name: error.name,
-    });
-    response.sendStatus(500);
-  }
-}
+const handle = createPublisherHandle({
+  getBucket: () =>
+    new Storage().bucket(process.env.DENDRITE_PRICE_HISTORY_BUCKET),
+  serializeSnapshot: input =>
+    serializeDendritePriceSnapshot(input, snapshotDependencies),
+  logger: console,
+});
+export { handle };

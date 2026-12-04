@@ -36,13 +36,13 @@ data "archive_file" "dendrite_shadow_price_publisher" {
 
   dynamic "source" {
     for_each = {
-      "package.json"                                = "src/cloud/dendrite-shadow-prices/package.json"
-      "src/cloud/dendrite-shadow-prices/index.js"   = "src/cloud/dendrite-shadow-prices/index.js"
-      "src/cloud/dendrite-shadow-prices/publish.js" = "src/cloud/dendrite-shadow-prices/publish.js"
-      "scripts/dendrite-price-reconciliation.js"    = "scripts/dendrite-price-reconciliation.js"
-      "scripts/dendrite-price-snapshot.js"          = "scripts/dendrite-price-snapshot.js"
-      "src/core/browser/cost-registry-core.js"      = "src/core/browser/cost-registry-core.js"
-      "docs/billing-intent-catalog.json"            = "docs/billing-intent-catalog.json"
+      "package.json"                                                           = "src/cloud/dendrite-shadow-prices/package.json"
+      "src/cloud/dendrite-shadow-prices/index.js"                              = "src/cloud/dendrite-shadow-prices/index.js"
+      "src/core/cloud/dendrite-shadow-prices/publish.js"                       = "src/core/cloud/dendrite-shadow-prices/publish.js"
+      "src/core/cloud/dendrite-shadow-prices/dendrite-price-reconciliation.js" = "src/core/cloud/dendrite-shadow-prices/dendrite-price-reconciliation.js"
+      "src/core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js"       = "src/core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js"
+      "src/core/browser/cost-registry-core.js"                                 = "src/core/browser/cost-registry-core.js"
+      "docs/billing-intent-catalog.json"                                       = "docs/billing-intent-catalog.json"
     }
     content {
       filename = source.key

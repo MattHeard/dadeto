@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { calculateCostRegistryEntry } from '../src/core/browser/cost-registry-core.js';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import {
@@ -8,9 +10,22 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { serializeDendritePriceSnapshot } from './dendrite-price-snapshot.js';
+import { serializeDendritePriceSnapshot } from '../src/core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js';
 
-const serialized = serializeDendritePriceSnapshot(readFileSync(0));
+const snapshotDependencies = {
+  catalog: JSON.parse(
+    readFileSync(
+      new URL('../docs/billing-intent-catalog.json', import.meta.url)
+    )
+  ),
+  calculateCostRegistryEntry,
+  hashInput: input => createHash('sha256').update(input).digest('hex'),
+};
+
+const serialized = serializeDendritePriceSnapshot(
+  readFileSync(0),
+  snapshotDependencies
+);
 const { valuationDate, entries } = JSON.parse(serialized);
 
 const [historyDirectory] = process.argv.slice(2);
