@@ -370,6 +370,17 @@ observations differ from the initial 50/50 path assumption. They include
 automated traffic and missing-page responses, with no identity tracking.
 Convert the response classes and bytes to billed meters before pricing.
 
+The December 3 UTC sample had 362 revalidated hits and three backend
+responses across 365 index requests. Contribution pages had seven
+direct cache hits, 44 revalidations, and 531 backend responses across
+582 requests. Alternate lists had ten direct hits, 102 revalidations,
+and 162 backend responses across 274 requests. As on December 1, the
+index typically revalidated while contributions typically reached the
+backend. The standard collector observed one statistics page request,
+zero public author page requests, and zero correlated story submissions
+for this window. These counts describe the logged delivery paths and
+need billing reconciliation before they support a daily price.
+
 For a reader preview, pass a JSON object with `summary`, `valuationDate`,
 `sourceCommit`, and `rates` to
 `node scripts/prepare-dendrite-reader-price-preview.js`. Pipe its JSON
