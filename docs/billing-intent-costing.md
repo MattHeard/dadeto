@@ -492,6 +492,16 @@ It sums the exported GiB decimals before rounding to the nearest byte,
 and reports the signed difference with the observed byte counts. The
 result records its cache-location proxy basis and is diagnostic input.
 
+The same Europe mapping on December 4 gave 6,350,407 observed transfer
+bytes against 5,831,925 billed, and 450,691 observed fill bytes against
+432,961 billed. The available export does not support allocating all
+observed bytes. Check export freshness before applying any regional rate.
+Cloud Monitoring's global HTTP load-balancer byte metrics offer client
+country and proxy continent for an independent comparison. Lorandil's
+metric descriptor request returned HTTP 403, so these labels are not yet
+verified against production metrics.
+[Global load balancer logging and monitoring](https://docs.cloud.google.com/load-balancing/docs/https/https-logging-monitoring)
+
 
 Run `node scripts/reconcile-dendrite-cdn-lookups.js BILLING_JSON READER_JSON`
 to compare lookup counts for the same UTC day. The output preserves
