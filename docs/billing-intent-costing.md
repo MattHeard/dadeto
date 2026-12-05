@@ -484,6 +484,15 @@ The regional comparison leaves roughly 44,129 transfer bytes and
 cannot establish the billing destination for an individual request.
 [Cloud CDN cache locations](https://docs.cloud.google.com/cdn/docs/locations)
 
+Run `node scripts/compare-dendrite-cdn-bytes.js BILLING_JSON READER_JSON MAPPING_JSON`
+to replay this comparison. Supply an array with `meter` (`transfer` or
+`fill`), `serviceId`, `skuId`, and `locations` for each SKU. The command
+rejects repeated SKUs and overlapping locations for the same meter.
+It sums the exported GiB decimals before rounding to the nearest byte,
+and reports the signed difference with the observed byte counts. The
+result records its cache-location proxy basis and is diagnostic input.
+
+
 Run `node scripts/reconcile-dendrite-cdn-lookups.js BILLING_JSON READER_JSON`
 to compare lookup counts for the same UTC day. The output preserves
 per-intent counts, observed unclassified lookups, and any unexplained
