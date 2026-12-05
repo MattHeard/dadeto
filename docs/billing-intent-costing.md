@@ -474,6 +474,16 @@ verification. Google defines the billing destination by where traffic
 leaves its network.
 [Cloud CDN pricing](https://cloud.google.com/cdn/pricing)
 
+Grouping December 3 cache location codes ARN, BRU, DUB, FRA, GRQ, LBG,
+LHR, LPP, MAD, MIL, TRN, WAW and ZRH as a Europe proxy gives 19,304,302
+candidate transfer bytes and 1,993,573 fill bytes. The Europe transfer
+SKU `2A8D-245C-0E0B` and Europe intra-region fill SKU `2369-E523-6E72`
+reported approximately 19,348,431 and 2,031,889 bytes, respectively.
+The regional comparison leaves roughly 44,129 transfer bytes and
+38,316 fill bytes unexplained. Keep them unattributed. The grouping
+cannot establish the billing destination for an individual request.
+[Cloud CDN cache locations](https://docs.cloud.google.com/cdn/docs/locations)
+
 Run `node scripts/reconcile-dendrite-cdn-lookups.js BILLING_JSON READER_JSON`
 to compare lookup counts for the same UTC day. The output preserves
 per-intent counts, observed unclassified lookups, and any unexplained
