@@ -11,7 +11,7 @@ next_date=$(date -u -d "$observation_date +1 day" +%F)
 script_directory=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 limit=10000
 filter="resource.type=\"http_load_balancer\" AND resource.labels.url_map_name=\"prod-dendrite-url-map\" AND (httpRequest.requestMethod=\"GET\" OR httpRequest.cacheLookup=true) AND timestamp>=\"${observation_date}T00:00:00Z\" AND timestamp<\"${next_date}T00:00:00Z\""
-projection='json(timestamp,insertId,logName,httpRequest.requestMethod,httpRequest.requestUrl,httpRequest.status,httpRequest.responseSize,httpRequest.cacheLookup,httpRequest.cacheFillBytes,jsonPayload.statusDetails,jsonPayload.parentInsertId)'
+projection='json(timestamp,insertId,logName,httpRequest.requestMethod,httpRequest.requestUrl,httpRequest.status,httpRequest.responseSize,httpRequest.cacheLookup,httpRequest.cacheFillBytes,jsonPayload.statusDetails,jsonPayload.parentInsertId,jsonPayload.cacheId)'
 
 summary=$(
   gcloud logging read "$filter" --project "$project" --limit="$limit" --format="$projection" --quiet |

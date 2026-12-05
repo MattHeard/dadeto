@@ -458,7 +458,10 @@ documents the prefix as the cache location. The export's location field
 was `global` for all matching SKUs, while the SKU descriptions identified
 the geographic charge. Use the cache location prefix for aggregate
 comparisons and retain a separate bucket for unknown locations. A cache
-location does not by itself establish the billed destination.
+location does not by itself establish the billed destination. The
+collector emits only the three-letter location or `unknown`, grouped by
+intent. December 3 produced 38 location groups and preserved the original
+lookup, cache-served, and fill totals.
 [Cloud CDN logging fields](https://docs.cloud.google.com/cdn/docs/logging)
 
 Run `node scripts/reconcile-dendrite-cdn-lookups.js BILLING_JSON READER_JSON`

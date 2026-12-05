@@ -65,6 +65,7 @@ const cacheOutcomes = new Map([
   ['response_sent_by_backend', 'backendResponses'],
 ]);
 const seen = new Set();
+const cacheLocations = {};
 let unclassifiedCacheLookups = 0;
 let unclassifiedServedCacheBytes = 0;
 let unclassifiedCacheFillBytes = 0;
@@ -91,36 +92,49 @@ for (const {
   if (seen.has(logKey)) continue;
   seen.add(logKey);
 
-  if (!intent) {
-    if (jsonPayload?.parentInsertId) continue;
-    unclassifiedCacheLookups += Number(httpRequest.cacheLookup === true);
-    const outcome = cacheOutcomes.get(jsonPayload?.statusDetails);
-    if (outcome === 'cacheHits' || outcome === 'validatedHits') {
-      unclassifiedServedCacheBytes += readByteCount(httpRequest.responseSize);
-    }
-    unclassifiedCacheFillBytes += readByteCount(httpRequest.cacheFillBytes);
+  const usage = totals[intent];
+  if (jsonPayload?.parentInsertId) {
+    if (usage) usage.loggedOriginSubrequests++;
     continue;
   }
 
-  const usage = totals[intent];
-  if (jsonPayload?.parentInsertId) {
-    usage.loggedOriginSubrequests++;
+  const outcome =
+    cacheOutcomes.get(jsonPayload?.statusDetails) ?? 'otherResponses';
+  const cacheLookups = Number(httpRequest.cacheLookup === true);
+  const servedFromCache =
+    outcome === 'cacheHits' || outcome === 'validatedHits';
+  const servedCacheBytes = servedFromCache
+    ? readByteCount(httpRequest.responseSize)
+    : 0;
+  const cacheFillBytes = readByteCount(httpRequest.cacheFillBytes);
+  if (cacheLookups || servedCacheBytes || cacheFillBytes) {
+    const location =
+      /^[A-Z]{3}(?=-|$)/.exec(jsonPayload?.cacheId)?.[0] ?? 'unknown';
+    const intentsAtLocation = (cacheLocations[location] ??= {});
+    const meters = (intentsAtLocation[intent ?? 'unclassified'] ??= {
+      cacheLookups: 0,
+      servedCacheBytes: 0,
+      cacheFillBytes: 0,
+    });
+    meters.cacheLookups += cacheLookups;
+    meters.servedCacheBytes += servedCacheBytes;
+    meters.cacheFillBytes += cacheFillBytes;
+  }
+  if (!usage) {
+    unclassifiedCacheLookups += cacheLookups;
+    unclassifiedServedCacheBytes += servedCacheBytes;
+    unclassifiedCacheFillBytes += cacheFillBytes;
     continue;
   }
 
   const status = httpRequest.status;
-  const outcome =
-    cacheOutcomes.get(jsonPayload?.statusDetails) ?? 'otherResponses';
   usage.requests++;
   usage.responses2xx += Number(status >= 200 && status < 300);
   usage.responses304 += Number(status === 304);
-  const responseBytes = readByteCount(httpRequest.responseSize);
-  usage.responseBytes += responseBytes;
-  usage.cacheLookups += Number(httpRequest.cacheLookup === true);
-  if (outcome === 'cacheHits' || outcome === 'validatedHits') {
-    usage.servedCacheBytes += responseBytes;
-  }
-  usage.cacheFillBytes += readByteCount(httpRequest.cacheFillBytes);
+  usage.responseBytes += readByteCount(httpRequest.responseSize);
+  usage.cacheLookups += cacheLookups;
+  usage.servedCacheBytes += servedCacheBytes;
+  usage.cacheFillBytes += cacheFillBytes;
   usage[outcome]++;
 }
 process.stdout.write(
@@ -133,6 +147,7 @@ process.stdout.write(
       unclassifiedServedCacheBytes,
       unclassifiedCacheFillBytes,
       intents: totals,
+      cacheLocations,
     },
     null,
     2
