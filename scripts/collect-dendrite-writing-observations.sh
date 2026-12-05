@@ -17,7 +17,7 @@ window_end="$(date -u -d "$observation_date +1 day" +%F)T00:00:00.000Z"
 
 script_directory=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 limit=10000
-filter="resource.type=\"cloud_function\" AND resource.labels.function_name=~\"^prod-\" AND jsonPayload.event=\"dendrite.intent.observation\" AND jsonPayload.intentId=\"$intent\" AND timestamp>=\"${observation_date}T00:00:00Z\" AND timestamp<\"$cutoff\""
+filter="resource.type=\"cloud_function\" AND resource.labels.function_name=~\"^prod-\" AND jsonPayload.event=\"dendrite.intent.observation\" AND jsonPayload.intentId=\"$intent\" AND timestamp>=\"${observation_date}T00:00:00Z\" AND timestamp<\"$cutoff\" AND receiveTimestamp<\"$cutoff\""
 projection='json(timestamp,jsonPayload.event,jsonPayload.schemaVersion,jsonPayload.intentId,jsonPayload.stage,jsonPayload.correlationId,jsonPayload.attemptId,jsonPayload.writeCompleted,jsonPayload.completed,jsonPayload.elapsedMs,jsonPayload.attemptedWrites,jsonPayload.confirmedWrites,jsonPayload.pointLookups,jsonPayload.queries,jsonPayload.documentsReturned,jsonPayload.objectsWritten,jsonPayload.htmlBytesWritten,jsonPayload.invalidationsAttempted,jsonPayload.invalidationsAccepted)'
 
 rows=$(gcloud logging read "$filter" --project "$project" --limit="$limit" --format="$projection" --quiet)

@@ -417,9 +417,10 @@ totals and unallocated remainder alongside the prices. The allocation step
 still needs verified billing exports and attributable meter quantities.
 
 Use `bash scripts/capture-dendrite-reader-billing-evidence.sh PROJECT TABLE YYYY-MM-DD CUTOFF`
-to collect both summaries with one exclusive UTC cutoff. It uses billing
-`export_time` and Cloud Logging `receiveTimestamp`, records source hashes,
-and emits only billing aggregates and reader counts. Retain the JSON as
+to collect billing, reader, and correlated writing summaries with one
+exclusive UTC cutoff. It uses billing `export_time` and Cloud Logging
+`receiveTimestamp`, records source hashes, and emits aggregate counts.
+Writing stages can be linked after the usage day through the cutoff. Retain the JSON as
 the source for replay because provider retention and late corrections can
 affect future queries.
 
