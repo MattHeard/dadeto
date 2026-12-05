@@ -26,6 +26,15 @@ SELECT
   currency,
   CAST(SUM(CAST(usage.amount_in_pricing_units AS BIGNUMERIC)) AS STRING) AS quantity,
   CAST(SUM(CAST(cost AS BIGNUMERIC)) AS STRING) AS cost_before_credits,
+  CAST(SUM(
+    CASE
+      WHEN currency_conversion_rate > 0 AND NOT IS_INF(currency_conversion_rate)
+        THEN CAST(cost AS BIGNUMERIC) / CAST(currency_conversion_rate AS BIGNUMERIC)
+      ELSE ERROR('Missing or invalid billing currency conversion rate')
+    END
+  ) AS STRING) AS cost_usd_before_credits,
+  CAST(MIN(currency_conversion_rate) AS STRING) AS minimum_currency_conversion_rate,
+  CAST(MAX(currency_conversion_rate) AS STRING) AS maximum_currency_conversion_rate,
   MAX(export_time) AS latest_export_time
 FROM \`$table\`
 WHERE project.id = @usage_project

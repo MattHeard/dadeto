@@ -420,8 +420,11 @@ Use `bash scripts/collect-dendrite-billing-usage.sh PROJECT TABLE YYYY-MM-DD`
 to inventory the detailed export for a completed UTC usage day. Pass the
 fully qualified `gcp_billing_export_resource_v1_*` table. The command groups
 regular rows by resource, SKU, location, pricing unit, and currency. It
-preserves fractional quantities and charges before credits as decimal
-strings and records the latest export timestamp in each group. Its optional
+preserves fractional quantities and local and USD charges before credits
+as decimal strings. It divides each row by Google’s usage-row conversion
+rate before summing, rejects missing or invalid rates, and records the
+rate range and latest export timestamp in each group. This yields USD for
+the usage day. Any conversion between USD valuation dates is separate. Its optional
 fourth argument sets the maximum billed bytes, defaulting to 5 GiB.
 Resource-level totals identify meters for reconciliation. Shared and
 unattributed groups must remain visible in the allocation evidence.
