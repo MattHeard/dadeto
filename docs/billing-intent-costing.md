@@ -427,7 +427,10 @@ rate range and latest export timestamp in each group. This yields USD for
 the usage day. Any conversion between USD valuation dates is separate. Its optional
 fourth argument sets the maximum billed bytes, defaulting to 5 GiB.
 The optional fifth argument is an exclusive UTC export timestamp. Pass
-and record it to replay a particular publication cutoff.
+and record it to replay a particular publication cutoff. Each output row
+records the cutoff. The optional sixth argument filters by exact
+`resource.global_name`. Pass the production database resource to
+collect Firestore evidence without mixing in ephemeral test usage.
 On December 3 UTC, detailed export SKU `4762-E550-B5D2` recorded 5,868
 project-wide CDN lookups with no resource identifier. Recognized Dendrite
 reader intents logged 1,222 cache lookups for the same day. The difference
