@@ -464,6 +464,16 @@ intent. December 3 produced 38 location groups and preserved the original
 lookup, cache-served, and fill totals.
 [Cloud CDN logging fields](https://docs.cloud.google.com/cdn/docs/logging)
 
+Google also charges CDN transfer out on cacheable misses. The collector
+reports response bytes from backend responses with a positive cache fill
+separately. December 3 had 3,641,151 such bytes. Added to the cached
+response bytes, this yields 48,899,422 observed bytes versus about
+49.0 million billed transfer bytes. A positive fill is an observation
+signal, and the remaining difference and regional attribution still need
+verification. Google defines the billing destination by where traffic
+leaves its network.
+[Cloud CDN pricing](https://cloud.google.com/cdn/pricing)
+
 Run `node scripts/reconcile-dendrite-cdn-lookups.js BILLING_JSON READER_JSON`
 to compare lookup counts for the same UTC day. The output preserves
 per-intent counts, observed unclassified lookups, and any unexplained

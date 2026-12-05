@@ -49,6 +49,7 @@ const totals = Object.fromEntries(
       responseBytes: 0,
       cacheLookups: 0,
       servedCacheBytes: 0,
+      backendResponseBytesWithCacheFill: 0,
       cacheFillBytes: 0,
       cacheHits: 0,
       validatedHits: 0,
@@ -69,6 +70,7 @@ const cacheLocations = {};
 let unclassifiedCacheLookups = 0;
 let unclassifiedServedCacheBytes = 0;
 let unclassifiedCacheFillBytes = 0;
+let unclassifiedBackendResponseBytesWithCacheFill = 0;
 for (const {
   timestamp,
   insertId,
@@ -103,10 +105,11 @@ for (const {
   const cacheLookups = Number(httpRequest.cacheLookup === true);
   const servedFromCache =
     outcome === 'cacheHits' || outcome === 'validatedHits';
-  const servedCacheBytes = servedFromCache
-    ? readByteCount(httpRequest.responseSize)
-    : 0;
+  const responseBytes = readByteCount(httpRequest.responseSize);
+  const servedCacheBytes = servedFromCache ? responseBytes : 0;
   const cacheFillBytes = readByteCount(httpRequest.cacheFillBytes);
+  const backendResponseBytesWithCacheFill =
+    outcome === 'backendResponses' && cacheFillBytes > 0 ? responseBytes : 0;
   if (cacheLookups || servedCacheBytes || cacheFillBytes) {
     const location =
       /^[A-Z]{3}(?=-|$)/.exec(jsonPayload?.cacheId)?.[0] ?? 'unknown';
@@ -114,16 +117,21 @@ for (const {
     const meters = (intentsAtLocation[intent ?? 'unclassified'] ??= {
       cacheLookups: 0,
       servedCacheBytes: 0,
+      backendResponseBytesWithCacheFill: 0,
       cacheFillBytes: 0,
     });
     meters.cacheLookups += cacheLookups;
     meters.servedCacheBytes += servedCacheBytes;
     meters.cacheFillBytes += cacheFillBytes;
+    meters.backendResponseBytesWithCacheFill +=
+      backendResponseBytesWithCacheFill;
   }
   if (!usage) {
     unclassifiedCacheLookups += cacheLookups;
     unclassifiedServedCacheBytes += servedCacheBytes;
     unclassifiedCacheFillBytes += cacheFillBytes;
+    unclassifiedBackendResponseBytesWithCacheFill +=
+      backendResponseBytesWithCacheFill;
     continue;
   }
 
@@ -131,10 +139,11 @@ for (const {
   usage.requests++;
   usage.responses2xx += Number(status >= 200 && status < 300);
   usage.responses304 += Number(status === 304);
-  usage.responseBytes += readByteCount(httpRequest.responseSize);
+  usage.responseBytes += responseBytes;
   usage.cacheLookups += cacheLookups;
   usage.servedCacheBytes += servedCacheBytes;
   usage.cacheFillBytes += cacheFillBytes;
+  usage.backendResponseBytesWithCacheFill += backendResponseBytesWithCacheFill;
   usage[outcome]++;
 }
 process.stdout.write(
@@ -146,6 +155,7 @@ process.stdout.write(
       unclassifiedCacheLookups,
       unclassifiedServedCacheBytes,
       unclassifiedCacheFillBytes,
+      unclassifiedBackendResponseBytesWithCacheFill,
       intents: totals,
       cacheLocations,
     },
