@@ -429,10 +429,10 @@ fourth argument sets the maximum billed bytes, defaulting to 5 GiB.
 On December 3 UTC, detailed export SKU `4762-E550-B5D2` recorded 5,868
 project-wide CDN lookups with no resource identifier. Recognized Dendrite
 reader intents logged 1,222 cache lookups for the same day. The difference
-includes 4,623 lookup flags on unclassified GET requests in the same
-load balancer logs. Counting both classes gives 5,845 logged lookups,
-23 fewer than the project bill. These counts distinguish routes that
-lack an intent mapping, and the 23-count difference remains unexplained.
+includes 4,623 lookup flags on unclassified GET requests and ten on
+HEAD requests in the same load balancer logs. Counting all three groups
+gives 5,855 logged lookups, 13 fewer than the project bill. A separate
+project log query found no lookup flags on other URL maps that day.
 The log and billing counts must be matched before the lookup costs can
 support daily publication.
 

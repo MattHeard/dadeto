@@ -79,10 +79,11 @@ for (const {
   if (
     loggedAt < windowStart ||
     loggedAt >= windowEnd ||
-    httpRequest?.requestMethod !== 'GET'
+    (httpRequest?.requestMethod !== 'GET' && httpRequest?.cacheLookup !== true)
   )
     continue;
-  const intent = classifyRoute(httpRequest);
+  const intent =
+    httpRequest.requestMethod === 'GET' ? classifyRoute(httpRequest) : null;
   if (!insertId || !logName) throw new TypeError('Missing log identity');
   const logKey = JSON.stringify([logName, timestamp, insertId]);
   if (seen.has(logKey)) continue;
