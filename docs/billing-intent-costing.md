@@ -452,7 +452,14 @@ top-level requests. The matching project bill reported about 0.04563
 GiB of CDN transfer and 0.00481 GiB of CDN fill across regional SKUs.
 The response-size counter is not yet a verified measure of billed
 transfer bytes, and these aggregates cannot assign a region-specific
-rate to an intent.
+rate to an intent. All 5,855 top-level December 3 rows in the location
+projection carried a cache ID, covering those same byte totals. Cloud CDN
+documents the prefix as the cache location. The export's location field
+was `global` for all matching SKUs, while the SKU descriptions identified
+the geographic charge. Use the cache location prefix for aggregate
+comparisons and retain a separate bucket for unknown locations. A cache
+location does not by itself establish the billed destination.
+[Cloud CDN logging fields](https://docs.cloud.google.com/cdn/docs/logging)
 
 Run `node scripts/reconcile-dendrite-cdn-lookups.js BILLING_JSON READER_JSON`
 to compare lookup counts for the same UTC day. The output preserves
