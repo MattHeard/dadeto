@@ -426,6 +426,8 @@ rate before summing, rejects missing or invalid rates, and records the
 rate range and latest export timestamp in each group. This yields USD for
 the usage day. Any conversion between USD valuation dates is separate. Its optional
 fourth argument sets the maximum billed bytes, defaulting to 5 GiB.
+The optional fifth argument is an exclusive UTC export timestamp. Pass
+and record it to replay a particular publication cutoff.
 On December 3 UTC, detailed export SKU `4762-E550-B5D2` recorded 5,868
 project-wide CDN lookups with no resource identifier. Recognized Dendrite
 reader intents logged 1,222 cache lookups for the same day. The difference
@@ -441,7 +443,9 @@ a latest export timestamp of December 5 at 07:12:38 UTC. The matching
 logs contained 1,093 classified and 3,217 unclassified top-level lookup
 flags. The 157 excess flags rule out allocating every logged lookup
 against that export snapshot. Recheck export lag before interpreting
-the difference as a mismatch in meter semantics.
+the difference as a mismatch in meter semantics. The midnight cutoff
+contained 3,034 December 4 lookups. Another 1,119 appeared in the export
+by 07:12:38 UTC, confirming that same-day totals are incomplete.
 The log and billing counts must be matched before the lookup costs can
 support daily publication.
 
