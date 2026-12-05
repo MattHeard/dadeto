@@ -511,6 +511,15 @@ the billed total. This checks quantity conservation for the lookup SKU.
 The mapping from log flags to the billed meter and the remaining billed
 meters still need verification before publication.
 
+The December 4 detailed Firestore export identified the production
+database separately from each ephemeral test database. The production
+database had 1,150 billed read operations under SKU `F6FA-8D85-B06E`.
+The captured entity-write SKU `06D7-EF92-490A` had rows for four
+ephemeral databases and no row for the production database. The
+production intent logs yielded no correlated writing observations.
+Exclude ephemeral usage. Keep production reads unattributed until
+matching intent evidence exists.
+
 Resource-level totals identify meters for reconciliation. Shared and
 unattributed groups must remain visible in the allocation evidence.
 [Detailed billing export schema](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-tables/detailed-usage)
