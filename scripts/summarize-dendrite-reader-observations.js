@@ -65,6 +65,7 @@ const cacheOutcomes = new Map([
   ['response_sent_by_backend', 'backendResponses'],
 ]);
 const seen = new Set();
+let unclassifiedCacheLookups = 0;
 for (const {
   timestamp,
   insertId,
@@ -82,11 +83,17 @@ for (const {
   )
     continue;
   const intent = classifyRoute(httpRequest);
-  if (!intent) continue;
   if (!insertId || !logName) throw new TypeError('Missing log identity');
   const logKey = JSON.stringify([logName, timestamp, insertId]);
   if (seen.has(logKey)) continue;
   seen.add(logKey);
+
+  if (!intent) {
+    unclassifiedCacheLookups += Number(
+      !jsonPayload?.parentInsertId && httpRequest.cacheLookup === true
+    );
+    continue;
+  }
 
   const usage = totals[intent];
   if (jsonPayload?.parentInsertId) {
@@ -115,6 +122,7 @@ process.stdout.write(
       schemaVersion: 1,
       observationDate,
       inputRows: entries.length,
+      unclassifiedCacheLookups,
       intents: totals,
     },
     null,
