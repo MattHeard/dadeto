@@ -433,6 +433,15 @@ includes 4,623 lookup flags on unclassified GET requests and ten on
 HEAD requests in the same load balancer logs. Counting all three groups
 gives 5,855 logged lookups, 13 fewer than the project bill. A separate
 project log query found no lookup flags on other URL maps that day.
+There were 451 lookup flags on logged origin subrequests. Counting them
+as independent lookups would exceed the 13-count residual.
+
+For December 4 UTC, the captured export had 4,153 billed lookups and
+a latest export timestamp of December 5 at 07:12:38 UTC. The matching
+logs contained 1,093 classified and 3,217 unclassified top-level lookup
+flags. The 157 excess flags rule out allocating every logged lookup
+against that export snapshot. Recheck export lag before interpreting
+the difference as a mismatch in meter semantics.
 The log and billing counts must be matched before the lookup costs can
 support daily publication.
 
