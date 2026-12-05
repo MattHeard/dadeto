@@ -426,6 +426,14 @@ rate before summing, rejects missing or invalid rates, and records the
 rate range and latest export timestamp in each group. This yields USD for
 the usage day. Any conversion between USD valuation dates is separate. Its optional
 fourth argument sets the maximum billed bytes, defaulting to 5 GiB.
+On December 3 UTC, detailed export SKU `4762-E550-B5D2` recorded 5,868
+project-wide CDN lookups with no resource identifier. Recognized Dendrite
+reader intents logged 1,222 cache lookups for the same day. The difference
+of 4,646 cannot be attributed from these two aggregates. A verified
+meter mapping must account for unclassified requests, other project
+traffic, and any discrepancy between logged lookup flags and billed
+counts before those totals can support daily publication.
+
 Resource-level totals identify meters for reconciliation. Shared and
 unattributed groups must remain visible in the allocation evidence.
 [Detailed billing export schema](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-tables/detailed-usage)
