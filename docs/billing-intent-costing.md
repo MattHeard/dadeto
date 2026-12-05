@@ -446,8 +446,13 @@ against that export snapshot. Recheck export lag before interpreting
 the difference as a mismatch in meter semantics. The midnight cutoff
 contained 3,034 December 4 lookups. Another 1,119 appeared in the export
 by 07:12:38 UTC, confirming that same-day totals are incomplete.
-The log and billing counts must be matched before the lookup costs can
-support daily publication.
+Run `node scripts/reconcile-dendrite-cdn-lookups.js BILLING_JSON READER_JSON`
+to compare lookup counts for the same UTC day. The output preserves
+per-intent counts, observed unclassified lookups, and any unexplained
+billed remainder separately. It rejects a sample when the logs exceed
+the billed total. This checks quantity conservation for the lookup SKU.
+The mapping from log flags to the billed meter and the remaining billed
+meters still need verification before publication.
 
 Resource-level totals identify meters for reconciliation. Shared and
 unattributed groups must remain visible in the allocation evidence.

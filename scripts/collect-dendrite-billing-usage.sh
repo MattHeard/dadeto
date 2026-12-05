@@ -20,6 +20,7 @@ fi
 
 query=$(cat <<SQL
 SELECT
+  @usage_day AS usage_date,
   service.id AS service_id,
   sku.id AS sku_id,
   ANY_VALUE(sku.description) AS sku_description,
