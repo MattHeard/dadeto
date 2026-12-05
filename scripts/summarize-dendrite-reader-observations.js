@@ -71,43 +71,58 @@ let unclassifiedCacheLookups = 0;
 let unclassifiedServedCacheBytes = 0;
 let unclassifiedCacheFillBytes = 0;
 let unclassifiedBackendResponseBytesWithCacheFill = 0;
-for (const {
-  timestamp,
-  insertId,
-  logName,
-  httpRequest,
-  jsonPayload,
-} of entries) {
-  const loggedAt = new Date(timestamp);
-  if (typeof timestamp !== 'string' || Number.isNaN(+loggedAt))
-    throw new TypeError('Invalid log timestamp');
-  if (
-    loggedAt < windowStart ||
-    loggedAt >= windowEnd ||
-    (httpRequest?.requestMethod !== 'GET' && httpRequest?.cacheLookup !== true)
-  )
-    continue;
-  const intent =
-    httpRequest.requestMethod === 'GET' ? classifyRoute(httpRequest) : null;
-  if (!insertId || !logName) throw new TypeError('Missing log identity');
-  const logKey = JSON.stringify([logName, timestamp, insertId]);
-  if (seen.has(logKey)) continue;
-  seen.add(logKey);
+const parents = new Map();
+const dailyEntries = entries
+  .filter(({ timestamp, httpRequest, jsonPayload }) => {
+    const loggedAt = new Date(timestamp);
+    if (typeof timestamp !== 'string' || Number.isNaN(+loggedAt))
+      throw new TypeError('Invalid log timestamp');
+    return (
+      loggedAt >= windowStart &&
+      loggedAt < windowEnd &&
+      (httpRequest?.requestMethod === 'GET' ||
+        httpRequest?.cacheLookup === true ||
+        Boolean(jsonPayload?.parentInsertId))
+    );
+  })
+  .filter(({ timestamp, insertId, logName }) => {
+    if (!insertId || !logName) throw new TypeError('Missing log identity');
+    const logKey = JSON.stringify([logName, timestamp, insertId]);
+    if (seen.has(logKey)) return false;
+    seen.add(logKey);
+    return true;
+  });
 
+for (const { logName, insertId, httpRequest, jsonPayload } of dailyEntries) {
+  if (jsonPayload?.parentInsertId) continue;
+  const key = JSON.stringify([logName, insertId]);
+  parents.set(key, parents.has(key) ? null : httpRequest);
+}
+
+let unresolvedOriginFillBytes = 0;
+for (const { logName, httpRequest, jsonPayload } of dailyEntries) {
+  const parentId = jsonPayload?.parentInsertId;
+  const parent = parentId
+    ? parents.get(JSON.stringify([logName, parentId]))
+    : httpRequest;
+  const intent = parent?.requestMethod === 'GET' ? classifyRoute(parent) : null;
   const usage = totals[intent];
-  if (jsonPayload?.parentInsertId) {
-    if (usage) usage.loggedOriginSubrequests++;
+  if (parentId && usage) usage.loggedOriginSubrequests++;
+
+  const reportedFillBytes = readByteCount(httpRequest?.cacheFillBytes);
+  if (parentId && (!parent || readByteCount(parent.cacheFillBytes) > 0)) {
+    unresolvedOriginFillBytes += reportedFillBytes;
     continue;
   }
 
   const outcome =
     cacheOutcomes.get(jsonPayload?.statusDetails) ?? 'otherResponses';
-  const cacheLookups = Number(httpRequest.cacheLookup === true);
+  const cacheLookups = Number(!parentId && httpRequest.cacheLookup === true);
   const servedFromCache =
-    outcome === 'cacheHits' || outcome === 'validatedHits';
-  const responseBytes = readByteCount(httpRequest.responseSize);
+    !parentId && (outcome === 'cacheHits' || outcome === 'validatedHits');
+  const responseBytes = parentId ? 0 : readByteCount(httpRequest.responseSize);
   const servedCacheBytes = servedFromCache ? responseBytes : 0;
-  const cacheFillBytes = readByteCount(httpRequest.cacheFillBytes);
+  const cacheFillBytes = reportedFillBytes;
   const backendResponseBytesWithCacheFill =
     outcome === 'backendResponses' && cacheFillBytes > 0 ? responseBytes : 0;
   if (cacheLookups || servedCacheBytes || cacheFillBytes) {
@@ -135,6 +150,9 @@ for (const {
     continue;
   }
 
+  usage.cacheFillBytes += cacheFillBytes;
+  if (parentId) continue;
+
   const status = httpRequest.status;
   usage.requests++;
   usage.responses2xx += Number(status >= 200 && status < 300);
@@ -142,14 +160,14 @@ for (const {
   usage.responseBytes += responseBytes;
   usage.cacheLookups += cacheLookups;
   usage.servedCacheBytes += servedCacheBytes;
-  usage.cacheFillBytes += cacheFillBytes;
   usage.backendResponseBytesWithCacheFill += backendResponseBytesWithCacheFill;
   usage[outcome]++;
 }
 process.stdout.write(
   JSON.stringify(
     {
-      schemaVersion: 1,
+      schemaVersion: 2,
+      unresolvedOriginFillBytes,
       observationDate,
       inputRows: entries.length,
       unclassifiedCacheLookups,

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 const { summary, rates, valuationDate, sourceCommit } = JSON.parse(
   readFileSync(0, 'utf8')
 );
-if (summary.schemaVersion !== 1)
+if (![1, 2].includes(summary.schemaVersion))
   throw new TypeError('Expected reader observation summary version 1');
 
 const estimates = Object.keys(summary.intents).flatMap(intentId => {
