@@ -66,6 +66,8 @@ const cacheOutcomes = new Map([
 ]);
 const seen = new Set();
 let unclassifiedCacheLookups = 0;
+let unclassifiedServedCacheBytes = 0;
+let unclassifiedCacheFillBytes = 0;
 for (const {
   timestamp,
   insertId,
@@ -90,9 +92,13 @@ for (const {
   seen.add(logKey);
 
   if (!intent) {
-    unclassifiedCacheLookups += Number(
-      !jsonPayload?.parentInsertId && httpRequest.cacheLookup === true
-    );
+    if (jsonPayload?.parentInsertId) continue;
+    unclassifiedCacheLookups += Number(httpRequest.cacheLookup === true);
+    const outcome = cacheOutcomes.get(jsonPayload?.statusDetails);
+    if (outcome === 'cacheHits' || outcome === 'validatedHits') {
+      unclassifiedServedCacheBytes += readByteCount(httpRequest.responseSize);
+    }
+    unclassifiedCacheFillBytes += readByteCount(httpRequest.cacheFillBytes);
     continue;
   }
 
@@ -124,6 +130,8 @@ process.stdout.write(
       observationDate,
       inputRows: entries.length,
       unclassifiedCacheLookups,
+      unclassifiedServedCacheBytes,
+      unclassifiedCacheFillBytes,
       intents: totals,
     },
     null,

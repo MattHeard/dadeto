@@ -446,6 +446,14 @@ against that export snapshot. Recheck export lag before interpreting
 the difference as a mismatch in meter semantics. The midnight cutoff
 contained 3,034 December 4 lookups. Another 1,119 appeared in the export
 by 07:12:38 UTC, confirming that same-day totals are incomplete.
+The December 3 logs also carried 45,258,271 bytes in cache-served
+responses and 4,724,856 fill bytes across classified and unclassified
+top-level requests. The matching project bill reported about 0.04563
+GiB of CDN transfer and 0.00481 GiB of CDN fill across regional SKUs.
+The response-size counter is not yet a verified measure of billed
+transfer bytes, and these aggregates cannot assign a region-specific
+rate to an intent.
+
 Run `node scripts/reconcile-dendrite-cdn-lookups.js BILLING_JSON READER_JSON`
 to compare lookup counts for the same UTC day. The output preserves
 per-intent counts, observed unclassified lookups, and any unexplained
