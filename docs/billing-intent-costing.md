@@ -424,6 +424,13 @@ Writing stages can be linked after the usage day through the cutoff. Retain the 
 the source for replay because provider retention and late corrections can
 affect future queries.
 
+For a daily run, use
+`bash scripts/capture-dendrite-scheduled-billing-evidence.sh PROJECT TABLE SCHEDULED_AT`.
+It takes the original UTC schedule timestamp, selects the latest full
+usage day that ended at least 24 hours earlier, and records the next
+UTC date as the valuation date. This buffer reduces partial export risk.
+The billing and telemetry still need to reconcile before publication.
+
 Use `bash scripts/collect-dendrite-billing-usage.sh PROJECT TABLE YYYY-MM-DD`
 to inventory the detailed export for a completed UTC usage day. Pass the
 fully qualified `gcp_billing_export_resource_v1_*` table. The command groups
