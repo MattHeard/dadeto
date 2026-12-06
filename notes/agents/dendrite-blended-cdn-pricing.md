@@ -16,3 +16,12 @@ evidence privately under its SHA-256 digest. The December 4 production
 replay yielded four CDN-based shadow candidates for December 7 at
 2–3 credits each. These candidates account for CDN meters. The capture
 had no correlated writing submissions, and other costs still need evidence.
+
+The scheduled function can derive the same input from a private,
+create-only `evidence/YYYY-MM-DD.json` object when the explicit
+`inputs/YYYY-MM-DD.json` object is absent. The snapshot uses the
+existing create-only price path and retains the evidence digest.
+Stage evidence and any explicit input before the schedule. A later
+change to the source for an already published day will produce a
+conflict, preserving the original snapshot. Automatic collection and
+staging of the evidence object still need wiring.

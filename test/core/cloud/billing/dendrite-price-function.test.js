@@ -203,3 +203,88 @@ test('handles scheduler requests and reports publication errors', async () => {
   expect(response.sendStatus).toHaveBeenLastCalledWith(500);
   expect(logger.error).toHaveBeenCalled();
 });
+
+test('builds the scheduled snapshot from aggregate CDN evidence when the explicit input is absent', async () => {
+  const observationDate = '2026-12-03';
+  const evidence = {
+    valuationDate,
+    observationDate,
+    sourceCommit: 'a'.repeat(40),
+    cutoff: '2026-12-04T23:17:00Z',
+    billing: [
+      ['E505-1604-58F8', '4762-E550-B5D2', 'Lookup', 'count'],
+      [
+        'E505-1604-58F8',
+        'transfer',
+        'Networking Cloud CDN Traffic Cache Data Transfer to Europe',
+        'gibibyte',
+      ],
+      [
+        '95FF-2EF5-5EA1',
+        'fill',
+        'Cloud CDN Europe Intra-Region Cache Fill',
+        'gibibyte',
+      ],
+    ].map(([service_id, sku_id, sku_description, pricing_unit]) => ({
+      service_id,
+      sku_id,
+      sku_description,
+      pricing_unit,
+      usage_date: observationDate,
+      quantity: '1',
+      cost_usd_before_credits: pricing_unit === 'count' ? '0.000001' : '0.01',
+    })),
+    reader: {
+      schemaVersion: 2,
+      observationDate,
+      unclassifiedCacheLookups: 0,
+      unclassifiedServedCacheBytes: 0,
+      unclassifiedBackendResponseBytesWithCacheFill: 0,
+      unclassifiedCacheFillBytes: 0,
+      intents: {
+        'browse-story-index': {
+          responses2xx: 1,
+          responses304: 0,
+          cacheLookups: 1,
+          servedCacheBytes: 10,
+          backendResponseBytesWithCacheFill: 20,
+          cacheFillBytes: 5,
+        },
+      },
+    },
+  };
+  const missing = Object.assign(new Error('missing input'), { code: 404 });
+  const { bucket, snapshot } = fakeBucket();
+  bucket.file.mockImplementation(path => {
+    if (path.startsWith('inputs/')) {
+      return { download: jest.fn().mockRejectedValue(missing) };
+    }
+    if (path.startsWith('evidence/')) {
+      return { download: async () => [Buffer.from(JSON.stringify(evidence))] };
+    }
+    return snapshot;
+  });
+  await publishDendritePrices(bucket, valuationDate, serializeSnapshot);
+  expect(bucket.file.mock.calls).toEqual([
+    ['inputs/2026-12-05.json'],
+    ['evidence/2026-12-05.json'],
+    ['prices/2026-12-05.json'],
+  ]);
+  const [[contents]] = snapshot.save.mock.calls;
+  expect(JSON.parse(contents)).toMatchObject({
+    mode: 'shadow',
+    entries: [
+      {
+        operationId: 'browse-story-index',
+        candidatePriceCredits: 3,
+        observed: {
+          usage: [
+            { meter: 'cloud_cdn.cache_lookup', quantity: 1 },
+            { meter: 'cloud_cdn.cache_transfer_byte', quantity: 30 },
+            { meter: 'cloud_cdn.cache_fill_byte', quantity: 5 },
+          ],
+        },
+      },
+    ],
+  });
+});

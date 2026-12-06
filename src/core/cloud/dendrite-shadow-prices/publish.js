@@ -1,3 +1,4 @@
+import { buildCdnPriceInput } from './cdn-price-input.js';
 import { reconcileDendriteUsage } from './dendrite-price-reconciliation.js';
 
 /**
@@ -17,6 +18,27 @@ export function nextValuationDate(scheduleTime) {
 }
 
 /**
+ * Read an explicit allocation or derive one from captured CDN evidence.
+ * @param {any} bucket Cloud Storage bucket interface.
+ * @param {string} valuationDate UTC valuation date.
+ * @returns {Promise<Buffer>} Serialized pricing input.
+ */
+async function downloadPriceInput(bucket, valuationDate) {
+  try {
+    const [input] = await bucket
+      .file(`inputs/${valuationDate}.json`)
+      .download();
+    return input;
+  } catch (error) {
+    if (error.code !== 404) throw error;
+    const [evidence] = await bucket
+      .file(`evidence/${valuationDate}.json`)
+      .download();
+    return buildCdnPriceInput(evidence);
+  }
+}
+
+/**
  * Write a reconciled price snapshot with a create-only precondition.
  * @param {any} bucket Cloud Storage bucket interface.
  * @param {string} valuationDate UTC valuation date.
@@ -28,7 +50,7 @@ export async function publishDendritePrices(
   valuationDate,
   serializeSnapshot
 ) {
-  const [input] = await bucket.file(`inputs/${valuationDate}.json`).download();
+  const input = await downloadPriceInput(bucket, valuationDate);
   const data = JSON.parse(input.toString('utf8'));
   /** @type {{reconciliation: any, estimates: {intentId: string, paths?: unknown, observed: any}[]}} */
   const { reconciliation, estimates } = data;
