@@ -52,8 +52,8 @@ stories and authors. Treat the size of that spread as a measurement question.
 
 Separate moderation actions get their own root intent. Background sweeps
 without a reliable causal link belong in shared overhead. The catalog assumes
-roughly equal weights across the three entry paths for now. It does not assign
-a credit price to writing a page while render and trigger counts are unknown.
+roughly equal weights across the three entry paths for now. The modeled
+page price uses assumed render and trigger counts.
 
 ### Start a story with its opening page
 
@@ -164,6 +164,81 @@ Use a 50/50 cache split as a provisional assumption for each reading intent.
 Measure the HTML response status, bytes, cache outcome, and origin fetches.
 Track ancillary assets and browser actions separately until they can be
 attributed to a navigation. The initial paths cover the main HTML request.
+
+## December 7 modeled costs
+
+The catalog now contains metered paths for 17 Google Cloud user intents.
+The scenario uses the dated [rate book](dendrite-intent-cost-rates.json),
+the catalog path weights, and a 300% markup. The table shows direct cost
+in microdollars, before markup, and candidate credits rounded up at the end.
+Unit rates are representative list prices before free tiers, billing
+credits, or commitments.
+
+| User intent                             | Direct cost (µUSD) | Candidate credits |
+| --------------------------------------- | -----------------: | ----------------: |
+| Access my author profile                |             11.444 |                46 |
+| Start a story with its opening page     |             47.788 |               192 |
+| Submit a page on an existing story      |             37.264 |               150 |
+| Report a contribution for moderation    |              1.613 |                 7 |
+| Request a contribution to review        |             35.375 |               142 |
+| Submit a moderation rating              |             65.513 |               263 |
+| Open a moderation review                |             25.734 |               103 |
+| Browse the story index                  |              1.598 |                 7 |
+| Read a story contribution               |              1.517 |                 7 |
+| Browse alternate contributions          |              1.436 |                 6 |
+| Read a public author page               |              1.274 |                 6 |
+| View Dendrite statistics                |              1.274 |                 6 |
+| Open the new story form                 |              1.598 |                 7 |
+| Open the add-page or rewrite form       |              1.598 |                 7 |
+| Read about, manual, or writer help      |              1.598 |                 7 |
+| View credit packages                    |              3.463 |                14 |
+| Check whether a credit purchase settled |              3.313 |                14 |
+
+The form and help documents are deployed through the [static bucket
+configuration](../infra/main.tf#L149). The [variant renderer](../src/core/cloud/render-variant/render-variant-core.js#L551)
+links unpublished choices and rewrites to the page form. Submitting the
+form starts the writing intent. Polling its pending result belongs to that
+submission. Poll counts, ancillary assets, individual HTTPS requests
+uncaptured by the model, unresolved origin processing, and longer-term
+retention still need measurement. An administrator can explicitly regenerate
+the index, statistics, a variant, or an author page through the
+[admin page](../infra/admin.html#L75). These are platform operations
+when triggered by an administrator. A render triggered by writing or a
+rating belongs to that user intent. Sign-in is shared by multiple actions
+and its standalone author UUID lookup is listed separately. The
+package list and purchase status read Firestore. Creating checkout,
+processing payment events, and requesting a refund depend on Stripe
+and stay outside this Google-only cost scenario.
+
+The scenario assumes 100 variants and ten prior ratings for a moderation
+scan and ten stories with one root variant each for an index rebuild.
+Function durations and render work are representative assumptions.
+Confirmed operation counters and correlated production traffic are
+needed to replace them. The 7-credit report figure measures cost and
+does not propose charging for safety reports. Platform costs, including
+the fixed load-balancer minimum, are excluded from direct cost.
+
+Sources for the representative rates include
+[Firestore operations](https://cloud.google.com/firestore/pricing),
+[Cloud Run](https://cloud.google.com/run/pricing),
+[Cloud Functions 1st generation](https://cloud.google.com/functions/pricing-1stgen),
+[Cloud Storage operations](https://cloud.google.com/storage/pricing#operations-pricing),
+and [Cloud CDN](https://cloud.google.com/cdn/pricing).
+The function scenario uses 256 MiB and 400 MHz for 1st generation work and
+1 vCPU and 256 MiB for the author lookup duration proxy. The low-volume
+CDN scenario uses USD 0.08 per GiB of transfer and USD 0.01 per GiB of fill.
+Daily scheduled prices continue to use reconciled evidence. These
+modeled costs are reproducible scenarios for comparison.
+
+Replay from the repository root:
+
+```bash
+jq -n --arg sourceCommit "$(git rev-parse HEAD)" \
+  --slurpfile models docs/billing-intent-catalog.json \
+  --slurpfile rateBook docs/dendrite-intent-cost-rates.json \
+  '$rateBook[0] + {sourceCommit:$sourceCommit,estimates:[$models[0].intents[]|{intentId,paths}]}' |
+  node scripts/publish-dendrite-shadow-prices.js
+```
 
 ## Measurement and price model
 
@@ -529,7 +604,6 @@ country and proxy continent for an independent comparison. Lorandil's
 metric descriptor request returned HTTP 403, so these labels are not yet
 verified against production metrics.
 [Global load balancer logging and monitoring](https://docs.cloud.google.com/load-balancing/docs/https/https-logging-monitoring)
-
 
 Run `node scripts/reconcile-dendrite-cdn-lookups.js BILLING_JSON READER_JSON`
 to compare lookup counts for the same UTC day. The output preserves

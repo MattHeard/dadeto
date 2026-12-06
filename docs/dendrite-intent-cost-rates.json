@@ -1,0 +1,18 @@
+{
+  "valuationDate": "2026-12-07",
+  "currency": "USD",
+  "basis": "representative-list-rate-scenario",
+  "rates": {
+    "firestore.document_read": { "unitCostUsd": "0.0000003" },
+    "firestore.document_write": { "unitCostUsd": "0.0000009" },
+    "cloud_run.request": { "unitCostUsd": "0.0000004" },
+    "cloud_run.billed_ms": { "unitCostUsd": "0.000000024625" },
+    "cloud_functions.gen1_invocation": { "unitCostUsd": "0.0000004" },
+    "cloud_functions.gen1_256mb_billed_ms": { "unitCostUsd": "0.000000004625" },
+    "storage.class_a": { "unitCostUsd": "0.000005" },
+    "storage.class_b": { "unitCostUsd": "0.0000004" },
+    "cloud_cdn.cache_lookup": { "unitCostUsd": "0.00000075" },
+    "cloud_cdn.cache_transfer_byte": { "unitCostUsd": "0.000000000074505806" },
+    "cloud_cdn.cache_fill_byte": { "unitCostUsd": "0.000000000009313226" }
+  }
+}

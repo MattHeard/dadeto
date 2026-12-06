@@ -13,30 +13,75 @@
         {
           "pathId": "returning-author",
           "weightBps": 5000,
-          "effects": ["Read the author record and return its UUID", "Reserve and settle credits for a new billable attempt"],
-          "initialAssumptions": { "pricingSnapshots": 1, "eligibleCreditLots": 1, "billedMs": 100 },
+          "effects": [
+            "Read the author record and return its UUID",
+            "Reserve and settle credits for a new billable attempt"
+          ],
+          "initialAssumptions": {
+            "pricingSnapshots": 1,
+            "eligibleCreditLots": 1,
+            "billedMs": 100
+          },
           "usage": [
-            { "meter": "firestore.document_read", "quantity": 8 },
-            { "meter": "firestore.document_write", "quantity": 5 },
-            { "meter": "cloud_run.request", "quantity": 1 },
-            { "meter": "cloud_run.billed_ms", "quantity": 100 }
+            {
+              "meter": "firestore.document_read",
+              "quantity": 8
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 5
+            },
+            {
+              "meter": "cloud_run.request",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_run.billed_ms",
+              "quantity": 100
+            }
           ]
         },
         {
           "pathId": "first-access",
           "weightBps": 5000,
-          "effects": ["Generate and save the author UUID", "Trigger the author-write handler, which exits without rendering when dirty is unset", "Reserve and settle credits for a new billable attempt"],
-          "initialAssumptions": { "pricingSnapshots": 1, "eligibleCreditLots": 1, "billedMs": 200 },
+          "effects": [
+            "Generate and save the author UUID",
+            "Trigger the author-write handler, which exits without rendering when dirty is unset",
+            "Reserve and settle credits for a new billable attempt"
+          ],
+          "initialAssumptions": {
+            "pricingSnapshots": 1,
+            "eligibleCreditLots": 1,
+            "billedMs": 200
+          },
           "usage": [
-            { "meter": "firestore.document_read", "quantity": 8 },
-            { "meter": "firestore.document_write", "quantity": 6 },
-            { "meter": "cloud_run.request", "quantity": 1 },
-            { "meter": "cloud_run.billed_ms", "quantity": 200 }
+            {
+              "meter": "firestore.document_read",
+              "quantity": 8
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 6
+            },
+            {
+              "meter": "cloud_run.request",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_run.billed_ms",
+              "quantity": 200
+            }
           ],
           "unpricedEffects": ["Author-write trigger invocation and runtime"]
         }
       ],
-      "costDrivers": ["Pricing snapshots queried", "Credit lot documents scanned and reread", "Transaction retries", "First-access author trigger", "Billed duration"]
+      "costDrivers": [
+        "Pricing snapshots queried",
+        "Credit lot documents scanned and reread",
+        "Transaction retries",
+        "First-access author trigger",
+        "Billed duration"
+      ]
     },
     {
       "intentId": "write-story-page",
@@ -44,26 +89,122 @@
       "completion": "Persist the submitted variant and finish its initial rendering and directly triggered updates",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "direct-existing-page",
           "weightBps": 3333,
-          "effects": ["Resolve an existing page by number", "Write the submission and a new variant with its options", "Increment story variant count and mark submission processed", "Render the new variant and related artifacts"]
+          "effects": [
+            "Resolve an existing page by number",
+            "Write the submission and a new variant with its options",
+            "Increment story variant count and mark submission processed",
+            "Render the new variant and related artifacts"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 12
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 8
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 4
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 500
+            },
+            {
+              "meter": "storage.class_a",
+              "quantity": 3
+            }
+          ]
         },
         {
           "pathId": "linked-existing-page",
           "weightBps": 3333,
-          "effects": ["Resolve an incoming option that already targets a page", "Write the submission and a new variant with its options", "Increment story variant count and mark submission processed", "Render the new variant and related artifacts"]
+          "effects": [
+            "Resolve an incoming option that already targets a page",
+            "Write the submission and a new variant with its options",
+            "Increment story variant count and mark submission processed",
+            "Render the new variant and related artifacts"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 13
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 8
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 4
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 500
+            },
+            {
+              "meter": "storage.class_a",
+              "quantity": 3
+            }
+          ]
         },
         {
           "pathId": "linked-new-page",
           "weightBps": 3334,
-          "effects": ["Resolve an incoming option with no usable target page", "Allocate a page number, create the page, and link the incoming option", "Mark the source variant dirty when present", "Write the submission and its first variant with options, increment story variant count, and mark submission processed", "Render the new variant and any source variant made dirty"]
+          "effects": [
+            "Resolve an incoming option with no usable target page",
+            "Allocate a page number, create the page, and link the incoming option",
+            "Mark the source variant dirty when present",
+            "Write the submission and its first variant with options, increment story variant count, and mark submission processed",
+            "Render the new variant and any source variant made dirty"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 22
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 15
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 7
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 900
+            },
+            {
+              "meter": "storage.class_a",
+              "quantity": 5
+            }
+          ]
         }
       ],
-      "initialAssumptions": { "outgoingOptions": 1, "ancestorLinks": 1, "authorRecordExists": true, "additionalDeliveryAttempts": 0 },
-      "costDrivers": ["Outgoing option count", "Page-number collision attempts", "Ancestor depth and dirty marks", "Reverse links saved", "Variant and storage renders", "Author's existing and visible variants", "Trigger retries and billed duration"]
+      "initialAssumptions": {
+        "outgoingOptions": 1,
+        "ancestorLinks": 1,
+        "authorRecordExists": true,
+        "additionalDeliveryAttempts": 0
+      },
+      "costDrivers": [
+        "Outgoing option count",
+        "Page-number collision attempts",
+        "Ancestor depth and dirty marks",
+        "Reverse links saved",
+        "Variant and storage renders",
+        "Author's existing and visible variants",
+        "Trigger retries and billed duration"
+      ],
+      "costModelAssumption": "One option and one ancestor. Representative read envelopes include target and author lookups, option and variant queries, and rendering. New-page branch includes linking the incoming option and re-rendering the source."
     },
     {
       "intentId": "start-story",
@@ -71,7 +212,7 @@
       "completion": "Persist the story and opening variant, and finish directly triggered renders",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "anonymous-author",
@@ -80,6 +221,28 @@
             "Save the story submission and allocate a page number",
             "Write the story, root page, opening variant, options, story statistics, and processed marker",
             "Trigger opening variant rendering, the visibility handler, and story index rendering"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 44
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 9
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 5
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 800
+            },
+            {
+              "meter": "storage.class_a",
+              "quantity": 4
+            }
           ]
         },
         {
@@ -88,6 +251,28 @@
           "effects": [
             "Run the common story creation path",
             "Look up the existing author and allow for downstream author profile rendering"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 45
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 9
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 5
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 800
+            },
+            {
+              "meter": "storage.class_a",
+              "quantity": 4
+            }
           ]
         },
         {
@@ -96,6 +281,28 @@
           "effects": [
             "Run the common story creation path",
             "Create the missing author UUID record and account for its write trigger"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 45
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 10
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 6
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 900
+            },
+            {
+              "meter": "storage.class_a",
+              "quantity": 4
+            }
           ]
         }
       ],
@@ -111,7 +318,8 @@
         "Index pages written and invalidated",
         "Opening variant and author rendering",
         "Trigger retries and billed duration"
-      ]
+      ],
+      "costModelAssumption": "One option and one index page. Ten story-stat documents, ten stories, ten root pages, and ten root-variant results account for 40 of the modeled reads. The other reads cover allocation and rendering. The submission and processor write seven documents in the anonymous case before render bookkeeping."
     },
     {
       "intentId": "report-story-variant",
@@ -119,7 +327,7 @@
       "completion": "Store the report for the supplied variant and reporter identity",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "first-report",
@@ -127,6 +335,24 @@
           "effects": [
             "Query for a matching variant and reporter identity, limited to one result",
             "Write one moderation report document and return HTTP 201"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 1
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 100
+            }
           ]
         },
         {
@@ -135,6 +361,20 @@
           "effects": [
             "Find an existing report using the same query",
             "Return HTTP 409 without a report write"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 100
+            }
           ]
         }
       ],
@@ -146,7 +386,8 @@
         "Report write",
         "Request duration",
         "Concurrent reports and repeated submissions"
-      ]
+      ],
+      "costModelAssumption": "A well-formed duplicate query costs at least one read. A new report adds one write. This is a cost estimate only."
     },
     {
       "intentId": "request-moderation-assignment",
@@ -154,7 +395,7 @@
       "completion": "Persist the selected assignment or return that no candidate is available",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "candidate-available",
@@ -163,6 +404,24 @@
             "Verify identity and check moderator eligibility",
             "Read all variant documents and this moderator’s prior ratings",
             "Select a candidate and persist the moderator assignment"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 112
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 200
+            }
           ]
         },
         {
@@ -171,6 +430,20 @@
           "effects": [
             "Read the same candidate and rating collections after eligibility checks",
             "Return without updating the assignment"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 112
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 200
+            }
           ]
         }
       ],
@@ -181,7 +454,8 @@
         "Total variant documents",
         "Moderator rating history",
         "Candidate ranking and billed runtime"
-      ]
+      ],
+      "costModelAssumption": "Scenario with 100 scanned variants, 10 prior ratings and two authorization and moderator reads. The workload scales with both collections."
     },
     {
       "intentId": "submit-moderation-rating",
@@ -189,7 +463,7 @@
       "completion": "Store the rating, clear the assignment, and finish directly triggered visibility updates",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "normal-update",
@@ -198,6 +472,28 @@
             "Look up the assignment, store the rating, and clear the assignment",
             "Read variant, moderator reputation, and story root information",
             "Update variant statistics and visibility when applicable, triggering variant-write handlers"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 119
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 5
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 5
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 700
+            },
+            {
+              "meter": "storage.class_a",
+              "quantity": 2
+            }
           ]
         },
         {
@@ -206,6 +502,28 @@
           "effects": [
             "Run rating persistence and visibility processing",
             "Rebuild the story index when the calculated visibility of a root-page variant crosses the threshold"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 162
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 5
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 6
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 1100
+            },
+            {
+              "meter": "storage.class_a",
+              "quantity": 3
+            }
           ]
         }
       ],
@@ -219,7 +537,8 @@
         "Ancestor propagation and variant rendering",
         "Story index rebuild reads and publishes",
         "Retries between rating persistence and assignment cleanup"
-      ]
+      ],
+      "costModelAssumption": "Includes loading the next assignment and the same 100-variant and 10-rating scan. The index rebuild branch adds the ten-story index scenario and render work."
     },
     {
       "intentId": "open-moderation-review",
@@ -227,7 +546,7 @@
       "completion": "Display an assigned contribution or finish the attempt to obtain one",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "existing-assignment",
@@ -235,6 +554,20 @@
           "effects": [
             "Read the moderator assignment, variant, parent story and outgoing options",
             "Display the assigned contribution"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 4
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 100
+            }
           ]
         },
         {
@@ -244,6 +577,24 @@
             "Read the moderator assignment and check the variant when referenced",
             "On HTTP 404, run the assignment selection and persistence stage once",
             "Fetch the assigned contribution again and display it if available"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 117
+            },
+            {
+              "meter": "firestore.document_write",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 3
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 400
+            }
           ]
         },
         {
@@ -253,6 +604,20 @@
             "Handle the initial HTTP 404 and attempt assignment once",
             "Attribute candidate and prior-rating reads when selection runs",
             "Finish without a contribution if assignment or the second load fails"
+          ],
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 113
+            },
+            {
+              "meter": "cloud_functions.gen1_invocation",
+              "quantity": 2
+            },
+            {
+              "meter": "cloud_functions.gen1_256mb_billed_ms",
+              "quantity": 300
+            }
           ]
         }
       ],
@@ -262,7 +627,8 @@
         "Whether replacement scans all variants and the moderator’s ratings",
         "Whether the second load succeeds",
         "Billed runtime"
-      ]
+      ],
+      "costModelAssumption": "One assigned variant, one story and one option document plus the moderator lookup. Replacement paths include the 100-variant and 10-rating scan. Failed replacement models no candidate."
     },
     {
       "intentId": "browse-story-index",
@@ -270,13 +636,21 @@
       "completion": "Serve a page of the published story index",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "served-from-cache",
           "weightBps": 5000,
-          "effects": [
-            "Serve the requested HTML from Cloud CDN"
+          "effects": ["Serve the requested HTML from Cloud CDN"],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 8192
+            }
           ]
         },
         {
@@ -285,6 +659,24 @@
           "effects": [
             "Route the request through the CDN backend bucket",
             "Read the published index object on an origin fetch"
+          ],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 8192
+            },
+            {
+              "meter": "cloud_cdn.cache_fill_byte",
+              "quantity": 8192
+            },
+            {
+              "meter": "storage.class_b",
+              "quantity": 1
+            }
           ]
         }
       ],
@@ -295,7 +687,8 @@
         "Index HTML bytes",
         "CDN cache outcome",
         "Ancillary asset requests"
-      ]
+      ],
+      "costModelAssumption": "8192 bytes for the main HTML response on either path. On a miss, assume one origin Class B read and one fill of that size. Ancillary assets and sign-in sessions are excluded."
     },
     {
       "intentId": "read-story-contribution",
@@ -303,13 +696,21 @@
       "completion": "Serve the selected published contribution or return a missing-page response",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "served-from-cache",
           "weightBps": 5000,
-          "effects": [
-            "Serve the requested HTML from Cloud CDN"
+          "effects": ["Serve the requested HTML from Cloud CDN"],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 7168
+            }
           ]
         },
         {
@@ -318,6 +719,24 @@
           "effects": [
             "Route the request through the CDN backend bucket",
             "Read the published contribution object on an origin fetch"
+          ],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 7168
+            },
+            {
+              "meter": "cloud_cdn.cache_fill_byte",
+              "quantity": 7168
+            },
+            {
+              "meter": "storage.class_b",
+              "quantity": 1
+            }
           ]
         }
       ],
@@ -329,7 +748,8 @@
         "CDN cache outcome",
         "Missing-page responses",
         "Ancillary asset requests"
-      ]
+      ],
+      "costModelAssumption": "7168 bytes for the main HTML response on either path. On a miss, assume one origin Class B read and one fill of that size. Ancillary assets and sign-in sessions are excluded."
     },
     {
       "intentId": "browse-story-alternatives",
@@ -337,13 +757,21 @@
       "completion": "Serve the published alternate contributions list or return a missing-page response",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "served-from-cache",
           "weightBps": 5000,
-          "effects": [
-            "Serve the requested HTML from Cloud CDN"
+          "effects": ["Serve the requested HTML from Cloud CDN"],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 6144
+            }
           ]
         },
         {
@@ -351,6 +779,24 @@
           "weightBps": 5000,
           "effects": [
             "Fetch the published alternate contributions list from the Cloud Storage backend when needed"
+          ],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 6144
+            },
+            {
+              "meter": "cloud_cdn.cache_fill_byte",
+              "quantity": 6144
+            },
+            {
+              "meter": "storage.class_b",
+              "quantity": 1
+            }
           ]
         }
       ],
@@ -361,7 +807,8 @@
         "HTML bytes",
         "CDN cache outcome",
         "Ancillary asset requests"
-      ]
+      ],
+      "costModelAssumption": "6144 bytes for the main HTML response on either path. On a miss, assume one origin Class B read and one fill of that size. Ancillary assets and sign-in sessions are excluded."
     },
     {
       "intentId": "read-public-author-page",
@@ -369,13 +816,21 @@
       "completion": "Serve the published author profile or return a missing-page response",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "served-from-cache",
           "weightBps": 5000,
-          "effects": [
-            "Serve the requested HTML from Cloud CDN"
+          "effects": ["Serve the requested HTML from Cloud CDN"],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 4096
+            }
           ]
         },
         {
@@ -383,6 +838,24 @@
           "weightBps": 5000,
           "effects": [
             "Fetch the published author profile from the Cloud Storage backend when needed"
+          ],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 4096
+            },
+            {
+              "meter": "cloud_cdn.cache_fill_byte",
+              "quantity": 4096
+            },
+            {
+              "meter": "storage.class_b",
+              "quantity": 1
+            }
           ]
         }
       ],
@@ -393,7 +866,8 @@
         "HTML bytes",
         "CDN cache outcome",
         "Ancillary asset requests"
-      ]
+      ],
+      "costModelAssumption": "4096 bytes for the main HTML response on either path. On a miss, assume one origin Class B read and one fill of that size. Ancillary assets and sign-in sessions are excluded."
     },
     {
       "intentId": "view-dendrite-stats",
@@ -401,13 +875,21 @@
       "completion": "Serve the published statistics page or return a missing-page response",
       "supplierScope": "google-cloud-in-traced-paths",
       "billingOperationId": null,
-      "estimateStatus": "awaiting-meter-counts",
+      "estimateStatus": "provisional",
       "paths": [
         {
           "pathId": "served-from-cache",
           "weightBps": 5000,
-          "effects": [
-            "Serve the requested HTML from Cloud CDN"
+          "effects": ["Serve the requested HTML from Cloud CDN"],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 4096
+            }
           ]
         },
         {
@@ -415,6 +897,24 @@
           "weightBps": 5000,
           "effects": [
             "Fetch the published statistics page from the Cloud Storage backend when needed"
+          ],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 4096
+            },
+            {
+              "meter": "cloud_cdn.cache_fill_byte",
+              "quantity": 4096
+            },
+            {
+              "meter": "storage.class_b",
+              "quantity": 1
+            }
           ]
         }
       ],
@@ -425,6 +925,244 @@
         "HTML bytes",
         "CDN cache outcome",
         "Ancillary asset requests"
+      ],
+      "costModelAssumption": "4096 bytes for the main HTML response on either path. On a miss, assume one origin Class B read and one fill of that size. Ancillary assets and sign-in sessions are excluded."
+    },
+    {
+      "intentId": "open-new-story-form",
+      "userAction": "Open the new story form",
+      "completion": "Load the requested document",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "sourceTrace": "infra/new-story.html",
+      "routes": ["/new-story.html"],
+      "paths": [
+        {
+          "pathId": "served-from-cache",
+          "weightBps": 5000,
+          "effects": ["Serve the document from CDN"],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 8192
+            }
+          ]
+        },
+        {
+          "pathId": "origin-fetch",
+          "weightBps": 5000,
+          "effects": [
+            "Fetch the document from the origin bucket and return it through CDN"
+          ],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 8192
+            },
+            {
+              "meter": "cloud_cdn.cache_fill_byte",
+              "quantity": 8192
+            },
+            {
+              "meter": "storage.class_b",
+              "quantity": 1
+            }
+          ]
+        }
+      ],
+      "estimateStatus": "provisional",
+      "costModelAssumption": "8192 bytes for the main HTML response on either path. On a miss, assume one origin Class B read and one fill of that size. Ancillary assets and sign-in sessions are excluded."
+    },
+    {
+      "intentId": "open-new-page-form",
+      "userAction": "Open the add-page or rewrite form",
+      "completion": "Load the requested document",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "sourceTrace": "infra/new-page.html",
+      "routes": ["/new-page.html"],
+      "paths": [
+        {
+          "pathId": "served-from-cache",
+          "weightBps": 5000,
+          "effects": ["Serve the document from CDN"],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 8192
+            }
+          ]
+        },
+        {
+          "pathId": "origin-fetch",
+          "weightBps": 5000,
+          "effects": [
+            "Fetch the document from the origin bucket and return it through CDN"
+          ],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 8192
+            },
+            {
+              "meter": "cloud_cdn.cache_fill_byte",
+              "quantity": 8192
+            },
+            {
+              "meter": "storage.class_b",
+              "quantity": 1
+            }
+          ]
+        }
+      ],
+      "estimateStatus": "provisional",
+      "costModelAssumption": "8192 bytes for the main HTML response on either path. On a miss, assume one origin Class B read and one fill of that size. Ancillary assets and sign-in sessions are excluded."
+    },
+    {
+      "intentId": "read-dendrite-help",
+      "userAction": "Read Dendrite about, manual, or writer help",
+      "completion": "Load the requested document",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "sourceTrace": "infra/main.tf",
+      "routes": ["/about.html", "/manual.html", "/writer/index.html"],
+      "paths": [
+        {
+          "pathId": "served-from-cache",
+          "weightBps": 5000,
+          "effects": ["Serve the document from CDN"],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 8192
+            }
+          ]
+        },
+        {
+          "pathId": "origin-fetch",
+          "weightBps": 5000,
+          "effects": [
+            "Fetch the document from the origin bucket and return it through CDN"
+          ],
+          "usage": [
+            {
+              "meter": "cloud_cdn.cache_lookup",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_cdn.cache_transfer_byte",
+              "quantity": 8192
+            },
+            {
+              "meter": "cloud_cdn.cache_fill_byte",
+              "quantity": 8192
+            },
+            {
+              "meter": "storage.class_b",
+              "quantity": 1
+            }
+          ]
+        }
+      ],
+      "estimateStatus": "provisional",
+      "costModelAssumption": "8192 bytes for the main HTML response on either path. On a miss, assume one origin Class B read and one fill of that size. Ancillary assets and sign-in sessions are excluded."
+    },
+    {
+      "intentId": "view-credit-packages",
+      "userAction": "View credit packages",
+      "completion": "Return the active packages and price snapshot",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "provisional",
+      "sourceTrace": "src/cloud/billing/index.js",
+      "costModelAssumption": "One returned package or purchase document and at most one price snapshot or balance read. Assume one 100 ms Cloud Run request. Repeated status polls add another attempt.",
+      "paths": [
+        {
+          "pathId": "offers-available",
+          "weightBps": 10000,
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 2
+            },
+            {
+              "meter": "cloud_run.request",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_run.billed_ms",
+              "quantity": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "intentId": "check-credit-purchase",
+      "userAction": "Check whether a credit purchase settled",
+      "completion": "Read the purchase record and, once paid, the credit balance",
+      "supplierScope": "google-cloud-in-traced-paths",
+      "billingOperationId": null,
+      "estimateStatus": "provisional",
+      "sourceTrace": "src/cloud/billing-purchase-status/index.js",
+      "costModelAssumption": "One returned package or purchase document and at most one price snapshot or balance read. Assume one 100 ms Cloud Run request. Repeated status polls add another attempt.",
+      "paths": [
+        {
+          "pathId": "pending",
+          "weightBps": 5000,
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_run.request",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_run.billed_ms",
+              "quantity": 100
+            }
+          ]
+        },
+        {
+          "pathId": "settled",
+          "weightBps": 5000,
+          "usage": [
+            {
+              "meter": "firestore.document_read",
+              "quantity": 2
+            },
+            {
+              "meter": "cloud_run.request",
+              "quantity": 1
+            },
+            {
+              "meter": "cloud_run.billed_ms",
+              "quantity": 100
+            }
+          ]
+        }
       ]
     }
   ]
