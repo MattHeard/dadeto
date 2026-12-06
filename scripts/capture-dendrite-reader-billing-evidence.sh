@@ -15,6 +15,7 @@ source_digests=$(
     collect-dendrite-reader-observations.sh summarize-dendrite-reader-observations.js \
     collect-dendrite-writing-observations.sh summarize-dendrite-story-observations.js \
     ../src/core/cloud/dendrite-shadow-prices/reader-observations.js \
+    ../src/core/cloud/dendrite-shadow-prices/observation-date.js \
     ../src/cloud/dendrite-shadow-prices/billing-usage.sql \
     ../src/core/cloud/dendrite-shadow-prices/writing-observations.js
 )

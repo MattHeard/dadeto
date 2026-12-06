@@ -1,3 +1,5 @@
+import { observationStart } from './observation-date.js';
+
 /** @typedef {{requestMethod?: string, requestUrl?: string, status?: number, cacheLookup?: boolean, cacheFillBytes?: string, responseSize?: string}} ReaderRequest */
 /** @typedef {{timestamp: string, insertId: string, logName: string, httpRequest: ReaderRequest, jsonPayload?: {parentInsertId?: string, cacheId?: string, statusDetails?: string}}} ReaderLog */
 /** @typedef {{cacheLookups: number, servedCacheBytes: number, backendResponseBytesWithCacheFill: number, cacheFillBytes: number}} CacheMeters */
@@ -9,13 +11,7 @@
  * @returns {{dailyEntries: ReaderLog[], parents: Map<string, ReaderRequest | null>}} Windowed logs and their parent index.
  */
 function indexReaderLogs(entries, observationDate) {
-  const windowStart = new Date(`${observationDate}T00:00:00Z`);
-  if (
-    Number.isNaN(Number(windowStart)) ||
-    windowStart.toISOString().slice(0, 10) !== observationDate
-  ) {
-    throw new TypeError('Expected an observation date in YYYY-MM-DD format');
-  }
+  const windowStart = observationStart(observationDate);
   const windowEnd = new Date(Number(windowStart) + 86_400_000);
   if (!Array.isArray(entries))
     throw new TypeError('Expected a JSON array of load balancer logs');
@@ -53,6 +49,73 @@ function indexReaderLogs(entries, observationDate) {
   return { dailyEntries, parents };
 }
 
+/** @type {[string, RegExp][]} */
+const readerRoutes = [
+  ['browse-story-index', /^(?:\/|\/index\.html|\/contents\/\d+\.html)$/],
+  ['read-story-contribution', /^\/p\/\d+[a-z]*\.html$/],
+  ['browse-story-alternatives', /^\/p\/\d+-alts\.html$/],
+  [
+    'read-public-author-page',
+    /^\/a\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.html$/i,
+  ],
+  ['view-dendrite-stats', /^\/stats\.html$/],
+];
+
+/**
+ * @param {ReaderRequest} request Projected request.
+ * @returns {string | null} Matched intent.
+ */
+function classifyRoute(request) {
+  const url = new URL(request.requestUrl ?? '');
+  if (url.hostname !== 'www.dendritestories.co.nz') return null;
+  return (
+    readerRoutes.find(([, pattern]) => pattern.test(url.pathname))?.[0] ?? null
+  );
+}
+
+/**
+ * @param {string | undefined} value Logged byte count.
+ * @returns {number} Validated byte count.
+ */
+function readByteCount(value) {
+  const bytes = Number(value ?? 0);
+  if (!Number.isSafeInteger(bytes) || bytes < 0)
+    throw new TypeError('Invalid response byte count');
+  return bytes;
+}
+
+/**
+ * @param {Record<string, Record<string, CacheMeters>>} cacheLocations Existing rollup.
+ * @param {string | undefined} cacheId Logged cache identity.
+ * @param {string | null} intent Classified route.
+ * @param {CacheMeters} usage Usage for this log.
+ * @returns {void}
+ */
+function accumulateCacheLocation(cacheLocations, cacheId, intent, usage) {
+  if (!usage.cacheLookups && !usage.servedCacheBytes && !usage.cacheFillBytes)
+    return;
+  const location = /^[A-Z]{3}(?=-|$)/.exec(cacheId ?? '')?.[0] ?? 'unknown';
+  const intentsAtLocation = (cacheLocations[location] ??= {});
+  const meters = (intentsAtLocation[intent ?? 'unclassified'] ??= {
+    cacheLookups: 0,
+    servedCacheBytes: 0,
+    cacheFillBytes: 0,
+    backendResponseBytesWithCacheFill: 0,
+  });
+  meters.cacheLookups += usage.cacheLookups;
+  meters.servedCacheBytes += usage.servedCacheBytes;
+  meters.cacheFillBytes += usage.cacheFillBytes;
+  meters.backendResponseBytesWithCacheFill +=
+    usage.backendResponseBytesWithCacheFill;
+}
+
+/** @type {Map<string, 'cacheHits' | 'validatedHits' | 'backendResponses'>} */
+const cacheOutcomes = new Map([
+  ['response_from_cache', 'cacheHits'],
+  ['byte_range_caching', 'cacheHits'],
+  ['response_from_cache_validated', 'validatedHits'],
+  ['response_sent_by_backend', 'backendResponses'],
+]);
 /**
  * Reduce projected load balancer logs to private daily intent totals.
  * @param {ReaderLog[]} entries Projected request and origin log entries.
@@ -60,42 +123,6 @@ function indexReaderLogs(entries, observationDate) {
  * @returns {object} Aggregate counts with no request identifiers.
  */
 export function summarizeReaderObservations(entries, observationDate) {
-  /** @type {[string, RegExp][]} */
-  const readerRoutes = [
-    ['browse-story-index', /^(?:\/|\/index\.html|\/contents\/\d+\.html)$/],
-    ['read-story-contribution', /^\/p\/\d+[a-z]*\.html$/],
-    ['browse-story-alternatives', /^\/p\/\d+-alts\.html$/],
-    [
-      'read-public-author-page',
-      /^\/a\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.html$/i,
-    ],
-    ['view-dendrite-stats', /^\/stats\.html$/],
-  ];
-
-  /**
-   * @param {ReaderRequest} request Projected request.
-   * @returns {string | null} Matched intent.
-   */
-  function classifyRoute(request) {
-    const url = new URL(request.requestUrl ?? '');
-    if (url.hostname !== 'www.dendritestories.co.nz') return null;
-    return (
-      readerRoutes.find(([, pattern]) => pattern.test(url.pathname))?.[0] ??
-      null
-    );
-  }
-
-  /**
-   * @param {string | undefined} value Logged byte count.
-   * @returns {number} Validated byte count.
-   */
-  function readByteCount(value) {
-    const bytes = Number(value ?? 0);
-    if (!Number.isSafeInteger(bytes) || bytes < 0)
-      throw new TypeError('Invalid response byte count');
-    return bytes;
-  }
-
   const totals = Object.fromEntries(
     readerRoutes.map(([intent]) => [
       intent,
@@ -116,13 +143,6 @@ export function summarizeReaderObservations(entries, observationDate) {
       },
     ])
   );
-  /** @type {Map<string, 'cacheHits' | 'validatedHits' | 'backendResponses'>} */
-  const cacheOutcomes = new Map([
-    ['response_from_cache', 'cacheHits'],
-    ['byte_range_caching', 'cacheHits'],
-    ['response_from_cache_validated', 'validatedHits'],
-    ['response_sent_by_backend', 'backendResponses'],
-  ]);
   /** @type {Record<string, Record<string, CacheMeters>>} */
   const cacheLocations = {};
   let unclassifiedCacheLookups = 0;
@@ -160,22 +180,12 @@ export function summarizeReaderObservations(entries, observationDate) {
     const cacheFillBytes = reportedFillBytes;
     const backendResponseBytesWithCacheFill =
       outcome === 'backendResponses' && cacheFillBytes > 0 ? responseBytes : 0;
-    if (cacheLookups || servedCacheBytes || cacheFillBytes) {
-      const location =
-        /^[A-Z]{3}(?=-|$)/.exec(jsonPayload?.cacheId ?? '')?.[0] ?? 'unknown';
-      const intentsAtLocation = (cacheLocations[location] ??= {});
-      const meters = (intentsAtLocation[intent ?? 'unclassified'] ??= {
-        cacheLookups: 0,
-        servedCacheBytes: 0,
-        backendResponseBytesWithCacheFill: 0,
-        cacheFillBytes: 0,
-      });
-      meters.cacheLookups += cacheLookups;
-      meters.servedCacheBytes += servedCacheBytes;
-      meters.cacheFillBytes += cacheFillBytes;
-      meters.backendResponseBytesWithCacheFill +=
-        backendResponseBytesWithCacheFill;
-    }
+    accumulateCacheLocation(cacheLocations, jsonPayload?.cacheId, intent, {
+      cacheLookups,
+      servedCacheBytes,
+      cacheFillBytes,
+      backendResponseBytesWithCacheFill,
+    });
     if (!usage) {
       unclassifiedCacheLookups += cacheLookups;
       unclassifiedServedCacheBytes += servedCacheBytes;

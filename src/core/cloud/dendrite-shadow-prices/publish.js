@@ -1,3 +1,9 @@
+const createOptions = {
+  contentType: 'application/json',
+  resumable: false,
+  preconditionOpts: { ifGenerationMatch: 0 },
+};
+
 import { reconcileDendriteUsage } from './dendrite-price-reconciliation.js';
 
 /**
@@ -40,11 +46,7 @@ async function downloadPriceInput(bucket, valuationDate, evidenceSource) {
       const evidence = await evidenceSource.capture();
       const input = evidenceSource.prepare(evidence);
       try {
-        await file.save(evidence, {
-          contentType: 'application/json',
-          resumable: false,
-          preconditionOpts: { ifGenerationMatch: 0 },
-        });
+        await file.save(evidence, createOptions);
         return input;
       } catch (conflict) {
         if (conflict.code !== 412) throw conflict;
@@ -100,11 +102,7 @@ export async function publishDendritePrices(
   const snapshot = serializeSnapshot(input);
   const target = bucket.file(`prices/${valuationDate}.json`);
   try {
-    await target.save(snapshot, {
-      contentType: 'application/json',
-      resumable: false,
-      preconditionOpts: { ifGenerationMatch: 0 },
-    });
+    await target.save(snapshot, createOptions);
   } catch (error) {
     if (error.code !== 412) throw error;
     const [existing] = await target.download();

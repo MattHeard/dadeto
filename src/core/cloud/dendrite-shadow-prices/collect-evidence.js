@@ -10,15 +10,6 @@ const logFields =
   'nextPageToken,entries(timestamp,insertId,logName,httpRequest(requestMethod,requestUrl,status,responseSize,cacheLookup,cacheFillBytes),jsonPayload)';
 
 /**
- * @param {string} cutoff Original scheduled timestamp.
- * @returns {string} Latest full UTC usage day with at least 24 hours to export.
- */
-function observationDay(cutoff) {
-  const midnight = Date.parse(cutoff.slice(0, 10));
-  return new Date(midnight - 2 * dayMs).toISOString().slice(0, 10);
-}
-
-/**
  * @param {any} client Configured API adapter.
  * @param {{project: string, table: string, sourceCommit: string}} config Billing source.
  * @param {string} cutoff Exclusive export cutoff.
@@ -101,13 +92,12 @@ async function readWriting(client, project, day, cutoff) {
     'jsonPayload.event="dendrite.intent.observation"',
     '(jsonPayload.intentId="start-story" OR jsonPayload.intentId="write-story-page")',
     `timestamp>="${day}T00:00:00Z"`,
-    `timestamp<"${cutoff}"`,
-    `receiveTimestamp<"${cutoff}"`,
-  ].join(' AND ');
+    `timestamp<"${cutoff}" AND receiveTimestamp<"${cutoff}"`,
+  ];
   const entries = await readLogs(
     client,
     project,
-    filter,
+    filter.join(' AND '),
     'nextPageToken,entries(timestamp,jsonPayload)'
   );
   return Object.fromEntries(
@@ -200,4 +190,14 @@ export function createCdnEvidenceCollector(client, config) {
       })
     );
   };
+}
+
+/**
+ * @param {string} cutoff Original scheduled timestamp.
+ * @returns {string} Latest full UTC usage day with at least 24 hours to export.
+ */
+function observationDay(cutoff) {
+  const midnight = Date.parse(cutoff.slice(0, 10));
+  const latestCompleteDay = midnight - 2 * dayMs;
+  return new Date(latestCompleteDay).toISOString().slice(0, 10);
 }

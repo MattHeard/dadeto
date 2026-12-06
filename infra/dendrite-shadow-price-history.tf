@@ -73,6 +73,7 @@ data "archive_file" "dendrite_shadow_price_publisher" {
       "src/cloud/dendrite-shadow-prices/billing-usage.sql"                     = "src/cloud/dendrite-shadow-prices/billing-usage.sql"
       "src/cloud/dendrite-shadow-prices/evidence-client.js"                    = "src/cloud/dendrite-shadow-prices/evidence-client.js"
       "src/core/cloud/dendrite-shadow-prices/reader-observations.js"           = "src/core/cloud/dendrite-shadow-prices/reader-observations.js"
+      "src/core/cloud/dendrite-shadow-prices/observation-date.js"              = "src/core/cloud/dendrite-shadow-prices/observation-date.js"
       "docs/billing-intent-catalog.json"                                       = "docs/billing-intent-catalog.json"
     }
     content {

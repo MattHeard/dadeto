@@ -1,63 +1,42 @@
+import { observationStart } from './observation-date.js';
+
+/** @typedef {{timestamp: string, jsonPayload: Record<string, any>}} WritingLog */
+const outputMeters = [
+  'objectsWritten',
+  'htmlBytesWritten',
+  'invalidationsAttempted',
+  'invalidationsAccepted',
+];
+const readMeters = ['pointLookups', 'queries', 'documentsReturned'];
 /**
- * @param {{timestamp: string, jsonPayload: Record<string, any>}[]} entries Projected writing activity.
- * @param {string} observationDate UTC cohort date.
- * @param {string} cutoff Exclusive log cutoff.
- * @param {string} requestedIntent Writing intent.
- * @returns {object} Aggregate counts with identifiers removed.
+ * @param {unknown} value Reported count.
+ * @returns {value is number} Whether the count is usable.
  */
-export function summarizeWritingObservations(
+const isCount = value =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+/**
+ * @param {unknown} value Opaque identifier.
+ * @returns {value is string} Whether the identifier is a UUID.
+ */
+const isUuid = value =>
+  typeof value === 'string' &&
+  /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+
+/**
+ * @param {WritingLog[]} entries Projected activity.
+ * @param {Date} windowStart UTC cohort start.
+ * @param {Date} cutoffTime Exclusive log cutoff.
+ * @param {string} requestedIntent Writing intent.
+ * @returns {Map<string, any>} Deduplicated attempts.
+ */
+function indexWritingAttempts(
   entries,
-  observationDate,
-  cutoff,
+  windowStart,
+  cutoffTime,
   requestedIntent
 ) {
-  if (!['start-story', 'write-story-page'].includes(requestedIntent)) {
-    throw new TypeError('Expected start-story or write-story-page');
-  }
-  const windowStart = new Date(`${observationDate}T00:00:00Z`);
-  if (
-    Number.isNaN(Number(windowStart)) ||
-    windowStart.toISOString().slice(0, 10) !== observationDate
-  ) {
-    throw new TypeError('Expected an observation date in YYYY-MM-DD format');
-  }
   const windowEnd = new Date(Number(windowStart) + 86_400_000);
-  const cutoffTime = new Date(cutoff);
-  if (
-    Number.isNaN(Number(cutoffTime)) ||
-    cutoffTime < windowEnd ||
-    cutoffTime.toISOString() !== cutoff
-  ) {
-    throw new TypeError(
-      'Expected a UTC ISO cutoff at or after the end of the observation day'
-    );
-  }
-  if (!Array.isArray(entries))
-    throw new TypeError('Expected a JSON array of log entries');
-
-  const stages = ['enqueue', 'process', 'render-variant'];
-  if (requestedIntent === 'start-story') stages.push('render-contents');
-  /**
-   * @param {unknown} value Logged integer.
-   * @returns {value is number} Whether the count is usable.
-   */
-  const isCount = value =>
-    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
-  /**
-   * @param {unknown} value Opaque identifier.
-   * @returns {value is string} Whether the identifier is a UUID.
-   */
-  const isUuid = value =>
-    typeof value === 'string' &&
-    /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
-
-  const outputMeters = [
-    'objectsWritten',
-    'htmlBytesWritten',
-    'invalidationsAttempted',
-    'invalidationsAccepted',
-  ];
-  const readMeters = ['pointLookups', 'queries', 'documentsReturned'];
+  const stages = writingStages(requestedIntent);
   const attempts = new Map();
   for (const { timestamp, jsonPayload: event } of entries) {
     const loggedAt = new Date(timestamp);
@@ -133,6 +112,82 @@ export function summarizeWritingObservations(
     attempts.set(attemptId, observation);
   }
 
+  return attempts;
+}
+
+/**
+ * @param {string} intent Writing intent.
+ * @returns {string[]} Supported stages.
+ */
+function writingStages(intent) {
+  const stages = ['enqueue', 'process', 'render-variant'];
+  if (intent === 'start-story') stages.push('render-contents');
+  return stages;
+}
+
+/**
+ * @param {{timestamp: string, jsonPayload: Record<string, any>}[]} entries Projected writing activity.
+ * @param {string} observationDate UTC cohort date.
+ * @param {string} cutoff Exclusive log cutoff.
+ * @param {string} requestedIntent Writing intent.
+ * @returns {object} Aggregate counts with identifiers removed.
+ */
+export function summarizeWritingObservations(
+  entries,
+  observationDate,
+  cutoff,
+  requestedIntent
+) {
+  if (!['start-story', 'write-story-page'].includes(requestedIntent)) {
+    throw new TypeError('Expected start-story or write-story-page');
+  }
+  const windowStart = observationStart(observationDate);
+  const windowEnd = new Date(Number(windowStart) + 86_400_000);
+  const cutoffTime = new Date(cutoff);
+  if (
+    Number.isNaN(Number(cutoffTime)) ||
+    cutoffTime < windowEnd ||
+    cutoffTime.toISOString() !== cutoff
+  ) {
+    throw new TypeError(
+      'Expected a UTC ISO cutoff at or after the end of the observation day'
+    );
+  }
+  if (!Array.isArray(entries))
+    throw new TypeError('Expected a JSON array of log entries');
+
+  /**
+   * @param {unknown} value Logged integer.
+   * @returns {value is number} Whether the count is usable.
+   */
+  const attempts = indexWritingAttempts(
+    entries,
+    windowStart,
+    cutoffTime,
+    requestedIntent
+  );
+  return summarizeWritingCohort(
+    attempts,
+    observationDate,
+    cutoff,
+    requestedIntent
+  );
+}
+
+/**
+ * @param {Map<string, any>} attempts Deduplicated attempts.
+ * @param {string} observationDate UTC cohort date.
+ * @param {string} cutoff Exclusive log cutoff.
+ * @param {string} requestedIntent Writing intent.
+ * @returns {object} Aggregate counts with identifiers removed.
+ */
+function summarizeWritingCohort(
+  attempts,
+  observationDate,
+  cutoff,
+  requestedIntent
+) {
+  const stages = writingStages(requestedIntent);
   /** @type {Map<string, Set<string>>} */
   const cohort = new Map();
   for (const observation of attempts.values()) {
@@ -149,25 +204,19 @@ export function summarizeWritingObservations(
   const indexReads = Object.fromEntries(readMeters.map(meter => [meter, 0]));
   let indexAttemptsWithoutReadCounts = 0;
   let indexAttemptsWithoutOutputCounts = 0;
-  const variantOutputs = {
-    attemptedWrites: 0,
-    confirmedWrites: 0,
-    objectsWritten: 0,
-    htmlBytesWritten: 0,
-    attemptsWithoutCounts: 0,
-  };
+  const variantOutputs = Object.fromEntries(
+    [
+      'attemptedWrites',
+      'confirmedWrites',
+      ...outputMeters.slice(0, 2),
+      'attemptsWithoutCounts',
+    ].map(meter => [meter, 0])
+  );
   let attemptedProcessorWrites = 0;
   let confirmedProcessorWrites = 0;
   let processorAttemptsWithoutWriteCounts = 0;
   for (const observation of attempts.values()) {
-    const {
-      correlationId,
-      stage,
-      returned,
-      elapsedMs,
-      attemptedWrites,
-      confirmedWrites,
-    } = observation;
+    const { correlationId, stage, returned, elapsedMs } = observation;
     const returnedStages = cohort.get(correlationId);
     if (
       !returnedStages ||
@@ -191,19 +240,20 @@ export function summarizeWritingObservations(
       });
     }
     if (stage === 'render-variant') {
-      variantOutputs.attemptedWrites += attemptedWrites ?? 0;
-      variantOutputs.confirmedWrites += confirmedWrites ?? 0;
+      variantOutputs.attemptedWrites += observation.attemptedWrites ?? 0;
+      variantOutputs.confirmedWrites += observation.confirmedWrites ?? 0;
       variantOutputs.objectsWritten += observation.variantUsage?.[0] ?? 0;
       variantOutputs.htmlBytesWritten += observation.variantUsage?.[1] ?? 0;
       variantOutputs.attemptsWithoutCounts += Number(
-        observation.variantUsage === null || attemptedWrites === undefined
+        observation.variantUsage === null ||
+          observation.attemptedWrites === undefined
       );
     }
     if (stage === 'process') {
-      attemptedProcessorWrites += attemptedWrites ?? 0;
-      confirmedProcessorWrites += confirmedWrites ?? 0;
+      attemptedProcessorWrites += observation.attemptedWrites ?? 0;
+      confirmedProcessorWrites += observation.confirmedWrites ?? 0;
       processorAttemptsWithoutWriteCounts += Number(
-        attemptedWrites === undefined
+        observation.attemptedWrites === undefined
       );
     }
   }
