@@ -253,8 +253,10 @@ For measured pricing, replace an estimate's `paths` with `observed`,
 containing `observationDate` (an earlier UTC date),
 `successfulIntents`, and `usage` (reconciled total quantities by meter).
 Include resource usage from attributable failures and retries in the totals.
-The default markup is 300% (30,000 basis points), so the marked-up price
+The default markup is 300% (30,000 basis points) from the December 7,
+2026 UTC price window, so the marked-up price
 is four times the direct cost before rounding.
+Earlier valuation dates retain the 100% default for reproducible replay.
 The publisher divides the marked-up total USD cost by the successful intent
 count, then converts to credits and rounds up once. It stores the totals
 and denominator so the mean can be reproduced without rounding meter counts.

@@ -72,7 +72,7 @@ test('publishes the next UTC day with a create-only precondition and accepts ide
   expect(JSON.parse(contents)).toMatchObject({
     effectiveFrom: '2026-12-05T00:00:00.000Z',
     effectiveUntil: '2026-12-06T00:00:00.000Z',
-    entries: [{ candidatePriceCredits: 4 }],
+    entries: [{ candidatePriceCredits: 2 }],
   });
 
   const conflict = Object.assign(new Error('already exists'), { code: 412 });
@@ -320,7 +320,7 @@ test('builds the scheduled snapshot from aggregate CDN evidence when the explici
     entries: [
       {
         operationId: 'browse-story-index',
-        candidatePriceCredits: 5,
+        candidatePriceCredits: 3,
         observed: {
           usage: [
             { meter: 'cloud_cdn.cache_lookup', quantity: 1 },
@@ -463,3 +463,27 @@ test.each([
     }
   }
 );
+
+test('applies the 300 percent default starting with the December 7 UTC price window', () => {
+  const historical = JSON.parse(
+    serializeSnapshot(Buffer.from(JSON.stringify(input)))
+  );
+  const future = JSON.parse(
+    serializeSnapshot(
+      Buffer.from(
+        JSON.stringify({
+          ...input,
+          valuationDate: '2026-12-07',
+        })
+      )
+    )
+  );
+  expect(historical.entries[0]).toMatchObject({
+    markupBps: 10_000,
+    candidatePriceCredits: 2,
+  });
+  expect(future.entries[0]).toMatchObject({
+    markupBps: 30_000,
+    candidatePriceCredits: 4,
+  });
+});
