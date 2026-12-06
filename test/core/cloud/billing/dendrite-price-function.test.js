@@ -205,9 +205,12 @@ test('handles scheduler requests and reports publication errors', async () => {
   expect(logger.error).toHaveBeenCalled();
 });
 
-test('builds the scheduled snapshot from aggregate CDN evidence when the explicit input is absent', async () => {
+/**
+ * @returns {object} Aggregate evidence for the three billed CDN meters.
+ */
+function cdnEvidence() {
   const observationDate = '2026-12-03';
-  const evidence = {
+  return {
     valuationDate,
     observationDate,
     sourceCommit: 'a'.repeat(40),
@@ -259,6 +262,10 @@ test('builds the scheduled snapshot from aggregate CDN evidence when the explici
       },
     },
   };
+}
+
+test('builds the scheduled snapshot from aggregate CDN evidence when the explicit input is absent', async () => {
+  const evidence = cdnEvidence();
   const missing = Object.assign(new Error('missing input'), { code: 404 });
   const retained = Buffer.from(JSON.stringify(evidence));
   const evidenceFile = {
@@ -325,3 +332,134 @@ test('builds the scheduled snapshot from aggregate CDN evidence when the explici
     ],
   });
 });
+
+test.each([
+  [
+    evidence => {
+      evidence.reader.schemaVersion = 1;
+    },
+    'same-day reader',
+  ],
+  [
+    evidence => {
+      evidence.reader.observationDate = '2026-12-02';
+    },
+    'same-day reader',
+  ],
+  [
+    evidence => {
+      evidence.billing[0].quantity = '-1';
+    },
+    'nonnegative billing decimal',
+  ],
+  [
+    evidence => {
+      evidence.reader.unclassifiedCacheLookups = '2';
+    },
+    'nonnegative reader counts',
+  ],
+  [
+    evidence => {
+      Reflect.set(evidence.billing[0], 'pricing_unit', 'gibibyte');
+    },
+    'Unexpected billing day or unit',
+  ],
+  [
+    evidence => {
+      evidence.billing[0].quantity = '0';
+    },
+    'Incomplete or overallocated billing',
+  ],
+  [
+    evidence => {
+      evidence.reader.unclassifiedCacheLookups = 1;
+    },
+    'Incomplete or overallocated billing',
+  ],
+])('rejects invalid blended CDN evidence %#', (change, message) => {
+  const evidence = cdnEvidence();
+  change(evidence);
+  expect(() =>
+    buildCdnPriceInput(Buffer.from(JSON.stringify(evidence)), 'digest')
+  ).toThrow(message);
+});
+
+test('keeps usage on a route with no successful intents in the unallocated remainder', () => {
+  const evidence = cdnEvidence();
+  evidence.billing[0].quantity = '2';
+  evidence.reader.intents['read-story-contribution'] = {
+    ...evidence.reader.intents['browse-story-index'],
+    responses2xx: 0,
+    servedCacheBytes: 0,
+    backendResponseBytesWithCacheFill: 0,
+    cacheFillBytes: 0,
+  };
+  const input = JSON.parse(
+    buildCdnPriceInput(Buffer.from(JSON.stringify(evidence)), 'digest')
+  );
+  expect(input.estimates.map(estimate => estimate.intentId)).toEqual([
+    'browse-story-index',
+  ]);
+  expect(input.reconciliation.unallocatedUsage).toContainEqual({
+    meter: 'cloud_cdn.cache_lookup',
+    quantity: 1,
+  });
+});
+
+test.each([
+  [403, 404, true, [undefined, 'input download']],
+  [404, 403, true, [undefined, 'evidence download']],
+  [404, 404, false, [undefined, 'evidence download']],
+  [404, 404, true, [503, 'evidence write']],
+  [404, 404, true, [412, null]],
+])(
+  'handles evidence storage failures and concurrent capture %#',
+  async (inputCode, evidenceCode, capture, [saveCode, message]) => {
+    const retained = Buffer.from(JSON.stringify(cdnEvidence()));
+    const evidenceFile = {
+      download: jest
+        .fn()
+        .mockRejectedValueOnce(
+          Object.assign(new Error('evidence download'), { code: evidenceCode })
+        )
+        .mockResolvedValue([retained]),
+      save: jest
+        .fn()
+        .mockRejectedValue(
+          Object.assign(new Error('evidence write'), { code: saveCode })
+        ),
+    };
+    const { bucket, snapshot } = fakeBucket();
+    bucket.file.mockImplementation(path => {
+      if (path.startsWith('inputs/')) {
+        return {
+          download: jest
+            .fn()
+            .mockRejectedValue(
+              Object.assign(new Error('input download'), { code: inputCode })
+            ),
+        };
+      }
+      if (path.startsWith('evidence/')) return evidenceFile;
+      return snapshot;
+    });
+    const result = publishDendritePrices(
+      bucket,
+      valuationDate,
+      serializeSnapshot,
+      {
+        capture: capture ? jest.fn().mockResolvedValue(retained) : undefined,
+        prepare: bytes =>
+          buildCdnPriceInput(bytes, snapshotDependencies.hashInput(bytes)),
+      }
+    );
+    if (message) {
+      await expect(result).rejects.toThrow(message);
+      expect(snapshot.save).not.toHaveBeenCalled();
+    } else {
+      await expect(result).resolves.toBeUndefined();
+      expect(evidenceFile.download).toHaveBeenCalledTimes(2);
+      expect(snapshot.save).toHaveBeenCalledTimes(1);
+    }
+  }
+);

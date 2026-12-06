@@ -112,7 +112,8 @@ export function buildCdnPriceInput(bytes, digest) {
   /** @type {{meter: string, quantity: number}[]} */
   const unallocatedUsage = [];
   const billedUsage = [];
-  for (const { meter, serviceId, sku, unit, fields } of meters) {
+  for (const [index, specification] of meters.entries()) {
+    const { meter, serviceId, sku, unit, fields } = specification;
     const rows = billing.filter(
       row => row.service_id === serviceId && sku(row)
     );
@@ -159,9 +160,7 @@ export function buildCdnPriceInput(bytes, digest) {
       observedQuantity: observed,
     };
     const allocated = intents.reduce(
-      (total, intent) =>
-        total +
-        (intent.usage.find(item => item.meter === meter)?.quantity ?? 0),
+      (total, intent) => total + intent.usage[index].quantity,
       0
     );
     unallocatedUsage.push({ meter, quantity: quantity - allocated });
