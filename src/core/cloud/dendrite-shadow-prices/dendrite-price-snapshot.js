@@ -75,7 +75,7 @@ export function serializeDendritePriceSnapshot(
     sourceCommit,
     estimates,
     reconciliation,
-    markupBps = 10_000,
+    markupBps = 30_000,
   } = JSON.parse(new TextDecoder().decode(inputJson));
 
   if (!Array.isArray(estimates) || estimates.length === 0) {

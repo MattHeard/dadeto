@@ -72,7 +72,7 @@ test('publishes the next UTC day with a create-only precondition and accepts ide
   expect(JSON.parse(contents)).toMatchObject({
     effectiveFrom: '2026-12-05T00:00:00.000Z',
     effectiveUntil: '2026-12-06T00:00:00.000Z',
-    entries: [{ candidatePriceCredits: 2 }],
+    entries: [{ candidatePriceCredits: 4 }],
   });
 
   const conflict = Object.assign(new Error('already exists'), { code: 412 });
@@ -320,7 +320,7 @@ test('builds the scheduled snapshot from aggregate CDN evidence when the explici
     entries: [
       {
         operationId: 'browse-story-index',
-        candidatePriceCredits: 3,
+        candidatePriceCredits: 5,
         observed: {
           usage: [
             { meter: 'cloud_cdn.cache_lookup', quantity: 1 },
