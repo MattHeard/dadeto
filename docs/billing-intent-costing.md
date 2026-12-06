@@ -398,6 +398,12 @@ rates of USD 0.0075 per 10,000 lookups, USD 0.08 per GiB served, and USD
 100% markup. The transfer rates assume a low-volume Europe pricing
 scenario. This omits other charges, including origin operations,
 non-cache egress, regional differences, and shared load balancer cost.
+
+The fixed global forwarding-rule minimum (SKU `DEE3-C42E-3E4D`) is
+platform overhead. Retain the charge in the aggregate billing evidence
+and exclude it from per-intent prices. Variable load-balancer data
+processing and transfer can enter an intent price when the charge can
+be linked to the serving resource and attributed to the intent.
 [Cloud CDN pricing](https://cloud.google.com/cdn/pricing)
 
 Use `bash scripts/collect-dendrite-reader-observations.sh YYYY-MM-DD PROJECT`
