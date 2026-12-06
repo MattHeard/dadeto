@@ -70,10 +70,12 @@ test('glob abort prevents subsequent directory traversal', async () => {
   expect(reads).toBe(readsAtRejection);
 });
 
-test('legacy test-exclude keeps its callable glob and minimatch APIs', () => {
-  const fromLegacy = createRequire(require.resolve('test-exclude'));
-  expect(typeof fromLegacy('glob')).toBe('function');
-  expect(fromLegacy('minimatch')('src/example.js', '**/*.js')).toBe(true);
+test('test-exclude discovers files using its installed matcher APIs', () => {
+  const TestExclude = require('test-exclude');
+  const cwd = path.resolve('test/scripts');
+  const filename = 'november-dependency-compatibility.test.js';
+  const selector = new TestExclude({ cwd, include: [filename], exclude: [] });
+  expect(selector.globSync()).toEqual([filename]);
 });
 
 test('RE2JS preserves repeated lookbehind matching semantics', () => {
