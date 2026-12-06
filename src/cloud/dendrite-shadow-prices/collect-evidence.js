@@ -1,3 +1,4 @@
+import { summarizeWritingObservations } from './writing-observations.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { summarizeReaderObservations } from '../../core/cloud/dendrite-shadow-prices/reader-observations.js';
@@ -61,13 +62,47 @@ async function readReader(client, project, day, cutoff) {
     `timestamp<"${dayEnd}"`,
     `receiveTimestamp<"${cutoff}"`,
   ].join(' AND ');
+  const entries = await readLogs(client, project, filter, logFields);
+  return summarizeReaderObservations(entries, day);
+}
+
+async function readWriting(client, project, day, cutoff) {
+  const filter = [
+    'resource.type="cloud_function"',
+    'resource.labels.function_name=~"^prod-"',
+    'jsonPayload.event="dendrite.intent.observation"',
+    '(jsonPayload.intentId="start-story" OR jsonPayload.intentId="write-story-page")',
+    `timestamp>="${day}T00:00:00Z"`,
+    `timestamp<"${cutoff}"`,
+    `receiveTimestamp<"${cutoff}"`,
+  ].join(' AND ');
+  const entries = await readLogs(
+    client,
+    project,
+    filter,
+    'nextPageToken,entries(timestamp,jsonPayload)'
+  );
+  return Object.fromEntries(
+    ['start-story', 'write-story-page'].map(intent => [
+      intent,
+      summarizeWritingObservations(
+        entries.filter(row => row.jsonPayload?.intentId === intent),
+        day,
+        cutoff,
+        intent
+      ),
+    ])
+  );
+}
+
+async function readLogs(client, project, filter, fields) {
   const entries = [];
   let pageToken;
   for (let page = 0; page < 100; page++) {
     const { data } = await client.request({
       url: 'https://logging.googleapis.com/v2/entries:list',
       method: 'POST',
-      params: { fields: logFields },
+      params: { fields },
       data: {
         resourceNames: [`projects/${project}`],
         filter,
@@ -78,9 +113,9 @@ async function readReader(client, project, day, cutoff) {
     entries.push(...(data.entries ?? []));
     if (entries.length >= rowLimit) break;
     pageToken = data.nextPageToken;
-    if (!pageToken) return summarizeReaderObservations(entries, day);
+    if (!pageToken) return entries;
   }
-  throw new Error('Reader log query exceeded its collection bounds');
+  throw new Error('Log query exceeded its collection bounds');
 }
 
 export async function collectCdnEvidence(
@@ -106,9 +141,10 @@ export async function collectCdnEvidence(
   const observationDate = new Date(midnight - 2 * dayMs)
     .toISOString()
     .slice(0, 10);
-  const [billing, reader] = await Promise.all([
+  const [billing, reader, writing] = await Promise.all([
     readBilling(client, project, table, observationDate, cutoff),
     readReader(client, project, observationDate, cutoff),
+    readWriting(client, project, observationDate, cutoff),
   ]);
   return Buffer.from(
     JSON.stringify({
@@ -121,6 +157,7 @@ export async function collectCdnEvidence(
       billingQuerySha256: createHash('sha256').update(sql).digest('hex'),
       billing,
       reader,
+      writing,
     })
   );
 }

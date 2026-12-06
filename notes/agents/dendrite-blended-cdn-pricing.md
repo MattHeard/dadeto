@@ -44,3 +44,11 @@ The production REST replay for December 4 returned 693 billing groups and
 the same 4,789-row reader aggregate and four candidate prices as the
 operator replay. It used the operator identity. Verify deployment and
 authorization for the dedicated publisher independently.
+
+Scheduled evidence also retains aggregate writing stages using the same
+cutoff and reducer as the operator replay. This records late processor
+and renderer returns against their enqueue day while removing correlation
+and attempt IDs. The December 4 live replay matched both writing
+summaries, with zero submissions. A separate replay of a synthetic enqueue
+and next-day processor return matched the prior CLI and retained two
+confirmed writes. Writing observations are evidence for future allocation.
