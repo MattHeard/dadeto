@@ -25,3 +25,9 @@ Stage evidence and any explicit input before the schedule. A later
 change to the source for an already published day will produce a
 conflict, preserving the original snapshot. Automatic collection and
 staging of the evidence object still need wiring.
+
+The reader CLI delegates aggregation to the reusable reader observation
+module. The December 4 live replay at the same cutoff kept the same
+4,789-row aggregate. The capture digest list now includes that module.
+This allows the cloud collector to reuse the existing privacy boundary
+and origin-fill attribution rules.

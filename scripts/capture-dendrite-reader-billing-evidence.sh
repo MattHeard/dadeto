@@ -13,7 +13,8 @@ source_digests=$(
   cd -- "$script_directory"
   sha256sum capture-dendrite-reader-billing-evidence.sh collect-dendrite-billing-usage.sh \
     collect-dendrite-reader-observations.sh summarize-dendrite-reader-observations.js \
-    collect-dendrite-writing-observations.sh summarize-dendrite-story-observations.js
+    collect-dendrite-writing-observations.sh summarize-dendrite-story-observations.js \
+    ../src/core/cloud/dendrite-shadow-prices/reader-observations.js
 )
 umask 077
 scratch=$(mktemp -d)

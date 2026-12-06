@@ -1,0 +1,196 @@
+/** @typedef {{requestMethod?: string, requestUrl?: string, status?: number, cacheLookup?: boolean, cacheFillBytes?: string, responseSize?: string}} ReaderRequest */
+/** @typedef {{timestamp: string, insertId: string, logName: string, httpRequest: ReaderRequest, jsonPayload?: {parentInsertId?: string, cacheId?: string, statusDetails?: string}}} ReaderLog */
+/** @typedef {{cacheLookups: number, servedCacheBytes: number, backendResponseBytesWithCacheFill: number, cacheFillBytes: number}} CacheMeters */
+
+/**
+ * Reduce projected load balancer logs to private daily intent totals.
+ * @param {ReaderLog[]} entries Projected request and origin log entries.
+ * @param {string} observationDate UTC usage day.
+ * @returns {object} Aggregate counts with no request identifiers.
+ */
+export function summarizeReaderObservations(entries, observationDate) {
+  const windowStart = new Date(`${observationDate}T00:00:00Z`);
+  if (
+    Number.isNaN(+windowStart) ||
+    windowStart.toISOString().slice(0, 10) !== observationDate
+  ) {
+    throw new TypeError('Expected an observation date in YYYY-MM-DD format');
+  }
+  const windowEnd = new Date(+windowStart + 86_400_000);
+  if (!Array.isArray(entries))
+    throw new TypeError('Expected a JSON array of load balancer logs');
+
+  /** @type {[string, RegExp][]} */
+  const readerRoutes = [
+    ['browse-story-index', /^(?:\/|\/index\.html|\/contents\/\d+\.html)$/],
+    ['read-story-contribution', /^\/p\/\d+[a-z]*\.html$/],
+    ['browse-story-alternatives', /^\/p\/\d+-alts\.html$/],
+    [
+      'read-public-author-page',
+      /^\/a\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.html$/i,
+    ],
+    ['view-dendrite-stats', /^\/stats\.html$/],
+  ];
+
+  /** @param {ReaderRequest} request Projected request. */
+  function classifyRoute(request) {
+    const url = new URL(request.requestUrl ?? '');
+    if (url.hostname !== 'www.dendritestories.co.nz') return null;
+    return (
+      readerRoutes.find(([, pattern]) => pattern.test(url.pathname))?.[0] ??
+      null
+    );
+  }
+
+  /** @param {string | undefined} value Logged byte count. */
+  function readByteCount(value) {
+    const bytes = Number(value ?? 0);
+    if (!Number.isSafeInteger(bytes) || bytes < 0)
+      throw new TypeError('Invalid response byte count');
+    return bytes;
+  }
+
+  const totals = Object.fromEntries(
+    readerRoutes.map(([intent]) => [
+      intent,
+      {
+        requests: 0,
+        responses2xx: 0,
+        responses304: 0,
+        responseBytes: 0,
+        cacheLookups: 0,
+        servedCacheBytes: 0,
+        backendResponseBytesWithCacheFill: 0,
+        cacheFillBytes: 0,
+        cacheHits: 0,
+        validatedHits: 0,
+        backendResponses: 0,
+        otherResponses: 0,
+        loggedOriginSubrequests: 0,
+      },
+    ])
+  );
+  /** @type {Map<string, 'cacheHits' | 'validatedHits' | 'backendResponses'>} */
+  const cacheOutcomes = new Map([
+    ['response_from_cache', 'cacheHits'],
+    ['byte_range_caching', 'cacheHits'],
+    ['response_from_cache_validated', 'validatedHits'],
+    ['response_sent_by_backend', 'backendResponses'],
+  ]);
+  const seen = new Set();
+  /** @type {Record<string, Record<string, CacheMeters>>} */
+  const cacheLocations = {};
+  let unclassifiedCacheLookups = 0;
+  let unclassifiedServedCacheBytes = 0;
+  let unclassifiedCacheFillBytes = 0;
+  let unclassifiedBackendResponseBytesWithCacheFill = 0;
+  /** @type {Map<string, ReaderRequest | null>} */
+  const parents = new Map();
+  const dailyEntries = entries
+    .filter(({ timestamp, httpRequest, jsonPayload }) => {
+      const loggedAt = new Date(timestamp);
+      if (typeof timestamp !== 'string' || Number.isNaN(+loggedAt))
+        throw new TypeError('Invalid log timestamp');
+      return (
+        loggedAt >= windowStart &&
+        loggedAt < windowEnd &&
+        (httpRequest?.requestMethod === 'GET' ||
+          httpRequest?.cacheLookup === true ||
+          Boolean(jsonPayload?.parentInsertId))
+      );
+    })
+    .filter(({ timestamp, insertId, logName }) => {
+      if (!insertId || !logName) throw new TypeError('Missing log identity');
+      const logKey = JSON.stringify([logName, timestamp, insertId]);
+      if (seen.has(logKey)) return false;
+      seen.add(logKey);
+      return true;
+    });
+
+  for (const { logName, insertId, httpRequest, jsonPayload } of dailyEntries) {
+    if (jsonPayload?.parentInsertId) continue;
+    const key = JSON.stringify([logName, insertId]);
+    parents.set(key, parents.has(key) ? null : httpRequest);
+  }
+
+  let unresolvedOriginFillBytes = 0;
+  for (const { logName, httpRequest, jsonPayload } of dailyEntries) {
+    const parentId = jsonPayload?.parentInsertId;
+    const parent = parentId
+      ? parents.get(JSON.stringify([logName, parentId]))
+      : httpRequest;
+    const intent =
+      parent?.requestMethod === 'GET' ? classifyRoute(parent) : null;
+    const usage = intent === null ? undefined : totals[intent];
+    if (parentId && usage) usage.loggedOriginSubrequests++;
+
+    const reportedFillBytes = readByteCount(httpRequest?.cacheFillBytes);
+    if (parentId && (!parent || readByteCount(parent.cacheFillBytes) > 0)) {
+      unresolvedOriginFillBytes += reportedFillBytes;
+      continue;
+    }
+
+    const outcome =
+      cacheOutcomes.get(jsonPayload?.statusDetails ?? '') ?? 'otherResponses';
+    const cacheLookups = Number(!parentId && httpRequest.cacheLookup === true);
+    const servedFromCache =
+      !parentId && (outcome === 'cacheHits' || outcome === 'validatedHits');
+    const responseBytes = parentId
+      ? 0
+      : readByteCount(httpRequest.responseSize);
+    const servedCacheBytes = servedFromCache ? responseBytes : 0;
+    const cacheFillBytes = reportedFillBytes;
+    const backendResponseBytesWithCacheFill =
+      outcome === 'backendResponses' && cacheFillBytes > 0 ? responseBytes : 0;
+    if (cacheLookups || servedCacheBytes || cacheFillBytes) {
+      const location =
+        /^[A-Z]{3}(?=-|$)/.exec(jsonPayload?.cacheId ?? '')?.[0] ?? 'unknown';
+      const intentsAtLocation = (cacheLocations[location] ??= {});
+      const meters = (intentsAtLocation[intent ?? 'unclassified'] ??= {
+        cacheLookups: 0,
+        servedCacheBytes: 0,
+        backendResponseBytesWithCacheFill: 0,
+        cacheFillBytes: 0,
+      });
+      meters.cacheLookups += cacheLookups;
+      meters.servedCacheBytes += servedCacheBytes;
+      meters.cacheFillBytes += cacheFillBytes;
+      meters.backendResponseBytesWithCacheFill +=
+        backendResponseBytesWithCacheFill;
+    }
+    if (!usage) {
+      unclassifiedCacheLookups += cacheLookups;
+      unclassifiedServedCacheBytes += servedCacheBytes;
+      unclassifiedCacheFillBytes += cacheFillBytes;
+      unclassifiedBackendResponseBytesWithCacheFill +=
+        backendResponseBytesWithCacheFill;
+      continue;
+    }
+
+    usage.cacheFillBytes += cacheFillBytes;
+    if (parentId) continue;
+
+    const status = httpRequest.status ?? 0;
+    usage.requests++;
+    usage.responses2xx += Number(status >= 200 && status < 300);
+    usage.responses304 += Number(status === 304);
+    usage.responseBytes += responseBytes;
+    usage.cacheLookups += cacheLookups;
+    usage.servedCacheBytes += servedCacheBytes;
+    usage.backendResponseBytesWithCacheFill +=
+      backendResponseBytesWithCacheFill;
+    usage[outcome]++;
+  }
+  return {
+    schemaVersion: 2,
+    unresolvedOriginFillBytes,
+    observationDate,
+    inputRows: entries.length,
+    unclassifiedCacheLookups,
+    unclassifiedServedCacheBytes,
+    unclassifiedCacheFillBytes,
+    unclassifiedBackendResponseBytesWithCacheFill,
+    intents: totals,
+    cacheLocations,
+  };
+}

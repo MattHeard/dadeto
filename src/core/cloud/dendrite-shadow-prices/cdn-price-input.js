@@ -1,12 +1,17 @@
 import { createHash } from 'node:crypto';
 import { reconcileDendriteUsage } from './dendrite-price-reconciliation.js';
 
+/** @typedef {{service_id: string, sku_id: string, sku_description: string, usage_date: string, pricing_unit: string, quantity: string, cost_usd_before_credits: string}} BillingRow */
+/** @typedef {{schemaVersion: number, observationDate: string, intents: Record<string, Record<string, number>>, [key: string]: unknown}} ReaderSummary */
+/** @typedef {{billing: BillingRow[], reader: ReaderSummary, observationDate: string, valuationDate: string, sourceCommit: string, cutoff: string}} Evidence */
+
 /**
  * Build a dated pricing input from an immutable aggregate CDN evidence bundle.
  * @param {Uint8Array} bytes Original evidence bytes.
  * @returns {Buffer} Serialized reconciled price input.
  */
 export function buildCdnPriceInput(bytes) {
+  /** @type {Evidence} */
   const {
     billing,
     reader,
@@ -25,6 +30,7 @@ export function buildCdnPriceInput(bytes) {
   }
 
   const scale = 10n ** 38n;
+  /** @param {string} value Billing decimal. */
   function decimal(value) {
     if (typeof value !== 'string' || !/^\d+(?:\.\d{1,38})?$/.test(value)) {
       throw new TypeError('Expected a nonnegative billing decimal');
@@ -33,6 +39,7 @@ export function buildCdnPriceInput(bytes) {
     return BigInt(whole + fraction.padEnd(38, '0'));
   }
 
+  /** @type {{meter: string, serviceId: string, sku: (row: BillingRow) => boolean, unit: string, fields: string[]}[]} */
   const meters = [
     {
       meter: 'cloud_cdn.cache_lookup',
@@ -60,11 +67,17 @@ export function buildCdnPriceInput(bytes) {
     },
   ];
 
+  /** @param {unknown[]} counts Reader counters. */
   function sumCounts(counts) {
-    if (!counts.every(count => Number.isSafeInteger(count) && count >= 0)) {
+    if (
+      !counts.every(
+        count =>
+          typeof count === 'number' && Number.isSafeInteger(count) && count >= 0
+      )
+    ) {
       throw new TypeError('Expected nonnegative reader counts');
     }
-    return counts.reduce((total, count) => total + count, 0);
+    return counts.map(Number).reduce((total, count) => total + count, 0);
   }
 
   const intents = Object.entries(reader.intents).flatMap(
@@ -88,7 +101,9 @@ export function buildCdnPriceInput(bytes) {
     }
   );
 
+  /** @type {Record<string, {unitCostUsd: string, basis: string, skuIds: string[], observedQuantity: number}>} */
   const rates = {};
+  /** @type {{meter: string, quantity: number}[]} */
   const unallocatedUsage = [];
   const billedUsage = meters.map(({ meter, serviceId, sku, unit, fields }) => {
     const rows = billing.filter(
@@ -138,7 +153,8 @@ export function buildCdnPriceInput(bytes) {
     };
     const allocated = intents.reduce(
       (total, intent) =>
-        total + intent.usage.find(item => item.meter === meter).quantity,
+        total +
+        (intent.usage.find(item => item.meter === meter)?.quantity ?? 0),
       0
     );
     unallocatedUsage.push({ meter, quantity: quantity - allocated });
