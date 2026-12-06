@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { summarizeWritingObservations } from '../src/cloud/dendrite-shadow-prices/writing-observations.js';
+import { summarizeWritingObservations } from '../src/core/cloud/dendrite-shadow-prices/writing-observations.js';
 
 const [observationDate, cutoff, intent = 'start-story'] = process.argv.slice(2);
 const entries = JSON.parse(readFileSync(0, 'utf8'));

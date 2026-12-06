@@ -68,9 +68,10 @@ data "archive_file" "dendrite_shadow_price_publisher" {
       "src/core/cloud/dendrite-shadow-prices/dendrite-price-reconciliation.js" = "src/core/cloud/dendrite-shadow-prices/dendrite-price-reconciliation.js"
       "src/core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js"       = "src/core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js"
       "src/core/browser/cost-registry-core.js"                                 = "src/core/browser/cost-registry-core.js"
-      "src/cloud/dendrite-shadow-prices/collect-evidence.js"                   = "src/cloud/dendrite-shadow-prices/collect-evidence.js"
-      "src/cloud/dendrite-shadow-prices/writing-observations.js"               = "src/cloud/dendrite-shadow-prices/writing-observations.js"
+      "src/core/cloud/dendrite-shadow-prices/collect-evidence.js"              = "src/core/cloud/dendrite-shadow-prices/collect-evidence.js"
+      "src/core/cloud/dendrite-shadow-prices/writing-observations.js"          = "src/core/cloud/dendrite-shadow-prices/writing-observations.js"
       "src/cloud/dendrite-shadow-prices/billing-usage.sql"                     = "src/cloud/dendrite-shadow-prices/billing-usage.sql"
+      "src/cloud/dendrite-shadow-prices/evidence-client.js"                    = "src/cloud/dendrite-shadow-prices/evidence-client.js"
       "src/core/cloud/dendrite-shadow-prices/reader-observations.js"           = "src/core/cloud/dendrite-shadow-prices/reader-observations.js"
       "docs/billing-intent-catalog.json"                                       = "docs/billing-intent-catalog.json"
     }

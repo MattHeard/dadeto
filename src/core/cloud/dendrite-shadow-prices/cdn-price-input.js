@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { reconcileDendriteUsage } from './dendrite-price-reconciliation.js';
 
 /** @typedef {{service_id: string, sku_id: string, sku_description: string, usage_date: string, pricing_unit: string, quantity: string, cost_usd_before_credits: string}} BillingRow */
@@ -8,9 +7,10 @@ import { reconcileDendriteUsage } from './dendrite-price-reconciliation.js';
 /**
  * Build a dated pricing input from an immutable aggregate CDN evidence bundle.
  * @param {Uint8Array} bytes Original evidence bytes.
+ * @param {string} digest SHA-256 of the original evidence bytes.
  * @returns {Buffer} Serialized reconciled price input.
  */
-export function buildCdnPriceInput(bytes) {
+export function buildCdnPriceInput(bytes, digest) {
   /** @type {Evidence} */
   const {
     billing,
@@ -168,7 +168,6 @@ export function buildCdnPriceInput(bytes) {
     billedUsage.push({ meter, quantity });
   }
 
-  const digest = createHash('sha256').update(bytes).digest('hex');
   const input = reconcileDendriteUsage({
     billingEvidence: `cdn:${observationDate}:${cutoff}:sha256:${digest}`,
     observationDate,

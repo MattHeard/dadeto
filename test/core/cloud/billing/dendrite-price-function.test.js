@@ -1,3 +1,4 @@
+import { buildCdnPriceInput } from '../../../../src/core/cloud/dendrite-shadow-prices/cdn-price-input.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { calculateCostRegistryEntry } from '../../../../src/core/browser/cost-registry-core.js';
@@ -268,6 +269,11 @@ test('builds the scheduled snapshot from aggregate CDN evidence when the explici
     save: jest.fn(),
   };
   const captureEvidence = jest.fn().mockResolvedValue(retained);
+  const evidenceSource = {
+    capture: captureEvidence,
+    prepare: bytes =>
+      buildCdnPriceInput(bytes, snapshotDependencies.hashInput(bytes)),
+  };
   const { bucket, snapshot } = fakeBucket();
   bucket.file.mockImplementation(path => {
     if (path.startsWith('inputs/')) {
@@ -280,7 +286,7 @@ test('builds the scheduled snapshot from aggregate CDN evidence when the explici
     bucket,
     valuationDate,
     serializeSnapshot,
-    captureEvidence
+    evidenceSource
   );
   expect(evidenceFile.save).toHaveBeenCalledWith(
     retained,
@@ -297,7 +303,7 @@ test('builds the scheduled snapshot from aggregate CDN evidence when the explici
     bucket,
     valuationDate,
     serializeSnapshot,
-    captureEvidence
+    evidenceSource
   );
   expect(captureEvidence).toHaveBeenCalledTimes(1);
   expect(snapshot.save.mock.calls[0]).toEqual(snapshot.save.mock.calls[1]);

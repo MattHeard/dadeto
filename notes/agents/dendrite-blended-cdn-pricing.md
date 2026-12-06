@@ -52,3 +52,9 @@ and attempt IDs. The December 4 live replay matched both writing
 summaries, with zero submissions. A separate replay of a synthetic enqueue
 and next-day processor return matched the prior CLI and retained two
 confirmed writes. Writing observations are evidence for future allocation.
+
+Keep Node crypto and SQL file access in the adapters. Core receives the
+evidence digest and the configured API client from the entry point.
+The dependency and thin-adapter checks catch boundary regressions on
+this path. A fixed-cutoff REST replay after the boundary change preserved
+both observation summaries.

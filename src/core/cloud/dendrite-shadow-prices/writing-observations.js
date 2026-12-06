@@ -1,3 +1,10 @@
+/**
+ * @param {{timestamp: string, jsonPayload: Record<string, any>}[]} entries Projected writing activity.
+ * @param {string} observationDate UTC cohort date.
+ * @param {string} cutoff Exclusive log cutoff.
+ * @param {string} requestedIntent Writing intent.
+ * @returns {object} Aggregate counts with identifiers removed.
+ */
 export function summarizeWritingObservations(
   entries,
   observationDate,
@@ -9,15 +16,15 @@ export function summarizeWritingObservations(
   }
   const windowStart = new Date(`${observationDate}T00:00:00Z`);
   if (
-    Number.isNaN(+windowStart) ||
+    Number.isNaN(Number(windowStart)) ||
     windowStart.toISOString().slice(0, 10) !== observationDate
   ) {
     throw new TypeError('Expected an observation date in YYYY-MM-DD format');
   }
-  const windowEnd = new Date(+windowStart + 86_400_000);
+  const windowEnd = new Date(Number(windowStart) + 86_400_000);
   const cutoffTime = new Date(cutoff);
   if (
-    Number.isNaN(+cutoffTime) ||
+    Number.isNaN(Number(cutoffTime)) ||
     cutoffTime < windowEnd ||
     cutoffTime.toISOString() !== cutoff
   ) {
@@ -30,7 +37,16 @@ export function summarizeWritingObservations(
 
   const stages = ['enqueue', 'process', 'render-variant'];
   if (requestedIntent === 'start-story') stages.push('render-contents');
-  const isCount = value => Number.isSafeInteger(value) && value >= 0;
+  /**
+   * @param {unknown} value Logged integer.
+   * @returns {value is number} Whether the count is usable.
+   */
+  const isCount = value =>
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+  /**
+   * @param {unknown} value Opaque identifier.
+   * @returns {value is string} Whether the identifier is a UUID.
+   */
   const isUuid = value =>
     typeof value === 'string' &&
     /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
@@ -45,7 +61,7 @@ export function summarizeWritingObservations(
   const attempts = new Map();
   for (const { timestamp, jsonPayload: event } of entries) {
     const loggedAt = new Date(timestamp);
-    if (typeof timestamp !== 'string' || Number.isNaN(+loggedAt)) {
+    if (typeof timestamp !== 'string' || Number.isNaN(Number(loggedAt))) {
       throw new TypeError('Missing or invalid log timestamp');
     }
     if (loggedAt < windowStart || loggedAt >= cutoffTime) continue;
@@ -117,6 +133,7 @@ export function summarizeWritingObservations(
     attempts.set(attemptId, observation);
   }
 
+  /** @type {Map<string, Set<string>>} */
   const cohort = new Map();
   for (const observation of attempts.values()) {
     if (observation.inEnqueueWindow) {

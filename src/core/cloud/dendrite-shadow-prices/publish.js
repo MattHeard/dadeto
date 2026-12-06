@@ -1,4 +1,3 @@
-import { buildCdnPriceInput } from './cdn-price-input.js';
 import { reconcileDendriteUsage } from './dendrite-price-reconciliation.js';
 
 /**
@@ -21,25 +20,25 @@ export function nextValuationDate(scheduleTime) {
  * Read an explicit allocation or derive one from captured CDN evidence.
  * @param {any} bucket Cloud Storage bucket interface.
  * @param {string} valuationDate UTC valuation date.
- * @param {() => Promise<Buffer>} [captureEvidence] Aggregate evidence collector.
+ * @param {{prepare: (bytes: Buffer) => Buffer, capture?: () => Promise<Buffer>}} [evidenceSource] Aggregate evidence adapter.
  * @returns {Promise<Buffer>} Serialized pricing input.
  */
-async function downloadPriceInput(bucket, valuationDate, captureEvidence) {
+async function downloadPriceInput(bucket, valuationDate, evidenceSource) {
   try {
     const [input] = await bucket
       .file(`inputs/${valuationDate}.json`)
       .download();
     return input;
   } catch (error) {
-    if (error.code !== 404) throw error;
+    if (error.code !== 404 || !evidenceSource) throw error;
     const file = bucket.file(`evidence/${valuationDate}.json`);
     try {
       const [evidence] = await file.download();
-      return buildCdnPriceInput(evidence);
+      return evidenceSource.prepare(evidence);
     } catch (missing) {
-      if (missing.code !== 404 || !captureEvidence) throw missing;
-      const evidence = await captureEvidence();
-      const input = buildCdnPriceInput(evidence);
+      if (missing.code !== 404 || !evidenceSource.capture) throw missing;
+      const evidence = await evidenceSource.capture();
+      const input = evidenceSource.prepare(evidence);
       try {
         await file.save(evidence, {
           contentType: 'application/json',
@@ -50,7 +49,7 @@ async function downloadPriceInput(bucket, valuationDate, captureEvidence) {
       } catch (conflict) {
         if (conflict.code !== 412) throw conflict;
         const [existing] = await file.download();
-        return buildCdnPriceInput(existing);
+        return evidenceSource.prepare(existing);
       }
     }
   }
@@ -61,20 +60,16 @@ async function downloadPriceInput(bucket, valuationDate, captureEvidence) {
  * @param {any} bucket Cloud Storage bucket interface.
  * @param {string} valuationDate UTC valuation date.
  * @param {(bytes: Uint8Array) => string} serializeSnapshot Snapshot serializer.
- * @param {() => Promise<Buffer>} [captureEvidence] Aggregate evidence collector.
+ * @param {{prepare: (bytes: Buffer) => Buffer, capture?: () => Promise<Buffer>}} [evidenceSource] Aggregate evidence adapter.
  * @returns {Promise<void>} Publication result.
  */
 export async function publishDendritePrices(
   bucket,
   valuationDate,
   serializeSnapshot,
-  captureEvidence
+  evidenceSource
 ) {
-  const input = await downloadPriceInput(
-    bucket,
-    valuationDate,
-    captureEvidence
-  );
+  const input = await downloadPriceInput(bucket, valuationDate, evidenceSource);
   const data = JSON.parse(input.toString('utf8'));
   /** @type {{reconciliation: any, estimates: {intentId: string, paths?: unknown, observed: any}[]}} */
   const { reconciliation, estimates } = data;
@@ -119,13 +114,13 @@ export async function publishDendritePrices(
 
 /**
  * Bind the scheduled publisher to its HTTP and Storage adapters.
- * @param {{getBucket: () => any, serializeSnapshot: (bytes: Uint8Array) => string, captureEvidence?: (scheduledAt: string, valuationDate: string) => Promise<Buffer>, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
+ * @param {{getBucket: () => any, serializeSnapshot: (bytes: Uint8Array) => string, getEvidenceSource?: (scheduledAt: string, valuationDate: string) => {prepare: (bytes: Buffer) => Buffer, capture: () => Promise<Buffer>}, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
  * @returns {(request: any, response: any) => Promise<void>} Scheduled HTTP handler.
  */
 export function createPublisherHandle({
   getBucket,
   serializeSnapshot,
-  captureEvidence,
+  getEvidenceSource,
   logger,
 }) {
   return async function handle(request, response) {
@@ -147,7 +142,7 @@ export function createPublisherHandle({
         bucket,
         valuationDate,
         serializeSnapshot,
-        captureEvidence && (() => captureEvidence(scheduledAt, valuationDate))
+        getEvidenceSource?.(scheduledAt, valuationDate)
       );
       logger.info('Dendrite shadow prices published', { valuationDate });
       response.status(204).end();
