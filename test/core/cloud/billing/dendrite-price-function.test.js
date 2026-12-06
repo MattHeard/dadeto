@@ -225,15 +225,20 @@ test('builds the scheduled snapshot from aggregate CDN evidence when the explici
         'Cloud CDN Europe Intra-Region Cache Fill',
         'gibibyte',
       ],
-    ].map(([service_id, sku_id, sku_description, pricing_unit]) => ({
-      service_id,
-      sku_id,
-      sku_description,
-      pricing_unit,
-      usage_date: observationDate,
-      quantity: '1',
-      cost_usd_before_credits: pricing_unit === 'count' ? '0.000001' : '0.01',
-    })),
+    ].map(([serviceId, skuId, skuDescription, pricingUnit]) =>
+      Object.fromEntries([
+        ['service_id', serviceId],
+        ['sku_id', skuId],
+        ['sku_description', skuDescription],
+        ['pricing_unit', pricingUnit],
+        ['usage_date', observationDate],
+        ['quantity', '1'],
+        [
+          'cost_usd_before_credits',
+          pricingUnit === 'count' ? '0.000001' : '0.01',
+        ],
+      ])
+    ),
     reader: {
       schemaVersion: 2,
       observationDate,
@@ -254,22 +259,48 @@ test('builds the scheduled snapshot from aggregate CDN evidence when the explici
     },
   };
   const missing = Object.assign(new Error('missing input'), { code: 404 });
+  const retained = Buffer.from(JSON.stringify(evidence));
+  const evidenceFile = {
+    download: jest
+      .fn()
+      .mockRejectedValueOnce(missing)
+      .mockResolvedValue([retained]),
+    save: jest.fn(),
+  };
+  const captureEvidence = jest.fn().mockResolvedValue(retained);
   const { bucket, snapshot } = fakeBucket();
   bucket.file.mockImplementation(path => {
     if (path.startsWith('inputs/')) {
       return { download: jest.fn().mockRejectedValue(missing) };
     }
-    if (path.startsWith('evidence/')) {
-      return { download: async () => [Buffer.from(JSON.stringify(evidence))] };
-    }
+    if (path.startsWith('evidence/')) return evidenceFile;
     return snapshot;
   });
-  await publishDendritePrices(bucket, valuationDate, serializeSnapshot);
+  await publishDendritePrices(
+    bucket,
+    valuationDate,
+    serializeSnapshot,
+    captureEvidence
+  );
+  expect(evidenceFile.save).toHaveBeenCalledWith(
+    retained,
+    expect.objectContaining({
+      preconditionOpts: { ifGenerationMatch: 0 },
+    })
+  );
   expect(bucket.file.mock.calls).toEqual([
     ['inputs/2026-12-05.json'],
     ['evidence/2026-12-05.json'],
     ['prices/2026-12-05.json'],
   ]);
+  await publishDendritePrices(
+    bucket,
+    valuationDate,
+    serializeSnapshot,
+    captureEvidence
+  );
+  expect(captureEvidence).toHaveBeenCalledTimes(1);
+  expect(snapshot.save.mock.calls[0]).toEqual(snapshot.save.mock.calls[1]);
   const [[contents]] = snapshot.save.mock.calls;
   expect(JSON.parse(contents)).toMatchObject({
     mode: 'shadow',

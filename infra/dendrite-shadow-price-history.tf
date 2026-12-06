@@ -1,3 +1,28 @@
+locals {
+  dendrite_billing_dataset = "billing_export"
+  dendrite_billing_table   = "gcp_billing_export_resource_v1_017FD1_2B8850_1417B7"
+}
+
+resource "google_project_iam_member" "dendrite_price_capture" {
+  for_each = var.environment == "prod" ? toset([
+    "roles/bigquery.jobUser",
+    "roles/logging.viewer",
+  ]) : toset([])
+
+  project = var.project_id
+  role    = each.value
+  member  = google_service_account.dendrite_shadow_price_publisher[0].member
+}
+
+resource "google_bigquery_table_iam_member" "dendrite_price_billing_viewer" {
+  count      = var.environment == "prod" ? 1 : 0
+  project    = var.project_id
+  dataset_id = local.dendrite_billing_dataset
+  table_id   = local.dendrite_billing_table
+  role       = "roles/bigquery.dataViewer"
+  member     = google_service_account.dendrite_shadow_price_publisher[0].member
+}
+
 resource "google_storage_bucket" "dendrite_shadow_price_history" {
   count = var.environment == "prod" ? 1 : 0
 
@@ -43,6 +68,9 @@ data "archive_file" "dendrite_shadow_price_publisher" {
       "src/core/cloud/dendrite-shadow-prices/dendrite-price-reconciliation.js" = "src/core/cloud/dendrite-shadow-prices/dendrite-price-reconciliation.js"
       "src/core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js"       = "src/core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js"
       "src/core/browser/cost-registry-core.js"                                 = "src/core/browser/cost-registry-core.js"
+      "src/cloud/dendrite-shadow-prices/collect-evidence.js"                   = "src/cloud/dendrite-shadow-prices/collect-evidence.js"
+      "src/cloud/dendrite-shadow-prices/billing-usage.sql"                     = "src/cloud/dendrite-shadow-prices/billing-usage.sql"
+      "src/core/cloud/dendrite-shadow-prices/reader-observations.js"           = "src/core/cloud/dendrite-shadow-prices/reader-observations.js"
       "docs/billing-intent-catalog.json"                                       = "docs/billing-intent-catalog.json"
     }
     content {
@@ -86,6 +114,9 @@ resource "google_cloudfunctions_function" "dendrite_shadow_price_publisher" {
   service_account_email        = google_service_account.dendrite_shadow_price_publisher[0].email
 
   environment_variables = {
+    DENDRITE_PRICE_PROJECT        = var.project_id
+    DENDRITE_PRICE_BILLING_TABLE  = "${var.project_id}.${local.dendrite_billing_dataset}.${local.dendrite_billing_table}"
+    DENDRITE_PRICE_SOURCE_COMMIT  = var.gcp_release_commit
     DENDRITE_PRICE_HISTORY_BUCKET = google_storage_bucket.dendrite_shadow_price_history[0].name
   }
 
@@ -129,5 +160,7 @@ resource "google_cloud_scheduler_job" "dendrite_shadow_prices_daily" {
     google_cloudfunctions_function_iam_member.dendrite_price_scheduler_invoker,
     google_project_iam_member.terraform_service_account_roles["terraform_cloudscheduler_admin"],
     google_storage_bucket_iam_member.dendrite_shadow_price_publisher,
+    google_project_iam_member.dendrite_price_capture,
+    google_bigquery_table_iam_member.dendrite_price_billing_viewer,
   ]
 }

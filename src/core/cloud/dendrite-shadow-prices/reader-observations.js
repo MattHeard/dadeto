@@ -3,23 +3,63 @@
 /** @typedef {{cacheLookups: number, servedCacheBytes: number, backendResponseBytesWithCacheFill: number, cacheFillBytes: number}} CacheMeters */
 
 /**
+ * Index deduplicated logs for the observation day and mark ambiguous parent IDs.
+ * @param {ReaderLog[]} entries Projected request and origin logs.
+ * @param {string} observationDate UTC usage day.
+ * @returns {{dailyEntries: ReaderLog[], parents: Map<string, ReaderRequest | null>}} Windowed logs and their parent index.
+ */
+function indexReaderLogs(entries, observationDate) {
+  const windowStart = new Date(`${observationDate}T00:00:00Z`);
+  if (
+    Number.isNaN(Number(windowStart)) ||
+    windowStart.toISOString().slice(0, 10) !== observationDate
+  ) {
+    throw new TypeError('Expected an observation date in YYYY-MM-DD format');
+  }
+  const windowEnd = new Date(Number(windowStart) + 86_400_000);
+  if (!Array.isArray(entries))
+    throw new TypeError('Expected a JSON array of load balancer logs');
+
+  const seen = new Set();
+  /** @type {Map<string, ReaderRequest | null>} */
+  const parents = new Map();
+  const dailyEntries = entries
+    .filter(({ timestamp, httpRequest, jsonPayload }) => {
+      const loggedAt = new Date(timestamp);
+      if (typeof timestamp !== 'string' || Number.isNaN(Number(loggedAt)))
+        throw new TypeError('Invalid log timestamp');
+      return (
+        loggedAt >= windowStart &&
+        loggedAt < windowEnd &&
+        (httpRequest?.requestMethod === 'GET' ||
+          httpRequest?.cacheLookup === true ||
+          Boolean(jsonPayload?.parentInsertId))
+      );
+    })
+    .filter(({ timestamp, insertId, logName }) => {
+      if (!insertId || !logName) throw new TypeError('Missing log identity');
+      const logKey = JSON.stringify([logName, timestamp, insertId]);
+      if (seen.has(logKey)) return false;
+      seen.add(logKey);
+      return true;
+    });
+
+  for (const { logName, insertId, httpRequest, jsonPayload } of dailyEntries) {
+    if (jsonPayload?.parentInsertId) continue;
+    const key = JSON.stringify([logName, insertId]);
+    parents.set(key, parents.has(key) ? null : httpRequest);
+  }
+
+  return { dailyEntries, parents };
+}
+
+/**
  * Reduce projected load balancer logs to private daily intent totals.
  * @param {ReaderLog[]} entries Projected request and origin log entries.
  * @param {string} observationDate UTC usage day.
  * @returns {object} Aggregate counts with no request identifiers.
  */
 export function summarizeReaderObservations(entries, observationDate) {
-  const windowStart = new Date(`${observationDate}T00:00:00Z`);
-  if (
-    Number.isNaN(+windowStart) ||
-    windowStart.toISOString().slice(0, 10) !== observationDate
-  ) {
-    throw new TypeError('Expected an observation date in YYYY-MM-DD format');
-  }
-  const windowEnd = new Date(+windowStart + 86_400_000);
-  if (!Array.isArray(entries))
-    throw new TypeError('Expected a JSON array of load balancer logs');
-
   /** @type {[string, RegExp][]} */
   const readerRoutes = [
     ['browse-story-index', /^(?:\/|\/index\.html|\/contents\/\d+\.html)$/],
@@ -32,7 +72,10 @@ export function summarizeReaderObservations(entries, observationDate) {
     ['view-dendrite-stats', /^\/stats\.html$/],
   ];
 
-  /** @param {ReaderRequest} request Projected request. */
+  /**
+   * @param {ReaderRequest} request Projected request.
+   * @returns {string | null} Matched intent.
+   */
   function classifyRoute(request) {
     const url = new URL(request.requestUrl ?? '');
     if (url.hostname !== 'www.dendritestories.co.nz') return null;
@@ -42,7 +85,10 @@ export function summarizeReaderObservations(entries, observationDate) {
     );
   }
 
-  /** @param {string | undefined} value Logged byte count. */
+  /**
+   * @param {string | undefined} value Logged byte count.
+   * @returns {number} Validated byte count.
+   */
   function readByteCount(value) {
     const bytes = Number(value ?? 0);
     if (!Number.isSafeInteger(bytes) || bytes < 0)
@@ -77,41 +123,13 @@ export function summarizeReaderObservations(entries, observationDate) {
     ['response_from_cache_validated', 'validatedHits'],
     ['response_sent_by_backend', 'backendResponses'],
   ]);
-  const seen = new Set();
   /** @type {Record<string, Record<string, CacheMeters>>} */
   const cacheLocations = {};
   let unclassifiedCacheLookups = 0;
   let unclassifiedServedCacheBytes = 0;
   let unclassifiedCacheFillBytes = 0;
   let unclassifiedBackendResponseBytesWithCacheFill = 0;
-  /** @type {Map<string, ReaderRequest | null>} */
-  const parents = new Map();
-  const dailyEntries = entries
-    .filter(({ timestamp, httpRequest, jsonPayload }) => {
-      const loggedAt = new Date(timestamp);
-      if (typeof timestamp !== 'string' || Number.isNaN(+loggedAt))
-        throw new TypeError('Invalid log timestamp');
-      return (
-        loggedAt >= windowStart &&
-        loggedAt < windowEnd &&
-        (httpRequest?.requestMethod === 'GET' ||
-          httpRequest?.cacheLookup === true ||
-          Boolean(jsonPayload?.parentInsertId))
-      );
-    })
-    .filter(({ timestamp, insertId, logName }) => {
-      if (!insertId || !logName) throw new TypeError('Missing log identity');
-      const logKey = JSON.stringify([logName, timestamp, insertId]);
-      if (seen.has(logKey)) return false;
-      seen.add(logKey);
-      return true;
-    });
-
-  for (const { logName, insertId, httpRequest, jsonPayload } of dailyEntries) {
-    if (jsonPayload?.parentInsertId) continue;
-    const key = JSON.stringify([logName, insertId]);
-    parents.set(key, parents.has(key) ? null : httpRequest);
-  }
+  const { dailyEntries, parents } = indexReaderLogs(entries, observationDate);
 
   let unresolvedOriginFillBytes = 0;
   for (const { logName, httpRequest, jsonPayload } of dailyEntries) {

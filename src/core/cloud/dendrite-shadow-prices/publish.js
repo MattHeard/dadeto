@@ -21,9 +21,10 @@ export function nextValuationDate(scheduleTime) {
  * Read an explicit allocation or derive one from captured CDN evidence.
  * @param {any} bucket Cloud Storage bucket interface.
  * @param {string} valuationDate UTC valuation date.
+ * @param {() => Promise<Buffer>} [captureEvidence] Aggregate evidence collector.
  * @returns {Promise<Buffer>} Serialized pricing input.
  */
-async function downloadPriceInput(bucket, valuationDate) {
+async function downloadPriceInput(bucket, valuationDate, captureEvidence) {
   try {
     const [input] = await bucket
       .file(`inputs/${valuationDate}.json`)
@@ -31,10 +32,27 @@ async function downloadPriceInput(bucket, valuationDate) {
     return input;
   } catch (error) {
     if (error.code !== 404) throw error;
-    const [evidence] = await bucket
-      .file(`evidence/${valuationDate}.json`)
-      .download();
-    return buildCdnPriceInput(evidence);
+    const file = bucket.file(`evidence/${valuationDate}.json`);
+    try {
+      const [evidence] = await file.download();
+      return buildCdnPriceInput(evidence);
+    } catch (missing) {
+      if (missing.code !== 404 || !captureEvidence) throw missing;
+      const evidence = await captureEvidence();
+      const input = buildCdnPriceInput(evidence);
+      try {
+        await file.save(evidence, {
+          contentType: 'application/json',
+          resumable: false,
+          preconditionOpts: { ifGenerationMatch: 0 },
+        });
+        return input;
+      } catch (conflict) {
+        if (conflict.code !== 412) throw conflict;
+        const [existing] = await file.download();
+        return buildCdnPriceInput(existing);
+      }
+    }
   }
 }
 
@@ -43,14 +61,20 @@ async function downloadPriceInput(bucket, valuationDate) {
  * @param {any} bucket Cloud Storage bucket interface.
  * @param {string} valuationDate UTC valuation date.
  * @param {(bytes: Uint8Array) => string} serializeSnapshot Snapshot serializer.
+ * @param {() => Promise<Buffer>} [captureEvidence] Aggregate evidence collector.
  * @returns {Promise<void>} Publication result.
  */
 export async function publishDendritePrices(
   bucket,
   valuationDate,
-  serializeSnapshot
+  serializeSnapshot,
+  captureEvidence
 ) {
-  const input = await downloadPriceInput(bucket, valuationDate);
+  const input = await downloadPriceInput(
+    bucket,
+    valuationDate,
+    captureEvidence
+  );
   const data = JSON.parse(input.toString('utf8'));
   /** @type {{reconciliation: any, estimates: {intentId: string, paths?: unknown, observed: any}[]}} */
   const { reconciliation, estimates } = data;
@@ -95,12 +119,13 @@ export async function publishDendritePrices(
 
 /**
  * Bind the scheduled publisher to its HTTP and Storage adapters.
- * @param {{getBucket: () => any, serializeSnapshot: (bytes: Uint8Array) => string, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
+ * @param {{getBucket: () => any, serializeSnapshot: (bytes: Uint8Array) => string, captureEvidence?: (scheduledAt: string, valuationDate: string) => Promise<Buffer>, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
  * @returns {(request: any, response: any) => Promise<void>} Scheduled HTTP handler.
  */
 export function createPublisherHandle({
   getBucket,
   serializeSnapshot,
+  captureEvidence,
   logger,
 }) {
   return async function handle(request, response) {
@@ -118,7 +143,12 @@ export function createPublisherHandle({
     try {
       const valuationDate = nextValuationDate(scheduledAt);
       const bucket = getBucket();
-      await publishDendritePrices(bucket, valuationDate, serializeSnapshot);
+      await publishDendritePrices(
+        bucket,
+        valuationDate,
+        serializeSnapshot,
+        captureEvidence && (() => captureEvidence(scheduledAt, valuationDate))
+      );
       logger.info('Dendrite shadow prices published', { valuationDate });
       response.status(204).end();
     } catch (error) {

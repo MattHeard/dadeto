@@ -14,7 +14,8 @@ source_digests=$(
   sha256sum capture-dendrite-reader-billing-evidence.sh collect-dendrite-billing-usage.sh \
     collect-dendrite-reader-observations.sh summarize-dendrite-reader-observations.js \
     collect-dendrite-writing-observations.sh summarize-dendrite-story-observations.js \
-    ../src/core/cloud/dendrite-shadow-prices/reader-observations.js
+    ../src/core/cloud/dendrite-shadow-prices/reader-observations.js \
+    ../src/cloud/dendrite-shadow-prices/billing-usage.sql
 )
 umask 077
 scratch=$(mktemp -d)

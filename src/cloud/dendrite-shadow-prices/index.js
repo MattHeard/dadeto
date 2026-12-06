@@ -1,3 +1,5 @@
+import { GoogleAuth } from 'google-auth-library';
+import { collectCdnEvidence } from './collect-evidence.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { calculateCostRegistryEntry } from '../../core/browser/cost-registry-core.js';
@@ -15,11 +17,25 @@ const snapshotDependencies = {
   hashInput: input => createHash('sha256').update(input).digest('hex'),
 };
 
+const auth = new GoogleAuth({
+  scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+});
 const handle = createPublisherHandle({
   getBucket: () =>
     new Storage().bucket(process.env.DENDRITE_PRICE_HISTORY_BUCKET),
   serializeSnapshot: input =>
     serializeDendritePriceSnapshot(input, snapshotDependencies),
+  captureEvidence: async (scheduledAt, valuationDate) =>
+    collectCdnEvidence(
+      await auth.getClient(),
+      {
+        project: process.env.DENDRITE_PRICE_PROJECT,
+        table: process.env.DENDRITE_PRICE_BILLING_TABLE,
+        sourceCommit: process.env.DENDRITE_PRICE_SOURCE_COMMIT,
+      },
+      scheduledAt,
+      valuationDate
+    ),
   logger: console,
 });
 export { handle };

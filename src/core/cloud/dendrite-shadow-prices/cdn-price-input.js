@@ -30,7 +30,10 @@ export function buildCdnPriceInput(bytes) {
   }
 
   const scale = 10n ** 38n;
-  /** @param {string} value Billing decimal. */
+  /**
+   * @param {string} value Billing decimal.
+   * @returns {bigint} Fixed-point billing decimal.
+   */
   function decimal(value) {
     if (typeof value !== 'string' || !/^\d+(?:\.\d{1,38})?$/.test(value)) {
       throw new TypeError('Expected a nonnegative billing decimal');
@@ -67,7 +70,10 @@ export function buildCdnPriceInput(bytes) {
     },
   ];
 
-  /** @param {unknown[]} counts Reader counters. */
+  /**
+   * @param {unknown[]} counts Reader counters.
+   * @returns {number} Total count.
+   */
   function sumCounts(counts) {
     if (
       !counts.every(
@@ -105,7 +111,8 @@ export function buildCdnPriceInput(bytes) {
   const rates = {};
   /** @type {{meter: string, quantity: number}[]} */
   const unallocatedUsage = [];
-  const billedUsage = meters.map(({ meter, serviceId, sku, unit, fields }) => {
+  const billedUsage = [];
+  for (const { meter, serviceId, sku, unit, fields } of meters) {
     const rows = billing.filter(
       row => row.service_id === serviceId && sku(row)
     );
@@ -128,7 +135,7 @@ export function buildCdnPriceInput(bytes) {
       ),
       ...fields.map(
         field =>
-          reader['unclassified' + field[0].toUpperCase() + field.slice(1)]
+          reader[`unclassified${field[0].toUpperCase()}${field.slice(1)}`]
       ),
     ]);
     if (
@@ -158,8 +165,8 @@ export function buildCdnPriceInput(bytes) {
       0
     );
     unallocatedUsage.push({ meter, quantity: quantity - allocated });
-    return { meter, quantity };
-  });
+    billedUsage.push({ meter, quantity });
+  }
 
   const digest = createHash('sha256').update(bytes).digest('hex');
   const input = reconcileDendriteUsage({
@@ -172,5 +179,5 @@ export function buildCdnPriceInput(bytes) {
     unallocatedUsage,
     intents,
   });
-  return Buffer.from(JSON.stringify(input, null, 2) + '\n');
+  return Buffer.from(`${JSON.stringify(input, null, 2)}\n`);
 }

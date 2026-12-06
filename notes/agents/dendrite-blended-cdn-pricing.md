@@ -31,3 +31,16 @@ module. The December 4 live replay at the same cutoff kept the same
 4,789-row aggregate. The capture digest list now includes that module.
 This allows the cloud collector to reuse the existing privacy boundary
 and origin-fill attribution rules.
+
+The scheduled function collects aggregate CDN evidence itself when the
+dated object is missing. It reads the detailed billing table with a query
+byte cap and reads bounded load-balancer log pages through Cloud Logging.
+The Logging API field mask can select the complete JSON payload only.
+The shared reducer discards that payload and all request-level fields
+before writing evidence to Storage. An existing dated object wins over a
+concurrent or later capture, so the snapshot remains reproducible.
+
+The production REST replay for December 4 returned 693 billing groups and
+the same 4,789-row reader aggregate and four candidate prices as the
+operator replay. It used the operator identity. Verify deployment and
+authorization for the dedicated publisher independently.
