@@ -17,7 +17,6 @@ const request = {
  */
 function createDeps(overrides = {}) {
   return {
-    billingEnabled: true,
     stripeConfigured: true,
     sha256Utf8: jest.fn(() => 'a'.repeat(64)),
     verifyIdToken: jest.fn(async () => ({ uid: 'user-1' })),
@@ -253,20 +252,15 @@ describe('createBillingRefundRequestHandler', () => {
     );
   });
 
-  it('does not call Stripe when billing is disabled or not configured', async () => {
-    for (const [config, error] of [
-      [{ billingEnabled: false }, 'billing_disabled'],
-      [{ stripeConfigured: false }, 'payment_provider_unavailable'],
-    ]) {
-      const deps = createDeps(config);
-      const handle = createBillingRefundRequestHandler(deps);
-      await expect(handle(allowEffects, request)).resolves.toEqual({
-        status: 503,
-        body: { error },
-      });
-      expect(deps.createStripeRefund).not.toHaveBeenCalled();
-      expect(deps.sha256Utf8).not.toHaveBeenCalled();
-    }
+  it('does not call Stripe when the provider is unavailable', async () => {
+    const deps = createDeps({ stripeConfigured: false });
+    const handle = createBillingRefundRequestHandler(deps);
+    await expect(handle(allowEffects, request)).resolves.toEqual({
+      status: 503,
+      body: { error: 'payment_provider_unavailable' },
+    });
+    expect(deps.createStripeRefund).not.toHaveBeenCalled();
+    expect(deps.sha256Utf8).not.toHaveBeenCalled();
   });
 });
 

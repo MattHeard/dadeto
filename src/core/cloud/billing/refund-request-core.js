@@ -5,13 +5,11 @@ import { authenticatePurchaseRequest } from './authentication-core.js';
 
 /**
  * Build an authenticated handler for DADETO-originated unused-credit refunds.
- * @param {{ billingEnabled: boolean, stripeConfigured: boolean, sha256Utf8: (identity: string) => string, verifyIdToken: (token: string) => Promise<{uid?: string}>, getPurchase: (purchaseId: string) => Promise<Record<string, any>|null>, createRefundIntent: (allowEffects: AllowEffects, input: {refundIntentId: string, purchaseId: string}) => Promise<RefundResponse>, createStripeRefund: (allowEffects: AllowEffects, input: {payment_intent: string, amount: number, reason: string, metadata: {purchase_id: string, refund_intent_id: string}}, options: {idempotencyKey: string}) => Promise<{id: string, status?: string}>, recordRefundSubmission: (allowEffects: AllowEffects, input: {refundIntentId: string, stripeRefundId: string, stripeStatus: string}) => Promise<RefundResponse>, markRefundIntentAmbiguous: (allowEffects: AllowEffects, refundIntentId: string) => Promise<RefundResponse> }} deps Handler dependencies.
+ * @param {{ stripeConfigured: boolean, sha256Utf8: (identity: string) => string, verifyIdToken: (token: string) => Promise<{uid?: string}>, getPurchase: (purchaseId: string) => Promise<Record<string, any>|null>, createRefundIntent: (allowEffects: AllowEffects, input: {refundIntentId: string, purchaseId: string}) => Promise<RefundResponse>, createStripeRefund: (allowEffects: AllowEffects, input: {payment_intent: string, amount: number, reason: string, metadata: {purchase_id: string, refund_intent_id: string}}, options: {idempotencyKey: string}) => Promise<{id: string, status?: string}>, recordRefundSubmission: (allowEffects: AllowEffects, input: {refundIntentId: string, stripeRefundId: string, stripeStatus: string}) => Promise<RefundResponse>, markRefundIntentAmbiguous: (allowEffects: AllowEffects, refundIntentId: string) => Promise<RefundResponse> }} deps Handler dependencies.
  * @returns {(allowEffects: AllowEffects, request: {authorization?: unknown, purchaseId?: unknown, idempotencyKey?: unknown}) => Promise<RefundResponse>} Refund request handler.
  */
 export function createBillingRefundRequestHandler(deps) {
   return async function handleRefundRequest(allowEffects, request) {
-    if (!deps.billingEnabled)
-      return { status: 503, body: { error: 'billing_disabled' } };
     if (!deps.stripeConfigured)
       return { status: 503, body: { error: 'payment_provider_unavailable' } };
     if (

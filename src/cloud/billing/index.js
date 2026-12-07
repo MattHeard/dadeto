@@ -28,7 +28,6 @@ const handleOffers = createPublicBillingOffersHandler({
 });
 const handleRefund = createBillingRefundRequestHandler({
   sha256Utf8,
-  billingEnabled,
   stripeConfigured: Boolean(stripe),
   verifyIdToken: verifyBillingIdToken,
   getPurchase: billing.getPurchase,

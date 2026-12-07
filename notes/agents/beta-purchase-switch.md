@@ -22,3 +22,8 @@ An explicit test-only Stripe dispatch cancelled a previous run after sandbox
 provisioning. Explicit real Stripe tests now queue in their own workflow
 concurrency group with cancellation disabled. The Terraform job still uses
 the shared sandbox quota group across workflows.
+
+Disabling purchases hides offers and blocks new Checkout sessions. Refund
+requests for existing purchases remain available through the authenticated
+refund handler and retain its ownership and provider checks. The matching
+webhook can still settle payments and apply confirmed refunds.
