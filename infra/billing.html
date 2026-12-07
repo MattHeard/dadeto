@@ -6,8 +6,10 @@
       <h1>Buy credits</h1>
       <p id="billing-status">Loading packages…</p>
       <div id="billing-packages"></div>
+      <div id="signinButton"></div>
       <p><a id="billing-return" href="/?beta">Back to Dendrite Stories</a></p>
     </main>
+    <script src="https://accounts.google.com/gsi/client" defer></script>
     <script type="module">
       const params = new URLSearchParams(location.search);
       if (!params.has('beta')) {

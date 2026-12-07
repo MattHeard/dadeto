@@ -5,8 +5,10 @@
     <main hidden>
       <h1>Billing confirmation</h1>
       <p id="billing-status">Confirming payment…</p>
+      <div id="signinButton"></div>
       <p><a id="billing-return" href="/?beta">Back to Dendrite Stories</a></p>
     </main>
+    <script src="https://accounts.google.com/gsi/client" defer></script>
     <script type="module">
       if (!new URLSearchParams(location.search).has('beta')) {
         location.replace('/');

@@ -5,10 +5,11 @@ import { getIdToken, initGoogleSignIn } from './googleAuth.js';
 const statusElement = document.querySelector('#billing-status');
 const sessionId = new URLSearchParams(location.search).get('session_id');
 if (!sessionId) statusElement.textContent = 'This confirmation link is missing its session.';
-else {
+else if (!(await getIdToken())) {
+  statusElement.textContent = 'Sign in to confirm your payment.';
+  await initGoogleSignIn({ onSignIn: () => location.reload() });
+} else {
   const readStatus = async () => {
-    const token = await getIdToken();
-    if (!token) { await initGoogleSignIn({}); }
     const config = await loadStaticConfig();
     const response = await fetch(`${config.billingPurchaseStatusUrl}?session_id=${encodeURIComponent(sessionId)}`, { headers: { Authorization: `Bearer ${(await getIdToken()) || ''}` } });
     if (!response.ok) throw new Error('Unable to read purchase status');

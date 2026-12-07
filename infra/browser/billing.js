@@ -35,7 +35,16 @@ const controller = createBillingController({
 
 try {
   const offers = await controller.loadOffers();
-  status.textContent = '';
+  if (offers.length === 0) {
+    status.textContent = 'Credit purchases are currently unavailable.';
+  } else if (!(await getIdToken())) {
+    status.textContent = 'Sign in with Google to buy credits.';
+    await initGoogleSignIn({
+      onSignIn: () => { status.textContent = ''; },
+    });
+  } else {
+    status.textContent = '';
+  }
   for (const offer of offers) {
     const button = document.createElement('button');
     button.type = 'button';
