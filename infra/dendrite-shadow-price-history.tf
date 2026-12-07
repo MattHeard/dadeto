@@ -14,13 +14,13 @@ resource "google_project_iam_member" "dendrite_price_capture" {
   member  = google_service_account.dendrite_shadow_price_publisher[0].member
 }
 
-resource "google_bigquery_table_iam_member" "dendrite_price_billing_viewer" {
-  count      = var.environment == "prod" ? 1 : 0
-  project    = var.project_id
-  dataset_id = local.dendrite_billing_dataset
-  table_id   = local.dendrite_billing_table
-  role       = "roles/bigquery.dataViewer"
-  member     = google_service_account.dendrite_shadow_price_publisher[0].member
+# The billing administrator grants the publisher Data Viewer on the export table.
+removed {
+  from = google_bigquery_table_iam_member.dendrite_price_billing_viewer
+
+  lifecycle {
+    destroy = false
+  }
 }
 
 resource "google_storage_bucket" "dendrite_shadow_price_history" {
@@ -164,6 +164,5 @@ resource "google_cloud_scheduler_job" "dendrite_shadow_prices_daily" {
     google_project_iam_member.terraform_service_account_roles["terraform_cloudscheduler_admin"],
     google_storage_bucket_iam_member.dendrite_shadow_price_publisher,
     google_project_iam_member.dendrite_price_capture,
-    google_bigquery_table_iam_member.dendrite_price_billing_viewer,
   ]
 }

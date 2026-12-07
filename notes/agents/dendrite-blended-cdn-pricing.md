@@ -58,3 +58,8 @@ evidence digest and the configured API client from the entry point.
 The dependency and thin-adapter checks catch boundary regressions on
 this path. A fixed-cutoff REST replay after the boundary change preserved
 both observation summaries.
+
+The billing administrator grants the publisher BigQuery Data Viewer on
+the configured detailed export table. The deploy account manages project
+job access but lacks permission to administer the table. The Terraform
+removed block leaves the externally managed table grant in place.
