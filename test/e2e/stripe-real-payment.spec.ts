@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { createFirebaseTenantIdToken } from './get-author-uuid-v2-auth.js';
 
@@ -235,6 +235,35 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   const paid = await status();
   expect(paid.creditsIssued).toBeGreaterThan(0);
   expect(paid.credit).toBe(paid.creditsIssued);
+
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!secret) throw new Error('Missing isolated sandbox webhook secret.');
+  const payload = JSON.stringify({
+    id: `evt_beta_duplicate_${randomUUID()}`,
+    type: 'checkout.session.completed',
+    data: {
+      object: {
+        id: checkoutSessionId,
+        payment_status: 'paid',
+        metadata: { purchase_id: paid.purchaseId },
+      },
+    },
+  });
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signature = createHmac('sha256', secret)
+    .update(`${timestamp}.${payload}`)
+    .digest('hex');
+  const duplicate = await request.post(process.env.PAYMENT_WEBHOOK_URL!, {
+    data: payload,
+    headers: {
+      'content-type': 'application/json',
+      'stripe-signature': `t=${timestamp},v1=${signature}`,
+    },
+  });
+  expect(duplicate.status()).toBe(200);
+  await expect(duplicate.json()).resolves.toMatchObject({ duplicate: true });
+  const afterDuplicate = await status();
+  expect(afterDuplicate.credit).toBe(paid.credit);
 
   const refund = await request.post(process.env.DADETO_BILLING_URL!, {
     headers: { ...headers, 'Idempotency-Key': randomUUID() },
