@@ -54,7 +54,7 @@ describe('get-author-uuid-v2 temporary Playwright coverage', () => {
         'resource "google_cloud_run_service_iam_member" "get_api_key_credit_v2_public"'
       )[0];
     expect(authorFunction).toContain(
-      'var.billing_enabled || var.get_author_uuid_v2_billing_enabled'
+      'BILLING_ENABLED = tostring(var.get_author_uuid_v2_billing_enabled)'
     );
     expect(creditFunction).not.toContain('get_author_uuid_v2_billing_enabled');
     expect(workflow).toContain(
