@@ -231,9 +231,9 @@ function buildCheckoutRequest(input) {
       metadata,
       // Stryker disable next-line all -- fixed Stripe payment metadata shape.
       ['payment_intent_data']: { metadata },
-      ['success_url']: `${input.publicBillingOrigin}/billing/success?beta&session_id={CHECKOUT_SESSION_ID}`,
+      ['success_url']: `${input.publicBillingOrigin}/billing/success/?beta&session_id={CHECKOUT_SESSION_ID}`,
       // Stryker disable next-line all -- fixed Stripe cancellation URL shape.
-      ['cancel_url']: `${input.publicBillingOrigin}/billing?beta`,
+      ['cancel_url']: `${input.publicBillingOrigin}/billing/?beta`,
     },
     idempotencyKey: `checkout-session:${input.uid}:${input.key}`,
   };

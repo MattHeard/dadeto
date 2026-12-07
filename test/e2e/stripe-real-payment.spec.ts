@@ -54,7 +54,7 @@ test('beta billing pages load and retain the originating site', async ({
       expectedReturn
     );
 
-    await page.goto('/billing/success?beta');
+    await page.goto('/billing/success/?beta');
     await expect(
       page.getByText('This confirmation link is missing its session.')
     ).toBeVisible();
@@ -134,7 +134,7 @@ test('returning from Stripe to Dendrite without paying adds no credits', async (
   );
   const returnToBilling = page
     .locator(
-      'a[data-testid="back-link"], a.Header-businessLink, a[href*="/billing?beta"]'
+      'a[data-testid="back-link"], a.Header-businessLink, a[href*="/billing/?beta"]'
     )
     .first();
   await returnToBilling.click();
