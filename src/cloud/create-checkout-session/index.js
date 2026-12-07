@@ -1,3 +1,4 @@
+import { withBillingCors } from '../billing/http-cors.js';
 import Stripe from 'stripe';
 import { verifyBillingIdToken } from '../billing/firebase-auth.js';
 import { Firestore } from '../get-api-key-credit-v2/get-api-key-credit-v2-gcf.js';
@@ -37,7 +38,7 @@ const dependencies = createCheckoutSessionDependencies({
   billingEnabled: process.env.BILLING_ENABLED === 'true',
 });
 const checkoutHandle = createCheckoutSessionExpressHandle(dependencies);
-const handle = createEffectHttpBoundary(
+const checkout = createEffectHttpBoundary(
   async (allowEffects, request, response) => {
     await checkoutHandle(
       allowEffects,
@@ -46,4 +47,4 @@ const handle = createEffectHttpBoundary(
     );
   }
 );
-export { handle };
+export const handle = withBillingCors(checkout, ['POST'], process.env);

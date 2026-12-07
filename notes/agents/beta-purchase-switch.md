@@ -27,3 +27,8 @@ Disabling purchases hides offers and blocks new Checkout sessions. Refund
 requests for existing purchases remain available through the authenticated
 refund handler and retain its ownership and provider checks. The matching
 webhook can still settle payments and apply confirmed refunds.
+
+Production Checkout originally returned 503 without CORS headers on OPTIONS.
+Billing browser endpoints now apply the environment origin allowlist before
+their application handlers. The Playwright HTTP origin is supplied through
+the same configuration used by other Cloud Functions.

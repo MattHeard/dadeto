@@ -1,3 +1,4 @@
+import { withBillingCors } from './http-cors.js';
 import Stripe from 'stripe';
 import { verifyBillingIdToken } from './firebase-auth.js';
 import { Firestore } from '../get-api-key-credit-v2/get-api-key-credit-v2-gcf.js';
@@ -37,8 +38,9 @@ const handleRefund = createBillingRefundRequestHandler({
   markRefundIntentAmbiguous: billing.markRefundIntentAmbiguous,
 });
 
-export const handle = createBillingHttpHandler(
+const handler = createBillingHttpHandler(
   handleOffers,
   sendPublicBillingOffersResponse,
   handleRefund
 );
+export const handle = withBillingCors(handler, ['GET', 'POST'], process.env);
