@@ -240,6 +240,16 @@ describe('gcp-test workflow report handling', () => {
   });
 });
 
+it('lets a running test-only Stripe sandbox finish', () => {
+  const source = readFileSync('.github/workflows/gcp-test.yml', 'utf8');
+  expect(source).toContain(
+    "inputs.test_only && inputs.stripe_real_e2e && !inputs.stripe_app_probe && 'stripe-test'"
+  );
+  expect(source).toContain(
+    'cancel-in-progress: ${{ !(inputs.test_only && inputs.stripe_real_e2e && !inputs.stripe_app_probe) }}'
+  );
+});
+
 it('qualifies full default-branch tests unless test-only mode is requested', () => {
   const source = readFileSync('.github/workflows/gcp-test.yml', 'utf8');
 

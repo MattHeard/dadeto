@@ -23,9 +23,9 @@ on:
     - cron: '0 0 * * *'
 
 concurrency:
-  group: gcp-test-${{ github.ref }}-${{ (github.ref_name == github.event.repository.default_branch && !inputs.test_only && !inputs.stripe_app_probe) && 'release' || 'test' }}
-  cancel-in-progress: true
-  # Prefer the newest run so stale queued or in-progress runs do not block fresh commits.
+  group: gcp-test-${{ github.ref }}-${{ (inputs.test_only && inputs.stripe_real_e2e && !inputs.stripe_app_probe && 'stripe-test') || ((github.ref_name == github.event.repository.default_branch && !inputs.test_only && !inputs.stripe_app_probe) && 'release' || 'test') }}
+  cancel-in-progress: ${{ !(inputs.test_only && inputs.stripe_real_e2e && !inputs.stripe_app_probe) }}
+  # Let a running test-only Stripe sandbox finish after it reserves quota.
 
 jobs:
   stripe_app_probe:

@@ -17,3 +17,8 @@ The production billing entry scripts are served at the site root and load
 shared modules from /core. The old /src/core imports returned 404 before
 the screen could initialize. The cloud browser check now waits for the
 actual sandbox offer and checks both beta return links.
+
+An explicit test-only Stripe dispatch cancelled a previous run after sandbox
+provisioning. Explicit real Stripe tests now queue in their own workflow
+concurrency group with cancellation disabled. The Terraform job still uses
+the shared sandbox quota group across workflows.
