@@ -78,10 +78,28 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   const token = await createBillingTestToken();
   const headers = { Authorization: `Bearer ${token}` };
 
-  const checkout = await request.post(process.env.DADETO_CHECKOUT_URL!, {
-    headers: { ...headers, 'Idempotency-Key': randomUUID() },
-    data: { packageId: 'gcp-test-real-stripe' },
-  });
+  const billingOrigin = new URL(
+    process.env.PLAYWRIGHT_BASE_URL ?? process.env.BASE_URL!
+  ).origin;
+  await page.addInitScript(
+    ({ billingOrigin, token, attemptId }) => {
+      if (location.origin !== billingOrigin) return;
+      sessionStorage.setItem('id_token', token);
+      // The isolated cloud proxy is served over HTTP.
+      if (!crypto.randomUUID) {
+        Object.defineProperty(crypto, 'randomUUID', { value: () => attemptId });
+      }
+    },
+    { billingOrigin, token, attemptId: randomUUID() }
+  );
+  await page.goto('/billing/?beta&from=mattheard');
+  const checkoutResponse = page.waitForResponse(
+    response =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname.endsWith('-create-checkout-session')
+  );
+  await page.getByRole('button', { name: /Buy \$10\.00/ }).click();
+  const checkout = await checkoutResponse;
   if (checkout.status() !== 201) {
     const body = await checkout.json().catch(() => ({}));
     const errorCode = body.error?.code ?? body.error;
@@ -94,7 +112,9 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   expect(checkoutSessionId).toMatch(/^cs_test_/);
   expect(new URL(url).origin).toBe('https://checkout.stripe.com');
 
-  await page.goto(url);
+  await page.waitForURL(
+    target => target.origin === 'https://checkout.stripe.com'
+  );
   const cardField = (frame: ReturnType<typeof page.mainFrame>) =>
     frame.getByRole('textbox', { name: 'Card number', exact: true });
   async function findPaymentFrame() {
@@ -127,6 +147,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   await payment.getByRole('button', { name: 'Pay', exact: true }).click();
   await page.waitForURL(
     returnUrl =>
+      returnUrl.origin === billingOrigin &&
       returnUrl.pathname.replace(/\/$/, '') === '/billing/success' &&
       returnUrl.searchParams.has('beta') &&
       returnUrl.searchParams.get('session_id') === checkoutSessionId,
@@ -143,6 +164,12 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   await expect
     .poll(async () => (await status()).status, { timeout: 75_000 })
     .toBe('paid');
+  await expect(
+    page.getByText('Payment confirmed and credits issued.')
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Back to mattheard.net' })
+  ).toHaveAttribute('href', 'https://mattheard.net/?beta');
   const paid = await status();
   expect(paid.creditsIssued).toBeGreaterThan(0);
   expect(paid.credit).toBe(paid.creditsIssued);
