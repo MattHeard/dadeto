@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { createFirebaseTenantIdToken } from './get-author-uuid-v2-auth.js';
 
 test.use({ screenshot: 'off', trace: 'off', video: 'off' });
@@ -65,19 +65,11 @@ test('beta billing pages load and retain the originating site', async ({
   }
 });
 
-test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', async ({
-  page,
-  request,
-}) => {
-  test.skip(
-    process.env.STRIPE_REAL_E2E !== 'true',
-    'Uses an isolated Stripe sandbox'
-  );
-  test.setTimeout(180_000);
-
-  const token = await createBillingTestToken();
-  const headers = { Authorization: `Bearer ${token}` };
-
+async function startHostedCheckout(
+  page: Page,
+  token: string,
+  site: 'mattheard' | 'dendrite'
+) {
   const billingOrigin = new URL(
     process.env.PLAYWRIGHT_BASE_URL ?? process.env.BASE_URL!
   ).origin;
@@ -92,7 +84,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
     },
     { billingOrigin, token, attemptId: randomUUID() }
   );
-  await page.goto('/billing/?beta&from=mattheard');
+  await page.goto(`/billing/?beta&from=${site}`);
   const checkoutResponse = page.waitForResponse(
     response =>
       response.request().method() === 'POST' &&
@@ -114,6 +106,76 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
 
   await page.waitForURL(
     target => target.origin === 'https://checkout.stripe.com'
+  );
+  return { billingOrigin, checkoutSessionId };
+}
+
+function testBalanceUrl() {
+  return new URL(
+    '/api-keys/c80f1641-8d33-4930-bdc7-f5a73f1bdf39/credit',
+    process.env.API_BASE_URL!
+  ).href;
+}
+
+test('returning from Stripe to Dendrite without paying adds no credits', async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    process.env.STRIPE_REAL_E2E !== 'true',
+    'Uses an isolated Stripe sandbox'
+  );
+  test.setTimeout(75_000);
+  const token = await createBillingTestToken();
+  const { billingOrigin, checkoutSessionId } = await startHostedCheckout(
+    page,
+    token,
+    'dendrite'
+  );
+  const returnToBilling = page
+    .locator(
+      'a[data-testid="back-link"], a.Header-businessLink, a[href*="/billing?beta"]'
+    )
+    .first();
+  await returnToBilling.click();
+  await expect(page).toHaveURL(
+    url =>
+      url.origin === billingOrigin &&
+      url.pathname.replace(/\/$/, '') === '/billing' &&
+      url.searchParams.has('beta')
+  );
+  await expect(
+    page.getByRole('link', { name: 'Back to Dendrite Stories' })
+  ).toHaveAttribute('href', '/?beta');
+  const statusUrl = new URL(process.env.DADETO_PURCHASE_STATUS_URL!);
+  statusUrl.searchParams.set('session_id', checkoutSessionId);
+  const status = await request.get(statusUrl.href, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(status.status()).toBe(200);
+  expect((await status.json()).status).toBe('pending');
+  const balance = await request.get(testBalanceUrl());
+  expect(balance.status()).toBe(200);
+  await expect(balance.json()).resolves.toEqual({ credit: 0 });
+});
+
+test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    process.env.STRIPE_REAL_E2E !== 'true',
+    'Uses an isolated Stripe sandbox'
+  );
+  test.setTimeout(180_000);
+
+  const token = await createBillingTestToken();
+  const headers = { Authorization: `Bearer ${token}` };
+
+  const { billingOrigin, checkoutSessionId } = await startHostedCheckout(
+    page,
+    token,
+    'mattheard'
   );
   const cardField = (frame: ReturnType<typeof page.mainFrame>) =>
     frame.getByRole('textbox', { name: 'Card number', exact: true });
@@ -182,12 +244,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   await expect
     .poll(async () => (await status()).status, { timeout: 75_000 })
     .toBe('refunded');
-  const balance = await request.get(
-    new URL(
-      '/api-keys/c80f1641-8d33-4930-bdc7-f5a73f1bdf39/credit',
-      process.env.API_BASE_URL!
-    ).href
-  );
+  const balance = await request.get(testBalanceUrl());
   expect(balance.status()).toBe(200);
   await expect(balance.json()).resolves.toEqual({ credit: 0 });
 });
