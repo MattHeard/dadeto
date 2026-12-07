@@ -1,4 +1,4 @@
-import { createBillingController } from '../../src/core/browser/billing/billing-core.js';
+import { createBillingController } from '../core/browser/billing/billing-core.js';
 import { loadStaticConfig } from './loadStaticConfig.js';
 import { getIdToken, initGoogleSignIn } from './googleAuth.js';
 import { bindEffectBoundary, createEffectFetchFn } from '../allow-effects.js';

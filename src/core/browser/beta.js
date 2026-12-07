@@ -12,7 +12,9 @@
  */
 export function revealBetaArticles(dom) {
   if (dom.hasBetaParam()) {
-    const articles = dom.querySelectorAll('article.release-beta, [data-beta-billing]');
+    const articles = dom.querySelectorAll(
+      'article.release-beta, [data-beta-billing]'
+    );
     Array.from(articles).forEach(article => {
       dom.removeClass(article, 'release-beta');
       dom.reveal(article);

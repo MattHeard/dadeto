@@ -13,7 +13,9 @@ describe('revealBetaArticles', () => {
 
     revealBetaArticles(dom);
 
-    expect(dom.querySelectorAll).toHaveBeenCalledWith('article.release-beta, [data-beta-billing]');
+    expect(dom.querySelectorAll).toHaveBeenCalledWith(
+      'article.release-beta, [data-beta-billing]'
+    );
     expect(dom.removeClass).toHaveBeenNthCalledWith(
       1,
       articles[0],

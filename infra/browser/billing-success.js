@@ -1,4 +1,4 @@
-import { observeBillingSettlement } from '../../src/core/browser/billing/billing-return-core.js';
+import { observeBillingSettlement } from '../core/browser/billing/billing-return-core.js';
 import { loadStaticConfig } from './loadStaticConfig.js';
 import { getIdToken, initGoogleSignIn } from './googleAuth.js';
 

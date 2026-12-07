@@ -30,6 +30,41 @@ test('purchase status authenticates a temporary Firebase tenant token', async ({
   });
 });
 
+test('beta billing pages load and retain the originating site', async ({
+  page,
+}) => {
+  test.skip(
+    process.env.STRIPE_REAL_E2E !== 'true',
+    'Uses the deployed Stripe test offer'
+  );
+
+  await page.goto('/billing/');
+  await expect(page).toHaveURL(url => url.pathname === '/');
+
+  for (const [site, expectedReturn] of [
+    ['mattheard', 'https://mattheard.net/?beta'],
+    ['dendrite', '/?beta'],
+  ]) {
+    await page.goto(`/billing/?beta&from=${site}`);
+    await expect(
+      page.getByRole('button', { name: /Buy \$10\.00/ })
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Back to / })).toHaveAttribute(
+      'href',
+      expectedReturn
+    );
+
+    await page.goto('/billing/success?beta');
+    await expect(
+      page.getByText('This confirmation link is missing its session.')
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Back to / })).toHaveAttribute(
+      'href',
+      expectedReturn
+    );
+  }
+});
+
 test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', async ({
   page,
   request,

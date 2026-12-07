@@ -12,3 +12,8 @@ Both sites now render Buy credits through the existing beta reveal path.
 Dendrite's menu script is generated from src/browser/contentsMenuToggle.js.
 Stripe returns to beta billing routes. The originating site is stored in
 the checkout tab and resolves to one of two fixed home links.
+
+The production billing entry scripts are served at the site root and load
+shared modules from /core. The old /src/core imports returned 404 before
+the screen could initialize. The cloud browser check now waits for the
+actual sandbox offer and checks both beta return links.
