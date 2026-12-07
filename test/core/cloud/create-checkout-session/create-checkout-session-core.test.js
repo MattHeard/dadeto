@@ -11,6 +11,7 @@ const stripeField = {
   clientReferenceId: 'client_reference_id',
   lineItems: 'line_items',
   successUrl: 'success_url',
+  cancelUrl: 'cancel_url',
   priceData: 'price_data',
   unitAmount: 'unit_amount',
   pricingSnapshotId: 'pricing_snapshot_id',
@@ -205,7 +206,8 @@ describe('createCheckoutSessionHandler', () => {
         [stripeField.clientReferenceId]: 'key-1',
         [stripeField.lineItems]: [{ price: 'price-100', quantity: 1 }],
         [stripeField.successUrl]:
-          'https://example.com/billing/success?session_id={CHECKOUT_SESSION_ID}',
+          'https://example.com/billing/success?beta&session_id={CHECKOUT_SESSION_ID}',
+        [stripeField.cancelUrl]: 'https://example.com/billing?beta',
       }),
       {
         idempotencyKey:

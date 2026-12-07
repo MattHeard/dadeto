@@ -1,3 +1,4 @@
+import { revealBetaArticles } from '../core/browser/beta.js';
 import { createMobileMenuToggleHandle } from '../core/browser/menu-toggle.js';
 import { dom } from './document.js';
 
@@ -14,3 +15,5 @@ const handle = createMobileMenuToggleHandle({
 });
 
 handle();
+
+revealBetaArticles(dom);

@@ -2,12 +2,29 @@
 <html lang="en">
   <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Billing</title></head>
   <body>
-    <main>
+    <main hidden>
       <h1>Buy credits</h1>
       <p id="billing-status">Loading packages…</p>
       <div id="billing-packages"></div>
+      <p><a id="billing-return" href="/?beta">Back to Dendrite Stories</a></p>
     </main>
-    <script type="module" src="/billing.js"></script>
-    <script type="module" src="/webmcp.js" defer></script>
+    <script type="module">
+      const params = new URLSearchParams(location.search);
+      if (!params.has('beta')) {
+        location.replace('/');
+      } else {
+        const from = params.get('from');
+        if (from !== null) {
+          sessionStorage.setItem('billingReturnSite', from === 'mattheard' ? 'mattheard' : 'dendrite');
+        }
+        if (sessionStorage.getItem('billingReturnSite') === 'mattheard') {
+          const link = document.querySelector('#billing-return');
+          link.href = 'https://mattheard.net/?beta';
+          link.textContent = 'Back to mattheard.net';
+        }
+        document.querySelector('main').hidden = false;
+        await Promise.all([import('/billing.js'), import('/webmcp.js')]);
+      }
+    </script>
   </body>
 </html>

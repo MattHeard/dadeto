@@ -1,1 +1,24 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Billing confirmation</title></head><body><main><h1>Billing confirmation</h1><p id="billing-status">Confirming payment…</p></main><script type="module" src="/billing-success.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Billing confirmation</title></head>
+  <body>
+    <main hidden>
+      <h1>Billing confirmation</h1>
+      <p id="billing-status">Confirming payment…</p>
+      <p><a id="billing-return" href="/?beta">Back to Dendrite Stories</a></p>
+    </main>
+    <script type="module">
+      if (!new URLSearchParams(location.search).has('beta')) {
+        location.replace('/');
+      } else {
+        if (sessionStorage.getItem('billingReturnSite') === 'mattheard') {
+          const link = document.querySelector('#billing-return');
+          link.href = 'https://mattheard.net/?beta';
+          link.textContent = 'Back to mattheard.net';
+        }
+        document.querySelector('main').hidden = false;
+        await import('/billing-success.js');
+      }
+    </script>
+  </body>
+</html>

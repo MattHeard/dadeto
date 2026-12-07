@@ -13,6 +13,7 @@ export function createNavbar() {
         <a class="filter-button active" data-filter="all">everything</a>,
         <a class="filter-button" data-filter="blog">blog</a>,
         <a class="filter-button" data-filter="toys">toys</a>
+        <a class="release-beta" data-beta-billing style="display:none" href="https://www.dendritestories.co.nz/billing/?beta&amp;from=mattheard">Buy credits</a>
       </p>
     </div>`;
 }
