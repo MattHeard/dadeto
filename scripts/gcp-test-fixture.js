@@ -472,7 +472,7 @@ async function main() {
     const batch = db.batch();
     batch.set(db.collection('billing-packages').doc('gcp-test-real-stripe'), {
       active: true,
-      amountUsdMinor: 100,
+      amountUsdMinor: 1000,
     });
     batch.set(
       db.collection('api-key-ownership').doc('dadeto-gcp-test-real-stripe'),
