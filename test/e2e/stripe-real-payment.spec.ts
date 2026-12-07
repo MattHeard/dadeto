@@ -40,6 +40,18 @@ test('beta billing pages load and retain the originating site', async ({
 
   await page.goto('/billing/');
   await expect(page).toHaveURL(url => url.pathname === '/');
+  const dendriteBuyLink = page
+    .getByRole('navigation', { name: 'Primary' })
+    .getByRole('link', { name: 'Buy credits' });
+  await expect(dendriteBuyLink).toBeHidden();
+  await page.goto('/?beta');
+  await dendriteBuyLink.click();
+  await expect(page).toHaveURL(
+    url =>
+      url.pathname === '/billing/' &&
+      url.searchParams.has('beta') &&
+      url.searchParams.get('from') === 'dendrite'
+  );
 
   for (const [site, expectedReturn] of [
     ['mattheard', 'https://mattheard.net/?beta'],
