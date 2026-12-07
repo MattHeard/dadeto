@@ -7,6 +7,10 @@ const environment = {
   PLAYWRIGHT_ORIGIN: testOrigin,
 };
 
+/**
+ * Create a response that records the headers and preflight status.
+ * @returns {object} CORS middleware response fixture.
+ */
 function responseFixture() {
   const headers = new Map();
   const response = {

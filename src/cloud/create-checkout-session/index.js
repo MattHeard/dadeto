@@ -38,13 +38,7 @@ const dependencies = createCheckoutSessionDependencies({
   billingEnabled: process.env.BILLING_ENABLED === 'true',
 });
 const checkoutHandle = createCheckoutSessionExpressHandle(dependencies);
-const checkout = createEffectHttpBoundary(
-  async (allowEffects, request, response) => {
-    await checkoutHandle(
-      allowEffects,
-      request,
-      createCheckoutResponseAdapter(response)
-    );
-  }
+const checkout = createEffectHttpBoundary((allowEffects, request, response) =>
+  checkoutHandle(allowEffects, request, createCheckoutResponseAdapter(response))
 );
 export const handle = withBillingCors(checkout, ['POST'], process.env);
