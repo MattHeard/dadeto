@@ -97,22 +97,33 @@ async function startHostedCheckout(
     { billingOrigin, token, attemptId: randomUUID() }
   );
   await page.goto(`/billing/?beta&from=${site}`);
-  const checkoutResponse = page.waitForResponse(
-    response =>
-      response.request().method() === 'POST' &&
-      new URL(response.url()).pathname.endsWith('-create-checkout-session')
-  );
-  await page.getByRole('button', { name: /Buy \$10\.00/ }).click();
-  const checkout = await checkoutResponse;
+  let body: Record<string, any> = {};
+  await page.route(/-create-checkout-session$/, async route => {
+    if (route.request().method() !== 'POST') {
+      await route.continue();
+      return;
+    }
+    const response = await route.fetch({ maxRedirects: 0 });
+    // Read the real response before navigation discards Chromium's body buffer.
+    body = await response.json().catch(() => ({}));
+    await route.fulfill({ response });
+  });
+  const [checkout] = await Promise.all([
+    page.waitForResponse(
+      response =>
+        response.request().method() === 'POST' &&
+        new URL(response.url()).pathname.endsWith('-create-checkout-session')
+    ),
+    page.getByRole('button', { name: /Buy \$10\.00/ }).click(),
+  ]);
   if (checkout.status() !== 201) {
-    const body = await checkout.json().catch(() => ({}));
     const errorCode = body.error?.code ?? body.error;
     const code = /^[a-z_]{1,64}$/.test(errorCode) ? errorCode : 'unknown';
     throw new Error(
       `Dadeto checkout returned HTTP ${checkout.status()} (${code}).`
     );
   }
-  const { checkoutSessionId, url } = await checkout.json();
+  const { checkoutSessionId, url } = body;
   expect(checkoutSessionId).toMatch(/^cs_test_/);
   expect(new URL(url).origin).toBe('https://checkout.stripe.com');
 
