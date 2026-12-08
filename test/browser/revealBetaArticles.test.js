@@ -11,7 +11,9 @@ describe('revealBetaArticles', () => {
       hasBetaParam: () => true,
     };
     revealBetaArticles(dom);
-    expect(dom.querySelectorAll).toHaveBeenCalledWith('article.release-beta');
+    expect(dom.querySelectorAll).toHaveBeenCalledWith(
+      'article.release-beta, [data-beta-billing]'
+    );
     expect(dom.removeClass).toHaveBeenCalledTimes(2);
     expect(dom.removeClass).toHaveBeenCalledWith(articles[0], 'release-beta');
     expect(dom.removeClass).toHaveBeenCalledWith(articles[1], 'release-beta');
