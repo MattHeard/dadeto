@@ -54,6 +54,7 @@ try {
   for (const offer of offers) {
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'dendrite-button';
     button.textContent = `Buy $${(offer.amountUsdMinor / 100).toFixed(2)} (${offer.credits.toLocaleString()} credits)`;
     button.addEventListener('click', async () => {
       button.disabled = true;

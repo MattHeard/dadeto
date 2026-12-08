@@ -1,10 +1,27 @@
 <!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Billing</title></head>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Buy credits | Dendrite</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.fluid.classless.min.css"
+    />
+    <link rel="stylesheet" href="/dendrite.css" />
+  </head>
   <body>
+    <header class="site-header">
+      <a class="brand" href="/?beta">
+        <img src="/img/logo.png" alt="" />
+        Dendrite
+      </a>
+    </header>
     <main hidden>
       <h1>Buy credits</h1>
-      <p id="billing-status">Loading packages…</p>
+      <p id="billing-status" role="status">Loading packages…</p>
       <div id="billing-packages"></div>
       <div id="signinButton"></div>
       <p><a id="billing-return" href="/?beta">Back to Dendrite Stories</a></p>
