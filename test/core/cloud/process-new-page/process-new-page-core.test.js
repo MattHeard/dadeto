@@ -374,36 +374,46 @@ describe('createProcessNewPageHandler', () => {
     await expect(handler(allowEffects, snapshot)).resolves.toBeNull();
   });
 
-  it('marks submissions as processed when missing page context', async () => {
-    const updateDocument = jest.fn((_permission, document, data) =>
-      document.update(data)
-    );
-    const snapshot = {
-      ref: { update: jest.fn() },
-      data: () => ({ processed: false }),
-    };
-    const db = {
-      doc: jest.fn(),
-      batch: jest.fn(() => createBatch()),
-    };
+  it.each([undefined, 'shadow-attempt'])(
+    'marks a skipped submission with shadow attempt %s',
+    async attemptId => {
+      const updateDocument = jest.fn((_permission, document, data) =>
+        document.update(data)
+      );
+      const snapshot = {
+        ref: { update: jest.fn() },
+        get: () => attemptId,
+        data: () => ({ processed: false }),
+      };
+      const db = {
+        doc: jest.fn(),
+        batch: jest.fn(() => createBatch()),
+      };
 
-    const handler = createProcessNewPageHandler(
-      {
-        db,
-        fieldValue,
-        randomUUID: () => 'uuid',
-        random: Math.random,
-      },
-      updateDocument
-    );
+      const handler = createProcessNewPageHandler(
+        {
+          db,
+          fieldValue,
+          randomUUID: () => 'uuid',
+          random: Math.random,
+        },
+        updateDocument
+      );
 
-    await handler(allowEffects, snapshot);
-    expect(updateDocument).toHaveBeenCalledWith(allowEffects, snapshot.ref, {
-      processed: true,
-    });
-    expect(snapshot.ref.update).toHaveBeenCalledWith({ processed: true });
-    expect(db.batch).not.toHaveBeenCalled();
-  });
+      await handler(allowEffects, snapshot);
+      const marker = {
+        processed: true,
+        ...(attemptId && { marketingShadowOutcome: 'released' }),
+      };
+      expect(updateDocument).toHaveBeenCalledWith(
+        allowEffects,
+        snapshot.ref,
+        marker
+      );
+      expect(snapshot.ref.update).toHaveBeenCalledWith(marker);
+      expect(db.batch).not.toHaveBeenCalled();
+    }
+  );
 
   it('creates a new variant for a direct page submission', async () => {
     const optionDocs = [];
@@ -473,6 +483,8 @@ describe('createProcessNewPageHandler', () => {
 
     const snapshot = {
       ref: { id: 'submission-123', update: jest.fn() },
+      get: key =>
+        key === 'marketingShadowAttemptId' ? 'shadow-attempt' : undefined,
       data: () => ({
         pageNumber: 5,
         shadowIntentId: 'page-correlation',
@@ -540,6 +552,7 @@ describe('createProcessNewPageHandler', () => {
     );
     expect(batch.update).toHaveBeenCalledWith(snapshot.ref, {
       processed: true,
+      marketingShadowOutcome: 'settled',
     });
     expect(db.doc).toHaveBeenCalledWith('storyStats/story-123');
     expect(authorDoc.get).toHaveBeenCalled();
