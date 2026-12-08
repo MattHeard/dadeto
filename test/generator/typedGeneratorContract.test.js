@@ -15,7 +15,7 @@ const generator = createGeneratorHandle({
 });
 
 test.each(['complete', 'fragments'])(
-  '%s HTML matches the pre-typing implementation byte for byte',
+  '%s HTML matches the recorded output byte for byte',
   name => {
     const input = structuredClone(blog);
     let actual;
