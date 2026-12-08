@@ -64,7 +64,7 @@ describe('cloud submit-new-page entrypoint', () => {
 
     jest.unstable_mockModule(
       'firebase-functions/logger',
-      () => ({ info: jest.fn() }),
+      () => ({ info: jest.fn(), warn: jest.fn() }),
       { virtual: true }
     );
     const module = await import('../../src/cloud/submit-new-page/index.js');

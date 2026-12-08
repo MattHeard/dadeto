@@ -1,0 +1,27 @@
+/**
+ * Resolve funding from the committed outcome and recover it on event replay.
+ * @param {Function} process Process the page submission.
+ * @param {Function} resolve Resolve a shadow attempt.
+ * @param {Function} report Report a shadow failure.
+ * @returns {Function} Shadow-aware page processor.
+ */
+export function observePageFunding(process, resolve, report) {
+  return async (permission, snapshot, context) => {
+    const attemptId = snapshot?.get('marketingShadowAttemptId');
+    if (typeof attemptId !== 'string') {
+      return process(permission, snapshot, context);
+    }
+    const current = await snapshot.ref.get().catch(report);
+    const result = await process(permission, current ?? snapshot, context);
+    try {
+      const completed = await snapshot.ref.get();
+      const outcome = completed.get('marketingShadowOutcome');
+      if (outcome === 'settled' || outcome === 'released') {
+        await resolve(attemptId, outcome);
+      }
+    } catch (error) {
+      report(error);
+    }
+    return result;
+  };
+}

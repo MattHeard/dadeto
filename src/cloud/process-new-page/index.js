@@ -1,5 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { info } from 'firebase-functions/logger';
+import { createMarketingLedger } from '../../core/cloud/billing/marketing-ledger-core.js';
+import { observePageFunding } from './marketing-shadow.js';
+import { info, warn } from 'firebase-functions/logger';
 import { createObservedBatch, createObservedDocumentUpdate, createStoryProcessingObserver } from '../../core/cloud/process-new-story/shadow.js';
 import { randomUUID } from 'node:crypto';
 import functions from './firebase-functions.js';
@@ -15,11 +17,9 @@ import {
   createSubmissionBatch,
   updateSubmissionDocument,
 } from './effect-adapters.js';
-
 const db = createEffectStartupBoundary(allowEffects =>
   getProcessNewPageStartupFirestore(allowEffects, getFirestoreInstance)
 );
-
 const writeCounts = new AsyncLocalStorage();
 const observeProcessing = createStoryProcessingObserver(writeCounts, () => performance.now(), randomUUID, (message, event) =>
   info(message, { ...event, intentId: 'write-story-page' })
@@ -32,13 +32,15 @@ const processNewPage = createProcessNewPageHandler({
 })(createObservedDocumentUpdate(updateSubmissionDocument, writeCounts))(database =>
   createObservedBatch(createSubmissionBatch, writeCounts, database)
 );
-
-const handleProcessNewPage = createEffectInvocationBoundary(observeProcessing(processNewPage));
-
+const ledger = createMarketingLedger(db);
+const handleProcessNewPage = createEffectInvocationBoundary(
+  observePageFunding(observeProcessing(processNewPage), ledger.resolve, () =>
+    warn('page marketing shadow settlement unavailable')
+  )
+);
 export const handle = functions
   .region('europe-west1')
   .firestore.document('pageFormSubmissions/{subId}')
   .onCreate((snap, context) => handleProcessNewPage(snap, context));
-
 export { handleProcessNewPage };
 export * from './common-gcf.js';

@@ -582,6 +582,12 @@ jobs:
           path: /tmp/query-performance.json
           if-no-files-found: ignore
 
+      - name: Verify Dendrite marketing shadow balances
+        if: success() && steps.stripe_provision.outcome == 'success'
+        run: |
+          export GOOGLE_OAUTH_ACCESS_TOKEN="$(gcloud auth print-access-token)"
+          node "$GITHUB_WORKSPACE/scripts/check-dendrite-marketing-shadow.js"
+
       - name: Download Playwright report from GCS
         if: always() && steps.run_playwright_job.outcome != 'skipped'
         run: |

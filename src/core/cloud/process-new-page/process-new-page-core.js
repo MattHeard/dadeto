@@ -1264,9 +1264,24 @@ function shouldSkipSubmission({ incomingOptionFullName, directPageNumber }) {
  * @returns {Promise<void>} Promise that resolves after the update completes.
  */
 async function markSubmissionProcessed(permission, snapshot, updateDocument) {
-  await updateDocument(permission, getSnapshotReference(snapshot), {
-    processed: true,
-  });
+  await updateDocument(
+    permission,
+    getSnapshotReference(snapshot),
+    createPageCompletionMarker(snapshot, 'released')
+  );
+}
+
+/**
+ * Record the final shadow outcome alongside the durable processing marker.
+ * @param {import('firebase-admin/firestore').DocumentSnapshot} snapshot Original submission.
+ * @param {'settled'|'released'} outcome Result of processing.
+ * @returns {{processed: true, marketingShadowOutcome?: 'settled'|'released'}} Completion marker.
+ */
+function createPageCompletionMarker(snapshot, outcome) {
+  if (typeof snapshot.get?.('marketingShadowAttemptId') === 'string') {
+    return { processed: true, marketingShadowOutcome: outcome };
+  }
+  return { processed: true };
 }
 
 /**
@@ -1472,9 +1487,11 @@ function createSubmissionFinalizer(db, batch, fieldValue) {
           queueVariantDirtyReset(permission, batch, variantRef);
         }
 
-        batch.update(permission, getSnapshotReference(snapshot), {
-          processed: true,
-        });
+        batch.update(
+          permission,
+          getSnapshotReference(snapshot),
+          createPageCompletionMarker(snapshot, 'settled')
+        );
         await ensureAuthorRecordExists(permission, {
           db,
           batch,
