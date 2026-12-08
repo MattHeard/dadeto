@@ -1,13 +1,19 @@
 import { createBillingController } from '../core/browser/billing/billing-core.js';
 import { loadStaticConfig } from './loadStaticConfig.js';
-import { getIdToken, initGoogleSignIn } from './googleAuth.js';
 import { bindEffectBoundary, createEffectFetchFn } from '../allow-effects.js';
+
+const getAuth = () => import('./googleAuth.js');
+const getIdToken = async () => (await getAuth()).getIdToken();
+const initGoogleSignIn = async options =>
+  (await getAuth()).initGoogleSignIn(options);
 
 const status = document.querySelector('#billing-status');
 const packages = document.querySelector('#billing-packages');
 const controller = createBillingController({
   loadOffers: async () =>
-    fetch((await loadStaticConfig()).billingPackagesUrl).then(response => {
+    fetch((await loadStaticConfig()).billingPackagesUrl, {
+      signal: AbortSignal.timeout(10_000),
+    }).then(response => {
       if (!response.ok) throw new Error('Unable to load billing packages');
       return response.json();
     }),

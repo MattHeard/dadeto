@@ -25,7 +25,13 @@
           link.textContent = 'Back to mattheard.net';
         }
         document.querySelector('main').hidden = false;
-        await Promise.all([import('/billing.js'), import('/webmcp.js')]);
+        void import('/webmcp.js').catch(() => {});
+        try {
+          await import('/billing.js');
+        } catch {
+          document.querySelector('#billing-status').textContent =
+            'Billing is temporarily unavailable.';
+        }
       }
     </script>
   </body>
