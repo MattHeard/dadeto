@@ -201,7 +201,10 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
     'mattheard'
   );
   const cardField = (frame: ReturnType<typeof page.mainFrame>) =>
-    frame.getByRole('textbox', { name: 'Card number', exact: true });
+    frame
+      .locator('input[autocomplete="cc-number"], input[name="cardNumber"]')
+      .or(frame.getByRole('textbox', { name: /card number/i }))
+      .first();
   async function findPaymentFrame() {
     for (const frame of page.frames()) {
       if (
@@ -213,7 +216,20 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
     }
   }
   await expect
-    .poll(async () => Boolean(await findPaymentFrame()), { timeout: 30_000 })
+    .poll(
+      async () => {
+        if (await findPaymentFrame()) return true;
+        const cardChoice = page
+          .getByRole('radio', { name: 'Card', exact: true })
+          .or(page.getByRole('button', { name: 'Card', exact: true }))
+          .first();
+        if (await cardChoice.isVisible()) {
+          await cardChoice.click({ timeout: 1_000 }).catch(() => {});
+        }
+        return false;
+      },
+      { timeout: 45_000, message: 'Stripe exposes a card payment input' }
+    )
     .toBe(true);
   const payment = (await findPaymentFrame())!;
   const email = payment.getByRole('textbox', { name: 'Email', exact: true });
