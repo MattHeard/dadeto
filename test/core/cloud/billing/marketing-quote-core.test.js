@@ -32,7 +32,7 @@ it.each([
   { ...snapshot, valuationDate: '2026-12-07' },
   { ...snapshot, inputSha256: '' },
   { ...snapshot, entries: null },
-  { ...snapshot, entries: [{ ...entry, metering: { mode: 'aggregate' } }] },
+  { ...snapshot, entries: [{ ...entry, candidatePriceCredits: 2 }] },
   { ...snapshot, entries: [{ ...entry, operationId: 'start-story' }] },
   { ...snapshot, entries: [{ ...entry, candidatePriceCredits: -1 }] },
   { ...snapshot, entries: [{ ...entry, observed: { successfulIntents: 0 } }] },
@@ -41,4 +41,16 @@ it.each([
   { ...snapshot, entries: [{ ...entry, totalDirectCostUsd: '100000000000' }] },
 ])('skips unavailable or invalid publication data %#', input => {
   expect(quoteStoryPageWrite(input, day)).toBeNull();
+});
+
+it('reserves the exact three-credit minimum from the published quote', () => {
+  expect(
+    quoteStoryPageWrite(
+      {
+        ...snapshot,
+        entries: [{ ...entry, candidatePriceCredits: 3 }],
+      },
+      day
+    )?.priceCredits
+  ).toBe(3);
 });

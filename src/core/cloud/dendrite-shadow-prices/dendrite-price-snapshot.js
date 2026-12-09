@@ -1,90 +1,30 @@
-const controlPolicy = Object.freeze({
-  chargeAboveCredits: 5,
-  globalQuotaAtCredits: 10,
-  globalDailyBudgetCredits: 1_000_000,
-  userQuotaAtCredits: 20,
-  userDailyBudgetCredits: 10_000,
-});
+import { minimumChargeCredits } from '../billing/dendrite-charge-policy.js';
 
 /**
- * Derive a UTC-day quota from an exact mean, using a direct-cost ceiling.
- * @param {bigint} numerator Cost numerator in credits.
- * @param {bigint} denominator Attempt count times the decimal scale.
- * @param {number} threshold Minimum expected cost to justify the quota.
- * @param {number} budget Daily direct-cost budget in credits.
- * @returns {{window: 'utc-day', maxAttempts: number}|null} Optional daily quota.
+ * Decide whether the already rounded candidate price warrants a ledger entry.
+ * @param {number|null} credits Rounded published candidate.
+ * @returns {{mode: 'unpriced'|'free'|'per-use', credits: number|null}} Shadow charge decision.
  */
-function dailyQuota(numerator, denominator, threshold, budget) {
-  return numerator >= BigInt(threshold) * denominator
-    ? {
-        window: 'utc-day',
-        maxAttempts: Number((BigInt(budget) * denominator) / numerator),
-      }
-    : null;
+function usageCharge(credits) {
+  if (credits === null || !Number.isSafeInteger(credits)) {
+    return { mode: 'unpriced', credits: null };
+  }
+  return credits < minimumChargeCredits
+    ? { mode: 'free', credits: 0 }
+    : { mode: 'per-use', credits };
 }
 
 /**
- * Compare the exact aggregate direct cost against five credits per attempt.
- * @param {any} observed Observation with explicit cost coverage.
- * @param {string} directCostUsd Aggregate cost before markup.
- * @param {number|null} priceCredits Published price for a successful action.
- * @param {boolean} userQuotaEligible Whether the action has a verified account available.
- * @returns {object} Accounting decision or missing evidence.
+ * Check the denominator when the observation claims complete coverage.
+ * @param {any} observed Observed usage.
+ * @returns {boolean} Whether the attempt count contradicts the observation.
  */
-function classifyMetering(
-  observed,
-  directCostUsd,
-  priceCredits,
-  userQuotaEligible
-) {
-  const count = observed.attemptedIntents;
-  if (
-    observed.basis !== 'reconciled-billing' ||
-    observed.costCoverage !== 'all-attempt-direct-costs'
-  ) {
-    return { mode: 'unclassified' };
-  }
-  if (
-    !Number.isSafeInteger(count) ||
-    count < 1 ||
-    count < observed.successfulIntents
-  ) {
-    throw new TypeError('Expected all attempts to include successful intents');
-  }
-  const [whole, fraction = ''] = directCostUsd.split('.');
-  const numerator = BigInt(whole + fraction) * 1_000_000n;
-  const denominator = 10n ** BigInt(fraction.length) * BigInt(count);
-  const chargeable =
-    numerator > BigInt(controlPolicy.chargeAboveCredits) * denominator;
-  return {
-    mode: chargeable ? 'per-intent' : 'aggregate',
-    controls: {
-      globalQuota: dailyQuota(
-        numerator,
-        denominator,
-        controlPolicy.globalQuotaAtCredits,
-        controlPolicy.globalDailyBudgetCredits
-      ),
-      userQuota: userQuotaEligible
-        ? dailyQuota(
-            numerator,
-            denominator,
-            controlPolicy.userQuotaAtCredits,
-            controlPolicy.userDailyBudgetCredits
-          )
-        : null,
-      userCharge:
-        chargeable && priceCredits !== null
-          ? {
-              credits: priceCredits,
-              anonymousFunding: 'marketing',
-              onInsufficientFunds: 'reject',
-            }
-          : null,
-    },
-    attemptedIntents: count,
-    totalDirectCostUsd: directCostUsd,
-  };
+function invalidAttemptCount(observed) {
+  return (
+    observed.costCoverage === 'all-attempt-direct-costs' &&
+    (!Number.isSafeInteger(observed.attemptedIntents) ||
+      observed.attemptedIntents < Math.max(1, observed.successfulIntents))
+  );
 }
 
 /**
@@ -101,15 +41,9 @@ function minimumSuccessfulIntents(observed) {
  * @param {any} input Validated pricing context.
  * @param {{observationDate: string, successfulIntents: number, attemptedIntents?: number, costCoverage?: string, usage: {meter: string, quantity: number}[], basis?: string, billingEvidence?: string}} observed Observed usage.
  * @param {typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry} calculateCostRegistryEntry Cost calculator.
- * @param {boolean} userQuotaEligible Whether a verified account is available.
  * @returns {{operationId: string, [key: string]: unknown}} Observed intent price.
  */
-function priceObservedIntent(
-  input,
-  observed,
-  calculateCostRegistryEntry,
-  userQuotaEligible
-) {
+function priceObservedIntent(input, observed, calculateCostRegistryEntry) {
   const basis = observed.basis ?? 'unspecified';
   const day = new Date(`${observed.observationDate}T00:00:00Z`);
   if (
@@ -129,6 +63,10 @@ function priceObservedIntent(
     throw new TypeError(
       'Expected reconciled measured usage and successful intents for an earlier UTC day'
     );
+  }
+
+  if (invalidAttemptCount(observed)) {
+    throw new TypeError('Expected all attempts to include successful intents');
   }
 
   const total = calculateCostRegistryEntry({
@@ -159,12 +97,7 @@ function priceObservedIntent(
       billingEvidence: observed.billingEvidence,
     },
     rates: total.rates,
-    metering: classifyMetering(
-      observed,
-      total.blendedDirectCostUsd,
-      priceCredits,
-      userQuotaEligible
-    ),
+    usageCharge: usageCharge(priceCredits),
     totalDirectCostUsd: total.blendedDirectCostUsd,
     totalPriceBeforeRoundingUsd: total.priceBeforeRoundingUsd,
     candidatePriceCredits: priceCredits,
@@ -174,7 +107,7 @@ function priceObservedIntent(
 /**
  * Create the canonical price snapshot from the original input bytes.
  * @param {Uint8Array} inputJson UTF-8 input bytes.
- * @param {{catalog: {intents: {intentId: string, userQuotaEligible?: boolean}[]}, calculateCostRegistryEntry: typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry, hashInput: (bytes: Uint8Array) => string}} dependencies Snapshot dependencies.
+ * @param {{catalog: {intents: {intentId: string}[]}, calculateCostRegistryEntry: typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry, hashInput: (bytes: Uint8Array) => string}} dependencies Snapshot dependencies.
  * @returns {string} Serialized snapshot.
  */
 export function serializeDendritePriceSnapshot(
@@ -201,10 +134,7 @@ export function serializeDendritePriceSnapshot(
     throw new TypeError('Expected the full source commit SHA');
   }
 
-  const catalogById = new Map(
-    catalog.intents.map(intent => [intent.intentId, intent])
-  );
-  const remaining = new Set(catalogById.keys());
+  const remaining = new Set(catalog.intents.map(intent => intent.intentId));
   const entries = estimates.map(({ intentId, paths, observed }) => {
     if (!remaining.delete(intentId)) {
       throw new TypeError(`Unknown or duplicate intent: ${intentId}`);
@@ -219,14 +149,14 @@ export function serializeDendritePriceSnapshot(
       rates,
       markupBps,
     };
-    return observed === undefined
-      ? calculateCostRegistryEntry({ ...input, paths })
-      : priceObservedIntent(
-          input,
-          observed,
-          calculateCostRegistryEntry,
-          catalogById.get(intentId)?.userQuotaEligible === true
-        );
+    if (observed !== undefined) {
+      return priceObservedIntent(input, observed, calculateCostRegistryEntry);
+    }
+    const estimate = calculateCostRegistryEntry({ ...input, paths });
+    return {
+      ...estimate,
+      usageCharge: usageCharge(estimate.candidatePriceCredits),
+    };
   });
   entries.sort((first, second) =>
     first.operationId.localeCompare(second.operationId, 'en')
@@ -239,7 +169,7 @@ export function serializeDendritePriceSnapshot(
     reconciliation,
     inputSha256: hashInput(inputJson),
     mode: 'shadow',
-    controlPolicy,
+    minimumChargeCredits,
     valuationDate,
     currency: 'USD',
     effectiveFrom: effectiveFrom.toISOString(),

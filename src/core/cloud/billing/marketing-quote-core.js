@@ -1,3 +1,5 @@
+import { minimumChargeCredits } from './dendrite-charge-policy.js';
+
 /**
  * Quote the write intent using the immutable publication for the request day.
  * @param {any} snapshot Decoded daily publisher output.
@@ -20,12 +22,11 @@ export function quoteStoryPageWrite(snapshot, day) {
     (/** @type {{operationId: string}|null} */ item) =>
       item?.operationId === 'write-story-page'
   );
-  if (entry?.metering?.mode === 'aggregate') return null;
   const priceCredits = entry?.candidatePriceCredits;
   const costCredits = directCostCredits(entry);
   if (
     !Number.isSafeInteger(priceCredits) ||
-    priceCredits < 0 ||
+    priceCredits < minimumChargeCredits ||
     costCredits === null
   ) {
     return null;

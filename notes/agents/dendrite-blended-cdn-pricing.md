@@ -64,28 +64,11 @@ the configured detailed export table. The deploy account manages project
 job access but lacks permission to administer the table. The Terraform
 removed block leaves the externally managed table grant in place.
 
-Use the exact pre-markup total divided by all attempts to decide if an
-intent qualifies for aggregate accounting. Five credits or less qualifies.
-A reconciled input must explicitly attest `costCoverage:
-'all-attempt-direct-costs'` and supply `attemptedIntents`, including
-unsuccessful attempts, on the same UTC observation day. The snapshot
-retains that day's aggregate direct cost and attempt count. CDN capture
-carries the request count but leaves metering unclassified because the
-capture only prices CDN meters. The page shadow ledger skips per-attempt
-reservations for a priced intent classified for aggregate accounting.
-
-The daily snapshot publishes proposed controls under each fully observed
-entry's `metering.controls`. The initial quota thresholds are 10 direct-cost
-credits per attempt globally and 20 for a verified user. These thresholds
-are provisional proxies for the cost of checking counters and rejecting
-requests. The limits are the floor of a daily direct-cost budget divided
-by the unrounded expected cost per attempt. Initial budgets are one dollar
-per intent globally and one cent per account per intent. A zero limit
-means an average attempt exceeds the budget. The intent catalog declares
-where a verified account is available for a user quota.
-
-The independent charge starts above five credits in expected direct cost
-and uses the candidate price. A day without successes has no charge quote.
-The policy directs unauthenticated charges to marketing funds and declines
-when funds run out. These are shadow decisions. Serving paths do not apply
-new quotas or reject requests based on this publication.
+The daily shadow publication makes a per-use charge decision from the
+rounded candidate price. Prices below three credits produce no ledger
+reservation. A price of 1.1 rounds up to two and stays free. A price of
+2.1 rounds up to three and is chargeable at three. Unpriced entries stay
+unpriced. Existing dated snapshots remain immutable. The page-write
+shadow consumer applies the same cutoff when it reads older snapshots.
+Global and user quotas are deferred. The shadow policy does not enable
+live billing or reject requests.
