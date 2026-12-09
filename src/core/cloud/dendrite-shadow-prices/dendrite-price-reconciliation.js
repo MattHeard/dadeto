@@ -4,7 +4,7 @@
 
 /**
  * Validate the allocation of billed usage to intents.
- * @param {{billingEvidence: string, observationDate: string, billedUsage: MeterUsage[], unallocatedUsage: MeterUsage[], intents: {intentId: string, successfulIntents: number, usage: MeterUsage[]}[], valuationDate?: string, sourceCommit?: string, rates?: unknown}} input Billing evidence and allocations.
+ * @param {{billingEvidence: string, observationDate: string, billedUsage: MeterUsage[], unallocatedUsage: MeterUsage[], intents: {intentId: string, successfulIntents: number, attemptedIntents?: number, costCoverage?: string, usage: MeterUsage[]}[], valuationDate?: string, sourceCommit?: string, rates?: unknown}} input Billing evidence and allocations.
  * @returns {object} Reconciled estimates and evidence.
  */
 export function reconcileDendriteUsage(input) {
@@ -57,33 +57,35 @@ export function reconcileDendriteUsage(input) {
   }
 
   subtract(input.unallocatedUsage);
-  const estimates = input.intents.map(
-    ({ intentId, successfulIntents, usage }) => {
-      if (
-        typeof intentId !== 'string' ||
-        !intentId.trim() ||
-        allocatedIntents.has(intentId) ||
-        !Number.isSafeInteger(successfulIntents) ||
-        successfulIntents < 1
-      ) {
-        throw new TypeError(
-          'Expected unique intent IDs and positive successful-intent counts'
-        );
-      }
-      allocatedIntents.add(intentId);
-      subtract(usage);
-      return {
-        intentId,
-        observed: {
-          basis: 'reconciled-billing',
-          observationDate: input.observationDate,
-          billingEvidence: input.billingEvidence,
-          successfulIntents,
-          usage,
-        },
-      };
+  const estimates = input.intents.map(intent => {
+    const { intentId, successfulIntents, usage } = intent;
+    if (
+      typeof intentId !== 'string' ||
+      !intentId.trim() ||
+      allocatedIntents.has(intentId) ||
+      !Number.isSafeInteger(successfulIntents) ||
+      successfulIntents <
+        (intent.costCoverage === 'all-attempt-direct-costs' ? 0 : 1)
+    ) {
+      throw new TypeError(
+        'Expected unique intent IDs and positive successful-intent counts'
+      );
     }
-  );
+    allocatedIntents.add(intentId);
+    subtract(usage);
+    return {
+      intentId,
+      observed: {
+        basis: 'reconciled-billing',
+        observationDate: input.observationDate,
+        billingEvidence: input.billingEvidence,
+        successfulIntents,
+        attemptedIntents: intent.attemptedIntents,
+        costCoverage: intent.costCoverage,
+        usage,
+      },
+    };
+  });
 
   if (
     estimates.length === 0 ||

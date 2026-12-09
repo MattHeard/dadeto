@@ -32,6 +32,7 @@ it.each([
   { ...snapshot, valuationDate: '2026-12-07' },
   { ...snapshot, inputSha256: '' },
   { ...snapshot, entries: null },
+  { ...snapshot, entries: [{ ...entry, metering: { mode: 'aggregate' } }] },
   { ...snapshot, entries: [{ ...entry, operationId: 'start-story' }] },
   { ...snapshot, entries: [{ ...entry, candidatePriceCredits: -1 }] },
   { ...snapshot, entries: [{ ...entry, observed: { successfulIntents: 0 } }] },

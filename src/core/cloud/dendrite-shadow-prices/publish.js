@@ -95,6 +95,8 @@ export async function publishDendritePrices(
     intents: estimates.map(({ intentId, observed }) => ({
       intentId,
       successfulIntents: observed.successfulIntents,
+      attemptedIntents: observed.attemptedIntents,
+      costCoverage: observed.costCoverage,
       usage: observed.usage,
     })),
   });

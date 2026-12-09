@@ -63,3 +63,13 @@ The billing administrator grants the publisher BigQuery Data Viewer on
 the configured detailed export table. The deploy account manages project
 job access but lacks permission to administer the table. The Terraform
 removed block leaves the externally managed table grant in place.
+
+Use the exact pre-markup total divided by all attempts to decide if an
+intent qualifies for aggregate accounting. Five credits or less qualifies.
+A reconciled input must explicitly attest `costCoverage:
+'all-attempt-direct-costs'` and supply `attemptedIntents`, including
+unsuccessful attempts, on the same UTC observation day. The snapshot
+retains that day's aggregate direct cost and attempt count. CDN capture
+carries the request count but leaves metering unclassified because the
+capture only prices CDN meters. The page shadow ledger skips per-attempt
+reservations for a priced intent classified for aggregate accounting.

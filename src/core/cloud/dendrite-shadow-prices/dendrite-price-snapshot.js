@@ -1,7 +1,47 @@
 /**
+ * Compare the exact aggregate direct cost against five credits per attempt.
+ * @param {any} observed Observation with explicit cost coverage.
+ * @param {string} directCostUsd Aggregate cost before markup.
+ * @returns {object} Accounting decision or missing evidence.
+ */
+function classifyMetering(observed, directCostUsd) {
+  const count = observed.attemptedIntents;
+  if (
+    observed.basis !== 'reconciled-billing' ||
+    observed.costCoverage !== 'all-attempt-direct-costs'
+  ) {
+    return { mode: 'unclassified' };
+  }
+  if (
+    !Number.isSafeInteger(count) ||
+    count < 1 ||
+    count < observed.successfulIntents
+  ) {
+    throw new TypeError('Expected all attempts to include successful intents');
+  }
+  const [whole, fraction = ''] = directCostUsd.split('.');
+  const numerator = BigInt(whole + fraction) * 1_000_000n;
+  const denominator = 10n ** BigInt(fraction.length) * BigInt(count);
+  return {
+    mode: numerator <= 5n * denominator ? 'aggregate' : 'per-intent',
+    attemptedIntents: count,
+    totalDirectCostUsd: directCostUsd,
+  };
+}
+
+/**
+ * Include a fully observed day even if no requests succeeded.
+ * @param {any} observed Observed usage.
+ * @returns {number} Minimum successful attempts.
+ */
+function minimumSuccessfulIntents(observed) {
+  return observed.costCoverage === 'all-attempt-direct-costs' ? 0 : 1;
+}
+
+/**
  * Calculate a mean price from reconciled usage.
  * @param {any} input Validated pricing context.
- * @param {{observationDate: string, successfulIntents: number, usage: {meter: string, quantity: number}[], basis?: string, billingEvidence?: string}} observed Observed usage.
+ * @param {{observationDate: string, successfulIntents: number, attemptedIntents?: number, costCoverage?: string, usage: {meter: string, quantity: number}[], basis?: string, billingEvidence?: string}} observed Observed usage.
  * @param {typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry} calculateCostRegistryEntry Cost calculator.
  * @returns {{operationId: string, [key: string]: unknown}} Observed intent price.
  */
@@ -16,7 +56,7 @@ function priceObservedIntent(input, observed, calculateCostRegistryEntry) {
     day.toISOString().slice(0, 10) !== observed.observationDate ||
     observed.observationDate >= input.valuationDate ||
     !Number.isSafeInteger(observed.successfulIntents) ||
-    observed.successfulIntents < 1 ||
+    observed.successfulIntents < minimumSuccessfulIntents(observed) ||
     !Array.isArray(observed.usage) ||
     observed.usage.length === 0 ||
     new Set(observed.usage.map(item => item.meter)).size !==
@@ -36,7 +76,8 @@ function priceObservedIntent(input, observed, calculateCostRegistryEntry) {
   const [whole, fraction = ''] = total.priceBeforeRoundingUsd.split('.');
   const numerator = BigInt(whole + fraction) * 1_000_000n;
   const denominator =
-    10n ** BigInt(fraction.length) * BigInt(observed.successfulIntents);
+    10n ** BigInt(fraction.length) *
+    BigInt(Math.max(1, observed.successfulIntents));
   const credits = (numerator + denominator - 1n) / denominator;
   return {
     operationId: input.operationId,
@@ -47,14 +88,16 @@ function priceObservedIntent(input, observed, calculateCostRegistryEntry) {
     observed: {
       observationDate: observed.observationDate,
       successfulIntents: observed.successfulIntents,
+      attemptedIntents: observed.attemptedIntents,
       usage: observed.usage,
       basis,
       billingEvidence: observed.billingEvidence,
     },
     rates: total.rates,
+    metering: classifyMetering(observed, total.blendedDirectCostUsd),
     totalDirectCostUsd: total.blendedDirectCostUsd,
     totalPriceBeforeRoundingUsd: total.priceBeforeRoundingUsd,
-    candidatePriceCredits: Number(credits),
+    candidatePriceCredits: observed.successfulIntents ? Number(credits) : null,
   };
 }
 

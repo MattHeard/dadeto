@@ -487,3 +487,86 @@ test('applies the 300 percent default starting with the December 7 UTC price win
     candidatePriceCredits: 4,
   });
 });
+
+test.each([
+  ['0.000010', 1, 'aggregate'],
+  ['0.000010000001', 1, 'per-intent'],
+  ['1', 1, 'per-intent'],
+  ['0.000008', 0, 'aggregate'],
+])(
+  'classifies exact direct cost %s with %i successes using two attempts',
+  (unitCostUsd, successfulIntents, mode) => {
+    const [estimate] = input.estimates;
+    const snapshot = JSON.parse(
+      serializeSnapshot(
+        Buffer.from(
+          JSON.stringify({
+            ...input,
+            rates: { read: { unitCostUsd } },
+            estimates: [
+              {
+                ...estimate,
+                observed: {
+                  ...estimate.observed,
+                  successfulIntents,
+                  attemptedIntents: 2,
+                  costCoverage: 'all-attempt-direct-costs',
+                },
+              },
+            ],
+          })
+        )
+      )
+    );
+    expect(snapshot.entries[0].metering).toMatchObject({
+      mode,
+      attemptedIntents: 2,
+    });
+    if (!successfulIntents)
+      expect(snapshot.entries[0].candidatePriceCredits).toBeNull();
+  }
+);
+
+test('reconciles an all-failure day with complete cost evidence', () => {
+  const result = reconcileDendriteUsage({
+    ...input,
+    ...input.reconciliation,
+    intents: [
+      {
+        intentId: 'access-author-profile',
+        successfulIntents: 0,
+        attemptedIntents: 2,
+        costCoverage: 'all-attempt-direct-costs',
+        usage,
+      },
+    ],
+  });
+  expect(result.estimates[0].observed.attemptedIntents).toBe(2);
+});
+
+test.each([undefined, 0, 1])(
+  'rejects an incomplete attempt denominator %s',
+  attemptedIntents => {
+    const [estimate] = input.estimates;
+    expect(() =>
+      serializeSnapshot(
+        Buffer.from(
+          JSON.stringify({
+            ...input,
+            estimates: [
+              {
+                ...estimate,
+                observed: {
+                  ...estimate.observed,
+                  successfulIntents: 2,
+                  attemptedIntents,
+                  costCoverage: 'all-attempt-direct-costs',
+                },
+              },
+            ],
+          })
+        )
+      )
+    ).toThrow('Expected all attempts');
+  }
+);

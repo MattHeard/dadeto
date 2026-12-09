@@ -20,6 +20,7 @@ export function quoteStoryPageWrite(snapshot, day) {
     (/** @type {{operationId: string}|null} */ item) =>
       item?.operationId === 'write-story-page'
   );
+  if (entry?.metering?.mode === 'aggregate') return null;
   const priceCredits = entry?.candidatePriceCredits;
   const costCredits = directCostCredits(entry);
   if (

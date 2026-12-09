@@ -98,6 +98,7 @@ export function buildCdnPriceInput(bytes, digest) {
             {
               intentId,
               successfulIntents,
+              attemptedIntents: counts.requests,
               usage: meters.map(({ meter, fields }) => ({
                 meter,
                 quantity: sumCounts(fields.map(field => counts[field])),
