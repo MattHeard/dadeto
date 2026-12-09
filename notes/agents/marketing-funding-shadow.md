@@ -53,3 +53,9 @@ The workflow submits real pages after Playwright and checks that all three
 tiers settle, the correct pool is debited, and simulated paid funding leaves
 the source credit balance intact. The pilot variables default to off for
 production.
+
+The first isolated run (48111579807) wrote the page completion marker, but
+the ledger stayed reserved. The processor tried reading through the Gen 1
+trigger snapshot reference. Read both the current submission and its final
+marker through the explicitly configured Firestore client, which selects the
+named test database. Replay tests use an event snapshot without a read method.

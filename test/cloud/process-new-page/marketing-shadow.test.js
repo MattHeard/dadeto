@@ -10,9 +10,19 @@ it.each(['settled', 'released'])(
     const committed = { get: () => outcome };
     const submission = {
       get: () => 'page-attempt',
-      ref: { get: async () => committed },
+      id: 'page-attempt',
     };
-    await observePageFunding(process, resolve, report)({}, submission, {});
+    const readSubmission = jest.fn().mockResolvedValue(committed);
+    await observePageFunding(
+      process,
+      resolve,
+      report,
+      readSubmission
+    )({}, submission, {});
+    expect(readSubmission.mock.calls).toEqual([
+      ['page-attempt'],
+      ['page-attempt'],
+    ]);
     expect(process.mock.calls[0][1]).toBe(committed);
     expect(resolve).toHaveBeenCalledWith('page-attempt', outcome);
     expect(report).not.toHaveBeenCalled();

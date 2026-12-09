@@ -34,8 +34,11 @@ const processNewPage = createProcessNewPageHandler({
 );
 const ledger = createMarketingLedger(db);
 const handleProcessNewPage = createEffectInvocationBoundary(
-  observePageFunding(observeProcessing(processNewPage), ledger.resolve, () =>
-    warn('page marketing shadow settlement unavailable')
+  observePageFunding(
+    observeProcessing(processNewPage),
+    ledger.resolve,
+    error => warn('page marketing shadow settlement unavailable', { code: error?.code }),
+    id => db.collection('pageFormSubmissions').doc(id).get()
   )
 );
 export const handle = functions
