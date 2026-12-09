@@ -1,10 +1,42 @@
+const controlPolicy = Object.freeze({
+  chargeAboveCredits: 5,
+  globalQuotaAtCredits: 10,
+  globalDailyBudgetCredits: 1_000_000,
+  userQuotaAtCredits: 20,
+  userDailyBudgetCredits: 10_000,
+});
+
+/**
+ * Derive a UTC-day quota from an exact mean, using a direct-cost ceiling.
+ * @param {bigint} numerator Cost numerator in credits.
+ * @param {bigint} denominator Attempt count times the decimal scale.
+ * @param {number} threshold Minimum expected cost to justify the quota.
+ * @param {number} budget Daily direct-cost budget in credits.
+ * @returns {{window: 'utc-day', maxAttempts: number}|null} Optional daily quota.
+ */
+function dailyQuota(numerator, denominator, threshold, budget) {
+  return numerator >= BigInt(threshold) * denominator
+    ? {
+        window: 'utc-day',
+        maxAttempts: Number((BigInt(budget) * denominator) / numerator),
+      }
+    : null;
+}
+
 /**
  * Compare the exact aggregate direct cost against five credits per attempt.
  * @param {any} observed Observation with explicit cost coverage.
  * @param {string} directCostUsd Aggregate cost before markup.
+ * @param {number|null} priceCredits Published price for a successful action.
+ * @param {boolean} userQuotaEligible Whether the action has a verified account available.
  * @returns {object} Accounting decision or missing evidence.
  */
-function classifyMetering(observed, directCostUsd) {
+function classifyMetering(
+  observed,
+  directCostUsd,
+  priceCredits,
+  userQuotaEligible
+) {
   const count = observed.attemptedIntents;
   if (
     observed.basis !== 'reconciled-billing' ||
@@ -22,8 +54,34 @@ function classifyMetering(observed, directCostUsd) {
   const [whole, fraction = ''] = directCostUsd.split('.');
   const numerator = BigInt(whole + fraction) * 1_000_000n;
   const denominator = 10n ** BigInt(fraction.length) * BigInt(count);
+  const chargeable =
+    numerator > BigInt(controlPolicy.chargeAboveCredits) * denominator;
   return {
-    mode: numerator <= 5n * denominator ? 'aggregate' : 'per-intent',
+    mode: chargeable ? 'per-intent' : 'aggregate',
+    controls: {
+      globalQuota: dailyQuota(
+        numerator,
+        denominator,
+        controlPolicy.globalQuotaAtCredits,
+        controlPolicy.globalDailyBudgetCredits
+      ),
+      userQuota: userQuotaEligible
+        ? dailyQuota(
+            numerator,
+            denominator,
+            controlPolicy.userQuotaAtCredits,
+            controlPolicy.userDailyBudgetCredits
+          )
+        : null,
+      userCharge:
+        chargeable && priceCredits !== null
+          ? {
+              credits: priceCredits,
+              anonymousFunding: 'marketing',
+              onInsufficientFunds: 'reject',
+            }
+          : null,
+    },
     attemptedIntents: count,
     totalDirectCostUsd: directCostUsd,
   };
@@ -43,9 +101,15 @@ function minimumSuccessfulIntents(observed) {
  * @param {any} input Validated pricing context.
  * @param {{observationDate: string, successfulIntents: number, attemptedIntents?: number, costCoverage?: string, usage: {meter: string, quantity: number}[], basis?: string, billingEvidence?: string}} observed Observed usage.
  * @param {typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry} calculateCostRegistryEntry Cost calculator.
+ * @param {boolean} userQuotaEligible Whether a verified account is available.
  * @returns {{operationId: string, [key: string]: unknown}} Observed intent price.
  */
-function priceObservedIntent(input, observed, calculateCostRegistryEntry) {
+function priceObservedIntent(
+  input,
+  observed,
+  calculateCostRegistryEntry,
+  userQuotaEligible
+) {
   const basis = observed.basis ?? 'unspecified';
   const day = new Date(`${observed.observationDate}T00:00:00Z`);
   if (
@@ -79,6 +143,7 @@ function priceObservedIntent(input, observed, calculateCostRegistryEntry) {
     10n ** BigInt(fraction.length) *
     BigInt(Math.max(1, observed.successfulIntents));
   const credits = (numerator + denominator - 1n) / denominator;
+  const priceCredits = observed.successfulIntents ? Number(credits) : null;
   return {
     operationId: input.operationId,
     valuationDate: total.valuationDate,
@@ -94,17 +159,22 @@ function priceObservedIntent(input, observed, calculateCostRegistryEntry) {
       billingEvidence: observed.billingEvidence,
     },
     rates: total.rates,
-    metering: classifyMetering(observed, total.blendedDirectCostUsd),
+    metering: classifyMetering(
+      observed,
+      total.blendedDirectCostUsd,
+      priceCredits,
+      userQuotaEligible
+    ),
     totalDirectCostUsd: total.blendedDirectCostUsd,
     totalPriceBeforeRoundingUsd: total.priceBeforeRoundingUsd,
-    candidatePriceCredits: observed.successfulIntents ? Number(credits) : null,
+    candidatePriceCredits: priceCredits,
   };
 }
 
 /**
  * Create the canonical price snapshot from the original input bytes.
  * @param {Uint8Array} inputJson UTF-8 input bytes.
- * @param {{catalog: {intents: {intentId: string}[]}, calculateCostRegistryEntry: typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry, hashInput: (bytes: Uint8Array) => string}} dependencies Snapshot dependencies.
+ * @param {{catalog: {intents: {intentId: string, userQuotaEligible?: boolean}[]}, calculateCostRegistryEntry: typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry, hashInput: (bytes: Uint8Array) => string}} dependencies Snapshot dependencies.
  * @returns {string} Serialized snapshot.
  */
 export function serializeDendritePriceSnapshot(
@@ -131,7 +201,10 @@ export function serializeDendritePriceSnapshot(
     throw new TypeError('Expected the full source commit SHA');
   }
 
-  const remaining = new Set(catalog.intents.map(intent => intent.intentId));
+  const catalogById = new Map(
+    catalog.intents.map(intent => [intent.intentId, intent])
+  );
+  const remaining = new Set(catalogById.keys());
   const entries = estimates.map(({ intentId, paths, observed }) => {
     if (!remaining.delete(intentId)) {
       throw new TypeError(`Unknown or duplicate intent: ${intentId}`);
@@ -148,7 +221,12 @@ export function serializeDendritePriceSnapshot(
     };
     return observed === undefined
       ? calculateCostRegistryEntry({ ...input, paths })
-      : priceObservedIntent(input, observed, calculateCostRegistryEntry);
+      : priceObservedIntent(
+          input,
+          observed,
+          calculateCostRegistryEntry,
+          catalogById.get(intentId)?.userQuotaEligible === true
+        );
   });
   entries.sort((first, second) =>
     first.operationId.localeCompare(second.operationId, 'en')
@@ -161,6 +239,7 @@ export function serializeDendritePriceSnapshot(
     reconciliation,
     inputSha256: hashInput(inputJson),
     mode: 'shadow',
+    controlPolicy,
     valuationDate,
     currency: 'USD',
     effectiveFrom: effectiveFrom.toISOString(),

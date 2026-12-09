@@ -570,3 +570,60 @@ test.each([undefined, 0, 1])(
     ).toThrow('Expected all attempts');
   }
 );
+
+test.each([
+  ['0.000010', 'access-author-profile', 1, [null, null, null]],
+  ['0.000012', 'access-author-profile', 1, [null, null, 24]],
+  ['0.000020', 'access-author-profile', 1, [100000, null, 40]],
+  ['0.000040', 'access-author-profile', 1, [50000, 500, 80]],
+  ['0.000040', 'read-story-contribution', 1, [50000, null, 80]],
+  ['0.000040', 'access-author-profile', 0, [50000, 500, null]],
+])(
+  'publishes the three daily controls for %s / %s / %i',
+  (
+    unitCostUsd,
+    intentId,
+    successfulIntents,
+    [globalLimit, userLimit, charge]
+  ) => {
+    const snapshot = JSON.parse(
+      serializeSnapshot(
+        Buffer.from(
+          JSON.stringify({
+            ...input,
+            rates: { read: { unitCostUsd } },
+            estimates: [
+              {
+                intentId,
+                observed: {
+                  ...input.estimates[0].observed,
+                  successfulIntents,
+                  attemptedIntents: 2,
+                  costCoverage: 'all-attempt-direct-costs',
+                },
+              },
+            ],
+          })
+        )
+      )
+    );
+    expect(snapshot.entries[0].metering.controls).toEqual({
+      globalQuota:
+        globalLimit === null
+          ? null
+          : { window: 'utc-day', maxAttempts: globalLimit },
+      userQuota:
+        userLimit === null
+          ? null
+          : { window: 'utc-day', maxAttempts: userLimit },
+      userCharge:
+        charge === null
+          ? null
+          : {
+              credits: charge,
+              anonymousFunding: 'marketing',
+              onInsufficientFunds: 'reject',
+            },
+    });
+  }
+);

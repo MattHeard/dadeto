@@ -73,3 +73,19 @@ retains that day's aggregate direct cost and attempt count. CDN capture
 carries the request count but leaves metering unclassified because the
 capture only prices CDN meters. The page shadow ledger skips per-attempt
 reservations for a priced intent classified for aggregate accounting.
+
+The daily snapshot publishes proposed controls under each fully observed
+entry's `metering.controls`. The initial quota thresholds are 10 direct-cost
+credits per attempt globally and 20 for a verified user. These thresholds
+are provisional proxies for the cost of checking counters and rejecting
+requests. The limits are the floor of a daily direct-cost budget divided
+by the unrounded expected cost per attempt. Initial budgets are one dollar
+per intent globally and one cent per account per intent. A zero limit
+means an average attempt exceeds the budget. The intent catalog declares
+where a verified account is available for a user quota.
+
+The independent charge starts above five credits in expected direct cost
+and uses the candidate price. A day without successes has no charge quote.
+The policy directs unauthenticated charges to marketing funds and declines
+when funds run out. These are shadow decisions. Serving paths do not apply
+new quotas or reject requests based on this publication.
