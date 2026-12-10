@@ -30,10 +30,13 @@ export function setCachedAuthorUuid(permission, storage, authorUuid) {
   resolvedStorage.removeItem(permission, AUTHOR_UUID_STORAGE_KEY);
 }
 
+/** @type {{token: string, url: string, key: string}|undefined} */
+let pendingAuthorRequest;
+
 /**
  * Fetch the author uuid from the remote API.
  * @param {import('../../../types/allow-effects').AllowEffects} permission Permission for the API request.
- * @param {(permission: import('../../../types/allow-effects').AllowEffects, input: string, init?: { headers?: Record<string, string> }) => Promise<{ ok: boolean, json: () => Promise<Record<string, unknown>> }>} fetchFn Fetch helper.
+ * @param {(permission: import('../../../types/allow-effects').AllowEffects, input: string, init?: { headers?: Record<string, string> }) => Promise<{ ok: boolean, status?: number, json: () => Promise<Record<string, unknown>> }>} fetchFn Fetch helper.
  * @param {string} url API url.
  * @param {string} token Bearer token.
  * @returns {Promise<string | null>} Author uuid or null.
@@ -43,11 +46,28 @@ export async function fetchAuthorUuidFromApi(permission, fetchFn, url, token) {
     return null;
   }
 
-  return resolveOrNull(
+  if (
+    pendingAuthorRequest?.token !== token ||
+    pendingAuthorRequest.url !== url
+  ) {
+    pendingAuthorRequest = { token, url, key: globalThis.crypto.randomUUID() };
+  }
+  const attempt = pendingAuthorRequest;
+  const uuid = await resolveOrNull(
     fetchFn(permission, url, {
-      headers: { Authorization: `Bearer ${token}` },
-    }).then(readAuthorUuidResponse)
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Idempotency-Key': attempt.key,
+      },
+    }).then(response => {
+      if (response.status === 402 && pendingAuthorRequest === attempt)
+        pendingAuthorRequest = undefined;
+      return readAuthorUuidResponse(response);
+    })
   );
+  if (uuid && pendingAuthorRequest === attempt)
+    pendingAuthorRequest = undefined;
+  return uuid;
 }
 
 /**

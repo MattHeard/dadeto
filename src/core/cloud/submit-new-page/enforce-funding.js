@@ -1,5 +1,8 @@
-import { createDendriteUsageFunding } from '../billing/dendrite-usage-funding.js';
-import { quoteDendriteUsage } from '../billing/marketing-quote-core.js';
+import {
+  createDendriteUsageFunding,
+  createPricedUsageAttempt,
+  readUsageQuote,
+} from '../billing/dendrite-usage-funding.js';
 import { pageFundingRejected } from './submit-new-page-core.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
@@ -28,8 +31,7 @@ export function enforcePageSubmissionFunding(save, readSnapshot, readAccount) {
     try {
       const day = new Date().toISOString().slice(0, 10);
       const operationId = 'write-story-page';
-      const snapshot = await readSnapshot(day).catch(() => null);
-      const decision = quoteDendriteUsage(snapshot, day, operationId);
+      const decision = await readUsageQuote(readSnapshot, day, operationId);
       if (!decision) throw pageFundingRejected('pricing_unavailable');
       if (decision.mode === 'free') {
         if (typeof fingerprint === 'string') await submission.create(data);
@@ -41,15 +43,15 @@ export function enforcePageSubmissionFunding(save, readSnapshot, readAccount) {
       const attempt = await funding.reserve(
         id,
         {
-          accountId: account.accountId,
-          tier: account.tier,
-          ...(account.billingUuid && { billingUuid: account.billingUuid }),
+          ...createPricedUsageAttempt(
+            day,
+            operationId,
+            decision.quote,
+            account
+          ),
           ...(typeof fingerprint === 'string' && {
             requestFingerprint: fingerprint,
           }),
-          day,
-          operationId,
-          quote: decision.quote,
         },
         transaction => {
           transaction.create(submission, { ...data, fundedUsageAttemptId: id });

@@ -139,6 +139,7 @@ describe('google-auth-cache', () => {
       fetchAuthorUuidFromApi(permission, fetchFn, '/author', 'token')
     ).resolves.toBeNull();
     expect(badResponseJson).not.toHaveBeenCalled();
+    const failedKey = fetchFn.mock.lastCall[2].headers['Idempotency-Key'];
 
     fetchFn.mockResolvedValueOnce({
       ok: true,
@@ -148,7 +149,7 @@ describe('google-auth-cache', () => {
       fetchAuthorUuidFromApi(permission, fetchFn, '/author', 'token')
     ).resolves.toBe('author-2');
     expect(fetchFn).toHaveBeenLastCalledWith(permission, '/author', {
-      headers: { Authorization: 'Bearer token' },
+      headers: { Authorization: 'Bearer token', 'Idempotency-Key': failedKey },
     });
 
     for (const payload of [null, {}, { uuid: 42 }, { uuid: '' }]) {

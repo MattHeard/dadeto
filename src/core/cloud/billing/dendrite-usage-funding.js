@@ -1,8 +1,40 @@
 import { createPaidUsageFunding } from './billing-runtime-core.js';
 import { createFundedUsageLedger } from './funded-usage-ledger.js';
+import { quoteDendriteUsage } from './marketing-quote-core.js';
 
 /** @typedef {Record<string, any>} Store */
 /** @typedef {{day: string, operationId: string, accountId: string, tier: 'anonymous'|'registered'|'paymentMethod', quote: import('./marketing-quote-core.js').PublishedQuote, billingUuid?: string, requestFingerprint?: string}} PricedAttempt */
+
+/**
+ * Read the dated quote once and distinguish a free intent from unavailable pricing.
+ * @param {(day: string) => Promise<any>} readSnapshot Published snapshot reader.
+ * @param {string} day UTC valuation day.
+ * @param {string} operationId Catalog intent.
+ * @returns {Promise<ReturnType<typeof quoteDendriteUsage>>} Published decision.
+ */
+export async function readUsageQuote(readSnapshot, day, operationId) {
+  const snapshot = await readSnapshot(day).catch(() => null);
+  return quoteDendriteUsage(snapshot, day, operationId);
+}
+
+/**
+ * Construct the pinned quote and trusted account fields for a reservation.
+ * @param {string} day UTC valuation day.
+ * @param {string} operationId Catalog intent.
+ * @param {PricedAttempt['quote']} quote Published quote.
+ * @param {Pick<PricedAttempt, 'accountId'|'tier'|'billingUuid'>} account Funding eligibility.
+ * @returns {PricedAttempt} Persistable attempt input.
+ */
+export function createPricedUsageAttempt(day, operationId, quote, account) {
+  return {
+    day,
+    operationId,
+    quote,
+    accountId: account.accountId,
+    tier: account.tier,
+    ...(account.billingUuid && { billingUuid: account.billingUuid }),
+  };
+}
 
 /**
  * Derive a billing operation identity scoped to Dendrite funding.

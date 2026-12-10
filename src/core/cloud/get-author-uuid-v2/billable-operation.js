@@ -213,7 +213,7 @@ async function resolveAmbiguousOperation(
  * @param {{get?: (name: string) => string|null|undefined, headers?: Record<string, string|string[]|undefined>}} request Incoming request.
  * @returns {string|null} Safe key or null.
  */
-function readIdempotencyKey(request) {
+export function readIdempotencyKey(request) {
   const header =
     request.get?.('idempotency-key') ??
     request.headers?.['idempotency-key'] ??

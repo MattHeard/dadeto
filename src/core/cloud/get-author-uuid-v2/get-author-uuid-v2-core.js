@@ -12,7 +12,7 @@ import { createAuthorUuidResponse } from './response.js';
  * @typedef {{ method?: string, get?: (name: string) => string | null | undefined, headers?: { authorization?: string | string[] | undefined, Authorization?: string | string[] | undefined, origin?: string | undefined, 'idempotency-key'?: string | string[] | undefined, 'Idempotency-Key'?: string | string[] | undefined } }} RequestLike
  * @typedef {(allowEffects: AllowEffects, input: object) => Promise<{status: number, body: Record<string, unknown>}>} BillingOperation
  * @typedef {{getCurrentPricingSnapshot: () => Promise<object|null>, reserveOperation: BillingOperation, resolveOperation: BillingOperation}} AuthorBillingService
- * @typedef {{enabled?: boolean, resolveBillingIdentity?: (allowEffects: AllowEffects, uid: string) => Promise<string|null>, service?: AuthorBillingService}} AuthorBillingConfiguration
+ * @typedef {{fundedHandler?: (allowEffects: AllowEffects, request: RequestLike, uid: string) => Promise<{status: number, body: string|Record<string, unknown>}>, enabled?: boolean, resolveBillingIdentity?: (allowEffects: AllowEffects, uid: string) => Promise<string|null>, service?: AuthorBillingService}} AuthorBillingConfiguration
  * @typedef {{db: FirestoreLike, auth: AuthLike, persistence: {randomUUID: () => string, getAuthorDocument?: (allowEffects: AllowEffects, reference: unknown) => Promise<{data: () => Record<string, unknown>|undefined}>, setAuthorDocument: (allowEffects: AllowEffects, reference: unknown, data: object, options: object) => Promise<void>}, billing?: AuthorBillingConfiguration}} AuthorUuidHandlerDependencies
  * @typedef {{db: FirestoreLike, auth: AuthLike, randomUUID: () => string, allowedOrigins?: string[], getAuthorDocument?: (allowEffects: AllowEffects, reference: unknown) => Promise<{data: () => Record<string, unknown>|undefined}>, setAuthorDocument: (allowEffects: AllowEffects, reference: unknown, data: object, options: object) => Promise<void>, billing?: AuthorBillingConfiguration, setResponseHeader: (allowEffects: AllowEffects, response: unknown, name: string, value: string) => unknown, sendJsonResponse: (allowEffects: AllowEffects, response: unknown, status: number, body: unknown) => unknown, sendEmptyResponse: (allowEffects: AllowEffects, response: unknown, status: number) => unknown}} AuthorUuidExpressDependencies
  */
@@ -81,6 +81,10 @@ export function createGetAuthorUuidV2Handler(deps) {
     );
     if (!uid) {
       return { status: 401, body: 'Invalid or expired token' };
+    }
+
+    if (billing?.fundedHandler) {
+      return billing.fundedHandler(allowEffects, request, uid);
     }
 
     if (billingEnabled) {
