@@ -326,6 +326,7 @@ export async function findExistingPage(db, pageNumber) {
  *   content: string;
  *   author: string;
  *   authHeader: string;
+ *   requestKey: unknown;
  *   options: string[];
  * }} SubmitNewPageContext
  * @typedef {{
@@ -337,7 +338,7 @@ export async function findExistingPage(db, pageNumber) {
  *   authHeader: string;
  *   options: string[];
  * }} SubmitNewPageInput
- * @typedef {SubmitNewPageInput & { createdAt: unknown }} SubmitNewPageRecord
+ * @typedef {SubmitNewPageInput & { createdAt: unknown, requestFingerprint?: string }} SubmitNewPageRecord
  * @typedef {{
  *   saveSubmission: (allowEffects: AllowEffects, id: string, submission: SubmitNewPageRecord) => Promise<void>;
  *   serverTimestamp: () => unknown;
@@ -346,6 +347,7 @@ export async function findExistingPage(db, pageNumber) {
  *   verifyIdToken: (token: string) => Promise<{ uid: string }>;
  *   saveSubmission: (allowEffects: AllowEffects, id: string, submission: SubmitNewPageRecord) => Promise<void>;
  *   randomUUID: () => string;
+ *   hashUsageRequest?: (value: string) => string;
  *   serverTimestamp: () => unknown;
  *   parseIncomingOption: (option: string) => unknown;
  *   findExistingOption: (option: unknown) => Promise<string | null>;
@@ -548,7 +550,7 @@ function collectOptions(body) {
  * @param {AllowEffects} allowEffects Explicit command permission.
  * @param {SubmitNewPageStorageDeps} deps Dependencies.
  * @param {string} id ID.
- * @param {SubmitNewPageInput} data Data.
+ * @param {SubmitNewPageInput & {requestFingerprint?: string}} data Data.
  * @returns {Promise<void>} Promise.
  */
 async function saveNewPage(allowEffects, deps, id, data) {
@@ -577,10 +579,15 @@ function createSubmissionData(context, authorId) {
 }
 
 const fundingDenial = Symbol('page-funding-denial');
+const fundingStatus = new Map([
+  ['insufficient_funds', 402],
+  ['pricing_unavailable', 503],
+  ['idempotency_key_conflict', 409],
+]);
 
 /**
  * Signal a funding denial through the submission writer.
- * @param {'insufficient_funds'|'pricing_unavailable'} reason Funding denial.
+ * @param {'insufficient_funds'|'pricing_unavailable'|'idempotency_key_conflict'} reason Funding denial.
  * @returns {Error} Tagged denial.
  */
 export function pageFundingRejected(reason) {
@@ -599,29 +606,59 @@ async function processValidSubmission(allowEffects, deps, context) {
     context.authHeader,
     deps.verifyIdToken
   );
-  const id = deps.randomUUID();
+  if (deps.hashUsageRequest && context.authHeader && !authorId) {
+    return { status: 401, body: { error: 'invalid_authorization' } };
+  }
   const submissionData = createSubmissionData(context, authorId);
   const persistedSubmissionData = { ...submissionData };
   Reflect.deleteProperty(persistedSubmissionData, 'authHeader');
 
+  const attempt = createPageSubmissionAttempt(
+    deps,
+    context.requestKey,
+    persistedSubmissionData
+  );
+  if (!attempt)
+    return { status: 400, body: { error: 'idempotency_key_required' } };
+
   try {
-    await saveNewPage(
-      allowEffects,
-      deps,
-      id,
-      /** @type {SubmitNewPageInput} */ (persistedSubmissionData)
-    );
+    await saveNewPage(allowEffects, deps, attempt.id, {
+      ...persistedSubmissionData,
+      ...attempt.metadata,
+    });
   } catch (error) {
     if (!(error instanceof Error) || error.cause !== fundingDenial) throw error;
     return {
-      status: error.message === 'insufficient_funds' ? 402 : 503,
+      status: fundingStatus.get(error.message) ?? 503,
       body: { error: error.message },
     };
   }
 
   return {
     status: 201,
-    body: { id, ...persistedSubmissionData },
+    body: { id: attempt.id, ...persistedSubmissionData },
+  };
+}
+
+/**
+ * Scope an attempt key to the verified author and bind it to normalized input.
+ * @param {SubmitNewPageHandlerDeps} deps Submission dependencies.
+ * @param {unknown} key Caller-supplied retry key.
+ * @param {SubmitNewPageInput} data Normalized persisted content.
+ * @returns {{id: string, metadata?: {requestFingerprint: string}}|null} Submission identity.
+ */
+function createPageSubmissionAttempt(deps, key, data) {
+  const hash = deps.hashUsageRequest;
+  if (!hash) return { id: deps.randomUUID() };
+  if (
+    typeof key !== 'string' ||
+    !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(key)
+  )
+    return null;
+
+  return {
+    id: hash(JSON.stringify([data.authorId, key.toLowerCase()])),
+    metadata: { requestFingerprint: hash(JSON.stringify(data)) },
   };
 }
 
@@ -659,6 +696,7 @@ function finalizeSubmissionResponse(allowEffects, params) {
     content: params.content,
     author: params.author,
     authHeader: params.authHeader,
+    requestKey: params.body.submissionKey,
     options: collectOptions(params.body),
   });
 }

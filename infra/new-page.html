@@ -231,6 +231,7 @@
           }
         });
 
+        let previousAttempt;
         form.addEventListener('submit', async event => {
           event.preventDefault();
           button.disabled = true;
@@ -246,6 +247,11 @@
             const formData = new URLSearchParams(new FormData(form));
             const headers = {};
             const token = getIdToken();
+            const payload = formData.toString();
+            if (previousAttempt?.payload !== payload) {
+              previousAttempt = { payload, key: crypto.randomUUID() };
+            }
+            formData.set('submissionKey', previousAttempt.key);
             if (token) {
               headers.Authorization = `Bearer ${token}`;
             }
@@ -255,6 +261,7 @@
               headers,
             });
             if (!response.ok) {
+              if (response.status === 402) previousAttempt = undefined;
               throw new Error('Submission failed');
             }
             const { id } = await response.json();

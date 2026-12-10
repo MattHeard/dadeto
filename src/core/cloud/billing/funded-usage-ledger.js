@@ -12,7 +12,7 @@ export const dailyPools = Object.freeze({
 /** @typedef {Parameters<typeof planMarketingFunding>[0]} Tier */
 /** @typedef {Parameters<typeof planMarketingFunding>[2] & {snapshotId: string}} Quote */
 /** @typedef {{available: number, stage: (amount: number) => void}} PaidDebit */
-/** @typedef {{operationId?: string, billingUuid?: string, accountId: string, tier: Tier, quote: Quote, day: string}} FundedUsage */
+/** @typedef {{operationId?: string, billingUuid?: string, requestFingerprint?: string, accountId: string, tier: Tier, quote: Quote, day: string}} FundedUsage */
 /** @typedef {(transaction: Store) => Promise<PaidDebit>} ReadPaid */
 /** @typedef {(transaction: Store, accepted: boolean) => void} Enqueue */
 /** @typedef {(transaction: Store, attempt: Store, outcome: Outcome) => Promise<void>} ResolvePaid */

@@ -18,13 +18,17 @@ import { sendSubmitNewPageResponse } from './request-effect-adapter.js';
 
 /** @param {import('../../types/allow-effects').AllowEffects} allowEffects Startup capability. */
 export function createSubmitNewPageStartup(allowEffects) {
+  const environment = cloud.getEnvironmentVariables();
   const handleSubmitCore = createSubmitNewPageRuntime(allowEffects, {
     ...cloud,
     ...helpers,
     createHandleSubmit: core.createHandleSubmit,
     initializeApp,
+    ...(environment.DENDRITE_USAGE_CHARGING_ENABLED === 'true' && {
+      hashUsageRequest: value => cloud.crypto.createHash('sha256').update(value).digest('hex'),
+    }),
     observeSubmission: save =>
-      createObservedSaveSubmission(observePageSubmissionFunding(save, cloud.getEnvironmentVariables()), cloud.crypto.randomUUID, () => performance.now(), (message, event) =>
+      createObservedSaveSubmission(observePageSubmissionFunding(save, environment), cloud.crypto.randomUUID, () => performance.now(), (message, event) =>
         info(message, { ...event, intentId: 'write-story-page' })
       ),
     ensureFirebaseInitialized: ensureSubmitNewPageFirebase,

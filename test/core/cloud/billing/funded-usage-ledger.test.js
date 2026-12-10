@@ -179,7 +179,7 @@ it.each([
     await db.doc(`marketing-fund-days/${day}`).set({ anonymous: 0 });
   }
   const save = jest.fn();
-  const readSnapshot = async valuationDate => ({
+  const readSnapshot = jest.fn(async valuationDate => ({
     schemaVersion: 1,
     mode: 'shadow',
     currency: 'USD',
@@ -193,17 +193,33 @@ it.each([
         observed: { successfulIntents: 1 },
       },
     ],
-  });
+  }));
   const readAccount = jest.fn(async () => ({
     accountId: 'anonymous',
     tier: 'anonymous',
   }));
   const submit = enforcePageSubmissionFunding(save, readSnapshot, readAccount);
-  const result = submit({}, adapter, attemptId, { authorId: null });
+  const data = {
+    authorId: null,
+    ...(scenario.price === 3 && { requestFingerprint: 'original' }),
+  };
+  const result = submit({}, adapter, attemptId, data);
   if (scenario.error) {
     await expect(result).rejects.toThrow(scenario.error);
   } else {
     await result;
+  }
+  if (scenario.queued) {
+    readSnapshot.mockRejectedValue(new Error('pricing unavailable'));
+    await expect(submit({}, adapter, attemptId, data)).resolves.toBeUndefined();
+    await expect(
+      submit({}, adapter, attemptId, {
+        ...data,
+        requestFingerprint: 'changed',
+      })
+    ).rejects.toThrow('idempotency_key_conflict');
+    expect(readSnapshot).toHaveBeenCalledTimes(1);
+    expect(readAccount).toHaveBeenCalledTimes(1);
   }
   expect(save).toHaveBeenCalledTimes(scenario.saved ? 1 : 0);
   const submission = await db.doc(`pageFormSubmissions/${attemptId}`).get();

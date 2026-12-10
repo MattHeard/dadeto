@@ -25,6 +25,7 @@ export function createSubmitNewPageRuntime(allowEffects, deps) {
   };
   const saveSubmission = deps.observeSubmission?.(save) ?? save;
   return deps.createHandleSubmit({
+    ...(deps.hashUsageRequest && { hashUsageRequest: deps.hashUsageRequest }),
     verifyIdToken: token => auth.verifyIdToken(token),
     saveSubmission: (permission, id, data) =>
       saveSubmission(permission, db, id, data),

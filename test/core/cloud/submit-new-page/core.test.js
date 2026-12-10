@@ -56,6 +56,32 @@ const baseDeps = () => ({
 });
 
 describe('createHandleSubmit', () => {
+  it('requires a valid key and scopes the accepted submission to the verified author', async () => {
+    const deps = {
+      ...baseDeps(),
+      hashUsageRequest: jest.fn(value => `hash:${value}`),
+    };
+    const handler = createTestSubmitHandler(deps);
+    const body = { [INCOMING_OPTION_KEY]: 'Option 1', content: 'New page' };
+    const headers = { Authorization: 'Bearer token-123' };
+    await expect(handler(createRequest(body, headers))).resolves.toEqual({
+      status: 400,
+      body: { error: 'idempotency_key_required' },
+    });
+    const submissionKey = '12345678-1234-1234-1234-123456789abc';
+    const result = await handler(
+      createRequest({ ...body, submissionKey }, headers)
+    );
+    expect(result.status).toBe(201);
+    expect(result.body.id).toBe(
+      `hash:${JSON.stringify(['user-1', submissionKey])}`
+    );
+    expect(result.body).not.toHaveProperty('requestFingerprint');
+    expect(deps.saveSubmission.mock.calls[0][2]).toHaveProperty(
+      'requestFingerprint'
+    );
+  });
+
   it('saves a submission for a valid incoming option', async () => {
     const deps = baseDeps();
     const handler = createTestSubmitHandler(deps);

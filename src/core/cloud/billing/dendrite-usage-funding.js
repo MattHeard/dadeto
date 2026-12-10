@@ -2,7 +2,7 @@ import { createPaidUsageFunding } from './billing-runtime-core.js';
 import { createFundedUsageLedger } from './funded-usage-ledger.js';
 
 /** @typedef {Record<string, any>} Store */
-/** @typedef {{day: string, operationId: string, accountId: string, tier: 'anonymous'|'registered'|'paymentMethod', quote: import('./marketing-quote-core.js').PublishedQuote, billingUuid?: string}} PricedAttempt */
+/** @typedef {{day: string, operationId: string, accountId: string, tier: 'anonymous'|'registered'|'paymentMethod', quote: import('./marketing-quote-core.js').PublishedQuote, billingUuid?: string, requestFingerprint?: string}} PricedAttempt */
 
 /**
  * Derive a billing operation identity scoped to Dendrite funding.
@@ -24,14 +24,11 @@ function paidIdentity(id, input, event) {
 /**
  * Use the real credit lots and marketing funds for a priced Dendrite intent.
  * @param {Store} db Firestore database.
- * @returns {{reserve: (id: string, input: PricedAttempt, enqueue: (transaction: Store) => void) => Promise<Store>, resolve: (id: string, outcome: 'settled'|'released') => Promise<Store|undefined>}} Usage funding operations.
+ * @returns {{readAttempt: (id: string) => Promise<Store|undefined>, reserve: (id: string, input: PricedAttempt, enqueue: (transaction: Store) => void) => Promise<Store>, resolve: (id: string, outcome: 'settled'|'released') => Promise<Store|undefined>}} Usage funding operations.
  */
 export function createDendriteUsageFunding(db) {
-  const ledger = createFundedUsageLedger(
-    db,
-    'dendrite-funded-usage',
-    'marketing-fund-days'
-  );
+  const attempts = 'dendrite-funded-usage';
+  const ledger = createFundedUsageLedger(db, attempts, 'marketing-fund-days');
   const paid = createPaidUsageFunding(db);
 
   /**
@@ -75,5 +72,10 @@ export function createDendriteUsageFunding(db) {
     });
   }
 
-  return { reserve, resolve };
+  return {
+    readAttempt: async id =>
+      (await db.collection(attempts).doc(id).get()).data(),
+    reserve,
+    resolve,
+  };
 }
