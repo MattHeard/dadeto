@@ -13,10 +13,14 @@ describe('marketing funding', () => {
 
   it('uses the registered pool before anonymous subsidy', () => {
     expect(
-      planMarketingFunding('registered', balances, {
-        priceCredits: 10,
-        costCredits: 6,
-      })
+      planMarketingFunding(
+        'registered',
+        { ...balances, paid: 0 },
+        {
+          priceCredits: 10,
+          costCredits: 6,
+        }
+      )
     ).toEqual({ paidCredits: 0, subsidies: { registered: 2, anonymous: 4 } });
   });
 
@@ -32,6 +36,13 @@ describe('marketing funding', () => {
         costCredits: 5,
       })
     ).toEqual({ paidCredits: 0, subsidies: { anonymous: 5 } });
+  });
+
+  it('spends purchased credits before subsidy for a buyer without a saved method', () => {
+    expect(planMarketingFunding('registered', balances, quote)).toEqual({
+      paidCredits: 6,
+      subsidies: { registered: 2, anonymous: 5 },
+    });
   });
 
   it('uses paid credits alone when they cover the quote', () => {

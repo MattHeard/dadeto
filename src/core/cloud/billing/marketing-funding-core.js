@@ -18,7 +18,7 @@ const fundingOrder = Object.freeze({
 export function planMarketingFunding(tier, balances, quote) {
   const sources = fundingOrder[tier];
   const paidCredits =
-    tier === 'paymentMethod' ? Math.min(quote.priceCredits, balances.paid) : 0;
+    tier === 'anonymous' ? 0 : Math.min(quote.priceCredits, balances.paid);
   if (paidCredits === quote.priceCredits) return { paidCredits, subsidies: {} };
 
   // Round up once, before distributing the direct cost across the pools.

@@ -12,17 +12,15 @@ export async function readMarketingAccount(db, uid, stripeKey) {
   const mapping = (
     await db.collection('billing-customers').doc(uid).get()
   ).data();
-  if (!mapping?.stripeCustomerId) {
+  if (typeof mapping?.apiKeyUuid !== 'string' || !mapping.apiKeyUuid) {
     return { accountId: uid, tier: 'registered', paidBalance: 0 };
   }
-  if (!(await hasPaymentMethod(mapping.stripeCustomerId, stripeKey))) {
-    return { accountId: uid, tier: 'registered', paidBalance: 0 };
-  }
+  const savedMethod = mapping.stripeCustomerId && await hasPaymentMethod(mapping.stripeCustomerId, stripeKey).catch(() => false);
   const paidBalance = (await createFetchCredit(db)(mapping.apiKeyUuid)) ?? 0;
   if (!Number.isSafeInteger(paidBalance)) throw new Error('Invalid credit balance');
   return {
     accountId: uid,
-    tier: 'paymentMethod',
+    tier: savedMethod ? 'paymentMethod' : 'registered',
     billingUuid: mapping.apiKeyUuid,
     paidBalance: Math.max(0, paidBalance),
   };
