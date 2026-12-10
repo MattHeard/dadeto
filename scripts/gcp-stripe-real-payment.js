@@ -146,6 +146,7 @@ if (phase === 'provision') {
       '-var=create_default_firestore_database=false',
       '-var=billing_enabled=true',
       '-var=stripe_real_e2e=true',
+      '-var=dendrite_usage_charging_enabled=true',
       `-var=public_billing_origin=${billingOrigin}`,
       `-var=stripe_secret_key_version=${apiVersion}`,
       `-var=stripe_webhook_secret_version=${webhookVersion}`,
@@ -157,6 +158,7 @@ if (phase === 'provision') {
     [
       'TF_VAR_billing_enabled=true',
       'TF_VAR_stripe_real_e2e=true',
+      'TF_VAR_dendrite_usage_charging_enabled=true',
       `TF_VAR_public_billing_origin=${billingOrigin}`,
       `TF_VAR_stripe_secret_key_version=${apiVersion}`,
       `TF_VAR_stripe_webhook_secret_version=${webhookVersion}`,

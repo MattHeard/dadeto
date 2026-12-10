@@ -297,6 +297,11 @@ resource "google_cloud_run_v2_job" "playwright" {
         }
 
         env {
+          name  = "DENDRITE_PAGE_SUBMISSION_URL"
+          value = google_cloudfunctions_function.submit_new_page.https_trigger_url
+        }
+
+        env {
           name  = "DADETO_CHECKOUT_URL"
           value = google_cloudfunctions2_function.checkout_session.service_config[0].uri
         }

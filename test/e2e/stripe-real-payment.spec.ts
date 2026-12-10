@@ -304,6 +304,32 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   const afterDuplicate = await status();
   expect(afterDuplicate.credit).toBe(paid.credit);
 
+  const lookup = await request.get(process.env.GET_AUTHOR_UUID_V2_URL!, {
+    headers: { ...headers, 'Idempotency-Key': 'stripe-funded-free-profile' },
+  });
+  expect(lookup.status()).toBe(200);
+  expect((await lookup.json()).uuid).toEqual(expect.any(String));
+  expect((await status()).credit).toBe(paid.credit);
+
+  const submission = {
+    submissionKey: 'aa70b70f-dcce-4a14-9f4d-ee62f9a43c45',
+    page: '1',
+    content: 'Funded page after isolated Stripe Checkout',
+    author: 'GCP Stripe test',
+  };
+  const submit = () =>
+    request.post(process.env.DENDRITE_PAGE_SUBMISSION_URL!, {
+      headers,
+      data: submission,
+    });
+  const first = await submit();
+  expect(first.status()).toBe(201);
+  const firstId = (await first.json()).id;
+  const repeated = await submit();
+  expect(repeated.status()).toBe(201);
+  expect((await repeated.json()).id).toBe(firstId);
+  expect((await status()).credit).toBe(paid.credit - 400);
+
   const refund = await request.post(process.env.DADETO_BILLING_URL!, {
     headers: { ...headers, 'Idempotency-Key': randomUUID() },
     data: { purchaseId: paid.purchaseId },
@@ -311,7 +337,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   expect([200, 201, 202]).toContain(refund.status());
   await expect
     .poll(async () => (await status()).status, { timeout: 75_000 })
-    .toBe('refunded');
+    .toBe('partially_refunded');
   const balance = await request.get(testBalanceUrl());
   expect(balance.status()).toBe(200);
   await expect(balance.json()).resolves.toEqual({ credit: 0 });
