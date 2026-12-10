@@ -1387,19 +1387,31 @@ async function allocateCredits(input) {
     input.candidates,
     input.uuid
   );
+  return stageCreditAllocation(input, { lots, before });
+}
+
+/**
+ * Stage an exact debit after transaction reads complete.
+ * @param {{ transaction: BillingRuntimeValue, db: BillingRuntimeValue, uuid: string, amount: number, eventId: string }} input Debit details.
+ * @param {{lots: BillingLotCandidate[], before: number}} balance Transactional balance.
+ * @returns {BillingRuntimeValue|null} Allocation or insufficient balance.
+ */
+function stageCreditAllocation(input, balance) {
+  const { lots, before } = balance;
   const consumed = consumeLotsOrNull(lots, input.amount);
-  // Stryker disable next-line all -- allocation must have both enough lots and
-  // enough aggregate balance before a charge can proceed.
+  // Stryker disable next-line all -- both lot and aggregate balances must cover the debit.
   if (!consumed || before < input.amount) return null;
   const after = before - input.amount;
   consumed.lots.forEach(
     (/** @type {BillingDocumentData} */ lot, /** @type {number} */ index) =>
       input.transaction.set(lots[index].ref, lot)
   );
-  input.transaction.set(creditRef(input.db, input.uuid), {
-    credit: after,
-    lastEventId: input.eventId,
-  });
+  setCreditBalance(
+    input.transaction,
+    creditRef(input.db, input.uuid),
+    after,
+    input.eventId
+  );
   return { before, after, allocations: consumed.allocations };
 }
 
