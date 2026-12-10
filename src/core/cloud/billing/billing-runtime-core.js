@@ -1270,19 +1270,24 @@ function createReservationRelease(db, now) {
     const before = Number(readData(balanceSnapshot).credit ?? 0);
     // Stryker disable next-line all -- absent allocations normalize to an empty
     // restoration list at the transaction boundary.
-    for (const allocation of reservation.allocations ?? []) {
-      const lotReference = lotRef(db, input.uuid, allocation.purchaseId);
-      const lotSnapshot = await transaction.get(lotReference);
-      const lot = readData(lotSnapshot);
-      // Stryker disable next-line all -- persisted lot schema is the billing
-      // adapter contract.
-      transaction.set(lotReference, {
-        ...lot,
-        // Stryker disable next-line all -- release restores each lot by its exact
-        // persisted allocation amount.
-        remainingCredits: Number(lot.remainingCredits ?? 0) + allocation.amount,
-      });
-    }
+    const lots = await Promise.all(
+      (reservation.allocations ?? []).map(
+        async (/** @type {BillingRuntimeValue} */ allocation) => {
+          const reference = lotRef(db, input.uuid, allocation.purchaseId);
+          const snapshot = await transaction.get(reference);
+          const lot = readData(snapshot);
+          return {
+            reference,
+            value: {
+              ...lot,
+              remainingCredits:
+                Number(lot.remainingCredits ?? 0) + allocation.amount,
+            },
+          };
+        }
+      )
+    );
+    for (const lot of lots) transaction.set(lot.reference, lot.value);
     const after = before + reservation.amount;
     setCreditBalance(transaction, balanceReference, after, input.eventId);
     transaction.set(

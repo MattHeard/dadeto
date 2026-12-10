@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 import { createEffectHttpBoundary } from '../../../../src/cloud/allow-effects.js';
 import {
   createHandleSubmit,
+  pageFundingRejected,
   createSubmitNewPageApp,
   createSubmitNewPageRequestHandler,
 } from '../../../../src/core/cloud/submit-new-page/submit-new-page-core.js';
@@ -484,4 +485,30 @@ describe('createHandleSubmit page and HTTP behavior', () => {
     expect(allowOrigin).toHaveBeenCalledWith(null, true);
     expect(denyOrigin).toHaveBeenCalledWith(expect.any(Error));
   });
+});
+
+it.each([
+  ['insufficient_funds', 402],
+  ['pricing_unavailable', 503],
+])(
+  'returns %s when billing refuses to queue the page',
+  async (reason, status) => {
+    const deps = baseDeps();
+    deps.saveSubmission.mockRejectedValue(pageFundingRejected(reason));
+    const result = await createTestSubmitHandler(deps)(
+      createRequest({ page: '1', content: 'Example', author: 'Alice' })
+    );
+    expect(result).toEqual({ status, body: { error: reason } });
+  }
+);
+
+it('propagates unexpected enqueue failures', async () => {
+  const deps = baseDeps();
+  const failure = new Error('database unavailable');
+  deps.saveSubmission.mockRejectedValue(failure);
+  await expect(
+    createTestSubmitHandler(deps)(
+      createRequest({ page: '1', content: 'Example', author: 'Alice' })
+    )
+  ).rejects.toBe(failure);
 });

@@ -576,12 +576,23 @@ function createSubmissionData(context, authorId) {
   };
 }
 
+const fundingDenial = Symbol('page-funding-denial');
+
+/**
+ * Signal a funding denial through the submission writer.
+ * @param {'insufficient_funds'|'pricing_unavailable'} reason Funding denial.
+ * @returns {Error} Tagged denial.
+ */
+export function pageFundingRejected(reason) {
+  return new Error(reason, { cause: fundingDenial });
+}
+
 /**
  * Process valid submission.
  * @param {AllowEffects} allowEffects Explicit command permission.
  * @param {SubmitNewPageHandlerDeps} deps Dependencies.
  * @param {SubmitNewPageContext} context Context.
- * @returns {Promise<{ status: number; body: SubmitNewPageData & { id: string } }>} Response.
+ * @returns {Promise<{ status: number; body: (SubmitNewPageData & { id: string }) | {error: string} }>} Response.
  */
 async function processValidSubmission(allowEffects, deps, context) {
   const authorId = await resolveAuthorIdFromHeader(
@@ -593,12 +604,20 @@ async function processValidSubmission(allowEffects, deps, context) {
   const persistedSubmissionData = { ...submissionData };
   Reflect.deleteProperty(persistedSubmissionData, 'authHeader');
 
-  await saveNewPage(
-    allowEffects,
-    deps,
-    id,
-    /** @type {SubmitNewPageInput} */ (persistedSubmissionData)
-  );
+  try {
+    await saveNewPage(
+      allowEffects,
+      deps,
+      id,
+      /** @type {SubmitNewPageInput} */ (persistedSubmissionData)
+    );
+  } catch (error) {
+    if (!(error instanceof Error) || error.cause !== fundingDenial) throw error;
+    return {
+      status: error.message === 'insufficient_funds' ? 402 : 503,
+      body: { error: error.message },
+    };
+  }
 
   return {
     status: 201,
@@ -627,7 +646,7 @@ function getTargetError(target) {
  *   author: string,
  *   authHeader: string
  * }} params Finalization inputs.
- * @returns {Promise<{ status: number; body: SubmitNewPageData & { id: string } }>|{ status: number; body: { error: string } }} Final response.
+ * @returns {Promise<{ status: number; body: (SubmitNewPageData & { id: string }) | {error: string} }>|{ status: number; body: { error: string } }} Final response.
  */
 function finalizeSubmissionResponse(allowEffects, params) {
   const targetError = getTargetError(params.target);
