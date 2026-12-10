@@ -955,13 +955,38 @@ describe('billing runtime reservation paths', () => {
         operationType: 'function.invoke',
         operationAttemptId: 'attempt-paths',
         amount: 3,
-        allocations: [{ purchaseId: 'reserve-path-purchase', amount: 3 }],
+        allocations: [
+          { purchaseId: 'reserve-path-purchase', amount: 2 },
+          { purchaseId: 'reserve-path-second', amount: 1 },
+        ],
         status: 'needs_recovery',
       });
     await db.doc('api-key-credit/key-reserve-paths').set({});
     await db
       .doc('api-key-credit/key-reserve-paths/lots/reserve-path-purchase')
       .set({});
+    await db
+      .doc('api-key-credit/key-reserve-paths/lots/reserve-path-second')
+      .set({});
+    const transaction = db.runTransaction.bind(db);
+    const strictOrder = jest
+      .spyOn(db, 'runTransaction')
+      .mockImplementation(update =>
+        transaction(tx => {
+          let written = false;
+          return update({
+            ...tx,
+            get(reference) {
+              if (written) throw new Error('transaction read after write');
+              return tx.get(reference);
+            },
+            set(reference, value) {
+              written = true;
+              return tx.set(reference, value);
+            },
+          });
+        })
+      );
     await expect(
       billing.resolveOperation(allowEffects, {
         uuid: 'key-reserve-paths',
@@ -971,6 +996,22 @@ describe('billing runtime reservation paths', () => {
         outcome: 'failure',
       })
     ).resolves.toMatchObject({ body: { status: 'released', credit: 3 } });
+    strictOrder.mockRestore();
+    expect(
+      (
+        await db
+          .doc('api-key-credit/key-reserve-paths/lots/reserve-path-purchase')
+          .get()
+      ).data()
+    ).toMatchObject({ remainingCredits: 2 });
+    expect(
+      (
+        await db
+          .doc('api-key-credit/key-reserve-paths/lots/reserve-path-second')
+          .get()
+      ).data()
+    ).toMatchObject({ remainingCredits: 1 });
+
     await expect(
       billing.resolveOperation(allowEffects, {
         uuid: 'key-reserve-paths',
