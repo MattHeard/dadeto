@@ -167,6 +167,12 @@ variable "billing_enabled" {
   default     = false
 }
 
+variable "dendrite_usage_charging_enabled" {
+  description = "Enforce priced Dendrite usage funding. Enable only in isolated test deployments until authorized for production."
+  type        = bool
+  default     = false
+}
+
 variable "get_author_uuid_v2_billing_enabled" {
   description = "Whether get-author-uuid-v2 charges the configured operation price"
   type        = bool

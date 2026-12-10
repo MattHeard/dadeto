@@ -1,3 +1,4 @@
+import { createDendriteUsageFunding } from '../../core/cloud/billing/dendrite-usage-funding.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createMarketingLedger } from '../../core/cloud/billing/marketing-ledger-core.js';
 import { observePageFunding } from './marketing-shadow.js';
@@ -13,10 +14,7 @@ import {
   createEffectStartupBoundary,
 } from '../allow-effects.js';
 import { getProcessNewPageStartupFirestore } from './startup-effect-adapter.js';
-import {
-  createSubmissionBatch,
-  updateSubmissionDocument,
-} from './effect-adapters.js';
+import { createSubmissionBatch, updateSubmissionDocument } from './effect-adapters.js';
 const db = createEffectStartupBoundary(allowEffects =>
   getProcessNewPageStartupFirestore(allowEffects, getFirestoreInstance)
 );
@@ -33,10 +31,11 @@ const processNewPage = createProcessNewPageHandler({
   createObservedBatch(createSubmissionBatch, writeCounts, database)
 );
 const ledger = createMarketingLedger(db);
+const liveFunding = createDendriteUsageFunding(db);
 const handleProcessNewPage = createEffectInvocationBoundary(
   observePageFunding(
     observeProcessing(processNewPage),
-    ledger.resolve,
+    (id, outcome, live) => live ? liveFunding.resolve(id, outcome) : ledger.resolve(id, outcome),
     error => warn('page marketing shadow settlement unavailable', { code: error?.code }),
     id => db.collection('pageFormSubmissions').doc(id).get()
   )

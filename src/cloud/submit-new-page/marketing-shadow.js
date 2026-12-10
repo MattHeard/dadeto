@@ -1,35 +1,40 @@
 import { info, warn } from 'firebase-functions/logger';
 import { createMarketingLedger } from '../../core/cloud/billing/marketing-ledger-core.js';
+import { enforcePageSubmissionFunding } from '../../core/cloud/submit-new-page/enforce-funding.js';
+import { readDailySnapshot } from './daily-funding-price.js';
 import { quoteStoryPageWrite } from '../../core/cloud/billing/marketing-quote-core.js';
 import { readMarketingAccount } from './marketing-account.js';
-
 /**
  * @param {Function} save Underlying submission writer.
  * @param {Record<string, string|undefined>} environment Runtime configuration.
  * @returns {Function} Shadow-aware submission writer.
  */
 export function observePageSubmissionFunding(save, environment) {
-  const bucketName = environment.DENDRITE_MARKETING_SHADOW_BUCKET;
-  if (!bucketName) return save;
-
+  const readSnapshot = day => readDailySnapshot(environment, day);
+  const readAccount = (db, authorId) => readMarketingAccount(db, authorId, environment.STRIPE_MARKETING_READ_KEY);
+  if (environment.DENDRITE_USAGE_CHARGING_ENABLED === 'true') {
+    return enforcePageSubmissionFunding(save, readSnapshot, readAccount);
+  }
+  if (!environment.DENDRITE_MARKETING_SHADOW_BUCKET) return save;
   return async (_permission, db, id, data) => {
     const submission = db.collection('pageFormSubmissions').doc(id);
     try {
-      const { getStorage } = await import('firebase-admin/storage');
       const now = new Date();
       const day = now.toISOString().slice(0, 10);
-      const prefix = environment.DENDRITE_MARKETING_PRICE_PREFIX ?? 'prices/';
-      const file = getStorage().bucket(bucketName).file(`${prefix}${day}.json`);
-      const [bytes] = await file.download();
-      const quote = quoteStoryPageWrite(JSON.parse(bytes.toString('utf8')), day);
+      const snapshot = await readSnapshot(day);
+      const quote = quoteStoryPageWrite(snapshot, day);
       if (quote) {
-        const account = await readMarketingAccount(db, data.authorId, environment.STRIPE_MARKETING_READ_KEY);
+        const account = await readAccount(db, data.authorId);
         const ledger = createMarketingLedger(db, transaction => {
-          transaction.create(submission, { ...data, marketingShadowAttemptId: id });
+          transaction.create(submission, {
+            ...data,
+            marketingShadowAttemptId: id,
+          });
         });
         const attempt = await ledger.reserve(id, account, quote, now);
         info('page marketing shadow decision', {
-          attemptId: id, status: attempt.status,
+          attemptId: id,
+          status: attempt.status,
         });
         return;
       }

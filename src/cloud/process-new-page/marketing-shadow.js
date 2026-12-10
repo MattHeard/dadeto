@@ -4,10 +4,21 @@
  * @param {Function} resolve Resolve a shadow attempt.
  * @param {Function} report Report a shadow failure.
  * @param {Function} readSubmission Read the submission from the configured Firestore database.
- * @returns {Function} Shadow-aware page processor.
+ * @returns {Function} Funding-aware page processor.
  */
 export function observePageFunding(process, resolve, report, readSubmission) {
   return async (permission, snapshot, context) => {
+    const fundedId = snapshot?.get('fundedUsageAttemptId');
+    if (typeof fundedId === 'string') {
+      const current = await readSubmission(snapshot.id);
+      const result = await process(permission, current, context);
+      const completed = await readSubmission(snapshot.id);
+      const outcome = completed.get('fundedUsageOutcome');
+      if (outcome === 'settled' || outcome === 'released') {
+        await resolve(fundedId, outcome, true);
+      }
+      return result;
+    }
     const attemptId = snapshot?.get('marketingShadowAttemptId');
     if (typeof attemptId !== 'string') {
       return process(permission, snapshot, context);

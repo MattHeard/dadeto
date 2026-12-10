@@ -374,15 +374,15 @@ describe('createProcessNewPageHandler', () => {
     await expect(handler(allowEffects, snapshot)).resolves.toBeNull();
   });
 
-  it.each([undefined, 'shadow-attempt'])(
-    'marks a skipped submission with shadow attempt %s',
-    async attemptId => {
+  it.each([undefined, 'marketingShadowAttemptId', 'fundedUsageAttemptId'])(
+    'marks a skipped submission with funding marker %s',
+    async markerField => {
       const updateDocument = jest.fn((_permission, document, data) =>
         document.update(data)
       );
       const snapshot = {
         ref: { update: jest.fn() },
-        get: () => attemptId,
+        get: key => (key === markerField ? 'attempt' : undefined),
         data: () => ({ processed: false }),
       };
       const db = {
@@ -403,7 +403,12 @@ describe('createProcessNewPageHandler', () => {
       await handler(allowEffects, snapshot);
       const marker = {
         processed: true,
-        ...(attemptId && { marketingShadowOutcome: 'released' }),
+        ...(markerField === 'marketingShadowAttemptId' && {
+          marketingShadowOutcome: 'released',
+        }),
+        ...(markerField === 'fundedUsageAttemptId' && {
+          fundedUsageOutcome: 'released',
+        }),
       };
       expect(updateDocument).toHaveBeenCalledWith(
         allowEffects,

@@ -1275,9 +1275,12 @@ async function markSubmissionProcessed(permission, snapshot, updateDocument) {
  * Record the final shadow outcome alongside the durable processing marker.
  * @param {import('firebase-admin/firestore').DocumentSnapshot} snapshot Original submission.
  * @param {'settled'|'released'} outcome Result of processing.
- * @returns {{processed: true, marketingShadowOutcome?: 'settled'|'released'}} Completion marker.
+ * @returns {{processed: true, marketingShadowOutcome?: 'settled'|'released', fundedUsageOutcome?: 'settled'|'released'}} Completion marker.
  */
 function createPageCompletionMarker(snapshot, outcome) {
+  if (typeof snapshot.get?.('fundedUsageAttemptId') === 'string') {
+    return { processed: true, fundedUsageOutcome: outcome };
+  }
   if (typeof snapshot.get?.('marketingShadowAttemptId') === 'string') {
     return { processed: true, marketingShadowOutcome: outcome };
   }

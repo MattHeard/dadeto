@@ -1,3 +1,4 @@
+import { enforcePageSubmissionFunding } from '../../../../src/core/cloud/submit-new-page/enforce-funding.js';
 import { createPaidUsageFunding } from '../../../../src/core/cloud/billing/billing-runtime-core.js';
 import { jest } from '@jest/globals';
 import { createFundedUsageLedger } from '../../../../src/core/cloud/billing/funded-usage-ledger.js';
@@ -50,7 +51,7 @@ function fixture() {
     'dendrite-funded-usage',
     'marketing-fund-days'
   );
-  return { db, paid, ledger, enqueue, stageWork, readPaid };
+  return { db, paid, ledger, enqueue, stageWork, readPaid, adapter };
 }
 
 it('reserves and enqueues once, then restores the same paid and marketing amounts', async () => {
@@ -165,3 +166,48 @@ it.each(['settled', 'released'])(
     expect((await balance.get()).data().credit).toBe(remaining);
   }
 );
+
+it.each([
+  { price: 2, saved: true, queued: false },
+  { price: 3, saved: false, queued: true },
+  { price: 3, exhausted: true, error: 'insufficient_funds' },
+  { price: null, error: 'pricing_unavailable' },
+])('enforces the published page funding decision for %j', async scenario => {
+  const { db, adapter } = fixture();
+  const day = new Date().toISOString().slice(0, 10);
+  if (scenario.exhausted) {
+    await db.doc(`marketing-fund-days/${day}`).set({ anonymous: 0 });
+  }
+  const save = jest.fn();
+  const readSnapshot = async valuationDate => ({
+    schemaVersion: 1,
+    mode: 'shadow',
+    currency: 'USD',
+    valuationDate,
+    inputSha256: 'a'.repeat(64),
+    entries: [
+      {
+        operationId: 'write-story-page',
+        candidatePriceCredits: scenario.price,
+        totalDirectCostUsd: '0.000002',
+        observed: { successfulIntents: 1 },
+      },
+    ],
+  });
+  const readAccount = jest.fn(async () => ({
+    accountId: 'anonymous',
+    tier: 'anonymous',
+  }));
+  const submit = enforcePageSubmissionFunding(save, readSnapshot, readAccount);
+  const result = submit({}, adapter, attemptId, { authorId: null });
+  if (scenario.error) {
+    await expect(result).rejects.toThrow(scenario.error);
+  } else {
+    await result;
+  }
+  expect(save).toHaveBeenCalledTimes(scenario.saved ? 1 : 0);
+  const submission = await db.doc(`pageFormSubmissions/${attemptId}`).get();
+  expect(submission.exists).toBe(Boolean(scenario.queued));
+  const attempt = await db.doc(`dendrite-funded-usage/${attemptId}`).get();
+  expect(attempt.exists).toBe(scenario.price === 3);
+});

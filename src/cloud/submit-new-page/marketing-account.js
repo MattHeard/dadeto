@@ -4,7 +4,7 @@ import { createFetchCredit } from '../../core/cloud/get-api-key-credit-v2/get-ap
  * @param {any} db Firestore database.
  * @param {string|null} uid Previously verified UID.
  * @param {string|undefined} stripeKey Restricted key for Stripe payment method reads.
- * @returns {Promise<{accountId: string, tier: 'anonymous'|'registered'|'paymentMethod', paidBalance: number}>} Funding account.
+ * @returns {Promise<{accountId: string, tier: 'anonymous'|'registered'|'paymentMethod', paidBalance: number, billingUuid?: string}>} Funding account.
  */
 export async function readMarketingAccount(db, uid, stripeKey) {
   if (!uid)
@@ -19,11 +19,11 @@ export async function readMarketingAccount(db, uid, stripeKey) {
     return { accountId: uid, tier: 'registered', paidBalance: 0 };
   }
   const paidBalance = (await createFetchCredit(db)(mapping.apiKeyUuid)) ?? 0;
-  if (!Number.isSafeInteger(paidBalance))
-    throw new Error('Invalid credit balance');
+  if (!Number.isSafeInteger(paidBalance)) throw new Error('Invalid credit balance');
   return {
     accountId: uid,
     tier: 'paymentMethod',
+    billingUuid: mapping.apiKeyUuid,
     paidBalance: Math.max(0, paidBalance),
   };
 }

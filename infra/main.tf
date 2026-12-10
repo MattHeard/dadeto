@@ -743,7 +743,9 @@ resource "google_cloudfunctions_function" "submit_new_page" {
   service_account_email        = local.cloud_function_runtime_service_account_email
   region                       = var.region
 
-  environment_variables = merge(local.cloud_function_environment, local.dendrite_marketing_shadow_bucket == "" ? {} : {
+  environment_variables = merge(local.cloud_function_environment, {
+    DENDRITE_USAGE_CHARGING_ENABLED = tostring(var.dendrite_usage_charging_enabled)
+    }, local.dendrite_marketing_shadow_bucket == "" ? {} : {
     DENDRITE_MARKETING_SHADOW_BUCKET = local.dendrite_marketing_shadow_bucket
     DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
   })
@@ -1142,6 +1144,13 @@ resource "google_cloudfunctions_function" "process_new_page" {
   event_trigger {
     event_type = "providers/cloud.firestore/eventTypes/document.create"
     resource   = "${local.firestore_documents_path}/pageFormSubmissions/{subId}"
+
+    dynamic "failure_policy" {
+      for_each = var.dendrite_usage_charging_enabled ? [true] : []
+      content {
+        retry = true
+      }
+    }
   }
 
   depends_on = [

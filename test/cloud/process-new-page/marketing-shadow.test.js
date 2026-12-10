@@ -9,7 +9,8 @@ it.each(['settled', 'released'])(
     const report = jest.fn();
     const committed = { get: () => outcome };
     const submission = {
-      get: () => 'page-attempt',
+      get: key =>
+        key === 'marketingShadowAttemptId' ? 'page-attempt' : undefined,
       id: 'page-attempt',
     };
     const readSubmission = jest.fn().mockResolvedValue(committed);
