@@ -19,6 +19,9 @@ export function observePageFunding(process, resolve, report, readSubmission) {
       }
       return result;
     }
+    if (typeof snapshot?.get('requestFingerprint') === 'string') {
+      return process(permission, await readSubmission(snapshot.id), context);
+    }
     const attemptId = snapshot?.get('marketingShadowAttemptId');
     if (typeof attemptId !== 'string') {
       return process(permission, snapshot, context);

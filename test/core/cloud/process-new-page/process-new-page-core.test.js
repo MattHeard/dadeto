@@ -18,9 +18,9 @@ const createSubmissionBatchForTest = db => {
       void permission;
       return batch.set(reference, data);
     },
-    update: (permission, reference, data) => {
+    update: (permission, reference, data, ...precondition) => {
       void permission;
-      return batch.update(reference, data);
+      return batch.update(reference, data, ...precondition);
     },
     commit: permission => {
       void permission;
@@ -382,6 +382,7 @@ describe('createProcessNewPageHandler', () => {
       );
       const snapshot = {
         ref: { update: jest.fn() },
+        updateTime: 'submission-v1',
         get: key => (key === markerField ? 'attempt' : undefined),
         data: () => ({ processed: false }),
       };
@@ -413,7 +414,10 @@ describe('createProcessNewPageHandler', () => {
       expect(updateDocument).toHaveBeenCalledWith(
         allowEffects,
         snapshot.ref,
-        marker
+        marker,
+        ...(markerField === 'fundedUsageAttemptId'
+          ? [{ lastUpdateTime: snapshot.updateTime }]
+          : [])
       );
       expect(snapshot.ref.update).toHaveBeenCalledWith(marker);
       expect(db.batch).not.toHaveBeenCalled();
@@ -465,9 +469,14 @@ describe('createProcessNewPageHandler', () => {
           batchPermissions.push(permission);
           return batchFacade.set(permission, reference, data);
         },
-        update(permission, reference, data) {
+        update(permission, reference, data, ...precondition) {
           batchPermissions.push(permission);
-          return batchFacade.update(permission, reference, data);
+          return batchFacade.update(
+            permission,
+            reference,
+            data,
+            ...precondition
+          );
         },
         commit(permission) {
           batchPermissions.push(permission);
@@ -488,8 +497,9 @@ describe('createProcessNewPageHandler', () => {
 
     const snapshot = {
       ref: { id: 'submission-123', update: jest.fn() },
+      updateTime: 'submission-v1',
       get: key =>
-        key === 'marketingShadowAttemptId' ? 'shadow-attempt' : undefined,
+        key === 'fundedUsageAttemptId' ? 'funded-attempt' : undefined,
       data: () => ({
         pageNumber: 5,
         shadowIntentId: 'page-correlation',
@@ -555,10 +565,11 @@ describe('createProcessNewPageHandler', () => {
     expect(writeOrder).toEqual(
       [...writeOrder].sort((left, right) => left - right)
     );
-    expect(batch.update).toHaveBeenCalledWith(snapshot.ref, {
-      processed: true,
-      marketingShadowOutcome: 'settled',
-    });
+    expect(batch.update).toHaveBeenCalledWith(
+      snapshot.ref,
+      { processed: true, fundedUsageOutcome: 'settled' },
+      { lastUpdateTime: snapshot.updateTime }
+    );
     expect(db.doc).toHaveBeenCalledWith('storyStats/story-123');
     expect(authorDoc.get).toHaveBeenCalled();
     expect(batch.set).toHaveBeenCalledWith(authorDoc, {

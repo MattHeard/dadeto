@@ -3,12 +3,22 @@ declare module 'firebase-admin/firestore' {
     [field: string]: unknown;
   }
 
+  export interface Timestamp {
+    readonly seconds: number;
+    readonly nanoseconds: number;
+  }
+
+  export interface Precondition {
+    readonly lastUpdateTime?: Timestamp;
+    readonly exists?: boolean;
+  }
+
   export interface DocumentReference<T = DocumentData> {
     id: string;
     path: string;
     collection(collectionPath: string): CollectionReference;
     get(): Promise<DocumentSnapshot<T>>;
-    update(data: DocumentData): Promise<void>;
+    update(data: DocumentData, precondition?: Precondition): Promise<void>;
   }
 
   export interface CollectionReference<T = DocumentData> extends Query<T> {
@@ -27,6 +37,7 @@ declare module 'firebase-admin/firestore' {
   export interface DocumentSnapshot<T = DocumentData> {
     id: string;
     exists: boolean;
+    readonly updateTime?: Timestamp;
     data(): T | undefined;
     get(fieldPath: string): unknown;
   }
@@ -49,7 +60,7 @@ declare module 'firebase-admin/firestore' {
 
   export interface WriteBatch {
     set(ref: DocumentReference, data: DocumentData): WriteBatch;
-    update(ref: DocumentReference, data: DocumentData): WriteBatch;
+    update(ref: DocumentReference, data: DocumentData, precondition?: Precondition): WriteBatch;
     commit(): Promise<void>;
   }
 

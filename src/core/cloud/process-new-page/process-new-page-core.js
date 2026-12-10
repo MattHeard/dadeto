@@ -1,6 +1,7 @@
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
-/** @typedef {(permission: AllowEffects, document: import('firebase-admin/firestore').DocumentReference, data: Record<string, unknown>) => Promise<unknown>} UpdateDocument */
-/** @typedef {{set: (permission: AllowEffects, reference: import('firebase-admin/firestore').DocumentReference, data: Record<string, unknown>) => unknown, update: (permission: AllowEffects, reference: import('firebase-admin/firestore').DocumentReference, data: Record<string, unknown>) => unknown, commit: (permission: AllowEffects) => Promise<unknown>}} SubmissionBatch */
+/** @typedef {import('firebase-admin/firestore').Precondition} SubmissionPrecondition */
+/** @typedef {(permission: AllowEffects, document: import('firebase-admin/firestore').DocumentReference, data: Record<string, unknown>, precondition?: SubmissionPrecondition) => Promise<unknown>} UpdateDocument */
+/** @typedef {{set: (permission: AllowEffects, reference: import('firebase-admin/firestore').DocumentReference, data: Record<string, unknown>) => unknown, update: (permission: AllowEffects, reference: import('firebase-admin/firestore').DocumentReference, data: Record<string, unknown>, precondition?: SubmissionPrecondition) => unknown, commit: (permission: AllowEffects) => Promise<unknown>}} SubmissionBatch */
 /** @typedef {(db: import('firebase-admin/firestore').Firestore) => SubmissionBatch} CreateSubmissionBatch */
 
 /**
@@ -440,7 +441,9 @@ async function markProcessedIfMissing(
 ) {
   // Stryker disable all -- trigger processing uses the fixed missing-option protocol.
   if (!isSnapshotPresent(optionSnap)) {
-    await markSubmissionProcessed(permission, snapshot, updateDocument);
+    if (!isKeyedSubmission(snapshot)) {
+      await markSubmissionProcessed(permission, snapshot, updateDocument);
+    }
     return true;
   }
   return false;
@@ -886,11 +889,13 @@ async function resolveDirectPageContext(permission, params) {
     .get();
 
   if (pageSnap.empty) {
-    await markSubmissionProcessed(
-      permission,
-      params.snapshot,
-      params.updateDocument
-    );
+    if (!isKeyedSubmission(params.snapshot)) {
+      await markSubmissionProcessed(
+        permission,
+        params.snapshot,
+        params.updateDocument
+      );
+    }
     return null;
   }
 
@@ -1267,8 +1272,33 @@ async function markSubmissionProcessed(permission, snapshot, updateDocument) {
   await updateDocument(
     permission,
     getSnapshotReference(snapshot),
-    createPageCompletionMarker(snapshot, 'released')
+    createPageCompletionMarker(snapshot, 'released'),
+    ...pageCompletionPrecondition(snapshot)
   );
+}
+
+/**
+ * Detect a submission whose writes must be safe under concurrent delivery.
+ * @param {import('firebase-admin/firestore').DocumentSnapshot} snapshot Current submission.
+ * @returns {boolean} Whether the submission uses live funding or a retry key.
+ */
+function isKeyedSubmission(snapshot) {
+  return (
+    typeof snapshot.get?.('requestFingerprint') === 'string' ||
+    typeof snapshot.get?.('fundedUsageAttemptId') === 'string'
+  );
+}
+
+/**
+ * Require the completion write to match the snapshot used to plan the work.
+ * @param {import('firebase-admin/firestore').DocumentSnapshot} snapshot Current submission.
+ * @returns {[]|[SubmissionPrecondition]} Optional write precondition.
+ */
+function pageCompletionPrecondition(snapshot) {
+  if (!isKeyedSubmission(snapshot)) return [];
+  if (!snapshot.updateTime)
+    throw new Error('Keyed page submission has no update time');
+  return [{ lastUpdateTime: snapshot.updateTime }];
 }
 
 /**
@@ -1493,7 +1523,8 @@ function createSubmissionFinalizer(db, batch, fieldValue) {
         batch.update(
           permission,
           getSnapshotReference(snapshot),
-          createPageCompletionMarker(snapshot, 'settled')
+          createPageCompletionMarker(snapshot, 'settled'),
+          ...pageCompletionPrecondition(snapshot)
         );
         await ensureAuthorRecordExists(permission, {
           db,

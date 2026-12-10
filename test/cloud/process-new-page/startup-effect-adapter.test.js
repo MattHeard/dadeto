@@ -62,12 +62,13 @@ describe('process-new-page startup effect adapter', () => {
     const data = { processed: true };
 
     facade.set(allowEffects, reference, data);
-    facade.update(allowEffects, reference, data);
+    const precondition = { lastUpdateTime: 'submission-v1' };
+    facade.update(allowEffects, reference, data, precondition);
     await facade.commit(allowEffects);
 
     expect(db.batch).toHaveBeenCalledTimes(1);
     expect(batch.set).toHaveBeenCalledWith(reference, data);
-    expect(batch.update).toHaveBeenCalledWith(reference, data);
+    expect(batch.update).toHaveBeenCalledWith(reference, data, precondition);
     expect(batch.commit).toHaveBeenCalledTimes(1);
   });
 });
@@ -81,7 +82,9 @@ test('attributes standalone writes to the active processor attempt', async () =>
 
   await expect(write({}, {}, {})).resolves.toBe('updated');
   await store.run(counts, async () => {
-    await expect(write({}, {}, {})).resolves.toBe('updated');
+    const precondition = { lastUpdateTime: 'submission-v1' };
+    await expect(write({}, {}, {}, precondition)).resolves.toBe('updated');
+    expect(update).toHaveBeenLastCalledWith({}, {}, {}, precondition);
     update.mockRejectedValueOnce(failure);
     await expect(write({}, {}, {})).rejects.toBe(failure);
   });

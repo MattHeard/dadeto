@@ -5,7 +5,7 @@ import { createStoryStageObserver, isStoryShadowId } from '../story-shadow.js';
 /** @typedef {import('firebase-admin/firestore').DocumentReference} DocumentReference */
 /** @typedef {import('firebase-admin/firestore').DocumentSnapshot} DocumentSnapshot */
 /** @typedef {import('node:async_hooks').AsyncLocalStorage<{ attemptedWrites: number, confirmedWrites: number }>} WriteCounts */
-/** @typedef {{set: (permission: AllowEffects, ref: DocumentReference, data: Record<string, unknown>) => unknown, update: (permission: AllowEffects, ref: DocumentReference, data: Record<string, unknown>) => unknown, commit: (permission: AllowEffects) => Promise<unknown>}} Batch */
+/** @typedef {{set: (permission: AllowEffects, ref: DocumentReference, data: Record<string, unknown>) => unknown, update: (permission: AllowEffects, ref: DocumentReference, data: Record<string, unknown>, precondition?: import('firebase-admin/firestore').Precondition) => unknown, commit: (permission: AllowEffects) => Promise<unknown>}} Batch */
 /** @typedef {[AllowEffects, DocumentSnapshot | undefined, unknown]} InvocationArgs */
 
 /**
@@ -79,10 +79,12 @@ export function createStoryProcessingObserver(
  * @returns {Batch['update']} Observed writer.
  */
 export function createObservedDocumentUpdate(update, writeCounts) {
-  return async (permission, reference, data) => {
+  return async (permission, reference, data, precondition) => {
     const counts = writeCounts.getStore();
     if (counts) counts.attemptedWrites++;
-    const result = await update(permission, reference, data);
+    const result = precondition
+      ? await update(permission, reference, data, precondition)
+      : await update(permission, reference, data);
     if (counts) counts.confirmedWrites++;
     return result;
   };
