@@ -1,4 +1,7 @@
-import { quoteStoryPageWrite } from '../../../../src/core/cloud/billing/marketing-quote-core.js';
+import {
+  quoteDendriteUsage,
+  quoteStoryPageWrite,
+} from '../../../../src/core/cloud/billing/marketing-quote-core.js';
 
 const day = '2026-12-08';
 const entry = {
@@ -53,4 +56,18 @@ it('reserves the exact three-credit minimum from the published quote', () => {
       day
     )?.priceCredits
   ).toBe(3);
+});
+
+it('distinguishes a free published price from a missing intent', () => {
+  const free = {
+    ...entry,
+    operationId: 'access-author-profile',
+    candidatePriceCredits: 2,
+  };
+  const registry = { ...snapshot, entries: [free, entry] };
+  expect(quoteDendriteUsage(registry, day, 'access-author-profile')).toEqual({
+    mode: 'free',
+    snapshotId: `${day}:${snapshot.inputSha256}`,
+  });
+  expect(quoteDendriteUsage(registry, day, 'unknown')).toBeNull();
 });

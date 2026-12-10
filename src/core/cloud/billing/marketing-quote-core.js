@@ -1,12 +1,26 @@
 import { minimumChargeCredits } from './dendrite-charge-policy.js';
 
+/** @typedef {{snapshotId: string, priceCredits: number, costCredits: number}} PublishedQuote */
+
 /**
- * Quote the write intent using the immutable publication for the request day.
+ * Quote the write intent for the existing shadow consumer.
  * @param {any} snapshot Decoded daily publisher output.
  * @param {string} day UTC valuation date.
- * @returns {{snapshotId: string, priceCredits: number, costCredits: number}|null} Published quote, if available.
+ * @returns {PublishedQuote|null} Chargeable quote, if available.
  */
 export function quoteStoryPageWrite(snapshot, day) {
+  const decision = quoteDendriteUsage(snapshot, day, 'write-story-page');
+  return decision?.mode === 'per-use' ? decision.quote : null;
+}
+
+/**
+ * Distinguish an explicitly free action from an unavailable daily quote.
+ * @param {any} snapshot Decoded daily publisher output.
+ * @param {string} day UTC valuation date.
+ * @param {string} operationId Catalog intent ID.
+ * @returns {{mode: 'free', snapshotId: string}|{mode: 'per-use', quote: PublishedQuote}|null} Published decision.
+ */
+export function quoteDendriteUsage(snapshot, day, operationId) {
   if (
     snapshot?.schemaVersion !== 1 ||
     snapshot.mode !== 'shadow' ||
@@ -20,22 +34,16 @@ export function quoteStoryPageWrite(snapshot, day) {
 
   const entry = snapshot.entries.find(
     (/** @type {{operationId: string}|null} */ item) =>
-      item?.operationId === 'write-story-page'
+      item?.operationId === operationId
   );
   const priceCredits = entry?.candidatePriceCredits;
+  if (!Number.isSafeInteger(priceCredits) || priceCredits < 0) return null;
+  const snapshotId = `${day}:${snapshot.inputSha256}`;
+  if (priceCredits < minimumChargeCredits) return { mode: 'free', snapshotId };
+
   const costCredits = directCostCredits(entry);
-  if (
-    !Number.isSafeInteger(priceCredits) ||
-    priceCredits < minimumChargeCredits ||
-    costCredits === null
-  ) {
-    return null;
-  }
-  return {
-    snapshotId: `${day}:${snapshot.inputSha256}`,
-    priceCredits,
-    costCredits,
-  };
+  if (costCredits === null) return null;
+  return { mode: 'per-use', quote: { snapshotId, priceCredits, costCredits } };
 }
 
 /**
