@@ -51,9 +51,11 @@ export function createMarketingLedger(db, enqueue) {
    * Restore the simulated paid balance for a released reservation.
    * @param {Store} transaction Firestore transaction.
    * @param {Store} attempt Stored reservation.
+   * @param {string} outcome Terminal outcome.
    * @returns {Promise<void>}
    */
-  async function restoreShadowPaid(transaction, attempt) {
+  async function restoreShadowPaid(transaction, attempt, outcome) {
+    if (outcome !== 'released') return;
     const paidRef = poolsFor(attempt.day)
       .collection('paid')
       .doc(attempt.accountId);

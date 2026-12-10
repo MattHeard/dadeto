@@ -156,16 +156,15 @@ async function readDocument(db, collectionName, id) {
  * Read available credit lots for an identity.
  * @param {BillingRuntimeValue} db Firestore database.
  * @param {string} uuid API key UUID.
+ * @param {BillingRuntimeValue} [transaction] Transaction owning this read.
  * @returns {Promise<BillingLotCandidate[]>} Available lots.
  */
 // Stryker disable all -- lot listing is a direct Firestore adapter projection;
 // positive-credit filtering is covered through the helper contract.
-async function listBillingLots(db, uuid) {
+async function listBillingLots(db, uuid, transaction) {
   const reference = /** @type {BillingRuntimeValue} */ (creditRef(db, uuid));
-  const snap = await reference
-    .collection('lots')
-    .orderBy('createdAt', 'asc')
-    .get();
+  const query = reference.collection('lots').orderBy('createdAt', 'asc');
+  const snap = await (transaction ? transaction.get(query) : query.get());
   return snap.docs
     .map((/** @type {BillingRuntimeValue} */ doc) => ({
       ref: doc.ref,
@@ -1425,6 +1424,7 @@ function stageCreditAllocation(input, balance) {
 // Intentional protocol-boundary duplication: transaction ordering is operation-specific.
 // Stryker disable all -- reservation persistence is a fixed protocol schema.
 function createReserveOperationTransaction(db, now, readLotsAndBalance) {
+  const persistPaidReservation = createPaidReservationWriter(db, now);
   return async function reserveOperationTransaction(
     transaction,
     input,
@@ -1457,13 +1457,47 @@ function createReserveOperationTransaction(db, now, readLotsAndBalance) {
     });
     if (!allocation)
       return { status: 409, body: { error: 'insufficient_credit' } };
+    persistPaidReservation(
+      transaction,
+      {
+        ...input,
+        snapshotId: input.pricingSnapshot.snapshotId,
+        amount,
+      },
+      allocation
+    );
+    return {
+      status: 200,
+      body: {
+        operationType: input.operationType,
+        operationAttemptId: input.operationAttemptId,
+        status: 'reserved',
+        credit: allocation.after,
+        amount,
+        applied: true,
+      },
+    };
+  };
+}
+// Stryker restore all
+
+/**
+ * Write the paid portion of a usage reservation to the billing ledger.
+ * @param {BillingRuntimeValue} db Firestore database.
+ * @param {() => Date} now Clock.
+ * @returns {(transaction: BillingRuntimeValue, input: BillingOperationIdentity & {snapshotId: string, amount: number}, allocation: BillingRuntimeValue) => void} Reservation writer.
+ */
+function createPaidReservationWriter(db, now) {
+  return function persistPaidReservation(transaction, input, allocation) {
+    const { amount } = input;
+    const reference = reservationRef(db, input.uuid, input.operationAttemptId);
     transaction.set(reference, {
       operationType: input.operationType,
       operationAttemptId: input.operationAttemptId,
       billingIdentityId: input.uuid,
       amount,
       allocations: allocation.allocations,
-      pricingSnapshotId: input.pricingSnapshot.snapshotId,
+      pricingSnapshotId: input.snapshotId,
       status: 'reserved',
       createdAt: now(),
     });
@@ -1480,24 +1514,69 @@ function createReserveOperationTransaction(db, now, readLotsAndBalance) {
         operationAttemptId: input.operationAttemptId,
         balanceBefore: allocation.before,
         balanceAfter: allocation.after,
-        pricingSnapshotId: input.pricingSnapshot.snapshotId,
+        pricingSnapshotId: input.snapshotId,
         createdAt: now(),
       })
     );
-    return {
-      status: 200,
-      body: {
-        operationType: input.operationType,
-        operationAttemptId: input.operationAttemptId,
-        status: 'reserved',
-        credit: allocation.after,
-        amount,
-        applied: true,
-      },
-    };
   };
 }
-// Stryker restore all
+
+/** @typedef {{prepare: (transaction: BillingRuntimeValue, input: BillingOperationIdentity & {snapshotId: string}) => Promise<{available: number, stage: (amount: number) => void}>, resolve: (transaction: BillingRuntimeValue, input: BillingResolutionInput) => Promise<void>}} PaidUsageFunding */
+
+/**
+ * Use purchased credits inside the same transaction as marketing funding.
+ * @param {BillingRuntimeValue} db Firestore database.
+ * @param {() => Date} [now] Clock.
+ * @returns {PaidUsageFunding} Paid funding adapters.
+ */
+export function createPaidUsageFunding(db, now = () => new Date()) {
+  const persistPaidReservation = createPaidReservationWriter(db, now);
+  const readBalance = createReadLotsAndBalance(db, now);
+  const resolveOperation = createResolveOperationTransaction(db, now);
+
+  /**
+   * Read spendable purchased credits and defer the debit until funding is agreed.
+   * @param {BillingRuntimeValue} transaction Owning transaction.
+   * @param {BillingOperationIdentity & {snapshotId: string}} input Trusted billing identity.
+   * @returns {Promise<{available: number, stage: (amount: number) => void}>} Paid funding offer.
+   */
+  async function prepare(transaction, input) {
+    const candidates = await listBillingLots(db, input.uuid, transaction);
+    const balance = await readBalance(transaction, candidates, input.uuid);
+    const spendable = balance.lots.reduce(
+      (sum, lot) => sum + Number(lot.data.remainingCredits ?? 0),
+      0
+    );
+    return {
+      available: Math.max(0, Math.min(spendable, balance.before)),
+      stage(amount) {
+        if (amount === 0) return;
+        const allocation = stageCreditAllocation(
+          { ...input, transaction, db, amount },
+          balance
+        );
+        if (!allocation)
+          throw new Error('Paid usage funding changed during reservation');
+        persistPaidReservation(transaction, { ...input, amount }, allocation);
+      },
+    };
+  }
+
+  /**
+   * Resolve the paid reservation within the shared funding transaction.
+   * @param {BillingRuntimeValue} transaction Owning transaction.
+   * @param {BillingResolutionInput} input Trusted operation outcome.
+   * @returns {Promise<void>}
+   */
+  async function resolve(transaction, input) {
+    const reference = reservationRef(db, input.uuid, input.operationAttemptId);
+    const result = await resolveOperation(transaction, reference, input, input);
+    if (result.status !== 200)
+      throw new Error('Cannot resolve paid usage funding');
+  }
+
+  return { prepare, resolve };
+}
 
 /**
  * Bind stable dependencies for the charge transaction handler.

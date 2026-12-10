@@ -15,9 +15,9 @@ export const dailyPools = Object.freeze({
 /** @typedef {{operationId?: string, accountId: string, tier: Tier, quote: Quote, day: string}} FundedUsage */
 /** @typedef {(transaction: Store) => Promise<PaidDebit>} ReadPaid */
 /** @typedef {(transaction: Store, accepted: boolean) => void} Enqueue */
-/** @typedef {(transaction: Store, attempt: Store) => Promise<void>} ReleasePaid */
+/** @typedef {(transaction: Store, attempt: Store, outcome: Outcome) => Promise<void>} ResolvePaid */
 /** @typedef {'settled'|'released'} Outcome */
-/** @typedef {{reserve: (attemptId: string, input: FundedUsage, readPaid: ReadPaid, enqueue: Enqueue) => Promise<Store>, resolve: (attemptId: string, outcome: Outcome, releasePaid: ReleasePaid) => Promise<Store|undefined>}} FundedLedger */
+/** @typedef {{reserve: (attemptId: string, input: FundedUsage, readPaid: ReadPaid, enqueue: Enqueue) => Promise<Store>, resolve: (attemptId: string, outcome: Outcome, resolvePaid: ResolvePaid) => Promise<Store|undefined>}} FundedLedger */
 
 /**
  * Bind the funding transaction to an isolated set of collections.
@@ -72,10 +72,10 @@ export function createFundedUsageLedger(db, attempts, days) {
    * Share outcome staging between live and shadow collections.
    * @param {string} attemptId Stable identity.
    * @param {Outcome} outcome Definitive outcome.
-   * @param {ReleasePaid} releasePaid Paid restoration adapter.
+   * @param {ResolvePaid} resolvePaid Paid resolution adapter.
    * @returns {Promise<Store|undefined>} Persisted outcome.
    */
-  function resolve(attemptId, outcome, releasePaid) {
+  function resolve(attemptId, outcome, resolvePaid) {
     const attemptRef = attemptFor(attemptId);
     return db.runTransaction(async (/** @type {Store} */ transaction) => {
       const attempt = (await transaction.get(attemptRef)).data();
@@ -84,8 +84,10 @@ export function createFundedUsageLedger(db, attempts, days) {
       if (outcome === 'released') {
         const poolRef = poolsFor(attempt.day);
         const pools = (await transaction.get(poolRef)).data();
-        await releasePaid(transaction, attempt);
+        await resolvePaid(transaction, attempt, outcome);
         transaction.set(poolRef, adjustPools(pools, attempt.allocation, 1));
+      } else {
+        await resolvePaid(transaction, attempt, outcome);
       }
       const resolved = { ...attempt, status: outcome };
       transaction.set(attemptRef, resolved);

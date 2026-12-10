@@ -1,3 +1,4 @@
+import { createPaidUsageFunding } from '../../../../src/core/cloud/billing/billing-runtime-core.js';
 import { jest } from '@jest/globals';
 import { createFundedUsageLedger } from '../../../../src/core/cloud/billing/funded-usage-ledger.js';
 import { createFakeFirestore } from '../../../../src/core/local/gcp-simulator/fake-firestore.js';
@@ -102,7 +103,7 @@ it('declines without enqueuing or debiting if eligible funding is insufficient',
   expect((await paid.get()).data().credit).toBe(10);
 });
 
-it('settles without restoring reserved funds', async () => {
+it('settles without crediting back reserved funds', async () => {
   const { paid, ledger, stageWork, readPaid } = fixture();
   await paid.set({ credit: 20 });
   await ledger.reserve(attemptId, input, readPaid, stageWork);
@@ -110,6 +111,57 @@ it('settles without restoring reserved funds', async () => {
   expect(await ledger.resolve(attemptId, 'settled', release)).toMatchObject({
     status: 'settled',
   });
-  expect(release).not.toHaveBeenCalled();
+  expect(release).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.anything(),
+    'settled'
+  );
   expect((await paid.get()).data().credit).toBe(0);
 });
+
+it.each(['settled', 'released'])(
+  'atomically resolves real paid lots as %s',
+  async outcome => {
+    const { db, ledger } = fixture();
+    const billingIdentity = {
+      uuid: 'buyer',
+      eventId: 'mixed-page-reserve',
+      operationType: 'write-story-page',
+      operationAttemptId: attemptId,
+    };
+    const balance = db.doc('api-key-credit/buyer');
+    const lot = balance.collection('lots').doc('purchase-1');
+    await balance.set({ credit: 10 });
+    await lot.set({
+      purchaseId: 'purchase-1',
+      issuedCredits: 10,
+      remainingCredits: 10,
+      createdAt: '2026-12-10T00:00:00.000Z',
+      refundable: true,
+    });
+    const paid = createPaidUsageFunding(db);
+    const decision = await ledger.reserve(
+      attemptId,
+      input,
+      transaction =>
+        paid.prepare(transaction, { ...billingIdentity, snapshotId: 'first' }),
+      jest.fn()
+    );
+    expect(decision.allocation).toEqual({
+      paidCredits: 10,
+      subsidies: { paymentMethod: 5 },
+    });
+    expect((await lot.get()).data().remainingCredits).toBe(0);
+    const finish = (transaction, _attempt, status) =>
+      paid.resolve(transaction, {
+        ...billingIdentity,
+        eventId: 'mixed-page-resolve',
+        outcome: status === 'settled' ? 'success' : 'failure',
+      });
+    await ledger.resolve(attemptId, outcome, finish);
+    await ledger.resolve(attemptId, outcome, finish);
+    const remaining = outcome === 'settled' ? 0 : 10;
+    expect((await lot.get()).data().remainingCredits).toBe(remaining);
+    expect((await balance.get()).data().credit).toBe(remaining);
+  }
+);
