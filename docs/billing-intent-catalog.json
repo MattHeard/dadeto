@@ -4,6 +4,7 @@
   "intents": [
     {
       "intentId": "access-author-profile",
+      "fundingBoundary": "handler",
       "userAction": "Access my author profile",
       "completion": "Return the existing public author UUID or persist and return a new one",
       "supplierScope": "google-cloud",
@@ -85,6 +86,7 @@
     },
     {
       "intentId": "write-story-page",
+      "fundingBoundary": "handler",
       "userAction": "Submit a page on an existing story",
       "completion": "Persist the submitted variant and finish its initial rendering and directly triggered updates",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -208,6 +210,7 @@
     },
     {
       "intentId": "start-story",
+      "fundingBoundary": "handler",
       "userAction": "Start a story with its opening page",
       "completion": "Persist the story and opening variant, and finish directly triggered renders",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -323,6 +326,7 @@
     },
     {
       "intentId": "report-story-variant",
+      "fundingBoundary": "handler",
       "userAction": "Report a story contribution for moderation",
       "completion": "Store the report for the supplied variant and reporter identity",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -391,6 +395,7 @@
     },
     {
       "intentId": "request-moderation-assignment",
+      "fundingBoundary": "handler",
       "userAction": "Request a story contribution to review",
       "completion": "Persist the selected assignment or return that no candidate is available",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -459,6 +464,7 @@
     },
     {
       "intentId": "submit-moderation-rating",
+      "fundingBoundary": "handler",
       "userAction": "Submit an approval or rejection for an assigned story contribution",
       "completion": "Store the rating, clear the assignment, and finish directly triggered visibility updates",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -542,6 +548,7 @@
     },
     {
       "intentId": "open-moderation-review",
+      "fundingBoundary": "handler",
       "userAction": "Open Dendrite moderation and see a contribution to review",
       "completion": "Display an assigned contribution or finish the attempt to obtain one",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -632,6 +639,7 @@
     },
     {
       "intentId": "browse-story-index",
+      "fundingBoundary": "cdn",
       "userAction": "Browse the Dendrite story index",
       "completion": "Serve a page of the published story index",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -692,6 +700,7 @@
     },
     {
       "intentId": "read-story-contribution",
+      "fundingBoundary": "cdn",
       "userAction": "Open a story contribution or follow a choice with a published destination",
       "completion": "Serve the selected published contribution or return a missing-page response",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -753,6 +762,7 @@
     },
     {
       "intentId": "browse-story-alternatives",
+      "fundingBoundary": "cdn",
       "userAction": "Browse alternate contributions for a story page",
       "completion": "Serve the published alternate contributions list or return a missing-page response",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -812,6 +822,7 @@
     },
     {
       "intentId": "read-public-author-page",
+      "fundingBoundary": "cdn",
       "userAction": "Read a public Dendrite author page",
       "completion": "Serve the published author profile or return a missing-page response",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -871,6 +882,7 @@
     },
     {
       "intentId": "view-dendrite-stats",
+      "fundingBoundary": "cdn",
       "userAction": "View Dendrite statistics",
       "completion": "Serve the published statistics page or return a missing-page response",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -930,6 +942,7 @@
     },
     {
       "intentId": "open-new-story-form",
+      "fundingBoundary": "cdn",
       "userAction": "Open the new story form",
       "completion": "Load the requested document",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -983,6 +996,7 @@
     },
     {
       "intentId": "open-new-page-form",
+      "fundingBoundary": "cdn",
       "userAction": "Open the add-page or rewrite form",
       "completion": "Load the requested document",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -1036,6 +1050,7 @@
     },
     {
       "intentId": "read-dendrite-help",
+      "fundingBoundary": "cdn",
       "userAction": "Read Dendrite about, manual, or writer help",
       "completion": "Load the requested document",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -1089,6 +1104,7 @@
     },
     {
       "intentId": "view-credit-packages",
+      "fundingBoundary": "handler",
       "userAction": "View credit packages",
       "completion": "Return the active packages and price snapshot",
       "supplierScope": "google-cloud-in-traced-paths",
@@ -1119,6 +1135,7 @@
     },
     {
       "intentId": "check-credit-purchase",
+      "fundingBoundary": "handler",
       "userAction": "Check whether a credit purchase settled",
       "completion": "Read the purchase record and, once paid, the credit balance",
       "supplierScope": "google-cloud-in-traced-paths",

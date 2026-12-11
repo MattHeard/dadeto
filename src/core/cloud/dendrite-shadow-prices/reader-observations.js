@@ -51,6 +51,9 @@ function indexReaderLogs(entries, observationDate) {
 
 /** @type {[string, RegExp][]} */
 const readerRoutes = [
+  ['open-new-story-form', /^\/new-story\.html$/],
+  ['open-new-page-form', /^\/new-page\.html$/],
+  ['read-dendrite-help', /^\/(?:about|manual|writer\/index)\.html$/],
   ['browse-story-index', /^(?:\/|\/index\.html|\/contents\/\d+\.html)$/],
   ['read-story-contribution', /^\/p\/\d+[a-z]*\.html$/],
   ['browse-story-alternatives', /^\/p\/\d+-alts\.html$/],

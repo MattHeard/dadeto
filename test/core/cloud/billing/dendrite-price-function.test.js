@@ -569,3 +569,49 @@ test.each([undefined, 0, 1])(
     ).toThrow('Expected all attempts');
   }
 );
+
+test('completes unobserved handler quotes without overwriting measured data', async () => {
+  const { quoteDendriteUsage } = await import(
+    '../../../../src/core/cloud/billing/marketing-quote-core.js'
+  );
+  const rateBook = JSON.parse(
+    readFileSync(
+      new URL(
+        '../../../../docs/dendrite-intent-cost-rates.json',
+        import.meta.url
+      )
+    )
+  );
+  const day = '2026-12-11';
+  const bytes = Buffer.from(JSON.stringify({ ...input, valuationDate: day }));
+  const publish = book =>
+    JSON.parse(
+      serializeDendritePriceSnapshot(bytes, {
+        ...snapshotDependencies,
+        catalog: { ...snapshotDependencies.catalog, rateBook: book },
+      })
+    );
+  const snapshot = publish(rateBook);
+  expect(snapshot.entries).toHaveLength(9);
+  expect(snapshot.unpricedIntents).toHaveLength(8);
+  expect(
+    snapshot.entries.find(item => item.operationId === 'access-author-profile')
+      .modeled
+  ).toBeUndefined();
+  for (const entry of snapshot.entries) {
+    expect(quoteDendriteUsage(snapshot, day, entry.operationId)?.mode).toBe(
+      'per-use'
+    );
+  }
+  expect(publish(rateBook)).toEqual(snapshot);
+  expect(publish({ ...rateBook, currency: 'EUR' }).entries).toHaveLength(1);
+  expect(
+    publish({ ...rateBook, valuationDate: '2030-01-01' }).entries
+  ).toHaveLength(1);
+  for (const field of ['sha256', 'basis']) {
+    const bad = structuredClone(snapshot);
+    const entry = bad.entries.find(item => item.modeled);
+    entry.modeled[field] = 'invalid';
+    expect(quoteDendriteUsage(bad, day, entry.operationId)).toBeNull();
+  }
+});

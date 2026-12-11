@@ -9,11 +9,10 @@ import { Storage } from '@google-cloud/storage';
 import { createPublisherHandle } from '../../core/cloud/dendrite-shadow-prices/publish.js';
 
 const snapshotDependencies = {
-  catalog: JSON.parse(
-    readFileSync(
-      new URL('../../../docs/billing-intent-catalog.json', import.meta.url)
-    )
-  ),
+  catalog: {
+    ...JSON.parse(readFileSync(new URL('../../../docs/billing-intent-catalog.json', import.meta.url))),
+    rateBook: JSON.parse(readFileSync(new URL('../../../docs/dendrite-intent-cost-rates.json', import.meta.url))),
+  },
   calculateCostRegistryEntry,
   hashInput: input => createHash('sha256').update(input).digest('hex'),
 };

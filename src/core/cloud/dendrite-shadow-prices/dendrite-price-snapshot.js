@@ -105,9 +105,38 @@ function priceObservedIntent(input, observed, calculateCostRegistryEntry) {
 }
 
 /**
+ * Remove the separately funded assignment and follow-up read from the
+ * historical whole-click model. An unsuccessful read releases its funds.
+ * @param {{intentId:string,paths:any[]}} intent Catalog entry.
+ * @returns {any[]} Standalone usage paths.
+ */
+function handlerPaths({ intentId, paths }) {
+  if (intentId === 'open-moderation-review') {
+    return [{ ...paths[0], weightBps: 10000 }];
+  }
+  if (intentId !== 'submit-moderation-rating') return paths;
+  /** @type {Record<string,number>} */
+  const nextReview = {
+    'firestore.document_read': 116,
+    'firestore.document_write': 1,
+    'cloud_functions.gen1_invocation': 2,
+    'cloud_functions.gen1_256mb_billed_ms': 300,
+  };
+  return paths.map(path => ({
+    ...path,
+    usage: path.usage.map(
+      (/** @type {{meter:string,quantity:number}} */ item) => ({
+        ...item,
+        quantity: item.quantity - (nextReview[item.meter] ?? 0),
+      })
+    ),
+  }));
+}
+
+/**
  * Create the canonical price snapshot from the original input bytes.
  * @param {Uint8Array} inputJson UTF-8 input bytes.
- * @param {{catalog: {intents: {intentId: string}[]}, calculateCostRegistryEntry: typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry, hashInput: (bytes: Uint8Array) => string}} dependencies Snapshot dependencies.
+ * @param {{catalog: {intents: {intentId: string, paths: any[], fundingBoundary: string}[], rateBook?: {valuationDate:string, currency:string, basis:string, rates:any}}, calculateCostRegistryEntry: typeof import("../../browser/cost-registry-core.js").calculateCostRegistryEntry, hashInput: (bytes: Uint8Array) => string}} dependencies Snapshot dependencies.
  * @returns {string} Serialized snapshot.
  */
 export function serializeDendritePriceSnapshot(
@@ -158,6 +187,44 @@ export function serializeDendritePriceSnapshot(
       usageCharge: usageCharge(estimate.candidatePriceCredits),
     };
   });
+  const { rateBook } = catalog;
+  // Keep the reconciled input digest unchanged. Each modeled quote pins
+  // its own inputs and provenance independently of measured usage.
+  if (
+    rateBook &&
+    rateBook.valuationDate <= valuationDate &&
+    rateBook.currency === 'USD'
+  ) {
+    for (const intent of catalog.intents) {
+      if (
+        intent.fundingBoundary !== 'handler' ||
+        !remaining.delete(intent.intentId)
+      )
+        continue;
+      const modelInput = {
+        valuationDate,
+        sourceCommit,
+        operationId: intent.intentId,
+        markupBps,
+        rates: rateBook.rates,
+        paths: handlerPaths(intent),
+        rateDate: rateBook.valuationDate,
+        basis: rateBook.basis,
+      };
+      const estimate = calculateCostRegistryEntry(modelInput);
+      entries.push({
+        ...estimate,
+        modeled: {
+          rateDate: modelInput.rateDate,
+          basis: modelInput.basis,
+          sha256: hashInput(
+            new TextEncoder().encode(JSON.stringify(modelInput))
+          ),
+        },
+        usageCharge: usageCharge(estimate.candidatePriceCredits),
+      });
+    }
+  }
   entries.sort((first, second) =>
     first.operationId.localeCompare(second.operationId, 'en')
   );

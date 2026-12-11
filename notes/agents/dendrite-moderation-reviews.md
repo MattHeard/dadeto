@@ -25,3 +25,9 @@ The full suite identified uncovered funding outcomes. Exercise failures
 with controlled reservation snapshots, then run the paid-lot simulator and
 HTTP handlers. A targeted Jest run cannot establish repository-wide
 coverage. Use the Full Check artifact to confirm all thresholds.
+
+The scheduled collector supplied only CDN evidence. Pin the dated scenario
+inputs separately when filling handler gaps. Test a mixed snapshot with
+the actual quote reader and ensure measured entries win. Keep the Terraform
+archive in sync with both JSON imports. The focused pricing suite passed
+78 tests including the nine-handler snapshot and public route matching.

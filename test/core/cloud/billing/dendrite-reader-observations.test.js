@@ -141,3 +141,20 @@ test.each([
 ])('rejects invalid reader evidence %#', (rows, date, message) => {
   expect(() => summarizeReaderObservations(rows, date)).toThrow(message);
 });
+
+test('attributes the forms and help pages without recording query parameters', () => {
+  const paths = ['new-story', 'new-page', 'writer/index', 'manual', 'about'];
+  const rows = paths.map(path =>
+    storyRow(path, {
+      requestUrl: `https://www.dendritestories.co.nz/${path}.html?private=ignored`,
+      status: 200,
+    })
+  );
+  const summary = summarizeReaderObservations(rows, day);
+  expect(summary.intents).toMatchObject({
+    'open-new-story-form': { requests: 1 },
+    'open-new-page-form': { requests: 1 },
+    'read-dendrite-help': { requests: 3 },
+  });
+  expect(JSON.stringify(summary)).not.toContain('private');
+});

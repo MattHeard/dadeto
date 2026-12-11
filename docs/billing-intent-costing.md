@@ -675,3 +675,22 @@ Firestore writes and successful Cloud Storage object writes and HTML
 bytes. The daily summary records partial work from failures and flags
 older render observations without counters. Reads and later render
 cascades still need separate measurement.
+
+## Daily funding boundaries
+
+The nine handler intents use the day's published quote. Reconciled entries
+take precedence. For missing handler observations the publisher models the
+catalog paths using the dated USD rate book, retaining the model digest and
+rate date alongside the reconciled input digest. The rate book is a fixed
+scenario and needs updating as supplier rates change. Existing snapshots
+remain immutable. A rounded price below three credits produces no ledger entry.
+
+The moderation catalog describes the whole click. At settlement the review
+read, assignment and rating have independent keys. The modeled rating excludes
+the next assignment and review, and a missing review releases its reservation.
+Each distinct purchase-status poll also gets its own quote. The isolated test
+uses a free poll fixture, so review polling costs before enabling billing.
+
+Eight public CDN routes contribute aggregate observations only. The bucket
+serves them directly without an authenticated handler or a reservation step.
+A CDN cost estimate does not authorize an individual debit.

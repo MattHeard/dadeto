@@ -38,7 +38,14 @@ export function quoteDendriteUsage(snapshot, day, operationId) {
   );
   const priceCredits = entry?.candidatePriceCredits;
   if (!Number.isSafeInteger(priceCredits) || priceCredits < 0) return null;
-  const snapshotId = `${day}:${snapshot.inputSha256}`;
+  const model = entry.modeled;
+  if (
+    model &&
+    (model.basis !== 'representative-list-rate-scenario' ||
+      !/^[a-f0-9]{64}$/.test(model.sha256))
+  )
+    return null;
+  const snapshotId = `${day}:${model ? model.sha256 : snapshot.inputSha256}`;
   if (priceCredits < minimumChargeCredits) return { mode: 'free', snapshotId };
 
   const costCredits = directCostCredits(entry);
@@ -52,13 +59,15 @@ export function quoteDendriteUsage(snapshot, day, operationId) {
  * @returns {number|null} Direct-cost credits or unavailable.
  */
 function directCostCredits(entry) {
-  const count = entry?.observed?.successfulIntents;
-  const total = entry?.totalDirectCostUsd;
+  const count = entry.modeled ? 1 : entry.observed?.successfulIntents;
+  const total = entry.modeled
+    ? entry.blendedDirectCostUsd
+    : entry.totalDirectCostUsd;
   if (
     !Number.isSafeInteger(count) ||
     count < 1 ||
     typeof total !== 'string' ||
-    !/^\d+(\.\d{1,20})?$/.test(total)
+    !/^\d+(\.\d{1,22})?$/.test(total)
   ) {
     return null;
   }
