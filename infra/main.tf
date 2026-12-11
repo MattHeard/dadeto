@@ -1006,10 +1006,27 @@ resource "google_cloudfunctions_function" "submit_moderation_rating" {
   service_account_email        = local.cloud_function_runtime_service_account_email
   region                       = var.region
 
-  environment_variables = local.cloud_function_environment
+  environment_variables = merge(local.cloud_function_environment, var.dendrite_usage_charging_enabled ? {
+    DENDRITE_RATING_CHARGING_ENABLED = "true"
+    DENDRITE_MARKETING_SHADOW_BUCKET = local.dendrite_marketing_shadow_bucket
+    DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
+  } : {})
+
+  dynamic "secret_environment_variables" {
+    for_each = var.dendrite_usage_charging_enabled && local.dendrite_marketing_stripe_secret != "" ? [local.dendrite_marketing_stripe_secret] : []
+    content {
+      key        = "STRIPE_MARKETING_READ_KEY"
+      project_id = var.project_id
+      secret     = secret_environment_variables.value
+      version    = local.dendrite_marketing_stripe_version
+    }
+  }
 
   depends_on = [
     google_project_service.project_level,
+    google_storage_bucket_iam_member.dendrite_marketing_price_reader,
+    google_storage_bucket_object.dendrite_marketing_test_quote,
+    google_secret_manager_secret_iam_member.dendrite_marketing_stripe_reader,
     google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"],
     google_service_account_iam_member.terraform_can_impersonate_runtime,
     google_service_account_iam_member.terraform_can_impersonate_default_compute,

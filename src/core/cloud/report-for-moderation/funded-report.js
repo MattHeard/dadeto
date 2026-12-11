@@ -29,9 +29,11 @@ async function replayReport(funding, id) {
  */
 export function createFundedReportWriter(db, deps) {
   const reports = db.collection('moderationReports');
-  const funding = usageFunding.createDendriteUsageFunding(db);
-  const readQuote = () =>
-    usageFunding.readUsageQuote(deps.readSnapshot, operationId);
+  const { funding, readQuote, price } = usageFunding.bindDendriteWriteFunding(
+    db,
+    operationId,
+    deps
+  );
   return async (permission, report) => {
     void permission;
     const uid = await deps.readUid();
@@ -60,24 +62,19 @@ export function createFundedReportWriter(db, deps) {
       reporterIdentity,
     };
     try {
-      if (quote.decision.mode === 'free') {
+      if (quote.decision.mode === 'per-use') {
+        const priced = await price(quote, uid);
+        const attempt = await usageFunding.commitFundedUsage(
+          funding,
+          id,
+          priced,
+          tx => tx.create(reference, data)
+        );
+        if (attempt.status === 'insufficient')
+          throw reject('insufficient_funds');
+      } else {
         await reference.create(data);
-        return;
       }
-
-      const priced = usageFunding.createPricedUsageAttempt(
-        quote.day,
-        operationId,
-        quote.decision.quote,
-        await deps.readAccount(uid)
-      );
-      const attempt = await usageFunding.commitFundedUsage(
-        funding,
-        id,
-        priced,
-        tx => tx.create(reference, data)
-      );
-      if (attempt.status === 'insufficient') throw reject('insufficient_funds');
     } catch (error) {
       if (/** @type {{code?: number}} */ (error)?.code !== 6) throw error;
       await replayReport(funding, id);

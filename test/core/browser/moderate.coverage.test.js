@@ -536,7 +536,9 @@ describe('moderate core', () => {
       '/submit',
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ isApproved: true }),
+        body: expect.stringMatching(
+          /^\{"isApproved":true,"submissionKey":"[a-f0-9-]+"\}$/
+        ),
       })
     );
     expect(mockFetch).toHaveBeenCalledWith('/assign', expect.any(Object));
@@ -736,14 +738,22 @@ describe('moderate core', () => {
     await new Promise(resolve => setImmediate(resolve));
     expect(mockAuthedFetch).toHaveBeenCalledWith(
       '/submit',
-      expect.objectContaining({ body: JSON.stringify({ isApproved: true }) })
+      expect.objectContaining({
+        body: expect.stringMatching(
+          /^\{"isApproved":true,"submissionKey":"[a-f0-9-]+"\}$/
+        ),
+      })
     );
     mockFetch.mockResolvedValue({ ok: true, json: async () => ({}) });
     reject.onclick();
     await new Promise(resolve => setImmediate(resolve));
     expect(mockAuthedFetch).toHaveBeenCalledWith(
       '/submit',
-      expect.objectContaining({ body: JSON.stringify({ isApproved: false }) })
+      expect.objectContaining({
+        body: expect.stringMatching(
+          /^\{"isApproved":false,"submissionKey":"[a-f0-9-]+"\}$/
+        ),
+      })
     );
     await exerciseModerateSubmissionFailures(links, approve, reject, handle);
   });

@@ -29,7 +29,7 @@ const INVALID_BODY_RESPONSE = {
 /**
  * @typedef {object} SubmitModerationRatingRequest
  * @property {string | undefined} [method] HTTP method supplied by the caller.
- * @property {{ isApproved?: unknown } | null | undefined} [body] Request payload submitted by the client.
+ * @property {{ isApproved?: unknown, submissionKey?: unknown } | null | undefined} [body] Request payload submitted by the client.
  * @property {(name: string) => string | null | undefined} [get] Optional Express-style header accessor.
  * @property {Record<string, unknown> | undefined} [headers] Raw headers object provided by the runtime.
  */
@@ -46,11 +46,14 @@ const INVALID_BODY_RESPONSE = {
  * @property {((permission: AllowEffects) => Promise<void> | void) | null} [clearAssignment] Optional callback that clears the assignment.
  */
 
+/** @typedef {(uid: string, isApproved: boolean, key: unknown) => Promise<SubmitModerationRatingResponse>} FundedRating */
+
 /**
  * @typedef {object} SubmitModerationRatingDependencies
  * @property {(token: string) => Promise<{ uid?: string | null } | null | undefined>} verifyIdToken Verify and decode the auth token.
  * @property {(uid: string) => Promise<ModeratorAssignment | null | undefined>} fetchModeratorAssignment Fetch the pending assignment for a moderator.
  * @property {(permission: AllowEffects, rating: { id: string, moderatorId: string, variantId: string, isApproved: boolean, ratedAt: unknown }) => Promise<void> | void} recordModerationRating Persist the submitted rating.
+ * @property {FundedRating} [fundedRating] Funded persistence after authentication.
  * @property {() => string} randomUUID Generate a unique identifier for the rating entry.
  * @property {() => unknown} getServerTimestamp Provide the timestamp stored with the rating.
  */
@@ -432,9 +435,21 @@ export function createSubmitModerationRatingResponder(dependencies) {
 
         return async function submitModerationRatingResponder(
           permission,
-          request = {}
+          /** @type {SubmitModerationRatingRequest} */ request = {}
         ) {
           const prerequisiteResult = resolveRequestPrerequisites(request);
+          if (typedDeps.fundedRating && !('error' in prerequisiteResult)) {
+            const verified = await resolveUidSafely(
+              verifyIdToken,
+              prerequisiteResult.token
+            );
+            if ('error' in verified) return verified.error;
+            return typedDeps.fundedRating(
+              verified.uid,
+              prerequisiteResult.bodyResult.isApproved,
+              request.body?.submissionKey
+            );
+          }
           return resolveAndRespond(permission, prerequisiteResult);
         };
 

@@ -37,6 +37,31 @@ export function createPricedUsageAttempt(day, operationId, quote, account) {
 }
 
 /**
+ * Bind the daily quote and trusted account lookup for a synchronous write.
+ * @template {string|null} Uid
+ * @param {Store} db Firestore database.
+ * @param {string} operationId Catalog operation.
+ * @param {{readSnapshot: (day: string) => Promise<any>, readAccount: (uid: Uid) => Promise<Parameters<typeof createPricedUsageAttempt>[3]>}} readers Pricing and eligibility readers.
+ * @returns {{funding: ReturnType<typeof createDendriteUsageFunding>, readQuote: () => ReturnType<typeof readUsageQuote>, price: (quote: Awaited<ReturnType<typeof readUsageQuote>>, uid: Uid) => Promise<PricedAttempt>}} Bound write funding.
+ */
+export function bindDendriteWriteFunding(db, operationId, readers) {
+  return {
+    funding: createDendriteUsageFunding(db),
+    readQuote: () => readUsageQuote(readers.readSnapshot, operationId),
+    price: async ({ day, decision }, uid) => {
+      if (decision?.mode !== 'per-use')
+        throw new Error('Expected chargeable price');
+      return createPricedUsageAttempt(
+        day,
+        operationId,
+        decision.quote,
+        await readers.readAccount(uid)
+      );
+    },
+  };
+}
+
+/**
  * Derive a billing operation identity scoped to Dendrite funding.
  * @param {string} id Stable attempt ID.
  * @param {Store} input Persisted attempt identity.

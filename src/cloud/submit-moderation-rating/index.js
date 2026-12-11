@@ -1,3 +1,4 @@
+import { bindFundedRating } from './funding.js';
 import {
   functions,
   express,
@@ -27,6 +28,7 @@ const { submitModerationRating, handleSubmitModerationRating } =
     createEntrypoint: runSubmitModerationRating,
     bindHttpBoundary: createEffectHttpBoundary,
     updateModeratorAssignment,
+    bindFundedRating,
     recordRating,
     registerHttpEndpoint,
     sendResponse: sendModerationRatingResponse,

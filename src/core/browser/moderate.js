@@ -325,6 +325,9 @@ export async function loadVariant(retried = false) {
   }
 }
 
+/** @type {{isApproved: boolean, key: string}|undefined} */
+let pendingRating;
+
 /**
  * Submit a moderation rating.
  * @param {boolean} isApproved Whether the page was approved.
@@ -346,6 +349,9 @@ async function submitRatingWithPermission(permission, isApproved) {
   toggleApproveReject(true);
   const stopSaving = startAnimation('saving', 'Saving');
   try {
+    if (pendingRating?.isApproved !== isApproved) {
+      pendingRating = { isApproved, key: globalThis.crypto.randomUUID() };
+    }
     const { submitModerationRatingUrl } = await getModerationEndpoints();
     const token = getIdToken();
     if (!token) throw new Error('not signed in');
@@ -358,9 +364,11 @@ async function submitRatingWithPermission(permission, isApproved) {
       {
         headers,
         method: 'POST',
-        body: JSON.stringify({ isApproved }),
+        body: JSON.stringify({ isApproved, submissionKey: pendingRating.key }),
       }
     );
+    if (response.ok || response.status === 402 || response.status === 409)
+      pendingRating = undefined;
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     await response.json();
     await assignJob();

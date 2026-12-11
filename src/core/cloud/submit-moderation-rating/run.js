@@ -26,6 +26,7 @@ import { createModerationRatingDependencies } from './dependencies.js';
  *   recordRating: typeof import('../../../cloud/submit-moderation-rating/firestore-effect-adapters.js').recordRating,
  *   registerHttpEndpoint: typeof import('../../../cloud/http-endpoint-effect-adapter.js').registerHttpEndpoint,
  *   sendResponse: typeof import('../../../cloud/submit-moderation-rating/effect-adapters.js').sendModerationRatingResponse,
+ *   bindFundedRating?: (db: object, fields: object, environment: Record<string, unknown>) => import('./submit-moderation-rating-core.js').FundedRating|undefined,
  *   bindHttpBoundary: typeof import('../../../cloud/allow-effects.js').createEffectHttpBoundary,
  * }} deps Cloud wiring dependencies.
  * @returns {{ submitModerationRating: unknown, handleSubmitModerationRating: unknown, app: ModerationApp }} Wired cloud export objects.
@@ -40,7 +41,15 @@ export function runSubmitModerationRating(startupAllowEffects, deps) {
     updateModeratorAssignment: deps.updateModeratorAssignment,
     recordRating: deps.recordRating,
   });
-  const responder = createSubmitModerationRatingResponder(dependencies);
+  const fundedRating = deps.bindFundedRating?.(
+    deps.db,
+    deps.FieldValue,
+    deps.getEnvironmentVariables()
+  );
+  const responder = createSubmitModerationRatingResponder({
+    ...dependencies,
+    fundedRating,
+  });
   const handleSubmitModerationRating = createHandleSubmitModerationRating(
     responder,
     deps.sendResponse
