@@ -229,12 +229,15 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
     .poll(
       async () => {
         if (await findPaymentFrame()) return true;
-        const cardChoice = page
-          .getByRole('radio', { name: 'Card', exact: true })
-          .or(page.getByRole('button', { name: 'Card', exact: true }))
-          .first();
-        if (await cardChoice.isVisible()) {
-          await cardChoice.click({ timeout: 1_000 }).catch(() => {});
+        for (const frame of page.frames()) {
+          const cardChoice = frame
+            .getByRole('radio', { name: 'Card', exact: true })
+            .or(frame.getByRole('button', { name: 'Card', exact: true }))
+            .first();
+          if (await cardChoice.isVisible().catch(() => false)) {
+            await cardChoice.click({ timeout: 1_000 }).catch(() => {});
+            break;
+          }
         }
         return false;
       },

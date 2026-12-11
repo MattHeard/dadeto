@@ -16,3 +16,7 @@ The isolated checkout fixture deliberately prices automatic status polls at
 two credits so they cannot affect purchase and refund assertions. A package
 request without authentication uses the public pool. Refund POST handling
 stays separate. Never infer live prices from these fixtures.
+
+Run 48869970854 exposed a Stripe Checkout layout with the Card button
+inside an iframe. Search frames for the selector as well as the card field.
+The test still requires a real sandbox payment, webhook and refund.
