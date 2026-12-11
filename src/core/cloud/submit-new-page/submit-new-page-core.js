@@ -1,3 +1,5 @@
+import { readSubmissionFundingDenial } from '../billing/submission-funding-errors.js';
+export { submissionFundingRejected as pageFundingRejected } from '../billing/submission-funding-errors.js';
 import {
   normalizeSubmissionContent,
   normalizeAuthor as normalizeSubmittedAuthor,
@@ -578,22 +580,6 @@ function createSubmissionData(context, authorId) {
   };
 }
 
-const fundingDenial = Symbol('page-funding-denial');
-const fundingStatus = new Map([
-  ['insufficient_funds', 402],
-  ['pricing_unavailable', 503],
-  ['idempotency_key_conflict', 409],
-]);
-
-/**
- * Signal a funding denial through the submission writer.
- * @param {'insufficient_funds'|'pricing_unavailable'|'idempotency_key_conflict'} reason Funding denial.
- * @returns {Error} Tagged denial.
- */
-export function pageFundingRejected(reason) {
-  return new Error(reason, { cause: fundingDenial });
-}
-
 /**
  * Process valid submission.
  * @param {AllowEffects} allowEffects Explicit command permission.
@@ -627,11 +613,9 @@ async function processValidSubmission(allowEffects, deps, context) {
       ...attempt.metadata,
     });
   } catch (error) {
-    if (!(error instanceof Error) || error.cause !== fundingDenial) throw error;
-    return {
-      status: fundingStatus.get(error.message) ?? 503,
-      body: { error: error.message },
-    };
+    const denial = readSubmissionFundingDenial(error);
+    if (!denial) throw error;
+    return denial;
   }
 
   return {
