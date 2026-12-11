@@ -17,7 +17,7 @@ export const dailyPools = Object.freeze({
 /** @typedef {(transaction: Store, accepted: boolean) => void} Enqueue */
 /** @typedef {(transaction: Store, attempt: Store, outcome: Outcome) => Promise<void>} ResolvePaid */
 /** @typedef {'settled'|'released'} Outcome */
-/** @typedef {{reserve: (attemptId: string, input: FundedUsage, readPaid: ReadPaid, enqueue: Enqueue) => Promise<Store>, resolve: (attemptId: string, outcome: Outcome, resolvePaid: ResolvePaid) => Promise<Store|undefined>}} FundedLedger */
+/** @typedef {{reserve: (attemptId: string, input: FundedUsage, readPaid: ReadPaid, enqueue: Enqueue) => Promise<Store>, resolve: (attemptId: string, outcome: Outcome, resolvePaid: ResolvePaid, stage?: (transaction: Store) => void) => Promise<Store|undefined>}} FundedLedger */
 
 /**
  * Bind the funding transaction to an isolated set of collections.
@@ -73,9 +73,10 @@ export function createFundedUsageLedger(db, attempts, days) {
    * @param {string} attemptId Stable identity.
    * @param {Outcome} outcome Definitive outcome.
    * @param {ResolvePaid} resolvePaid Paid resolution adapter.
+   * @param {(transaction: Store) => void} [stage] Commit accepted work with settlement.
    * @returns {Promise<Store|undefined>} Persisted outcome.
    */
-  function resolve(attemptId, outcome, resolvePaid) {
+  function resolve(attemptId, outcome, resolvePaid, stage) {
     const attemptRef = attemptFor(attemptId);
     return db.runTransaction(async (/** @type {Store} */ transaction) => {
       const attempt = (await transaction.get(attemptRef)).data();
@@ -88,6 +89,7 @@ export function createFundedUsageLedger(db, attempts, days) {
         transaction.set(poolRef, adjustPools(pools, attempt.allocation, 1));
       } else {
         await resolvePaid(transaction, attempt, outcome);
+        stage?.(transaction);
       }
       const resolved = { ...attempt, status: outcome };
       transaction.set(attemptRef, resolved);

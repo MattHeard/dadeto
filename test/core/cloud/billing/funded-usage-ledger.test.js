@@ -324,3 +324,35 @@ it('does not debit funding when staging the synchronous write fails', async () =
   ).rejects.toThrow('report already exists');
   expect(await funding.readAttempt(attemptId)).toBeUndefined();
 });
+
+it('writes the selected assignment only when settlement commits', async () => {
+  const { db, adapter } = fixture();
+  const assignment = db.doc('moderators/fixture');
+  const funding = createDendriteUsageFunding(adapter);
+  await funding.reserve(
+    attemptId,
+    { ...input, operationId: 'request-moderation-assignment' },
+    jest.fn()
+  );
+
+  await expect(
+    funding.resolve(attemptId, 'settled', () => {
+      throw new Error('assignment write failed');
+    })
+  ).rejects.toThrow('assignment write failed');
+  expect(await funding.readAttempt(attemptId)).toMatchObject({
+    status: 'reserved',
+  });
+  expect((await assignment.get()).exists).toBe(false);
+
+  const write = jest.fn(transaction =>
+    transaction.set(assignment, { variant: 'chosen' })
+  );
+  await funding.resolve(attemptId, 'settled', write);
+  await funding.resolve(attemptId, 'settled', write);
+  expect(write).toHaveBeenCalledTimes(1);
+  expect((await assignment.get()).data()).toEqual({ variant: 'chosen' });
+  expect(await funding.readAttempt(attemptId)).toMatchObject({
+    status: 'settled',
+  });
+});

@@ -76,7 +76,7 @@ export async function commitFundedUsage(funding, id, input, write) {
 /**
  * Use the real credit lots and marketing funds for a priced Dendrite intent.
  * @param {Store} db Firestore database.
- * @returns {{readAttempt: (id: string) => Promise<Store|undefined>, reserve: (id: string, input: PricedAttempt, enqueue: (transaction: Store) => void) => Promise<Store>, resolve: (id: string, outcome: 'settled'|'released') => Promise<Store|undefined>}} Usage funding operations.
+ * @returns {{readAttempt: (id: string) => Promise<Store|undefined>, reserve: (id: string, input: PricedAttempt, enqueue: (transaction: Store) => void) => Promise<Store>, resolve: (id: string, outcome: 'settled'|'released', stage?: (transaction: Store) => void) => Promise<Store|undefined>}} Usage funding operations.
  */
 export function createDendriteUsageFunding(db) {
   const attempts = 'dendrite-funded-usage';
@@ -111,17 +111,23 @@ export function createDendriteUsageFunding(db) {
    * Resolve the original reservation from a durable outcome.
    * @param {string} id Stable attempt ID.
    * @param {'settled'|'released'} outcome Definitive outcome.
+   * @param {(transaction: Store) => void} [stage] Commit work in the settlement transaction.
    * @returns {Promise<Store|undefined>} Resolved attempt.
    */
-  function resolve(id, outcome) {
-    return ledger.resolve(id, outcome, async (transaction, attempt) => {
-      if (attempt.allocation.paidCredits > 0) {
-        await paid.resolve(transaction, {
-          ...paidIdentity(id, attempt, outcome),
-          outcome: outcome === 'settled' ? 'success' : 'failure',
-        });
-      }
-    });
+  function resolve(id, outcome, stage) {
+    return ledger.resolve(
+      id,
+      outcome,
+      async (transaction, attempt) => {
+        if (attempt.allocation.paidCredits > 0) {
+          await paid.resolve(transaction, {
+            ...paidIdentity(id, attempt, outcome),
+            outcome: outcome === 'settled' ? 'success' : 'failure',
+          });
+        }
+      },
+      stage
+    );
   }
 
   return {
