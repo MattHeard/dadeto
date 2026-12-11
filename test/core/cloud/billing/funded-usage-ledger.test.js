@@ -1,6 +1,9 @@
 import { observePageFunding } from '../../../../src/cloud/process-new-page/marketing-shadow.js';
 import { createProcessNewPageHandler } from '../../../../src/core/cloud/process-new-page/process-new-page-core.js';
-import { createDendriteUsageFunding } from '../../../../src/core/cloud/billing/dendrite-usage-funding.js';
+import {
+  commitFundedUsage,
+  createDendriteUsageFunding,
+} from '../../../../src/core/cloud/billing/dendrite-usage-funding.js';
 import { enforcePageSubmissionFunding } from '../../../../src/core/cloud/submit-new-page/enforce-funding.js';
 import { createPaidUsageFunding } from '../../../../src/core/cloud/billing/billing-runtime-core.js';
 import { jest } from '@jest/globals';
@@ -284,4 +287,40 @@ it('restores a funded page debit after the worker records a definitive failure',
     (await balance.collection('lots').doc('legacy').get()).data()
       .remainingCredits
   ).toBe(20);
+});
+
+it('settles a synchronous write once and recovers after a lost settlement response', async () => {
+  const { db, adapter } = fixture();
+  const work = db.doc('moderationReports/report-1');
+  const funding = createDendriteUsageFunding(adapter);
+  const interrupted = {
+    ...funding,
+    resolve: jest.fn().mockRejectedValue(new Error('connection lost')),
+  };
+  const request = { ...input, operationId: 'report-story-variant' };
+  const stage = jest.fn(transaction =>
+    transaction.create(work, { variant: 'variant-1' })
+  );
+  await expect(
+    commitFundedUsage(interrupted, attemptId, request, stage)
+  ).rejects.toThrow('connection lost');
+  expect((await work.get()).exists).toBe(true);
+  expect(await funding.readAttempt(attemptId)).toMatchObject({
+    status: 'reserved',
+  });
+  await expect(
+    commitFundedUsage(funding, attemptId, request, stage)
+  ).resolves.toMatchObject({ status: 'settled' });
+  expect(stage).toHaveBeenCalledTimes(1);
+});
+
+it('does not debit funding when staging the synchronous write fails', async () => {
+  const { adapter } = fixture();
+  const funding = createDendriteUsageFunding(adapter);
+  await expect(
+    commitFundedUsage(funding, attemptId, input, () => {
+      throw new Error('report already exists');
+    })
+  ).rejects.toThrow('report already exists');
+  expect(await funding.readAttempt(attemptId)).toBeUndefined();
 });

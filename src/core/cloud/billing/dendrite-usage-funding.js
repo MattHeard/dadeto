@@ -54,6 +54,26 @@ function paidIdentity(id, input, event) {
 }
 
 /**
+ * Commit a synchronous write with its funding reservation, then settle it.
+ * A reserved replay proves this write already committed in the same transaction.
+ * @param {ReturnType<typeof createDendriteUsageFunding>} funding Funding service.
+ * @param {string} id Stable operation attempt.
+ * @param {PricedAttempt} input Trusted funding details.
+ * @param {(transaction: Store) => void} write Stage the completed work.
+ * @returns {Promise<Store>} Terminal funding decision.
+ */
+export async function commitFundedUsage(funding, id, input, write) {
+  const attempt = await funding.reserve(id, input, write);
+  if (attempt.status !== 'reserved') return attempt;
+  if (attempt.requestFingerprint !== input.requestFingerprint) return attempt;
+
+  const settled = await funding.resolve(id, 'settled');
+  if (settled?.status !== 'settled')
+    throw new Error('Dendrite usage settlement unavailable');
+  return settled;
+}
+
+/**
  * Use the real credit lots and marketing funds for a priced Dendrite intent.
  * @param {Store} db Firestore database.
  * @returns {{readAttempt: (id: string) => Promise<Store|undefined>, reserve: (id: string, input: PricedAttempt, enqueue: (transaction: Store) => void) => Promise<Store>, resolve: (id: string, outcome: 'settled'|'released') => Promise<Store|undefined>}} Usage funding operations.
