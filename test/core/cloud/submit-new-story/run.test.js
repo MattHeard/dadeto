@@ -138,6 +138,7 @@ describe('runSubmitNewStory', () => {
         express,
         cors,
         crypto,
+        hashUsageRequest: value => value,
         FieldValue,
         functions,
         getEnvironmentVariables,

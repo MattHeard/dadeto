@@ -645,6 +645,11 @@ describe('moderate core', () => {
     expect(reject.disabled).toBe(true);
     expect(mockDocument.elements.get('saving').textContent).toBe('Saving.');
     await submission;
+    mockAuthedFetch.mockRejectedValueOnce(new Error('retry failed'));
+    await submitRating(false);
+    expect(mockAuthedFetch.mock.calls.at(-1)[1].body).toBe(
+      mockAuthedFetch.mock.calls.at(-2)[1].body
+    );
     expect(approve.disabled).toBe(false);
     expect(reject.disabled).toBe(false);
     expect(globalThis.alert).toHaveBeenCalledWith(

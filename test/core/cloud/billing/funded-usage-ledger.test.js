@@ -417,3 +417,74 @@ it.each(['settled', 'released'])(
     );
   }
 );
+
+it('rejects invalid paid allocations and unknown reservations', async () => {
+  const { db, adapter } = fixture();
+  const paid = createPaidUsageFunding(db);
+  const identity = {
+    uuid: 'buyer',
+    operationAttemptId: attemptId,
+    operationType: 'write-story-page',
+    eventId: 'reserve',
+    snapshotId: 's',
+  };
+  const ref = db.doc('api-key-credit/buyer');
+  await ref.set({ credit: 0 });
+  await ref
+    .collection('lots')
+    .doc('missing-amount')
+    .set({ purchaseId: 'missing-amount' });
+  await adapter.runTransaction(async tx => {
+    const offer = await paid.prepare(tx, identity);
+    expect(offer.available).toBe(0);
+    offer.stage(0);
+    expect(() => offer.stage(1)).toThrow('Paid usage funding changed');
+  });
+  await expect(
+    adapter.runTransaction(tx =>
+      paid.resolve(tx, { ...identity, outcome: 'success' })
+    )
+  ).rejects.toThrow('Cannot resolve paid usage funding');
+});
+
+it('settles the paid lot through the Dendrite funding service', async () => {
+  const { db, adapter } = fixture();
+  const ref = db.doc('api-key-credit/paid');
+  await ref.set({ credit: 20 });
+  await ref.collection('lots').doc('lot').set({
+    purchaseId: 'lot',
+    remainingCredits: 20,
+    issuedCredits: 20,
+    createdAt: input.day,
+    refundable: true,
+  });
+  const funding = createDendriteUsageFunding(adapter);
+  const result = await commitFundedUsage(
+    funding,
+    attemptId,
+    { ...input, billingUuid: 'paid' },
+    jest.fn()
+  );
+  expect(result.status).toBe('settled');
+  expect((await ref.get()).data().credit).toBe(0);
+});
+
+it('does not count a candidate missing remaining credits at reservation', async () => {
+  const { db } = fixture();
+  const paid = createPaidUsageFunding(db);
+  const get = jest
+    .fn()
+    .mockResolvedValueOnce({
+      docs: [
+        {
+          ref: 'candidate',
+          exists: true,
+          data: () => ({ remainingCredits: 1 }),
+        },
+      ],
+    })
+    .mockResolvedValueOnce({ exists: true, data: () => ({}) })
+    .mockResolvedValueOnce({ exists: true, data: () => ({ credit: 1 }) });
+  expect((await paid.prepare({ get }, { uuid: 'buyer' })).available).toBe(0);
+  expect(get).toHaveBeenNthCalledWith(2, 'candidate');
+});

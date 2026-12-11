@@ -7,25 +7,8 @@ describe('runReportForModeration', () => {
     const startupPermission = Object.freeze({ startup: true });
     const requestPermission = Object.freeze({ request: true });
 
-    const moderationReportsCollection = {
-      add: jest.fn().mockResolvedValue({}),
-      where: jest.fn(() => moderationReportsCollection),
-      limit: jest.fn(() => moderationReportsCollection),
-      get: jest
-        .fn()
-        .mockResolvedValueOnce({ empty: false })
-        .mockResolvedValueOnce({ empty: true }),
-    };
-    const db = {
-      collection: jest.fn(name => {
-        if (name !== 'moderationReports') {
-          throw new Error(`Unexpected collection: ${name}`);
-        }
-
-        return moderationReportsCollection;
-      }),
-    };
-
+    const { db, moderationReportsCollection, bindFundedReportWriter } =
+      createReportStore();
     const expressApp = { use: jest.fn(), all: jest.fn() };
     const express = jest.fn(() => expressApp);
     express.json = jest.fn(() => 'json-middleware');
@@ -50,6 +33,7 @@ describe('runReportForModeration', () => {
     });
     const observeReport = jest.fn();
     const result = runReportForModeration(startupPermission, {
+      bindFundedReportWriter,
       functions,
       express,
       cors,
@@ -164,9 +148,44 @@ describe('runReportForModeration', () => {
       201,
       {}
     );
+    await (async () => {
+      const fundedWrite = jest.fn();
+      bindFundedReportWriter.mockReturnValueOnce(fundedWrite);
+      await respond(requestPermission, req, res);
+      expect(fundedWrite).toHaveBeenCalledWith(
+        requestPermission,
+        expect.objectContaining({ variant: 'slug' })
+      );
+    })();
     expect(result).toEqual({
       handle: { app: expressApp },
       handleReportForModeration: expect.any(Function),
     });
   });
 });
+
+/**
+ * @returns {object} Report store test dependencies.
+ */
+function createReportStore() {
+  const moderationReportsCollection = {
+    add: jest.fn().mockResolvedValue({}),
+    where: jest.fn(() => moderationReportsCollection),
+    limit: jest.fn(() => moderationReportsCollection),
+    get: jest
+      .fn()
+      .mockResolvedValueOnce({ empty: false })
+      .mockResolvedValueOnce({ empty: true }),
+  };
+  const db = {
+    collection: jest.fn(name => {
+      if (name !== 'moderationReports') {
+        throw new Error(`Unexpected collection: ${name}`);
+      }
+
+      return moderationReportsCollection;
+    }),
+  };
+
+  return { db, moderationReportsCollection, bindFundedReportWriter: jest.fn() };
+}

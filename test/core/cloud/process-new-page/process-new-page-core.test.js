@@ -672,6 +672,11 @@ describe('createProcessNewPageHandler author submissions', () => {
 
     await expect(handler(allowEffects, snapshot)).resolves.toBeNull();
     expect(snapshot.ref.update).toHaveBeenCalledWith({ processed: true });
+    snapshot.get = name => (name === 'requestFingerprint' ? 'key' : undefined);
+    snapshot.updateTime = 'keyed-version';
+    snapshot.ref.update.mockClear();
+    await handler(allowEffects, snapshot);
+    expect(snapshot.ref.update).toHaveBeenCalledTimes(1);
   });
 
   it('marks incoming option submissions as processed when the option doc is missing', async () => {
@@ -707,6 +712,11 @@ describe('createProcessNewPageHandler author submissions', () => {
     await expect(handler(allowEffects, snapshot)).resolves.toBeNull();
     expect(optionRef.get).toHaveBeenCalled();
     expect(snapshot.ref.update).toHaveBeenCalledWith({ processed: true });
+    snapshot.get = name => (name === 'requestFingerprint' ? 'key' : undefined);
+    snapshot.updateTime = 'keyed-version';
+    snapshot.ref.update.mockClear();
+    await handler(allowEffects, snapshot);
+    expect(snapshot.ref.update).toHaveBeenCalledTimes(1);
   });
 
   it('updates existing option submissions by reusing the target page', async () => {

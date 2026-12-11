@@ -49,6 +49,8 @@ describe('createSubmitNewStoryResponder', () => {
       status: 400,
       body: { error: 'idempotency_key_required' },
     });
+    deps.verifyIdToken.mockResolvedValueOnce({});
+    expect((await responder(allowEffects, request)).status).toBe(401);
     const submissionKey = '56e4bc4a-0a93-46db-af04-c6f919af2017';
     const keyed = { ...request, body: { ...request.body, submissionKey } };
     const previous = await responder(allowEffects, keyed);

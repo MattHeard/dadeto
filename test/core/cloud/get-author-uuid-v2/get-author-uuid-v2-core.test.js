@@ -51,11 +51,26 @@ function createGetAuthorUuidV2Handler(deps) {
           resolveBillingIdentity: deps.resolveBillingIdentity,
           service: deps.billing,
         }
-      : undefined,
+      : deps.fundedHandler
+        ? { fundedHandler: deps.fundedHandler }
+        : undefined,
   });
 }
 
 describe('createGetAuthorUuidV2Handler', () => {
+  it('routes a verified author to the funded handler', async () => {
+    const fundedHandler = jest.fn(async () => ({ status: 402 }));
+    const handler = createGetAuthorUuidV2Handler({
+      db: createDb(),
+      auth: { verifyIdToken: async () => ({ uid: 'author' }) },
+      randomUUID: jest.fn(),
+      setAuthorDocument: jest.fn(),
+      fundedHandler,
+    });
+    const request = { get: authorizationHeader };
+    await handler(allowEffects, request);
+    expect(fundedHandler).toHaveBeenCalledWith(allowEffects, request, 'author');
+  });
   it('returns the cached author uuid when one exists', async () => {
     const db = createDb();
     db.collection()

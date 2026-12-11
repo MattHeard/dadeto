@@ -35,6 +35,15 @@ function createStorage() {
 }
 
 describe('google-auth-cache', () => {
+  it('starts a new profile attempt after a funding denial', async () => {
+    const send = jest.fn(async () => ({ ok: false, status: 402 }));
+    await fetchAuthorUuidFromApi(permission, send, '/profile', 'denied');
+    await fetchAuthorUuidFromApi(permission, send, '/profile', 'denied');
+    const keys = send.mock.calls.map(
+      call => call[2].headers['Idempotency-Key']
+    );
+    expect(keys[0]).not.toBe(keys[1]);
+  });
   it('retains JSON receiver and three lazy UUID reads for an accepted payload', async () => {
     let reads = 0;
     const payload = {

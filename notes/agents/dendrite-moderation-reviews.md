@@ -20,3 +20,8 @@ stays separate. Never infer live prices from these fixtures.
 Run 48869970854 exposed a Stripe Checkout layout with the Card button
 inside an iframe. Search frames for the selector as well as the card field.
 The test still requires a real sandbox payment, webhook and refund.
+
+The full suite identified uncovered funding outcomes. Exercise failures
+with controlled reservation snapshots, then run the paid-lot simulator and
+HTTP handlers. A targeted Jest run cannot establish repository-wide
+coverage. Use the Full Check artifact to confirm all thresholds.

@@ -89,6 +89,30 @@ describe('createSubmitModerationRatingResponder', () => {
     jest.clearAllMocks();
   });
 
+  it('only funds validated ratings with verified identity', async () => {
+    const fundedRating = jest.fn(async () => ({ status: 201 }));
+    const run = createSubmitModerationRatingResponder({
+      verifyIdToken,
+      fetchModeratorAssignment,
+      recordModerationRating,
+      randomUUID,
+      getServerTimestamp,
+      fundedRating,
+    });
+    const request = {
+      method: 'POST',
+      headers: { Authorization: 'Bearer token' },
+      body: { isApproved: true, submissionKey: 'key' },
+    };
+    expect((await run({}, {})).status).toBe(405);
+    verifyIdToken
+      .mockRejectedValueOnce(Error('invalid'))
+      .mockResolvedValueOnce({ uid: 'verified' });
+    expect((await run({}, request)).status).toBe(401);
+    await run({}, request);
+    expect(fundedRating).toHaveBeenCalledWith('verified', true, 'key');
+    expect(fundedRating).toHaveBeenCalledTimes(1);
+  });
   it('treats missing requests as non-POST submissions', async () => {
     const response = await responder();
     expect(response).toEqual({ status: 405, body: 'POST only' });

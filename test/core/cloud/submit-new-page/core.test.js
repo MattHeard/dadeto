@@ -68,6 +68,8 @@ describe('createHandleSubmit', () => {
       status: 400,
       body: { error: 'idempotency_key_required' },
     });
+    deps.verifyIdToken.mockResolvedValueOnce({});
+    expect((await handler(createRequest(body, headers))).status).toBe(401);
     const submissionKey = '12345678-1234-1234-1234-123456789abc';
     const result = await handler(
       createRequest({ ...body, submissionKey }, headers)

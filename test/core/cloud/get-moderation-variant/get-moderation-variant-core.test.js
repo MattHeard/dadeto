@@ -201,6 +201,24 @@ function createDb(returnedSnap) {
 }
 
 describe('createGetModerationVariantResponder', () => {
+  it('reserves the verified review before any document reads', async () => {
+    const db = { collection: jest.fn() };
+    const fundedRead = jest.fn(async () => ({ status: 402 }));
+    const respond = createGetModerationVariantResponder({
+      db,
+      auth: { verifyIdToken: async () => ({ uid: 'reviewer' }) },
+      fundedRead,
+    });
+    await respond({
+      get: name => (name === 'Idempotency-Key' ? 'key' : 'Bearer valid'),
+    });
+    expect(fundedRead).toHaveBeenCalledWith(
+      'reviewer',
+      'key',
+      expect.any(Function)
+    );
+    expect(db.collection).not.toHaveBeenCalled();
+  });
   it('requires a Firestore-like dependency', () => {
     expect(() =>
       createGetModerationVariantResponder({
