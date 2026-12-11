@@ -21,11 +21,7 @@ import {
   registerGetRoute,
   useMiddleware,
 } from './startup-effect-adapters.js';
-import {
-  logError,
-  sendHttpResponse,
-  sendJsonResponse,
-} from './request-effect-adapters.js';
+import * as responses from './request-effect-adapters.js';
 const runtime = runGetModerationVariant({
   bindReviewFunding,
   functions,
@@ -43,9 +39,7 @@ const runtime = runGetModerationVariant({
   initializeFirebaseApp,
   registerGetRoute,
   useMiddleware,
-  logError,
-  sendHttpResponse,
-  sendJsonResponse,
+  ...responses,
 });
 export const handle = runtime.handle;
 export const handleGetModerationVariant = runtime.handleGetModerationVariant;
