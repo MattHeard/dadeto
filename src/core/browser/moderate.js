@@ -313,7 +313,9 @@ export async function loadVariant(retried = false) {
   const stopFetching = startAnimation('fetching', 'Fetching');
   try {
     const { getModerationVariantUrl } = await getModerationEndpoints();
-    const data = await authedFetch(getModerationVariantUrl);
+    const data = await authedFetch(getModerationVariantUrl, {
+      headers: { 'Idempotency-Key': createSubmissionKey() },
+    });
     renderVariant(data);
   } catch (err) {
     if (shouldRetryLoad(err, retried)) {

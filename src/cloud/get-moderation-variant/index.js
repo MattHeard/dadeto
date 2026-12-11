@@ -1,3 +1,4 @@
+import { bindReviewFunding } from './funding.js';
 import { initializeApp } from 'firebase-admin/app';
 import {
   functions,
@@ -26,6 +27,7 @@ import {
   sendJsonResponse,
 } from './request-effect-adapters.js';
 const runtime = runGetModerationVariant({
+  bindReviewFunding,
   functions,
   express,
   cors,

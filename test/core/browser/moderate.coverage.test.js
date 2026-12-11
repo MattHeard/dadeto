@@ -542,7 +542,12 @@ describe('moderate core', () => {
       })
     );
     expect(mockFetch).toHaveBeenCalledWith('/assign', expect.any(Object));
-    expect(mockAuthedFetch.mock.calls).toContainEqual(['/variant', undefined]);
+    expect(mockAuthedFetch.mock.calls).toContainEqual([
+      '/variant',
+      expect.objectContaining({
+        headers: { 'Idempotency-Key': expect.any(String) },
+      }),
+    ]);
   });
 
   it('retries a 404 load by assigning a job before loading again', async () => {
@@ -596,7 +601,7 @@ describe('moderate core', () => {
     });
     await loadVariant();
     expect(mockFetch).toHaveBeenCalledTimes(2);
-    expect(mockFetch).toHaveBeenCalledWith('/variant', undefined);
+    expect(mockFetch).toHaveBeenCalledWith('/variant', expect.any(Object));
     expect(mockFetch).toHaveBeenCalledWith('/assign', expect.any(Object));
     expect(mockErrorLog).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'assign failed' })

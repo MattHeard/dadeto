@@ -177,27 +177,29 @@ const db = new Firestore({
 });
 try {
   // Playwright approves the seeded contribution and obtains its replacement.
-  for (const operationId of [
-    'submit-moderation-rating',
-    'request-moderation-assignment',
+  for (const [operationId, expected] of [
+    ['submit-moderation-rating', 1],
+    ['request-moderation-assignment', 1],
+    ['open-moderation-review', 2],
   ]) {
     const attempts = await db
       .collection('dendrite-funded-usage')
       .where('operationId', '==', operationId)
       .get();
-    assert.equal(attempts.size, 1, operationId);
-    const attempt = attempts.docs[0];
-    assert.equal(attempt.get('status'), 'settled');
-    assert.equal(attempt.get('quote.priceCredits'), 400);
-    assert.equal(attempt.get('allocation.subsidies.registered'), 100);
-    assert.equal(
-      attempt.get('quote.snapshotId'),
-      decision.quote.mapValue.fields.snapshotId.stringValue
-    );
-    if (operationId === 'submit-moderation-rating') {
-      assert.ok(await readDocument(`moderationRatings/${attempt.id}`));
+    assert.equal(attempts.size, expected, operationId);
+    for (const attempt of attempts.docs) {
+      assert.equal(attempt.get('status'), 'settled');
+      assert.equal(attempt.get('quote.priceCredits'), 400);
+      assert.equal(attempt.get('allocation.subsidies.registered'), 100);
+      assert.equal(
+        attempt.get('quote.snapshotId'),
+        decision.quote.mapValue.fields.snapshotId.stringValue
+      );
+      if (operationId === 'submit-moderation-rating') {
+        assert.ok(await readDocument(`moderationRatings/${attempt.id}`));
+      }
     }
-    console.log(`Verified one settled registered subsidy for ${operationId}.`);
+    console.log(`Verified ${expected} settled subsidies for ${operationId}.`);
   }
 
   const accountId = 'gcp-test-funded-worker-release';

@@ -17,6 +17,7 @@ import {
  * @param {import('../../../../types/allow-effects').StartupAllowEffectsBoundary} deps.createStartupBoundary Boundary for synchronous composition effects.
  * @param {(handler: (permission: AllowEffects, req: NativeHttpRequest, res: NativeHttpResponse) => Promise<void>) => (req: NativeHttpRequest, res: NativeHttpResponse) => Promise<void>} deps.createHttpBoundary Boundary for request effects.
  * @param {(handler: (permission: AllowEffects, error: unknown, req: NativeHttpRequest, res: NativeHttpResponse & {headersSent?: boolean}) => Promise<void>) => (...args: any[]) => Promise<void>} deps.createInvocationBoundary Boundary for framework invocation effects.
+ * @param {(db: any) => import('../billing/funded-read.js').FundedRead | undefined} [deps.bindReviewFunding] Optional review funding.
  * @param {() => unknown} deps.initializeApp Firebase Admin initializer.
  * @param {(permission: AllowEffects, initializeApp: () => unknown) => unknown} deps.initializeFirebaseApp Permission-aware initializer adapter.
  * @param {(initializer: (permission: AllowEffects) => unknown) => {ensureFirebaseApp: (permission: AllowEffects) => void}} deps.createFirebaseAppManager Initialization state manager.
@@ -60,6 +61,7 @@ export function runGetModerationVariant(deps) {
   const respond = createGetModerationVariantResponder({
     db: resources.db,
     auth: resources.auth,
+    fundedRead: deps.bindReviewFunding?.(resources.db),
   });
   /**
    * @param {AllowEffects} allowEffects Permission for request effects.

@@ -75,6 +75,11 @@ resource "google_storage_bucket_object" "dendrite_marketing_test_quote" {
       totalDirectCostUsd    = "0.000100"
       observed              = { successfulIntents = 1 }
       }, {
+      operationId           = "open-moderation-review"
+      candidatePriceCredits = 400
+      totalDirectCostUsd    = "0.000100"
+      observed              = { successfulIntents = 1 }
+      }, {
       operationId           = "access-author-profile"
       candidatePriceCredits = 2
       totalDirectCostUsd    = "0.000001"

@@ -85,10 +85,12 @@ export { getAllowedOrigins } from '../allowed-origins.js';
  */
 
 /**
+ * @typedef {import('../billing/funded-read.js').FundedRead} FundedRead
  * @typedef {object} AuthorizedRequestParams
+ * @property {FundedRead} [fundedRead] Optional read gate.
+ * @property {RequestLike} request Authenticated request.
  * @property {FirestoreLike} db Firestore instance.
- * @property {AuthLike} auth Authentication instance.
- * @property {string} token Bearer token string.
+ * @property {UidResult} uidResult Authentication result.
  */
 
 /**
@@ -587,10 +589,10 @@ export function createCorsOptions(handleCorsOrigin) {
 
 /**
  * Factory that builds the HTTP responder for the get-moderation-variant endpoint.
- * @param {{ db: FirestoreLike, auth: AuthLike }} deps External dependencies required by the responder.
+ * @param {{ db: FirestoreLike, auth: AuthLike, fundedRead?: FundedRead }} deps External dependencies required by the responder.
  * @returns {(request: RequestLike) => Promise<ResponderResult>} Responder that resolves the HTTP response payload.
  */
-export function createGetModerationVariantResponder({ db, auth }) {
+export function createGetModerationVariantResponder({ db, auth, fundedRead }) {
   assertFirestoreInstance(db);
   assertAuthInstance(auth);
 
@@ -601,7 +603,12 @@ export function createGetModerationVariantResponder({ db, auth }) {
       return MISSING_AUTHORIZATION_RESPONSE;
     }
 
-    return handleAuthorizedRequest({ db, auth, token });
+    return handleAuthorizedRequest({
+      db,
+      uidResult: await resolveUidFromToken(auth, token),
+      fundedRead,
+      request,
+    });
   };
 }
 
@@ -610,18 +617,18 @@ export function createGetModerationVariantResponder({ db, auth }) {
  * @param {AuthorizedRequestParams} params Authenticated request dependencies.
  * @returns {Promise<ResponderResult>} Response payload for the authorized request.
  */
-async function handleAuthorizedRequest({ db, auth, token }) {
-  const uidResult = await resolveUidFromToken(auth, token);
+async function handleAuthorizedRequest({ db, uidResult, fundedRead, request }) {
   const invalidResponse = getInvalidTokenResponseFromResult(uidResult);
 
   if (invalidResponse) {
     return invalidResponse;
   }
 
-  return buildVariantResponse({
-    db,
-    uid: /** @type {string} */ (uidResult.uid),
-  });
+  const uid = /** @type {string} */ (uidResult.uid);
+  const read = () => buildVariantResponse({ db, uid });
+  return fundedRead
+    ? fundedRead(uid, request.get?.('Idempotency-Key'), read)
+    : read();
 }
 
 /**
