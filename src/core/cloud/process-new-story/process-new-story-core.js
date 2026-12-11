@@ -1,3 +1,4 @@
+import { submissionCompletionPrecondition } from '../billing/submission-completion.js';
 import { createFirestoreHandle } from '../firestore-handle.js';
 import { findAvailablePageNumber as defaultFindAvailablePageNumber } from '../process-new-page/process-new-page-core.js';
 import { normalizeHeaderValue, getSnapshotData } from '../cloud-core.js';
@@ -32,7 +33,7 @@ export function resetFindAvailablePageNumberResolver() {
  * @typedef {import('firebase-admin/firestore').DocumentReference} DocumentReference
  * @typedef {import('firebase-admin/firestore').DocumentSnapshot | import('firebase-admin/firestore').QueryDocumentSnapshot} FirestoreDocumentSnapshot
  * @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects
- * @typedef {{ set: (allowEffects: AllowEffects, reference: DocumentReference, data: Record<string, unknown>) => unknown, update: (allowEffects: AllowEffects, reference: DocumentReference, data: Record<string, unknown>) => unknown, commit: (allowEffects: AllowEffects) => Promise<unknown> }} SubmissionBatch
+ * @typedef {{ set: (allowEffects: AllowEffects, reference: DocumentReference, data: Record<string, unknown>) => unknown, update: (allowEffects: AllowEffects, reference: DocumentReference, data: Record<string, unknown>, precondition?: import('firebase-admin/firestore').Precondition) => unknown, commit: (allowEffects: AllowEffects) => Promise<unknown> }} SubmissionBatch
  * @typedef {(db: Firestore) => SubmissionBatch} CreateSubmissionBatch
  * @typedef {import('../../../../types/allow-effects').EffectInvocationBoundary} EffectInvocationBoundary
  * @typedef {{ params?: Record<string, string> }} TriggerContext
@@ -315,16 +316,33 @@ function queueSubmissionWrites(allowEffects, options) {
  * @param {AllowEffects} allowEffects Permission for the processed marker write.
  * @param {SubmissionBatch} batch Permission-aware batch facade.
  * @param {FirestoreDocumentSnapshot | null | undefined} snapshot Trigger snapshot.
+ * @param {'settled'|'released'} [outcome] Definitive processing outcome.
  * @returns {void}
  */
-function markSnapshotAsProcessed(allowEffects, batch, snapshot) {
+function markSnapshotAsProcessed(
+  allowEffects,
+  batch,
+  snapshot,
+  outcome = 'settled'
+) {
   // Stryker disable all -- processed markers use the fixed snapshot-reference protocol.
   const snapshotRef = getSnapshotReference(snapshot);
   if (!snapshotRef) {
     return;
   }
 
-  batch.update(allowEffects, snapshotRef, { processed: true });
+  const marker = {
+    processed: true,
+    ...(typeof snapshot?.get?.('fundedUsageAttemptId') === 'string' && {
+      fundedUsageOutcome: outcome,
+    }),
+  };
+  batch.update(
+    allowEffects,
+    snapshotRef,
+    marker,
+    ...submissionCompletionPrecondition(snapshot)
+  );
 }
 // Stryker restore all
 
@@ -556,6 +574,17 @@ async function processStorySubmission(allowEffects, params) {
     return null;
   }
 
+  const batch = params.createBatch(params.db);
+  if (
+    typeof params.snapshot?.get?.('fundedUsageAttemptId') === 'string' &&
+    (typeof params.submission.title !== 'string' ||
+      typeof params.submission.content !== 'string')
+  ) {
+    markSnapshotAsProcessed(allowEffects, batch, params.snapshot, 'released');
+    await batch.commit(allowEffects);
+    return null;
+  }
+
   const identifiers = resolveStoryIdentifiers(
     params.snapshot,
     params.context,
@@ -566,7 +595,6 @@ async function processStorySubmission(allowEffects, params) {
     params.random
   );
   const refs = createStoryReferences(params.db, identifiers);
-  const batch = params.createBatch(params.db);
 
   queueSubmissionWrites(allowEffects, {
     batch,

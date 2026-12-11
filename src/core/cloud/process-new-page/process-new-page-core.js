@@ -1,3 +1,7 @@
+import {
+  isKeyedSubmission,
+  submissionCompletionPrecondition,
+} from '../billing/submission-completion.js';
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {import('firebase-admin/firestore').Precondition} SubmissionPrecondition */
 /** @typedef {(permission: AllowEffects, document: import('firebase-admin/firestore').DocumentReference, data: Record<string, unknown>, precondition?: SubmissionPrecondition) => Promise<unknown>} UpdateDocument */
@@ -1273,32 +1277,8 @@ async function markSubmissionProcessed(permission, snapshot, updateDocument) {
     permission,
     getSnapshotReference(snapshot),
     createPageCompletionMarker(snapshot, 'released'),
-    ...pageCompletionPrecondition(snapshot)
+    ...submissionCompletionPrecondition(snapshot)
   );
-}
-
-/**
- * Detect a submission whose writes must be safe under concurrent delivery.
- * @param {import('firebase-admin/firestore').DocumentSnapshot} snapshot Current submission.
- * @returns {boolean} Whether the submission uses live funding or a retry key.
- */
-function isKeyedSubmission(snapshot) {
-  return (
-    typeof snapshot.get?.('requestFingerprint') === 'string' ||
-    typeof snapshot.get?.('fundedUsageAttemptId') === 'string'
-  );
-}
-
-/**
- * Require the completion write to match the snapshot used to plan the work.
- * @param {import('firebase-admin/firestore').DocumentSnapshot} snapshot Current submission.
- * @returns {[]|[SubmissionPrecondition]} Optional write precondition.
- */
-function pageCompletionPrecondition(snapshot) {
-  if (!isKeyedSubmission(snapshot)) return [];
-  if (!snapshot.updateTime)
-    throw new Error('Keyed page submission has no update time');
-  return [{ lastUpdateTime: snapshot.updateTime }];
 }
 
 /**
@@ -1524,7 +1504,7 @@ function createSubmissionFinalizer(db, batch, fieldValue) {
           permission,
           getSnapshotReference(snapshot),
           createPageCompletionMarker(snapshot, 'settled'),
-          ...pageCompletionPrecondition(snapshot)
+          ...submissionCompletionPrecondition(snapshot)
         );
         await ensureAuthorRecordExists(permission, {
           db,

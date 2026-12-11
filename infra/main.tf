@@ -720,11 +720,29 @@ resource "google_cloudfunctions_function" "submit_new_story" {
   environment_variables = merge(
     local.cloud_function_environment,
     local.playwright_enabled ? { DENDRITE_DEBUG_SUBMIT_NEW_STORY = "1" } : {},
+    var.dendrite_usage_charging_enabled ? {
+      DENDRITE_STORY_CHARGING_ENABLED  = "true"
+      DENDRITE_MARKETING_SHADOW_BUCKET = local.dendrite_marketing_shadow_bucket
+      DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
+    } : {},
   )
 
 
+  dynamic "secret_environment_variables" {
+    for_each = var.dendrite_usage_charging_enabled && local.dendrite_marketing_stripe_secret != "" ? [local.dendrite_marketing_stripe_secret] : []
+    content {
+      key        = "STRIPE_MARKETING_READ_KEY"
+      project_id = var.project_id
+      secret     = secret_environment_variables.value
+      version    = local.dendrite_marketing_stripe_version
+    }
+  }
+
   depends_on = [
     google_project_service.project_level,
+    google_storage_bucket_iam_member.dendrite_marketing_price_reader,
+    google_storage_bucket_object.dendrite_marketing_test_quote,
+    google_secret_manager_secret_iam_member.dendrite_marketing_stripe_reader,
     google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"],
     google_service_account_iam_member.terraform_can_impersonate_runtime,
     google_service_account_iam_member.terraform_can_impersonate_default_compute,
@@ -1069,6 +1087,13 @@ resource "google_cloudfunctions_function" "process_new_story" {
   event_trigger {
     event_type = "providers/cloud.firestore/eventTypes/document.create"
     resource   = "${local.firestore_documents_path}/storyFormSubmissions/{subId}"
+
+    dynamic "failure_policy" {
+      for_each = var.dendrite_usage_charging_enabled ? [true] : []
+      content {
+        retry = true
+      }
+    }
   }
 
   depends_on = [

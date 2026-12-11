@@ -1,3 +1,5 @@
+import { createDendriteUsageFunding } from '../../core/cloud/billing/dendrite-usage-funding.js';
+import { observePageFunding as observeSubmissionFunding } from '../process-new-page/marketing-shadow.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { info } from 'firebase-functions/logger';
@@ -15,7 +17,6 @@ import {
 import { createSubmissionBatch } from '../process-new-page/effect-adapters.js';
 import { initializeFirebaseApp as initializeFirebaseAppEffect } from './startup-effect-adapter.js';
 import { createProcessNewStoryHandle } from '../../core/cloud/process-new-story/process-new-story-core.js';
-
 import { createObservedBatch, createStoryProcessingObserver } from '../../core/cloud/process-new-story/shadow.js';
 
 const writeCounts = new AsyncLocalStorage();
@@ -27,6 +28,7 @@ const handle = createEffectStartupBoundary(allowEffects => {
   );
   manager.ensureFirebaseApp(allowEffects);
   const db = getFirestoreInstance(allowEffects, { ensureAppFn: () => {} });
+  const funding = createDendriteUsageFunding(db);
   return createProcessNewStoryHandle({
     functions,
     db,
@@ -35,7 +37,12 @@ const handle = createEffectStartupBoundary(allowEffects => {
     random: Math.random,
     createBatch: database => createObservedBatch(createSubmissionBatch, writeCounts, database),
     bindEffectInvocationBoundary: handler =>
-      createEffectInvocationBoundary(observeStoryProcessing(handler)),
+      createEffectInvocationBoundary(observeSubmissionFunding(
+        observeStoryProcessing(handler),
+        funding.resolve,
+        error => { throw error; },
+        id => db.collection('storyFormSubmissions').doc(id).get()
+      )),
   });
 });
 

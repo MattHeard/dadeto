@@ -62,6 +62,36 @@ console.log(
 
 const day = decision.day.stringValue;
 assert.equal(new Date().toISOString().slice(0, 10), day);
+const storyKey = 'fc22a69e-9dc0-4715-a707-0b22f0dbfebd';
+const storyEndpoint = `https://${REGION}-${GOOGLE_PROJECT}.cloudfunctions.net/${ENVIRONMENT}-submit-new-story`;
+const story = await fetch(storyEndpoint, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    submissionKey: storyKey,
+    title: 'Funded story fixture',
+    content: 'The worker must publish this story and settle its reservation.',
+    author: 'GCP Stripe test',
+  }),
+});
+assert.equal(story.status, 201);
+const storyId = hash(['start-story', null, storyKey]);
+assert.equal((await story.json()).id, storyId);
+const storyDecision = await waitForAttempt(storyId, 'settled');
+assert.equal(storyDecision.operationId.stringValue, 'start-story');
+assert.equal(
+  storyDecision.allocation.mapValue.fields.subsidies.mapValue.fields.anonymous
+    .integerValue,
+  '100'
+);
+assert.ok(
+  await readDocument(`stories/${storyId}`),
+  'Funded story was not published'
+);
+console.log(
+  'Verified that starting a story publishes and settles the quoted subsidy.'
+);
+
 const exhausted = await fetch(
   `${base}/marketing-fund-days/${day}?updateMask.fieldPaths=anonymous`,
   {

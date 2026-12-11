@@ -82,15 +82,16 @@ describe('process-new-story entry point', () => {
     const snapshot = {
       get: jest
         .fn()
-        .mockReturnValueOnce(correlationId)
-        .mockReturnValueOnce(undefined),
+        .mockImplementation(key =>
+          key === 'shadowIntentId' ? correlationId : undefined
+        ),
     };
     const handler = jest.fn().mockResolvedValue(null);
     const invoke = options.bindEffectInvocationBoundary(handler);
     await expect(invoke(startupPermission, snapshot, {})).resolves.toBeNull();
     await expect(invoke(startupPermission, snapshot, {})).resolves.toBeNull();
     expect(handler).toHaveBeenCalledTimes(2);
-    expect(info).toHaveBeenCalledTimes(1);
+    expect(info).toHaveBeenCalledTimes(2);
     expect(info).toHaveBeenCalledWith(
       'Dendrite shadow intent observation',
       expect.objectContaining({
@@ -119,8 +120,16 @@ describe('process-new-story entry point', () => {
       }
     );
     const results = await Promise.allSettled([
-      withBatch(startupPermission, { get: () => correlationId }, {}),
-      withBatch(startupPermission, { get: () => failingId }, { fail: true }),
+      withBatch(
+        startupPermission,
+        { get: key => (key === 'shadowIntentId' ? correlationId : undefined) },
+        {}
+      ),
+      withBatch(
+        startupPermission,
+        { get: key => (key === 'shadowIntentId' ? failingId : undefined) },
+        { fail: true }
+      ),
     ]);
     expect(results).toEqual([
       { status: 'fulfilled', value: null },

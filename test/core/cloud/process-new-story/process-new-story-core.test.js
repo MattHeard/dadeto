@@ -343,6 +343,8 @@ describe('createProcessNewStoryHandler edge cases', () => {
       data: () => submission,
       id: 'snapshot-story',
       ref: snapshotRef,
+      updateTime: { seconds: 1, nanoseconds: 0 },
+      get: key => (key === 'fundedUsageAttemptId' ? 'funded-story' : undefined),
     };
 
     await handler(allowEffects, snapshot, {});
@@ -356,7 +358,40 @@ describe('createProcessNewStoryHandler edge cases', () => {
     expect(
       batch.set.mock.calls.some(([ref]) => ref.path.startsWith('authors/'))
     ).toBe(false);
-    expect(batch.update).toHaveBeenCalledWith(snapshotRef, { processed: true });
+    expect(batch.update).toHaveBeenCalledWith(
+      snapshotRef,
+      { processed: true, fundedUsageOutcome: 'settled' },
+      { lastUpdateTime: snapshot.updateTime }
+    );
+  });
+
+  it('releases a malformed funded story without writing any story documents', async () => {
+    const { db, getDoc } = createFakeDb();
+    const handler = createProcessNewStoryHandler({
+      db,
+      fieldValue: baseFieldValue,
+      randomUUID: () => 'unused',
+      random: () => 0,
+    })(createBatchFactory());
+    const ref = getDoc('submissions/malformed');
+    const updateTime = { seconds: 1, nanoseconds: 0 };
+    await handler(allowEffects, {
+      ref,
+      updateTime,
+      data: () => ({}),
+      get: key => (key === 'fundedUsageAttemptId' ? 'funded-story' : undefined),
+    });
+    const batch = db.batch.mock.results[0].value;
+    expect(batch.set).not.toHaveBeenCalled();
+    expect(batch.update).toHaveBeenCalledWith(
+      ref,
+      {
+        processed: true,
+        fundedUsageOutcome: 'released',
+      },
+      { lastUpdateTime: updateTime }
+    );
+    expect(batch.commit).toHaveBeenCalledTimes(1);
   });
 
   it('falls back to a random identifier when none are provided', async () => {
