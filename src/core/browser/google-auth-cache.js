@@ -50,7 +50,11 @@ export async function fetchAuthorUuidFromApi(permission, fetchFn, url, token) {
     pendingAuthorRequest?.token !== token ||
     pendingAuthorRequest.url !== url
   ) {
-    pendingAuthorRequest = { token, url, key: globalThis.crypto.randomUUID() };
+    pendingAuthorRequest = {
+      token,
+      url,
+      key: globalThis.crypto.getRandomValues(new Uint32Array(4)).join('-'),
+    };
   }
   const attempt = pendingAuthorRequest;
   const uuid = await resolveOrNull(

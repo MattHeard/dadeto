@@ -289,7 +289,9 @@ async function assignJobWithPermission(permission) {
 
   const body = new URLSearchParams();
   body.set('id_token', token);
-  pendingAssignmentKey ??= globalThis.crypto.randomUUID();
+  pendingAssignmentKey ??= globalThis.crypto
+    .getRandomValues(new Uint32Array(4))
+    .join('-');
   body.set('submissionKey', pendingAssignmentKey);
 
   const { assignModerationJobUrl } = await getModerationEndpoints();
@@ -350,7 +352,10 @@ async function submitRatingWithPermission(permission, isApproved) {
   const stopSaving = startAnimation('saving', 'Saving');
   try {
     if (pendingRating?.isApproved !== isApproved) {
-      pendingRating = { isApproved, key: globalThis.crypto.randomUUID() };
+      pendingRating = {
+        isApproved,
+        key: globalThis.crypto.getRandomValues(new Uint32Array(4)).join('-'),
+      };
     }
     const { submitModerationRatingUrl } = await getModerationEndpoints();
     const token = getIdToken();

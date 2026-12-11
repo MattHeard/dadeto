@@ -249,7 +249,7 @@
             const token = getIdToken();
             const payload = formData.toString();
             if (previousAttempt?.payload !== payload) {
-              previousAttempt = { payload, key: crypto.randomUUID() };
+              previousAttempt = { payload, key: crypto.getRandomValues(new Uint32Array(4)).join('-') };
             }
             formData.set('submissionKey', previousAttempt.key);
             if (token) {
