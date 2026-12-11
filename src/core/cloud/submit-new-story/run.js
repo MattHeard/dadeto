@@ -27,6 +27,7 @@ import { stringOrNull } from '../../commonCore.js';
  *   functions: typeof import('../../../../src/cloud/submit-new-story/submit-new-story-gcf.js').functions,
  *   getEnvironmentVariables: typeof import('../../../../src/cloud/submit-new-story/submit-new-story-gcf.js').getEnvironmentVariables,
  *   getAllowedOrigins: typeof import('../../../../src/cloud/submit-new-story/cors-config.js').getAllowedOrigins,
+ *   hashUsageRequest?: (value: string) => string,
  *   saveSubmission: (allowEffects: AllowEffects, db: unknown, id: string, data: unknown) => Promise<void>,
  *   sendResponse: (allowEffects: AllowEffects, res: unknown, status: number, body: unknown) => unknown,
  *   logInfo: (allowEffects: AllowEffects, ...values: unknown[]) => void,
@@ -70,6 +71,7 @@ export function runSubmitNewStory(allowEffects, deps, bindHttpBoundary) {
       await deps.saveSubmission(allowEffects, db, id, data);
     },
     randomUUID: () => deps.crypto.randomUUID(),
+    ...(deps.hashUsageRequest && { hashUsageRequest: deps.hashUsageRequest }),
     getServerTimestamp: () => deps.FieldValue.serverTimestamp(),
   });
 

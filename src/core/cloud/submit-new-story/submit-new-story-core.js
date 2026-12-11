@@ -1,3 +1,5 @@
+import { createSubmissionAttempt } from '../billing/submission-attempt.js';
+import { submissionFundingDenialOrThrow } from '../billing/submission-funding-errors.js';
 // Stryker disable all -- this module is the fixed submit-new-story request,
 // CORS, authorization, persistence, and response protocol boundary covered by
 // the focused core and run suites.
@@ -46,6 +48,7 @@ import { normalizeExpressRequest } from '../request-normalization.js';
  * @property {string} author - Display author name supplied by the client.
  * @property {string | null} authorId - Authenticated user identifier when available.
  * @property {string[]} options - Optional poll choices included with the story.
+ * @property {string} [requestFingerprint] - Stable request digest.
  * @property {unknown} createdAt - Timestamp describing when the submission was received.
  */
 
@@ -57,6 +60,7 @@ import { normalizeExpressRequest } from '../request-normalization.js';
  * @typedef {object} SubmitNewStoryDependencies
  * @property {(token: string) => Promise<{ uid?: string | undefined }>} verifyIdToken - Validates an identity token and returns decoded claims.
  * @property {(allowEffects: AllowEffects, id: string, submission: SubmissionRecord) => Promise<void>} saveSubmission - Persists a submission with explicit command permission.
+ * @property {(value: string) => string} [hashUsageRequest] - Hash used when usage funding is enabled.
  * @property {() => string} randomUUID - Generates a unique identifier for a submission.
  * @property {() => unknown} getServerTimestamp - Supplies a server-side timestamp representation.
  */
@@ -64,7 +68,7 @@ import { normalizeExpressRequest } from '../request-normalization.js';
 /**
  * @typedef {{ uid?: string | null } | null | undefined} DecodedToken
  * @typedef {{ title: string; content: string; author: string; options: string[] }} NormalizedSubmissionData
- * @typedef {NormalizedSubmissionData & { authorId: string | null }} NewStorySubmissionInput
+ * @typedef {NormalizedSubmissionData & { authorId: string | null, requestFingerprint?: string }} NewStorySubmissionInput
  * @typedef {{ allowedOrigins?: string[]; methods?: string[] }} CorsOptions
  * @typedef {{ allowedOrigins: string[]; methods: string[] }} NormalizedCorsOptions
  * @typedef {{ status?: number; body?: unknown }} CorsErrorHandlerOptions
@@ -315,16 +319,30 @@ export function getRequestBody(request) {
  * @returns {Promise<HttpResponse>} Response.
  */
 async function processSubmission(allowEffects, deps, request) {
-  const { verifyIdToken, randomUUID } = deps;
+  const { verifyIdToken } = deps;
   const body = getRequestBody(request);
   const data = normalizeSubmissionData(body);
   const authorId = await resolveAuthorId(request, verifyIdToken);
 
-  const id = randomUUID();
-  await saveNewStory(allowEffects, deps, id, { ...data, authorId });
+  if (deps.hashUsageRequest && getAuthorizationHeader(request) && !authorId)
+    return createResponse(401, { error: 'invalid_authorization' });
 
+  const submission = { ...data, authorId };
+  const attempt = createSubmissionAttempt(
+    deps,
+    body.submissionKey,
+    submission,
+    ['start-story', authorId]
+  );
+  if (!attempt)
+    return createResponse(400, { error: 'idempotency_key_required' });
+
+  await saveNewStory(allowEffects, deps, attempt.id, {
+    ...submission,
+    ...attempt.metadata,
+  });
   return createResponse(201, {
-    id,
+    id: attempt.id,
     ...data,
   });
 }
@@ -340,7 +358,9 @@ function handleSubmitNewStoryRequest(allowEffects, deps, request) {
   const incomingRequest = request ?? {};
   if (!isPostMethod(getRequestMethod(incomingRequest.method)))
     return Promise.resolve(METHOD_NOT_ALLOWED_RESPONSE);
-  return processSubmission(allowEffects, deps, incomingRequest);
+  return processSubmission(allowEffects, deps, incomingRequest).catch(
+    submissionFundingDenialOrThrow
+  );
 }
 
 /**

@@ -1,4 +1,5 @@
-import { readSubmissionFundingDenial } from '../billing/submission-funding-errors.js';
+import { createSubmissionAttempt } from '../billing/submission-attempt.js';
+import { submissionFundingDenialOrThrow } from '../billing/submission-funding-errors.js';
 export { submissionFundingRejected as pageFundingRejected } from '../billing/submission-funding-errors.js';
 import {
   normalizeSubmissionContent,
@@ -599,10 +600,11 @@ async function processValidSubmission(allowEffects, deps, context) {
   const persistedSubmissionData = { ...submissionData };
   Reflect.deleteProperty(persistedSubmissionData, 'authHeader');
 
-  const attempt = createPageSubmissionAttempt(
+  const attempt = createSubmissionAttempt(
     deps,
     context.requestKey,
-    persistedSubmissionData
+    persistedSubmissionData,
+    [authorId]
   );
   if (!attempt)
     return { status: 400, body: { error: 'idempotency_key_required' } };
@@ -613,36 +615,12 @@ async function processValidSubmission(allowEffects, deps, context) {
       ...attempt.metadata,
     });
   } catch (error) {
-    const denial = readSubmissionFundingDenial(error);
-    if (!denial) throw error;
-    return denial;
+    return submissionFundingDenialOrThrow(error);
   }
 
   return {
     status: 201,
     body: { id: attempt.id, ...persistedSubmissionData },
-  };
-}
-
-/**
- * Scope an attempt key to the verified author and bind it to normalized input.
- * @param {SubmitNewPageHandlerDeps} deps Submission dependencies.
- * @param {unknown} key Caller-supplied retry key.
- * @param {SubmitNewPageInput} data Normalized persisted content.
- * @returns {{id: string, metadata?: {requestFingerprint: string}}|null} Submission identity.
- */
-function createPageSubmissionAttempt(deps, key, data) {
-  const hash = deps.hashUsageRequest;
-  if (!hash) return { id: deps.randomUUID() };
-  if (
-    typeof key !== 'string' ||
-    !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(key)
-  )
-    return null;
-
-  return {
-    id: hash(JSON.stringify([data.authorId, key.toLowerCase()])),
-    metadata: { requestFingerprint: hash(JSON.stringify(data)) },
   };
 }
 

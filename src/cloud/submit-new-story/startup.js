@@ -3,6 +3,7 @@ import { info } from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
 import { createEffectHttpBoundary, createEffectStartupBoundary } from '../allow-effects.js';
 import * as cloud from './submit-new-story-gcf.js';
+import { createStorySubmissionFunding } from './funding.js';
 import { createObservedSaveSubmission } from './shadow.js';
 import { runSubmitNewStory } from '../../core/cloud/submit-new-story/run.js';
 import { getAllowedOrigins } from './cors-config.js';
@@ -17,7 +18,6 @@ import {
   ensureSubmitNewStoryFirebase,
   registerSubmitNewStoryEndpoint,
 } from './startup-effect-adapter.js';
-
 /** @param {import('../../types/allow-effects').AllowEffects} allowEffects Startup capability. */
 export function createSubmitNewStoryStartup(allowEffects) {
   const { ensureFirebaseApp } = cloud.createFirebaseAppManager(permission => {
@@ -36,7 +36,7 @@ export function createSubmitNewStoryStartup(allowEffects) {
     auth: cloud.getAuth(),
     getEnvironmentVariables: () => environment,
     getAllowedOrigins,
-    saveSubmission: createObservedSaveSubmission(saveSubmitNewStory, randomUUID, () => performance.now(), info),
+    ...createStorySubmissionFunding(environment, createObservedSaveSubmission(saveSubmitNewStory, randomUUID, () => performance.now(), info)),
     sendResponse: sendSubmitNewStoryResponse,
     logInfo: (permission, ...values) => logSubmitNewStory(permission, console.info, ...values),
     logError: (permission, ...values) => logSubmitNewStory(permission, console.error, ...values),

@@ -37,6 +37,31 @@ describe('createSubmitNewStoryResponder', () => {
     getServerTimestamp,
   });
 
+  it('requires a scoped key and keeps the story identity stable across retries', async () => {
+    const deps = { ...createDependencies(), hashUsageRequest: value => value };
+    const responder = createSubmitNewStoryResponder(deps);
+    const request = {
+      method: 'POST',
+      headers: { authorization: 'Bearer fixture' },
+      body: { title: 'Story', content: 'Opening page', author: 'Writer' },
+    };
+    await expect(responder(allowEffects, request)).resolves.toMatchObject({
+      status: 400,
+      body: { error: 'idempotency_key_required' },
+    });
+    const submissionKey = '56e4bc4a-0a93-46db-af04-c6f919af2017';
+    const keyed = { ...request, body: { ...request.body, submissionKey } };
+    const previous = await responder(allowEffects, keyed);
+    await expect(responder(allowEffects, keyed)).resolves.toEqual(previous);
+    expect(previous).toMatchObject({
+      status: 201,
+      body: { id: JSON.stringify(['start-story', 'user-1', submissionKey]) },
+    });
+    expect(deps.saveSubmission.mock.calls[0][2]).toHaveProperty(
+      'requestFingerprint'
+    );
+  });
+
   it('throws when saveSubmission is missing', () => {
     expect(() =>
       createSubmitNewStoryResponder({

@@ -17,10 +17,10 @@ export function submissionFundingRejected(reason) {
 /**
  * Translate a tagged funding decision into an HTTP response.
  * @param {unknown} error Submission failure.
- * @returns {{status: number, body: {error: string}}|null} Funding response, if recognized.
+ * @returns {{status: number, body: {error: string}}} Funding response.
  */
-export function readSubmissionFundingDenial(error) {
-  if (!(error instanceof Error) || error.cause !== fundingDenial) return null;
+export function submissionFundingDenialOrThrow(error) {
+  if (!(error instanceof Error) || error.cause !== fundingDenial) throw error;
   return {
     status: fundingStatus.get(error.message) ?? 503,
     body: { error: error.message },
