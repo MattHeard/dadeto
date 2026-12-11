@@ -1,3 +1,4 @@
+import { createFundedAssignment } from '../../../../src/core/cloud/assign-moderation-job/funded-assignment.js';
 import { observePageFunding } from '../../../../src/cloud/process-new-page/marketing-shadow.js';
 import { createProcessNewPageHandler } from '../../../../src/core/cloud/process-new-page/process-new-page-core.js';
 import {
@@ -356,3 +357,63 @@ it('writes the selected assignment only when settlement commits', async () => {
     status: 'settled',
   });
 });
+
+it.each(['settled', 'released'])(
+  'selects only after funding and records %s',
+  async outcome => {
+    const { db, adapter } = fixture();
+    const funding = createDendriteUsageFunding(adapter);
+    const select = jest.fn(async () => {
+      expect(await funding.readAttempt(attemptId)).toMatchObject({
+        status: 'reserved',
+      });
+      if (outcome === 'released') throw new Error('No candidate');
+      return { variant: 'chosen' };
+    });
+    const assign = createFundedAssignment(
+      adapter,
+      {
+        hashUsageRequest: () => attemptId,
+        randomUUID: () => 'unused',
+        readAccount: async uid => ({ accountId: uid, tier: 'registered' }),
+        readSnapshot: async valuationDate => ({
+          schemaVersion: 1,
+          mode: 'shadow',
+          currency: 'USD',
+          valuationDate,
+          inputSha256: 'a'.repeat(64),
+          entries: [
+            {
+              operationId: 'request-moderation-assignment',
+              candidatePriceCredits: 400,
+              totalDirectCostUsd: '0.000100',
+              observed: { successfulIntents: 1 },
+            },
+          ],
+        }),
+      },
+      select
+    );
+    const request = {
+      body: { submissionKey: 'aa70b70f-dcce-4a14-9f4d-ee62f9a43c45' },
+    };
+    if (outcome === 'released') {
+      await expect(assign('moderator', request)).rejects.toThrow(
+        'No candidate'
+      );
+      await expect(assign('moderator', request)).rejects.toMatchObject({
+        status: 409,
+      });
+    } else {
+      await assign('moderator', request);
+      await assign('moderator', request);
+    }
+    expect(select).toHaveBeenCalledTimes(1);
+    expect(await funding.readAttempt(attemptId)).toMatchObject({
+      status: outcome,
+    });
+    expect((await db.doc('moderators/moderator').get()).exists).toBe(
+      outcome === 'settled'
+    );
+  }
+);

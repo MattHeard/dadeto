@@ -5,6 +5,7 @@ import {
   configureUrlencodedBodyParser,
   createRunVariantQuery,
   createAssignVariantToModerator,
+  createSelectModeratorAssignment,
   createHandleAssignModerationJobFromAuth,
   setupAssignModerationJobRoute,
   resolveFirestoreEnvironment,
@@ -48,6 +49,7 @@ import { resolveAllowedOrigins, isDuplicateAppError } from '../cloud-core.js';
  *   logDebug: (permission: AllowEffects, ...values: unknown[]) => void,
  *   useMiddleware: (permission: AllowEffects, app: import('../../../../types/native-http').NativeExpressApp, middleware: unknown) => void,
  *   registerPostRoute: (permission: AllowEffects, app: import('../../../../types/native-http').NativeExpressApp, path: string, handler: (req: import('../../../../types/native-http').NativeHttpRequest, res: import('../../../../types/native-http').NativeHttpResponse) => unknown) => void,
+ *   bindFundedAssignment?: (database: unknown, select: (uid: string) => Promise<object>) => ((uid: string, request: import('../../../../types/native-http').NativeHttpRequest) => Promise<void>)|undefined,
  *   createSetModeratorAssignment: (database: unknown) => (permission: AllowEffects, uid: string, data: object) => Promise<unknown>,
  *   sendHttpResponse: (permission: AllowEffects, response: import('../../../../types/native-http').NativeHttpResponse, status: number, body: unknown) => void,
  * }} deps Runtime dependencies supplied by the cloud wrapper.
@@ -220,7 +222,14 @@ export async function createAssignModerationJobEntrypoint(deps) {
   );
   const requestHandler = createHandleAssignModerationJobFromAuth(
     firebaseResources.auth,
-    assignVariantToModerator,
+    typedDeps.bindFundedAssignment?.(
+      database,
+      createSelectModeratorAssignment(
+        fetchVariantSnapshots,
+        typedDeps.random,
+        typedDeps.now
+      )
+    ) ?? assignVariantToModerator,
     typedDeps.bindEffectBoundary,
     typedDeps.sendHttpResponse
   );

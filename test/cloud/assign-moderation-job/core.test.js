@@ -991,7 +991,10 @@ describe('createHandleAssignModerationJobFromAuth', () => {
       { status, send }
     );
 
-    expect(assignVariantToModerator).toHaveBeenCalledWith('mod');
+    expect(assignVariantToModerator).toHaveBeenCalledWith(
+      'mod',
+      expect.objectContaining({ method: 'POST' })
+    );
     expect(bindEffectBoundary).toHaveBeenCalledTimes(1);
     expect(status).toHaveBeenCalledWith(201);
     expect(send).toHaveBeenCalledWith('');

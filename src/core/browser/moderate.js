@@ -275,6 +275,9 @@ export async function assignJob() {
   );
 }
 
+/** @type {string|undefined} */
+let pendingAssignmentKey;
+
 /**
  * Ask the backend for a new moderation job under one permission.
  * @param {import('../../../types/allow-effects').AllowEffects} permission Explicit command permission.
@@ -286,6 +289,8 @@ async function assignJobWithPermission(permission) {
 
   const body = new URLSearchParams();
   body.set('id_token', token);
+  pendingAssignmentKey ??= globalThis.crypto.randomUUID();
+  body.set('submissionKey', pendingAssignmentKey);
 
   const { assignModerationJobUrl } = await getModerationEndpoints();
   const resp = await moderateEffectFetchFn(permission, assignModerationJobUrl, {
@@ -293,6 +298,8 @@ async function assignJobWithPermission(permission) {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,
   });
+  if (resp.ok || resp.status === 402 || resp.status === 409)
+    pendingAssignmentKey = undefined;
   if (!resp.ok) throw new Error(`assign job: HTTP ${resp.status}`);
 }
 

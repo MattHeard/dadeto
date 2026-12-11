@@ -30,7 +30,7 @@ describe('createAssignModerationWorkflow', () => {
       body: '',
     });
     expect(runGuards).toHaveBeenCalledWith({ req: request });
-    expect(assign).toHaveBeenCalledWith('moderator-2');
+    expect(assign).toHaveBeenCalledWith('moderator-2', request);
   });
 
   it('normalizes assignment response errors', async () => {

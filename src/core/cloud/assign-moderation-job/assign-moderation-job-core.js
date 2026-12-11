@@ -1147,7 +1147,7 @@ export function createHandleAssignModerationJobCore(
 /**
  * Create the moderation assignment workflow.
  * @param {(context: { req: NativeHttpRequest }) => Promise<{ error?: GuardError, context?: GuardContext }>} runGuards Guard runner that validates the incoming request.
- * @param {(uid: string) => Promise<void>} assignVariantToModerator Selects a variant and persists its assignment for the moderator.
+ * @param {(uid: string, request: NativeHttpRequest) => Promise<void>} assignVariantToModerator Selects a variant and persists its assignment for the moderator.
  * @returns {(input: AssignModerationWorkflowInput) => Promise<{ status: number, body?: string }>} Moderation assignment workflow.
  */
 export function createAssignModerationWorkflow(
@@ -1158,7 +1158,7 @@ export function createAssignModerationWorkflow(
     try {
       const context = await resolveGuardContext(runGuards, req);
       const userRecord = resolveUserRecord(context);
-      await assignVariantToModerator(userRecord.uid);
+      await assignVariantToModerator(userRecord.uid, req);
 
       return { status: 201, body: '' };
     } catch (err) {
@@ -1366,14 +1366,36 @@ export function createAssignVariantToModerator(
   now,
   persistAssignment
 ) {
-  return async function assignVariantToModerator(uid) {
+  const select = createSelectModeratorAssignment(
+    fetchVariantSnapshots,
+    random,
+    now
+  );
+  return async uid => {
+    await persistAssignment(uid, await select(uid));
+  };
+}
+
+/**
+ * Bind the read-only selection step used before assignment persistence.
+ * @param {(uid: string) => Promise<VariantCandidate[]>} fetchVariantSnapshots Candidate query.
+ * @param {() => number} random Candidate selection source.
+ * @param {() => unknown} now Assignment timestamp source.
+ * @returns {(uid: string) => Promise<object>} Selected assignment data.
+ */
+export function createSelectModeratorAssignment(
+  fetchVariantSnapshots,
+  random,
+  now
+) {
+  return async uid => {
     const variantDoc = await resolveVariantDoc({
       fetchVariantSnapshots,
       selectVariantDoc,
       random,
       uid,
     });
-    await persistAssignment(uid, createAssignmentData({ variantDoc, now }));
+    return createAssignmentData({ variantDoc, now });
   };
 }
 
@@ -1592,7 +1614,7 @@ export function createAssignModerationJob(functionsModule, firebaseResources) {
 /**
  * Compose the moderation handler using Firebase auth and Firestore dependencies.
  * @param {import('firebase-admin/auth').Auth} auth Firebase authentication adapter.
- * @param {(uid: string) => Promise<void>} assignVariantToModerator Assignment operation.
+ * @param {(uid: string, request: NativeHttpRequest) => Promise<void>} assignVariantToModerator Assignment operation.
  * @param {import('../../../../types/allow-effects').AllowEffectsBoundary} bindEffectBoundary Fresh boundary for the response write.
  * @param {(permission: AllowEffects, response: NativeHttpResponse, status: number, body: unknown) => void} sendHttpResponse Permission-aware response adapter.
  * @returns {(req: NativeHttpRequest, res: NativeHttpResponse) => Promise<void>} Express handler bound to Firebase auth.

@@ -1,3 +1,4 @@
+import { bindFundedAssignment } from './funding.js';
 import {
   functions,
   express,
@@ -35,6 +36,7 @@ const entrypoint = await createAssignModerationJobEntrypoint({
   useMiddleware,
   registerPostRoute,
   createSetModeratorAssignment,
+  bindFundedAssignment,
   sendHttpResponse,
   logDebug: logDebugEffect,
 });
