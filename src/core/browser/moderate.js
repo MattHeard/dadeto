@@ -1,3 +1,4 @@
+import { createSubmissionKey } from './submission-key.js';
 import { createLoadStaticConfig } from './load-static-config-core.js';
 import { createAuthedFetch } from './moderation/authedFetch.js';
 import { dom } from './document.js';
@@ -289,9 +290,7 @@ async function assignJobWithPermission(permission) {
 
   const body = new URLSearchParams();
   body.set('id_token', token);
-  pendingAssignmentKey ??= globalThis.crypto
-    .getRandomValues(new Uint32Array(4))
-    .join('-');
+  pendingAssignmentKey ??= createSubmissionKey();
   body.set('submissionKey', pendingAssignmentKey);
 
   const { assignModerationJobUrl } = await getModerationEndpoints();
@@ -354,7 +353,7 @@ async function submitRatingWithPermission(permission, isApproved) {
     if (pendingRating?.isApproved !== isApproved) {
       pendingRating = {
         isApproved,
-        key: globalThis.crypto.getRandomValues(new Uint32Array(4)).join('-'),
+        key: createSubmissionKey(),
       };
     }
     const { submitModerationRatingUrl } = await getModerationEndpoints();

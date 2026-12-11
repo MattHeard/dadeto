@@ -144,6 +144,7 @@
     <!-- Google Identity Services -->
     <script src="https://accounts.google.com/gsi/client" defer></script>
     <script type="module">
+      import { createSubmissionKey } from './core/browser/submission-key.js';
       const fallbackAuth = {
         initGoogleSignIn: () => {},
         getIdToken: () => null,
@@ -254,7 +255,7 @@
             const formData = new URLSearchParams(new FormData(form));
             const payload = formData.toString();
             if (previousAttempt?.payload !== payload) {
-              previousAttempt = { payload, key: crypto.getRandomValues(new Uint32Array(4)).join('-') };
+              previousAttempt = { payload, key: createSubmissionKey() };
             }
             formData.set('submissionKey', previousAttempt.key);
             const headers = {};

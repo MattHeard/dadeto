@@ -1,3 +1,4 @@
+import { createSubmissionKey } from './submission-key.js';
 import { resolveOrNull, whenOrNull } from '../commonCore.js';
 
 const AUTHOR_UUID_STORAGE_KEY = 'author_uuid';
@@ -53,7 +54,7 @@ export async function fetchAuthorUuidFromApi(permission, fetchFn, url, token) {
     pendingAuthorRequest = {
       token,
       url,
-      key: globalThis.crypto.getRandomValues(new Uint32Array(4)).join('-'),
+      key: createSubmissionKey(),
     };
   }
   const attempt = pendingAuthorRequest;

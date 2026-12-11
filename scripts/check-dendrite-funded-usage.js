@@ -176,6 +176,30 @@ const db = new Firestore({
   databaseId: ENVIRONMENT,
 });
 try {
+  // Playwright approves the seeded contribution and obtains its replacement.
+  for (const operationId of [
+    'submit-moderation-rating',
+    'request-moderation-assignment',
+  ]) {
+    const attempts = await db
+      .collection('dendrite-funded-usage')
+      .where('operationId', '==', operationId)
+      .get();
+    assert.equal(attempts.size, 1, operationId);
+    const attempt = attempts.docs[0];
+    assert.equal(attempt.get('status'), 'settled');
+    assert.equal(attempt.get('quote.priceCredits'), 400);
+    assert.equal(attempt.get('allocation.subsidies.registered'), 100);
+    assert.equal(
+      attempt.get('quote.snapshotId'),
+      decision.quote.mapValue.fields.snapshotId.stringValue
+    );
+    if (operationId === 'submit-moderation-rating') {
+      assert.ok(await readDocument(`moderationRatings/${attempt.id}`));
+    }
+    console.log(`Verified one settled registered subsidy for ${operationId}.`);
+  }
+
   const accountId = 'gcp-test-funded-worker-release';
   const failedId = hash([accountId, 'fixture']);
   const balance = db.doc(`api-key-credit/${accountId}`);
