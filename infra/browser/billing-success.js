@@ -1,3 +1,4 @@
+import { createSubmissionKey } from '../core/browser/submission-key.js';
 import { observeBillingSettlement } from '../core/browser/billing/billing-return-core.js';
 import { loadStaticConfig } from './loadStaticConfig.js';
 import { getIdToken, initGoogleSignIn } from './googleAuth.js';
@@ -11,7 +12,7 @@ else if (!(await getIdToken())) {
 } else {
   const readStatus = async () => {
     const config = await loadStaticConfig();
-    const response = await fetch(`${config.billingPurchaseStatusUrl}?session_id=${encodeURIComponent(sessionId)}`, { headers: { Authorization: `Bearer ${(await getIdToken()) || ''}` } });
+    const response = await fetch(`${config.billingPurchaseStatusUrl}?session_id=${encodeURIComponent(sessionId)}`, { headers: { 'Idempotency-Key': createSubmissionKey(), Authorization: `Bearer ${(await getIdToken()) || ''}` } });
     if (!response.ok) throw new Error('Unable to read purchase status');
     return response.json();
   };

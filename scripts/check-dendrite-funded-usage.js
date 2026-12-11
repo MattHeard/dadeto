@@ -123,6 +123,15 @@ console.log(
   'Verified that a report settles once and a duplicate returns HTTP 409.'
 );
 
+const packageKey = '1cae1232-c848-408d-80ce-5337c6077bc1';
+const packageId = hash(['view-credit-packages', '', packageKey]);
+const offerDecision = await waitForAttempt(packageId, 'settled');
+assert.equal(
+  offerDecision.allocation.mapValue.fields.subsidies.mapValue.fields.anonymous
+    .integerValue,
+  '100'
+);
+
 const exhausted = await fetch(
   `${base}/marketing-fund-days/${day}?updateMask.fieldPaths=anonymous`,
   {
@@ -176,6 +185,11 @@ const db = new Firestore({
   databaseId: ENVIRONMENT,
 });
 try {
+  const statusReads = await db
+    .collection('dendrite-funded-usage')
+    .where('operationId', '==', 'check-credit-purchase')
+    .get();
+  assert.ok(statusReads.empty, 'Free purchase polling left a charge');
   // Playwright approves the seeded contribution and obtains its replacement.
   for (const [operationId, expected] of [
     ['submit-moderation-rating', 1],

@@ -28,7 +28,20 @@ resource "google_cloudfunctions2_function" "billing_purchase_status" {
     timeout_seconds       = 10
     max_instance_count    = 20
     service_account_email = local.cloud_function_runtime_service_account_email
-    environment_variables = local.cloud_function_environment
+    environment_variables = merge(local.cloud_function_environment, var.dendrite_usage_charging_enabled ? {
+      DENDRITE_BILLING_READS_ENABLED   = "true"
+      DENDRITE_MARKETING_SHADOW_BUCKET = local.dendrite_marketing_shadow_bucket
+      DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
+    } : {})
+    dynamic "secret_environment_variables" {
+      for_each = var.dendrite_usage_charging_enabled && local.dendrite_marketing_stripe_secret != "" ? [local.dendrite_marketing_stripe_secret] : []
+      content {
+        key        = "STRIPE_MARKETING_READ_KEY"
+        project_id = var.project_id
+        secret     = secret_environment_variables.value
+        version    = local.dendrite_marketing_stripe_version
+      }
+    }
   }
   depends_on = [google_project_service.project_level, google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"], google_service_account_iam_member.terraform_can_impersonate_runtime]
 }

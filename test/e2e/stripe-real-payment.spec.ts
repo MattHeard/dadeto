@@ -22,12 +22,22 @@ test('purchase status authenticates a temporary Firebase tenant token', async ({
   url.searchParams.set('session_id', 'cs_test_missing_fixture');
   const token = await createBillingTestToken();
   const response = await request.get(url.href, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': randomUUID() },
   });
   expect(response.status()).toBe(404);
   await expect(response.json()).resolves.toEqual({
     error: 'purchase_not_found',
   });
+});
+
+test('the public package quote can be retried under one key', async ({ request }) => {
+  test.skip(process.env.STRIPE_REAL_E2E !== 'true', 'Uses the funded offer fixture');
+  const headers = { 'Idempotency-Key': '1cae1232-c848-408d-80ce-5337c6077bc1' };
+  for (let retry = 0; retry < 2; retry++) {
+    const offers = await request.get(process.env.DADETO_BILLING_URL!, { headers });
+    expect(offers.status()).toBe(200);
+    expect((await offers.json()).packages.length).toBeGreaterThan(0);
+  }
 });
 
 test('beta billing pages load and retain the originating site', async ({
@@ -173,7 +183,7 @@ test('returning from Stripe to Dendrite without paying adds no credits', async (
   const statusUrl = new URL(process.env.DADETO_PURCHASE_STATUS_URL!);
   statusUrl.searchParams.set('session_id', checkoutSessionId);
   const status = await request.get(statusUrl.href, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': randomUUID() },
   });
   expect(status.status()).toBe(200);
   expect((await status.json()).status).toBe('pending');
@@ -258,7 +268,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   const statusUrl = new URL(process.env.DADETO_PURCHASE_STATUS_URL!);
   statusUrl.searchParams.set('session_id', checkoutSessionId);
   async function status() {
-    const response = await request.get(statusUrl.href, { headers });
+    const response = await request.get(statusUrl.href, { headers: { ...headers, 'Idempotency-Key': randomUUID() } });
     return response.ok() ? response.json() : { status: response.status() };
   }
 

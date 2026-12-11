@@ -1,3 +1,5 @@
+import { getIdToken as cachedToken } from '../core/browser/browserUtilities.js';
+import { createSubmissionKey } from '../core/browser/submission-key.js';
 import { createBillingController } from '../core/browser/billing/billing-core.js';
 import { loadStaticConfig } from './loadStaticConfig.js';
 import { bindEffectBoundary, createEffectFetchFn } from '../allow-effects.js';
@@ -10,13 +12,19 @@ const initGoogleSignIn = async options =>
 const status = document.querySelector('#billing-status');
 const packages = document.querySelector('#billing-packages');
 const controller = createBillingController({
-  loadOffers: async () =>
-    fetch((await loadStaticConfig()).billingPackagesUrl, {
+  loadOffers: async () => {
+    const token = cachedToken();
+    return fetch((await loadStaticConfig()).billingPackagesUrl, {
+      headers: {
+        'Idempotency-Key': createSubmissionKey(),
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
       signal: AbortSignal.timeout(10_000),
     }).then(response => {
       if (!response.ok) throw new Error('Unable to load billing packages');
       return response.json();
-    }),
+    });
+  },
   getFreshToken: async () => (await getIdToken()) || null,
   signIn: async () => initGoogleSignIn({}),
   createUuid: () => crypto.randomUUID(),

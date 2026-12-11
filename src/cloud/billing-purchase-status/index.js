@@ -1,3 +1,4 @@
+import { bindBillingRead } from '../billing/read-funding.js';
 import { withBillingCors } from '../billing/http-cors.js';
 import { createFetchCredit } from '../../core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
 import { verifyBillingIdToken } from '../billing/firebase-auth.js';
@@ -19,7 +20,7 @@ const handleStatus = createPurchaseStatusHandler({
 });
 
 const handler = createPurchaseStatusHttpHandler(
-  handleStatus,
+  bindBillingRead(db, 'check-credit-purchase', handleStatus),
   sendPurchaseStatusResponse
 );
 export const handle = withBillingCors(handler, ['GET'], process.env);

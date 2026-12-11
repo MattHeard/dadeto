@@ -1,3 +1,4 @@
+import { bindBillingRead } from '../billing/read-funding.js';
 import { withBillingCors } from './http-cors.js';
 import Stripe from 'stripe';
 import { verifyBillingIdToken } from './firebase-auth.js';
@@ -39,7 +40,7 @@ const handleRefund = createBillingRefundRequestHandler({
 });
 
 const handler = createBillingHttpHandler(
-  handleOffers,
+  bindBillingRead(db, 'view-credit-packages', handleOffers),
   sendPublicBillingOffersResponse,
   handleRefund
 );
