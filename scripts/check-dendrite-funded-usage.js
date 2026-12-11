@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { setTimeout } from 'node:timers/promises';
+import { createDendriteUsageFunding } from '../src/core/cloud/billing/dendrite-usage-funding.js';
 
 const { ENVIRONMENT, GOOGLE_PROJECT, GOOGLE_OAUTH_ACCESS_TOKEN, REGION } =
   process.env;
@@ -35,13 +37,19 @@ assert.equal(
 );
 
 const pageId = hash([uid, 'aa70b70f-dcce-4a14-9f4d-ee62f9a43c45']);
-let decision;
-for (let retry = 0; retry < 30; retry++) {
-  decision = await readDocument(`dendrite-funded-usage/${pageId}`);
-  if (decision?.status?.stringValue === 'settled') break;
-  await setTimeout(2000);
+async function waitForAttempt(id, expectedStatus) {
+  let decision;
+  for (let retry = 0; retry < 30; retry++) {
+    decision = await readDocument(`dendrite-funded-usage/${id}`);
+    if (decision?.status?.stringValue === expectedStatus) return decision;
+    await setTimeout(2000);
+  }
+  assert.fail(
+    `Expected ${expectedStatus}, found ${decision?.status?.stringValue}`
+  );
 }
-assert.equal(decision?.status?.stringValue, 'settled');
+
+const decision = await waitForAttempt(pageId, 'settled');
 assert.equal(decision.operationId.stringValue, 'write-story-page');
 assert.equal(
   decision.allocation.mapValue.fields.paidCredits.integerValue,
@@ -97,3 +105,60 @@ assert.equal(await readDocument(`pageFormSubmissions/${deniedId}`), null);
 console.log(
   'Verified that exhausted funding declines the request and its retry before queueing work.'
 );
+
+const runtimeRequire = createRequire(
+  new URL('../src/cloud/runtime-deps/package.json', import.meta.url)
+);
+const { Firestore } = runtimeRequire('@google-cloud/firestore');
+const db = new Firestore({
+  projectId: GOOGLE_PROJECT,
+  databaseId: ENVIRONMENT,
+});
+try {
+  const accountId = 'gcp-test-funded-worker-release';
+  const failedId = hash([accountId, 'fixture']);
+  const balance = db.doc(`api-key-credit/${accountId}`);
+  const lot = balance.collection('lots').doc('fixture-purchase');
+  const batch = db.batch();
+  batch.create(balance, { credit: 400 });
+  batch.create(lot, {
+    purchaseId: 'fixture-purchase',
+    issuedCredits: 400,
+    remainingCredits: 400,
+    createdAt: new Date(),
+    refundable: true,
+  });
+  await batch.commit();
+  const submission = db.doc(`pageFormSubmissions/${failedId}`);
+  const funding = createDendriteUsageFunding(db);
+  const reserved = await funding.reserve(
+    failedId,
+    {
+      accountId,
+      billingUuid: accountId,
+      tier: 'registered',
+      day,
+      operationId: 'write-story-page',
+      quote: {
+        snapshotId: decision.quote.mapValue.fields.snapshotId.stringValue,
+        priceCredits: 400,
+        costCredits: 100,
+      },
+    },
+    tx => {
+      // Omit both targets so the real worker records a definitive rejection.
+      tx.create(submission, { fundedUsageAttemptId: failedId });
+    }
+  );
+  assert.equal(reserved.allocation.paidCredits, 400);
+  await waitForAttempt(failedId, 'released');
+  const completed = await submission.get();
+  assert.equal(completed.get('fundedUsageOutcome'), 'released');
+  assert.equal((await balance.get()).get('credit'), 400);
+  assert.equal((await lot.get()).get('remainingCredits'), 400);
+  console.log(
+    'Verified that a definitive worker failure restores the entire credit debit.'
+  );
+} finally {
+  await db.terminate();
+}

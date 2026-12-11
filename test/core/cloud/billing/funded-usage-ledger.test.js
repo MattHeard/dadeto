@@ -1,3 +1,6 @@
+import { observePageFunding } from '../../../../src/cloud/process-new-page/marketing-shadow.js';
+import { createProcessNewPageHandler } from '../../../../src/core/cloud/process-new-page/process-new-page-core.js';
+import { createDendriteUsageFunding } from '../../../../src/core/cloud/billing/dendrite-usage-funding.js';
 import { enforcePageSubmissionFunding } from '../../../../src/core/cloud/submit-new-page/enforce-funding.js';
 import { createPaidUsageFunding } from '../../../../src/core/cloud/billing/billing-runtime-core.js';
 import { jest } from '@jest/globals';
@@ -226,4 +229,59 @@ it.each([
   expect(submission.exists).toBe(Boolean(scenario.queued));
   const attempt = await db.doc(`dendrite-funded-usage/${attemptId}`).get();
   expect(attempt.exists).toBe(scenario.price === 3);
+});
+
+it('restores a funded page debit after the worker records a definitive failure', async () => {
+  const { db, adapter } = fixture();
+  const balance = db.doc('api-key-credit/buyer');
+  await balance.set({ credit: 20 });
+  const funding = createDendriteUsageFunding(adapter);
+  const submission = db.doc(`pageFormSubmissions/${attemptId}`);
+  await funding.reserve(
+    attemptId,
+    { ...input, billingUuid: 'buyer' },
+    transaction =>
+      transaction.create(submission, { fundedUsageAttemptId: attemptId })
+  );
+  expect((await balance.get()).data().credit).toBe(0);
+  const readSubmission = async () => {
+    const snapshot = await submission.get();
+    return {
+      id: attemptId,
+      ref: submission,
+      updateTime: { seconds: 1, nanoseconds: 0 },
+      data: () => snapshot.data(),
+      get: key => snapshot.data()?.[key],
+    };
+  };
+  const batches = jest.fn();
+  const process = createProcessNewPageHandler({
+    db,
+    fieldValue: {},
+    randomUUID: () => 'unused',
+    random: () => 0,
+  })((_permission, ref, marker) => ref.update(marker))(batches);
+  const handle = observePageFunding(
+    process,
+    funding.resolve,
+    jest.fn(),
+    readSubmission
+  );
+  const original = await readSubmission();
+  await handle({}, original, {});
+  await handle({}, original, {});
+
+  expect((await submission.get()).data()).toMatchObject({
+    processed: true,
+    fundedUsageOutcome: 'released',
+  });
+  expect(batches).not.toHaveBeenCalled();
+  expect(await funding.readAttempt(attemptId)).toMatchObject({
+    status: 'released',
+  });
+  expect((await balance.get()).data().credit).toBe(20);
+  expect(
+    (await balance.collection('lots').doc('legacy').get()).data()
+      .remainingCredits
+  ).toBe(20);
 });
