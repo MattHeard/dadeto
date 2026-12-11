@@ -3,11 +3,13 @@ const fundingStatus = new Map([
   ['insufficient_funds', 402],
   ['pricing_unavailable', 503],
   ['idempotency_key_conflict', 409],
+  ['report_exists', 409],
+  ['invalid_authorization', 401],
 ]);
 
 /**
  * Signal a funding denial through the submission writer.
- * @param {'insufficient_funds'|'pricing_unavailable'|'idempotency_key_conflict'} reason Funding denial.
+ * @param {'insufficient_funds'|'pricing_unavailable'|'idempotency_key_conflict'|'report_exists'|'invalid_authorization'} reason Funding denial.
  * @returns {Error} Tagged denial.
  */
 export function submissionFundingRejected(reason) {

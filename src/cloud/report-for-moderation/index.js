@@ -13,6 +13,7 @@ import { runReportForModeration } from '../../core/cloud/report-for-moderation/r
 import { createEffectHttpBoundary } from '../allow-effects.js';
 import { createReportModerationStartup } from './startup-effect-adapter.js';
 import { registerHttpEndpoint } from '../http-endpoint-effect-adapter.js';
+import { bindFundedReportWriter } from './funding.js';
 import { addModerationReport, sendReportResponse } from './effect-adapters.js';
 
 const { handle, handleReportForModeration } = createReportModerationStartup({
@@ -22,6 +23,7 @@ const { handle, handleReportForModeration } = createReportModerationStartup({
   addModerationReport,
   registerHttpEndpoint,
   sendResponse: sendReportResponse,
+  bindFundedReportWriter,
   observeReport: observation => {
     info('Dendrite shadow intent observation', {
       event: 'dendrite.intent.observation',

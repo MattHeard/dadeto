@@ -56,10 +56,8 @@ function createAuthorFundingReservation(funding, deps) {
     const existing = await funding.readAttempt(id);
     if (existing) return existing;
 
-    const day = new Date().toISOString().slice(0, 10);
-    const decision = await usageFunding.readUsageQuote(
+    const { day, decision } = await usageFunding.readUsageQuote(
       deps.readSnapshot,
-      day,
       operationId
     );
     if (!decision) return null;

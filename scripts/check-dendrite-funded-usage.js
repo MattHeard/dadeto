@@ -92,6 +92,37 @@ console.log(
   'Verified that starting a story publishes and settles the quoted subsidy.'
 );
 
+const reporterIdentity = 'gcp-test-funded-report';
+const variant = `fixture-variant-${storyId}`;
+const reportEndpoint = `https://${REGION}-${GOOGLE_PROJECT}.cloudfunctions.net/${ENVIRONMENT}-report-for-moderation`;
+const submitReport = () =>
+  fetch(reportEndpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reporterIdentity, variant }),
+  });
+assert.equal((await submitReport()).status, 201);
+assert.equal((await submitReport()).status, 409);
+const reportId = hash([
+  'report-story-variant',
+  'anonymous',
+  reporterIdentity,
+  variant,
+]);
+const reportDecision = await waitForAttempt(reportId, 'settled');
+assert.equal(
+  reportDecision.allocation.mapValue.fields.subsidies.mapValue.fields.anonymous
+    .integerValue,
+  '100'
+);
+assert.ok(
+  await readDocument(`moderationReports/${reportId}`),
+  'Funded report was not written'
+);
+console.log(
+  'Verified that a report settles once and a duplicate returns HTTP 409.'
+);
+
 const exhausted = await fetch(
   `${base}/marketing-fund-days/${day}?updateMask.fieldPaths=anonymous`,
   {

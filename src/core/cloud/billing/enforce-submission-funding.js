@@ -30,8 +30,10 @@ export function bindSubmissionFunding(operationId, collection) {
       };
       if (await replay()) return;
       try {
-        const day = new Date().toISOString().slice(0, 10);
-        const decision = await readUsageQuote(readSnapshot, day, operationId);
+        const { day, decision } = await readUsageQuote(
+          readSnapshot,
+          operationId
+        );
         if (!decision) throw submissionFundingRejected('pricing_unavailable');
         if (decision.mode === 'free') {
           if (typeof fingerprint === 'string') await submission.create(data);

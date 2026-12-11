@@ -1,3 +1,4 @@
+import { submissionFundingDenialOrThrow } from '../billing/submission-funding-errors.js';
 import {
   assertFunction,
   trimmedStringOrEmpty,
@@ -24,6 +25,8 @@ import { whenPostRequestAsync } from '../http-method-guard.js';
  * @property {string} variant Variant identifier.
  * @property {unknown} createdAt Timestamp stored with the report.
  */
+
+/** @typedef {(permission: AllowEffects, report: ModerationReportRecord) => Promise<void>} ModerationReportWriter */
 
 /**
  * Map the request body variant field to a trimmed display string.
@@ -242,7 +245,7 @@ export function createHandleReportForModeration(
     const { status, body } = await reportForModerationHandler(permission, {
       method: req.method,
       body: req.body,
-    });
+    }).catch(submissionFundingDenialOrThrow);
     sendResponse(permission, res, status, body);
   };
 }

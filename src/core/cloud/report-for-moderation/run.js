@@ -22,6 +22,7 @@ import { getAllowedOrigins } from '../cors-config.js';
  *   addModerationReport: (permission: AllowEffects, collection: ModerationReportsCollection, report: Record<string, unknown>) => Promise<void>,
  *   sendResponse: typeof import('../../../cloud/report-for-moderation/effect-adapters.js').sendReportResponse,
  *   createHttpBoundary: typeof import('../../../cloud/allow-effects.js').createEffectHttpBoundary,
+ *   bindFundedReportWriter?: (db: import('firebase-admin/firestore').Firestore, request: object, environment: Record<string, unknown>) => import('./report-for-moderation-core.js').ModerationReportWriter|undefined,
  *   observeReport?: (observation: ReportObservation) => void,
  *   getEnvironmentVariables: () => Record<string, unknown>,
  * }} deps Cloud wiring dependencies.
@@ -42,25 +43,34 @@ export function runReportForModeration(startupAllowEffects, deps) {
       writeCompleted: false,
       elapsedMs: 0,
     };
+    const fundedWrite = deps.bindFundedReportWriter?.(
+      db,
+      request,
+      deps.getEnvironmentVariables()
+    );
     const handler = createReportForModerationHandler({
       addModerationReport: async (allowEffects, report) => {
-        await deps.addModerationReport(
-          allowEffects,
-          moderationReportsCollection,
-          report
-        );
+        if (fundedWrite) await fundedWrite(allowEffects, report);
+        else
+          await deps.addModerationReport(
+            allowEffects,
+            moderationReportsCollection,
+            report
+          );
         observation.writeCompleted = true;
       },
-      hasModerationReport: async (reporterIdentity, variant) => {
-        const snapshot = await moderationReportsCollection
-          .where('reporterIdentity', '==', reporterIdentity)
-          .where('variant', '==', variant)
-          .limit(1)
-          .get();
+      hasModerationReport: fundedWrite
+        ? undefined
+        : async (reporterIdentity, variant) => {
+            const snapshot = await moderationReportsCollection
+              .where('reporterIdentity', '==', reporterIdentity)
+              .where('variant', '==', variant)
+              .limit(1)
+              .get();
 
-        observation.lookupCompleted = true;
-        return !snapshot.empty;
-      },
+            observation.lookupCompleted = true;
+            return !snapshot.empty;
+          },
       getServerTimestamp: deps.FieldValue.serverTimestamp,
     });
     const handle = createHandleReportForModeration(

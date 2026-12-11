@@ -6,15 +6,15 @@ import { quoteDendriteUsage } from './marketing-quote-core.js';
 /** @typedef {{day: string, operationId: string, accountId: string, tier: 'anonymous'|'registered'|'paymentMethod', quote: import('./marketing-quote-core.js').PublishedQuote, billingUuid?: string, requestFingerprint?: string}} PricedAttempt */
 
 /**
- * Read the dated quote once and distinguish a free intent from unavailable pricing.
+ * Read today's dated quote and distinguish a free intent from unavailable pricing.
  * @param {(day: string) => Promise<any>} readSnapshot Published snapshot reader.
- * @param {string} day UTC valuation day.
  * @param {string} operationId Catalog intent.
- * @returns {Promise<ReturnType<typeof quoteDendriteUsage>>} Published decision.
+ * @returns {Promise<{day: string, decision: ReturnType<typeof quoteDendriteUsage>}>} Published decision.
  */
-export async function readUsageQuote(readSnapshot, day, operationId) {
+export async function readUsageQuote(readSnapshot, operationId) {
+  const day = new Date().toISOString().slice(0, 10);
   const snapshot = await readSnapshot(day).catch(() => null);
-  return quoteDendriteUsage(snapshot, day, operationId);
+  return { day, decision: quoteDendriteUsage(snapshot, day, operationId) };
 }
 
 /**
