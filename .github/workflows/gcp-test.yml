@@ -582,6 +582,11 @@ jobs:
           path: /tmp/query-performance.json
           if-no-files-found: ignore
 
+      # The funded usage check deliberately exhausts the anonymous pool.
+      - name: Verify Dendrite story shadow trace
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/check-dendrite-story-shadow.sh" "${ENVIRONMENT}" "${GOOGLE_PROJECT}"
+
       - name: Verify Dendrite usage after Stripe Checkout
         if: success() && steps.stripe_provision.outcome == 'success'
         run: |
@@ -615,10 +620,6 @@ jobs:
 
           download_tree playwright-report
           download_tree test-results
-
-      - name: Verify Dendrite story shadow trace
-        run: |
-          bash "$GITHUB_WORKSPACE/scripts/check-dendrite-story-shadow.sh" "${ENVIRONMENT}" "${GOOGLE_PROJECT}"
 
       - name: Verify hosted Stripe assertion ran
         if: steps.stripe_provision.outcome == 'success'

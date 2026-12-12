@@ -11,9 +11,9 @@ url=$(jq -er --arg environment "$environment" 'select(.environmentVariables.DATA
 
 headers=$(mktemp)
 trap 'rm -f "$headers"' EXIT
-body='{"title":"Synthetic shadow telemetry probe","content":"Temporary content for the isolated GCP release test."}'
+body='{"submissionKey":"328e008f-bcbc-458a-a913-b3a565a3907f","title":"Synthetic shadow telemetry probe","content":"Temporary content for the isolated GCP release test."}'
 status=$(curl --silent --show-error --max-time 30 --dump-header "$headers" --output /dev/null --write-out '%{http_code}' -H 'Content-Type: application/json' --data "$body" "$url")
-[[ $status == 201 ]]
+[[ $status == 201 ]] || { echo "Story trace submission returned HTTP $status" >&2; exit 1; }
 execution_id=$(awk 'tolower($1) == "function-execution-id:" {gsub(/\r/, "", $2); print $2}' "$headers")
 [[ $execution_id =~ ^[a-zA-Z0-9_-]+$ ]]
 
