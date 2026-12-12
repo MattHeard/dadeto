@@ -26,17 +26,16 @@ export function createSubmitNewStoryStartup(allowEffects) {
   });
   ensureSubmitNewStoryFirebase(allowEffects, ensureFirebaseApp);
   const environment = cloud.getEnvironmentVariables();
-  const db = cloud.getFirestoreInstance(allowEffects, {
-    environment,
-    ensureAppFn: () => {},
-  });
+  const db = cloud.getFirestoreInstance(allowEffects, { environment, ensureAppFn: () => {} });
+  const funding = createStorySubmissionFunding(environment, saveSubmitNewStory);
   return runSubmitNewStory(allowEffects, {
     ...cloud,
     db,
     auth: cloud.getAuth(),
     getEnvironmentVariables: () => environment,
     getAllowedOrigins,
-    ...createStorySubmissionFunding(environment, createObservedSaveSubmission(saveSubmitNewStory, randomUUID, () => performance.now(), info)),
+    ...funding,
+    saveSubmission: createObservedSaveSubmission(funding.saveSubmission, randomUUID, () => performance.now(), info),
     sendResponse: sendSubmitNewStoryResponse,
     logInfo: (permission, ...values) => logSubmitNewStory(permission, console.info, ...values),
     logError: (permission, ...values) => logSubmitNewStory(permission, console.error, ...values),
@@ -45,5 +44,4 @@ export function createSubmitNewStoryStartup(allowEffects) {
     createEndpoint: registerSubmitNewStoryEndpoint,
   }, createEffectHttpBoundary);
 }
-
 export const handle = createEffectStartupBoundary(createSubmitNewStoryStartup).submitNewStory;

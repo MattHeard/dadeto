@@ -1,6 +1,6 @@
 import { createStoryStageObserver } from '../../core/cloud/story-shadow.js';
 
-/** @typedef {(permission: import('../../../types/allow-effects').AllowEffects, database: unknown, id: string, data: Record<string, unknown>) => Promise<void>} SaveSubmission */
+/** @typedef {(permission: import('../../../types/allow-effects').AllowEffects, database: Record<string, any>, id: string, data: {authorId: string|null} & Record<string, unknown>) => Promise<void>} SaveSubmission */
 
 /**
  * Wrap submission persistence with shadow accounting.
