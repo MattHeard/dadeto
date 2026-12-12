@@ -37,6 +37,40 @@ if (key?.startsWith('sk_live_') || key?.startsWith('rk_live_')) {
 
 const expectedAccount = account?.id === 'acct_1U9HlaCiGIRbTbKP';
 const chargesEnabled = account?.charges_enabled === true;
+const requiredEvents = [
+  'checkout.session.completed',
+  'checkout.session.expired',
+  'payment_intent.succeeded',
+  'refund.created',
+  'refund.updated',
+  'charge.refunded',
+];
+let webhookStatus = 'unchecked';
+if (expectedAccount && chargesEnabled && process.env.EXPECTED_WEBHOOK_URL) {
+  try {
+    const response = await fetch('https://api.stripe.com/v1/webhook_endpoints?limit=100', {
+      headers: { Authorization: `Bearer ${key}` },
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+    });
+    webhookStatus = 'http_' + response.status;
+    if (response.ok) {
+      const endpoints = await response.json();
+      const matches = endpoints.data.filter(endpoint =>
+        endpoint.livemode === true && endpoint.status === 'enabled' &&
+        endpoint.url.replace(/\/$/, '') === process.env.EXPECTED_WEBHOOK_URL.replace(/\/$/, '')
+      );
+      webhookStatus = 'destination_mismatch';
+      if (matches.length === 1 && !endpoints.has_more) {
+        const events = matches[0].enabled_events;
+        webhookStatus = requiredEvents.every(event => events.includes(event) || events.includes('*'))
+          ? 'configured' : 'missing_events';
+      }
+    }
+  } catch {
+    webhookStatus = 'request_failed';
+  }
+}
 console.log(
   JSON.stringify({
     outcome,
@@ -45,6 +79,7 @@ console.log(
     stripeErrorCode,
     expectedAccount,
     chargesEnabled,
+    webhookStatus,
   })
 );
 process.exitCode = expectedAccount && chargesEnabled ? 0 : 1;

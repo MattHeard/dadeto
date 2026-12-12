@@ -7,7 +7,7 @@ const SCALE = 1_000_000;
  * @typedef {{ id: string, amountUsdMinor: number }} CreditPackageRate
  */
 /**
- * @typedef {{ snapshotId: string, effectiveAt: string, eurPerUsdMicros: number, creditEurMicros: number, markupBps: number, operations: Record<string, OperationRate> }} PricingSnapshot
+ * @typedef {{ snapshotId: string, effectiveAt: string, packageCreditsPerUsd?: number, eurPerUsdMicros: number, creditEurMicros: number, markupBps: number, operations: Record<string, OperationRate> }} PricingSnapshot
  */
 
 /**
@@ -60,6 +60,11 @@ export function createPricingSnapshot(input) {
  */
 export function calculatePackageCredits(amountUsdMinor, snapshot) {
   positiveInteger(amountUsdMinor, 'amountUsdMinor');
+  if (snapshot.packageCreditsPerUsd !== undefined) {
+    if (snapshot.packageCreditsPerUsd !== SCALE)
+      throw new TypeError('Invalid beta USD rate');
+    return positiveInteger(amountUsdMinor * (SCALE / 100), 'credits');
+  }
   const eurMicros = Math.floor(
     (amountUsdMinor * snapshot.eurPerUsdMicros) / 100
   );

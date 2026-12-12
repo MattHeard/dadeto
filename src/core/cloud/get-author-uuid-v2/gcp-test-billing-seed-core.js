@@ -63,6 +63,7 @@ export function createGcpTestAuthorUuidBillingSeed({
         data: {
           snapshotId: pricingSnapshotId,
           effectiveAt: EFFECTIVE_AT,
+          packageCreditsPerUsd: 1_000_000,
           eurPerUsdMicros: 920_000,
           creditEurMicros: 1,
           markupBps: 0,

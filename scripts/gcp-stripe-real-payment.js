@@ -103,6 +103,7 @@ if (phase === 'provision') {
     ['url', url],
     ...[
       'checkout.session.completed',
+      'checkout.session.expired',
       'payment_intent.succeeded',
       'refund.created',
       'refund.updated',

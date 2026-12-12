@@ -126,3 +126,21 @@ Residual exposure includes provider fees, disputes, unauthorized access,
 abuse of public endpoints, and cloud compute, storage and CDN spend outside
 the subsidy budget. Reconciliation scans provider history and stored
 purchases, so reassess scan duration and costs before scaling.
+
+## Create-only catalog preparation
+
+Use the approved deployment identity or an authorized operator with an
+authenticated gcloud session. Review `docs/beta-purchase-catalog.json`
+and verify the target database after any restore. Run
+`node scripts/prepare-beta-catalog.js --create-disabled` once. The script
+checks both deployed purchase flags, requires empty package and price
+collections, then atomically creates the USD 10 offer, the fixed USD
+package snapshot and a false operator approval. Existing documents are
+never overwritten. Run `node scripts/prepare-beta-catalog.js` for a read-only
+check while disarmed. Do not use the historical test seed in production.
+The USD package snapshot is separate from the daily usage price registry.
+
+The live readiness job reports webhookStatus separately from Stripe
+account readiness. Require configured before launch. A 403 requires the
+operator to inspect the live destination or authorize webhook metadata
+reads. No signing secret or API key should be copied into a report.

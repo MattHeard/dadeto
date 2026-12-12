@@ -1,0 +1,13 @@
+{
+  "packages": {
+    "usd-10": { "active": true, "amountUsdMinor": 1000 }
+  },
+  "snapshots": {
+    "beta-usd-2026-12-12": {
+      "snapshotId": "beta-usd-2026-12-12",
+      "effectiveAt": "2026-12-12T00:00:00.000Z",
+      "packageCreditsPerUsd": 1000000,
+      "operations": {}
+    }
+  }
+}

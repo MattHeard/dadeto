@@ -285,7 +285,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
     page.getByRole('link', { name: 'Back to mattheard.net' })
   ).toHaveAttribute('href', 'https://mattheard.net/?beta');
   const paid = await status();
-  expect(paid.creditsIssued).toBeGreaterThan(0);
+  expect(paid.creditsIssued).toBe(10_000_000);
   expect(paid.credit).toBe(paid.creditsIssued);
 
   const secret = process.env.STRIPE_WEBHOOK_SECRET;

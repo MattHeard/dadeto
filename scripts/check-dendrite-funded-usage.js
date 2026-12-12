@@ -1,3 +1,4 @@
+import { verifyBetaAudit } from './check-beta-audit.js';
 import { createBetaPurchaseWriter } from '../src/core/cloud/billing/beta-purchase-budget.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -262,6 +263,7 @@ try {
     'Verified that a definitive worker failure restores the entire credit debit.'
   );
 
+  await verifyBetaAudit(db, runtimeRequire);
   const budget = db.doc('billing-budgets/checkout');
   const heldIds = (await budget.get()).get('ids');
   assert.equal(heldIds.length, 2, 'Expected canceled and refunded checkouts');

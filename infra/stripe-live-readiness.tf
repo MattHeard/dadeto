@@ -16,6 +16,10 @@ resource "google_cloud_run_v2_job" "stripe_live_readiness" {
         args    = ["--input-type=module", "--eval", file("${path.module}/../scripts/gcp-stripe-live-readiness.js")]
 
         env {
+          name  = "EXPECTED_WEBHOOK_URL"
+          value = google_cloudfunctions2_function.payment_webhook.service_config[0].uri
+        }
+        env {
           name = "STRIPE_SECRET_KEY"
           value_source {
             secret_key_ref {

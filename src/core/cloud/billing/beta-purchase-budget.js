@@ -34,7 +34,11 @@ export function createBetaPurchaseWriter(db, production) {
     /** @type {Store} */ input
   ) => {
     void permission;
-    if (input.amountUsdMinor !== packageCents || input.currency !== 'usd')
+    if (
+      input.amountUsdMinor !== packageCents ||
+      input.currency !== 'usd' ||
+      input.creditsIssued !== 10_000_000
+    )
       throw new Error('Invalid beta package');
     const ref = purchases.doc(input.purchaseId);
     return db.runTransaction(async (/** @type {Store} */ tx) => {

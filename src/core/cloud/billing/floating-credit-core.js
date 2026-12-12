@@ -1,4 +1,7 @@
-import { calculateOperationCredits } from './pricing-core.js';
+import {
+  calculatePackageCredits,
+  calculateOperationCredits,
+} from './pricing-core.js';
 import {
   consumeCreditLots,
   calculateRefundUsdMinor,
@@ -25,13 +28,15 @@ export function priceAndConsumeOperation(lots, operationId, snapshot) {
  * @returns {{ amountUsdMinor: number, remainingCredits: number, snapshotId: string }} Refund quote.
  */
 export function quoteUnusedCreditRefund(lot, originalAmountUsdMinor, snapshot) {
-  const creditsPerUsd =
-    snapshot.eurPerUsdMicros / 100 / snapshot.creditEurMicros;
+  const creditsPerCent =
+    snapshot.packageCreditsPerUsd === undefined
+      ? snapshot.eurPerUsdMicros / 100 / snapshot.creditEurMicros
+      : calculatePackageCredits(1, snapshot);
   return {
     amountUsdMinor: calculateRefundUsdMinor(
       lot,
       originalAmountUsdMinor,
-      creditsPerUsd
+      creditsPerCent
     ),
     remainingCredits: lot.remainingCredits,
     snapshotId: snapshot.snapshotId,
