@@ -106,3 +106,15 @@ describe('runner commitment projection repository', () => {
     ]);
   });
 });
+
+test('leaves the Terraform projection marker intact on schema writes and deletes', async () => {
+  const { db, reads, writes } = createDb({
+    'runner_assignments/schema': { schemaVersion: 1 },
+  });
+  await createRunnerCommitmentProjectionRepository({ db }).refresh(
+    allowEffects,
+    { assignmentId: 'schema' }
+  );
+  expect(reads).toEqual([]);
+  expect(writes).toEqual([]);
+});

@@ -13,6 +13,8 @@ export function createRunnerCommitmentProjectionRepository({
   return {
     async refresh(allowEffects, { assignmentId }) {
       void allowEffects;
+      // Terraform owns both collections' schema documents.
+      if (assignmentId === 'schema') return;
       const assignmentRef = db.collection('runner_assignments').doc(assignmentId);
       const projectionRef = db
         .collection(projectionCollection)

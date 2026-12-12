@@ -11,3 +11,4 @@ use an explicit USD rate for the beta and test the unused-cent refund.
 A create-only catalog write returned HTTP 403 under Lorandil. Never
 substitute a production secret read. Exercise the audit on sandbox data
 before creating synthetic budget contenders, which have no real charges.
+Run 48961072699 failed when Terraform observed a missing runner_commitment_projections/schema marker. The assignment trigger previously deleted it as invalid data. Exclude the reserved ID from refresh and run billing checks before the unrelated latency switch.

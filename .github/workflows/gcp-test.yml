@@ -541,6 +541,17 @@ jobs:
             exit "$STATUS"
           fi
 
+      # The funded usage check deliberately exhausts the anonymous pool.
+      - name: Verify Dendrite story shadow trace
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/check-dendrite-story-shadow.sh" "${ENVIRONMENT}" "${GOOGLE_PROJECT}"
+
+      - name: Verify Dendrite usage after Stripe Checkout
+        if: success() && steps.stripe_provision.outcome == 'success'
+        run: |
+          export GOOGLE_OAUTH_ACCESS_TOKEN="$(gcloud auth print-access-token)"
+          node "$GITHUB_WORKSPACE/scripts/check-dendrite-funded-usage.js"
+
       - name: Enable runner commitment projection for latency sampling
         if: success()
         run: |
@@ -581,17 +592,6 @@ jobs:
           name: query-performance-${{ env.ENVIRONMENT }}
           path: /tmp/query-performance.json
           if-no-files-found: ignore
-
-      # The funded usage check deliberately exhausts the anonymous pool.
-      - name: Verify Dendrite story shadow trace
-        run: |
-          bash "$GITHUB_WORKSPACE/scripts/check-dendrite-story-shadow.sh" "${ENVIRONMENT}" "${GOOGLE_PROJECT}"
-
-      - name: Verify Dendrite usage after Stripe Checkout
-        if: success() && steps.stripe_provision.outcome == 'success'
-        run: |
-          export GOOGLE_OAUTH_ACCESS_TOKEN="$(gcloud auth print-access-token)"
-          node "$GITHUB_WORKSPACE/scripts/check-dendrite-funded-usage.js"
 
       - name: Download Playwright report from GCS
         if: always() && steps.run_playwright_job.outcome != 'skipped'
