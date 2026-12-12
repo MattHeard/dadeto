@@ -47,6 +47,7 @@ export function createFundedUsageLedger(db, attempts, days) {
       if (existing) return existing;
 
       const pools = (await transaction.get(poolRef)).data() ?? dailyPools;
+      validatePools(pools);
       const paid = await readPaid(transaction);
       const allocation = planMarketingFunding(
         input.tier,
@@ -108,10 +109,24 @@ export function createFundedUsageLedger(db, attempts, days) {
  * @returns {typeof dailyPools} Next balances.
  */
 function adjustPools(pools, { subsidies }, direction) {
-  return {
+  const next = {
     anonymous: pools.anonymous + direction * (subsidies.anonymous ?? 0),
     registered: pools.registered + direction * (subsidies.registered ?? 0),
     paymentMethod:
       pools.paymentMethod + direction * (subsidies.paymentMethod ?? 0),
   };
+  validatePools(next);
+  return next;
+}
+
+/**
+ * Reject corrupted pool balances before spending or restoring credits.
+ * @param {typeof dailyPools} pools Persisted remaining balances.
+ */
+function validatePools(pools) {
+  for (const [name, maximum] of Object.entries(dailyPools)) {
+    const value = pools[/** @type {keyof typeof dailyPools} */ (name)];
+    if (!Number.isSafeInteger(value) || value < 0 || value > maximum)
+      throw new Error('Invalid marketing fund balance');
+  }
 }

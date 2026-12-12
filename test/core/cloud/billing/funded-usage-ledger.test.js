@@ -183,7 +183,9 @@ it.each([
   const { db, adapter } = fixture();
   const day = new Date().toISOString().slice(0, 10);
   if (scenario.exhausted) {
-    await db.doc(`marketing-fund-days/${day}`).set({ anonymous: 0 });
+    await db
+      .doc(`marketing-fund-days/${day}`)
+      .set({ anonymous: 0, registered: 0, paymentMethod: 0 });
   }
   const save = jest.fn();
   const readSnapshot = jest.fn(async valuationDate => ({
@@ -487,4 +489,42 @@ it('does not count a candidate missing remaining credits at reservation', async 
     .mockResolvedValueOnce({ exists: true, data: () => ({ credit: 1 }) });
   expect((await paid.prepare({ get }, { uuid: 'buyer' })).available).toBe(0);
   expect(get).toHaveBeenNthCalledWith(2, 'candidate');
+});
+
+it.each([3000001, -1, 0.1])(
+  'rejects invalid anonymous balance %s before work',
+  async anonymous => {
+    const { db, ledger, readPaid, stageWork, enqueue } = fixture();
+    await db
+      .doc(`marketing-fund-days/${input.day}`)
+      .set({ anonymous, registered: 4000000, paymentMethod: 3000000 });
+    await expect(
+      ledger.reserve(attemptId, input, readPaid, stageWork)
+    ).rejects.toThrow('Invalid marketing fund balance');
+    expect(enqueue).not.toHaveBeenCalled();
+  }
+);
+
+it('limits aggregate subsidy to ten million credits and renews on the next UTC day', async () => {
+  const { db, paid, ledger, readPaid } = fixture();
+  await paid.set({ credit: 0 });
+  const all = {
+    ...input,
+    quote: {
+      snapshotId: 'fixture',
+      priceCredits: 40000000,
+      costCredits: 10000000,
+    },
+  };
+  const reserve = (id, data) => ledger.reserve(id, data, readPaid, jest.fn());
+  expect((await reserve('full', all)).status).toBe('reserved');
+  expect((await reserve('extra', input)).status).toBe('insufficient');
+  expect((await reserve('next', { ...all, day: '2026-12-11' })).status).toBe(
+    'reserved'
+  );
+  const pool = db.doc(`marketing-fund-days/${input.day}`);
+  await pool.set({ anonymous: 1, registered: 0, paymentMethod: 0 });
+  await expect(ledger.resolve('full', 'released', jest.fn())).rejects.toThrow(
+    'Invalid marketing fund balance'
+  );
 });
