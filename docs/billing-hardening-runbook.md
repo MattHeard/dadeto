@@ -144,3 +144,15 @@ The live readiness job reports webhookStatus separately from Stripe
 account readiness. Require configured before launch. A 403 requires the
 operator to inspect the live destination or authorize webhook metadata
 reads. No signing secret or API key should be copied into a report.
+
+## Monitoring verification before approval
+
+Confirm PRODUCTION_ALERT_EMAIL is configured in the production workflow.
+In Cloud Monitoring verify both Production Cloud Function errors and
+Production billing audit missing for 45 minutes are enabled and routed to
+the operator. Confirm two successive scheduled writes advance the audit
+timestamp and check successful request counts for prod-billing-audit across
+all revisions. Verify delivery through the notification channel before
+arming. A missing metric alert cannot establish the first run succeeded.
+If reports stop, leave approval off until the next complete clean scan and
+investigate Scheduler, invoker permissions and Stripe connectivity.

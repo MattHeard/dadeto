@@ -22,3 +22,10 @@ possible source. For that specific CDN quantity failure retain the evidence
 digest, omit measured rows and publish only independent handler models.
 Look for reconciliation.status equal to cdn-unreconciled. Other errors
 remain fatal. Never backfill by changing already published prices.
+
+A skipped scheduler run emits no function error. Monitor the absence of
+successful requests across all prod-billing-audit revisions as a second
+signal. The Firestore timestamp remains authoritative for admission. Local
+Terraform is format-only and Lorandil received HTTP 403 for timeSeries.list.
+Use Terraform Validate in Actions and verify the policy and delivery channel
+in Cloud Monitoring before activation.
