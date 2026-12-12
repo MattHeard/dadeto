@@ -25,18 +25,20 @@ const STYLES = String.raw`
 
   :root {
     color-scheme: dark;
-    --bg: #121212;
-    --terminal-bg: #121212;
-    --terminal-fg: #cccccc;
+    --bg: #101214;
+    --terminal-bg: #101214;
+    --terminal-fg: #d4d4d4;
     --terminal-key: #33ccff;
-    --terminal-key-muted: color-mix(in srgb, var(--terminal-key) 46%, var(--bg));
+    --terminal-key-muted: #6996a3;
     --terminal-heading: #ffffff;
     --terminal-accent: #00ffff;
     --terminal-hover: #33ffff;
     --terminal-panel: #1a1a1a;
-    --terminal-warning: #ffa500;
-    --terminal-border: #33ccff;
-    --terminal-success: #00ff00;
+    --terminal-warning: #ffbf47;
+    --terminal-border: #416974;
+    --muted: #75b9cc;
+    --rule: #285962;
+    --terminal-success: #66ff99;
     --terminal-error: #ff0000;
     --cell-w: 1ch;
     --cell-h: 24px;
@@ -56,7 +58,7 @@ const STYLES = String.raw`
 
   body {
     background-color: var(--bg);
-    background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
     background-size: 100% 3px;
     color: var(--terminal-fg);
     font-family: var(--font-stack);
@@ -64,25 +66,28 @@ const STYLES = String.raw`
     line-height: var(--cell-h);
     margin: 0;
     padding: 0;
+    width: round(down, 100%, var(--cell-w));
+    margin-inline: auto;
     overflow-y: auto;
     text-rendering: geometricPrecision;
   }
 
   #container {
     width: min(100%, calc(var(--cols) * var(--cell-w)));
-    width: min(round(down, 100%, var(--cell-w)), calc(var(--cols) * var(--cell-w)));
-    margin-inline: auto;
+    /* Divide spare cells into 1 : phi, after centering fractional pixels. */
+    margin-inline-start: max(0px, round(nearest, (100% - var(--cols) * var(--cell-w)) / 2.618033989, var(--cell-w)));
     padding-block: var(--edge);
     font-kerning: none;
     font-variant-ligatures: none;
     overflow-wrap: anywhere;
     position: relative;
     background: transparent;
-    overflow: hidden;
+    overflow: clip;
   }
 
   #container.toy-focus-mode-host {
     padding-block: 0;
+    margin-inline: 0;
     width: 100vw;
     max-width: 100vw;
     overflow: visible;
@@ -128,6 +133,7 @@ const STYLES = String.raw`
     transition: color 120ms ease;
   }
 
+  .key:not(.article-title):has(+ :is(.value, .manual):is(:hover, :focus-within)),
   .key:not(.article-title):hover {
     color: var(--terminal-key);
   }
@@ -152,6 +158,10 @@ const STYLES = String.raw`
   }
 
   .full-width {
+    user-select: none;
+    font-size: 0;
+    height: var(--cell-h);
+    background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat;
     white-space: nowrap;
     font-family: var(--font-stack);
     display: block;
@@ -363,7 +373,7 @@ const STYLES = String.raw`
   }
 
   .metadata {
-    color: var(--terminal-key);
+    color: var(--muted);
   }
 
   code {
@@ -371,7 +381,7 @@ const STYLES = String.raw`
     color: var(--terminal-accent);
   }
 
-  pre:not(.header-banner) {
+  pre:not(.manual-markdown) {
     background: linear-gradient(0deg, #00ffff, #ff00ff);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -384,13 +394,111 @@ const STYLES = String.raw`
     max-width: 100%;
   }
 
-  .header-banner {
-    background: linear-gradient(0deg, #00ffff, #ff00ff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin: 0px;
-    margin-bottom: var(--cell-h);
-    overflow-x: auto;
+  html { scroll-padding-top: var(--cell-h); }
+
+  ::selection { background: var(--terminal-accent); color: var(--bg); }
+
+  .masthead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: calc(4 * var(--cell-h));
+    container-type: inline-size;
+    pointer-events: none;
+  }
+
+  .masthead a {
+    display: block;
+    height: calc(3 * var(--cell-h));
+    position: relative;
+    pointer-events: auto;
+    overflow: clip;
+    background: var(--bg);
+    color: var(--terminal-accent);
+    text-decoration: none;
+    transition: height 320ms cubic-bezier(.22,.85,.25,1);
+  }
+
+  .masthead a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--rule), #00ffff, #bc71ff, var(--rule), #00ffff);
+    background-size: 200% 100%;
+    animation: sweep 12s ease-in-out infinite alternate;
+  }
+
+  .wordmark, .short-name {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto 6ch;
+    transition: opacity 200ms ease, transform 320ms cubic-bezier(.22,.85,.25,1);
+  }
+
+  .wordmark {
+    color: transparent;
+    background: linear-gradient(105deg, #ed65fa, #9894ff, #36efff, #8bffef, #bb75ff);
+    background-size: 180% 100%;
+    background-clip: text;
+    animation: sweep 14s ease-in-out infinite alternate;
+    font-weight: 400;
+    line-height: var(--cell-h);
+  }
+
+  .wide-name, .small-name { white-space: pre; }
+  .small-name { display: none; }
+  .short-name { opacity: 0; transform: translateY(1lh); letter-spacing: 1ch; }
+  .masthead.collapsed {
+    margin-block: calc(0px - var(--edge)) var(--edge);
+  }
+  .masthead.collapsed a { height: var(--cell-h); }
+  .masthead.collapsed .wordmark { opacity: 0; transform: translateY(-1lh); }
+  .masthead.collapsed .short-name { opacity: 1; transform: none; }
+  .toy-focus-mode-host .masthead { display: none; }
+
+  @container (width < 66ch) {
+    .wide-name { display: none; }
+    .small-name { display: inline; }
+  }
+
+  @container (width < 46ch) {
+    .wordmark { inset-inline-start: 0; text-align: center; }
+  }
+
+  @container (width < 39ch) {
+    .wordmark { display: none; }
+    .short-name { opacity: 1; transform: none; inset-inline-start: 0; letter-spacing: 1ch; text-align: center; }
+    .masthead:not(.collapsed) .short-name { transform: translateY(1lh); }
+  }
+
+  @media (max-height: 480px) {
+    .masthead { height: calc(2 * var(--cell-h)); }
+    .masthead a { height: var(--cell-h); }
+    .wordmark { display: none; }
+    .short-name, .masthead:not(.collapsed) .short-name { opacity: 1; transform: none; }
+  }
+
+  @keyframes sweep { to { background-position: 100% 50%; } }
+  @keyframes mark {
+    from { background: var(--terminal-heading); }
+    to { background: var(--terminal-accent); }
+  }
+
+  article:target .article-title { animation: mark 1.2s ease-out; }
+  .full-width.key { background-image: linear-gradient(var(--terminal-accent),var(--terminal-accent)); }
+  .masthead + .entry { margin-bottom: var(--cell-h); }
+  .nav-entry:has(.filter-button) { margin-bottom: calc(2 * var(--cell-h)); }
+  article.entry { padding-bottom: var(--cell-h); }
+  article .key:has(+ .metadata) + .metadata:not(:has(+ .key + .metadata)),
+  .entry > .manual { margin-block-end: calc(var(--cell-h) + var(--row-fill, 0px)); }
+  .entry p + p { margin-block-start: var(--cell-h); }
+  .entry > .manual, .entry .key:has(+ .manual) { margin-block-start: var(--cell-h); }
+  .entry a[href^="http"]:visited { color: #b7a3dc; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .masthead a, .masthead *, .masthead a::after, article:target .article-title,
+    .entry .key, .entry .filter-button { animation: none; transition: none; }
   }
 
   #audio-controls {
@@ -640,9 +748,73 @@ const STYLES = String.raw`
     text-decoration: underline;
   }
 
-  .filter-button.active {
+  .nav-entry .metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2ch;
+    align-items: center;
+  }
+
+  .filter-button {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 0;
+  }
+
+  .value:has(> .toy-swap-toggle) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1ch;
+    align-items: center;
+    padding-block: var(--cell-h);
+  }
+
+  .toy-focus-toggle, .auto-submit-label { margin-inline: 0; }
+
+  .entry :is(button, input, select, textarea):enabled:hover {
+    box-shadow: inset 0 0 0 1px var(--terminal-accent);
+  }
+
+  .entry :focus-visible, .masthead a:focus-visible {
+    outline: 2px solid var(--terminal-heading);
+    outline-offset: -2px;
+  }
+
+  .entry button:enabled:active, .entry button[aria-pressed="true"], .filter-button.active {
+    color: var(--bg);
+    background: var(--terminal-accent);
     font-weight: bold;
   }
+
+  @media (pointer: coarse) {
+    .entry :is(button, select, input:not([type="checkbox"]), .auto-submit-label) {
+      min-height: calc(2 * var(--cell-h));
+    }
+    .auto-submit-label { align-items: center; }
+  }
+
+  .toy-file-input, .toy-file-input::file-selector-button {
+    font: inherit;
+    max-width: 100%;
+    color: var(--terminal-fg);
+  }
+
+  .toy-file-input::file-selector-button {
+    padding: 0 1ch;
+    margin-right: 1ch;
+    border: 0;
+    background: var(--terminal-panel);
+    box-shadow: inset 0 0 0 1px var(--terminal-border);
+    color: var(--terminal-accent);
+    cursor: pointer;
+    min-height: calc(2 * var(--cell-h));
+  }
+
+  .entry :is(input, select, textarea):disabled { opacity: .65; }
+  .entry input[type="range"] { padding-inline: 0; }
+  .entry fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .entry legend { color: var(--muted); padding: 0; }
 
   .toy-textarea {
     display: block;
@@ -690,42 +862,27 @@ const STYLES = String.raw`
     grid-template-areas: "dpad face" "system system";
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    box-sizing: border-box;
     width: 100%;
-    max-width: 100%;
-    padding: 14px;
-    border: 1px solid #566d68;
-    border-radius: 16px;
-    background: linear-gradient(145deg, #253b40, #152930);
-    box-shadow: inset 0 1px #d4e5c51c, 0 8px 18px #080e1166;
+    padding-block: var(--cell-h);
+    row-gap: var(--cell-h);
+    box-shadow: inset 0 1px var(--rule), inset 0 -1px var(--rule);
   }
 
   .mosslight-keypad-dpad {
     grid-area: dpad;
     display: grid;
-    grid-template: repeat(2, 48px) / repeat(3, 48px);
-    gap: 4px;
+    grid-template: repeat(2, calc(2 * var(--cell-h))) / repeat(3, 6ch);
+    gap: 0 1ch;
   }
 
   .mosslight-keypad-button {
-    min-width: 44px;
-    min-height: 44px;
-    border: 1px solid #728680;
-    border-radius: 9px;
-    color: #eef0dc;
-    background: linear-gradient(145deg, #40575a, #263d42);
-    box-shadow: inset 0 1px #ffffff20, 0 3px #0c1c22;
-    font: 700 15px 'DM Mono', monospace;
+    width: 6ch;
+    height: calc(2 * var(--cell-h));
+    font-weight: bold;
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
     touch-action: manipulation;
-  }
-
-  .mosslight-keypad-button:active {
-    transform: translateY(2px);
-    box-shadow: inset 0 1px #ffffff20, 0 1px #0c1c22;
   }
 
   .mosslight-keypad-dpad .up { grid-area: 1 / 2; }
@@ -733,65 +890,26 @@ const STYLES = String.raw`
   .mosslight-keypad-dpad .down { grid-area: 2 / 2; }
   .mosslight-keypad-dpad .right { grid-area: 2 / 3; }
 
-  .mosslight-keypad-face {
-    grid-area: face;
+  .mosslight-keypad-face, .mosslight-keypad-system {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    transform: rotate(-18deg);
-  }
-
-  .mosslight-keypad-face .mosslight-keypad-button {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    border-color: #d3948e;
-    background: linear-gradient(145deg, #a65564, #713e50);
-    font-size: 19px;
-  }
-
-  .mosslight-keypad-face .b { transform: translateY(-7px); }
-
-  .mosslight-keypad-system {
-    grid-area: system;
-    display: flex;
-    gap: 8px;
-    flex-basis: 100%;
+    gap: 1ch;
     justify-content: center;
   }
 
-  .mosslight-keypad-system .mosslight-keypad-button {
-    min-width: 56px;
-    min-height: 30px;
-    padding: 4px 8px;
-    border-radius: 999px;
-    font-size: 8px;
+  .mosslight-keypad-face { grid-area: face; }
+  .mosslight-keypad-face button { box-shadow: inset 0 0 0 1px var(--terminal-accent); }
+  .mosslight-keypad-system { grid-area: system; }
+  .mosslight-keypad-system button { color: var(--muted); }
+
+  @container (width < 40ch) {
+    .mosslight-keypad-dpad { column-gap: 0; }
   }
 
-  @media (max-width: 480px) {
+  @container (width < 38ch) {
     .mosslight-keypad-form > .mosslight-keypad {
-      gap: 8px;
-      padding: 10px 8px;
-    }
-
-    .mosslight-keypad-dpad {
-      grid-template: repeat(2, 44px) / repeat(3, 44px);
-      gap: 2px;
-    }
-
-    .mosslight-keypad-face { gap: 6px; }
-    .mosslight-keypad-face .mosslight-keypad-button {
-      width: 48px;
-      height: 48px;
-      min-width: 48px;
-      min-height: 48px;
-    }
-
-    .mosslight-keypad-system { gap: 4px; }
-    .mosslight-keypad-system .mosslight-keypad-button {
-      min-width: 48px;
-      padding: 3px 5px;
-      font-size: 7px;
+      grid-template-columns: 1fr;
+      grid-template-areas: "dpad" "face" "system";
+      justify-items: center;
     }
   }
 

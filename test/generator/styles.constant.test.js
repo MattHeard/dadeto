@@ -59,7 +59,7 @@ describe('styles constant', () => {
     expect(css).toContain('.toy-focus-toggle');
   });
 
-  test('centers the terminal surface over the textured page background', () => {
+  test('centers whole cells over the textured page background', () => {
     const css = styles();
     expect(css).toContain('margin-inline: auto');
     expect(css).toContain('background: transparent');
@@ -71,7 +71,7 @@ describe('styles constant', () => {
 
   test('mutes key labels until the row is hovered', () => {
     const css = styles();
-    expect(css).toContain('--terminal-key-muted: color-mix');
+    expect(css).toContain('--terminal-key-muted: #6996a3');
     expect(css).toContain('color: var(--terminal-key-muted)');
     expect(css).toContain('.key:not(.article-title):hover');
     expect(css).toContain('color: var(--terminal-key)');

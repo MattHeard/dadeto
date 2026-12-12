@@ -3,12 +3,11 @@ import { createTitleHandle, headerBanner } from '../../src/core/build/title.js';
 describe('title banner', () => {
   it('renders the complete accessible banner structure', () => {
     const banner = headerBanner();
-    expect(banner).toMatch(/^<pre class="header-banner"/);
-    expect(banner).toContain('aria-label="Matt Heard"');
-    expect(banner).toContain('role="heading"');
-    expect(banner).toContain('aria-level="1"');
-    expect(banner).toMatch(/\n▗▖  ▗▖/);
-    expect(banner.endsWith('</pre>')).toBe(true);
+    expect(banner).toContain('<header class="masthead" id="top">');
+    expect(banner).toContain('<h1 aria-label="Matt Heard">');
+    expect(banner).toContain('class="wide-name"');
+    expect(banner).toContain('class="small-name"');
+    expect(banner).toContain('<span class="short-name">MATT HEARD</span>');
   });
 
   it('exposes the banner through the title handle', () => {

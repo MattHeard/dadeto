@@ -29,7 +29,7 @@ test('dedicated Commons page runs the shared 160x144 controller runtime', async 
   ).toBe(true);
 });
 
-test('embedded COMM1 toy uses the independent save namespace and keypad', async ({
+test('embedded THEC1 toy uses the independent save namespace and keypad', async ({
   page,
   isMobile,
 }) => {
@@ -38,7 +38,7 @@ test('embedded COMM1 toy uses the independent save namespace and keypad', async 
     'The embedded handheld keypad is the mobile interaction path.'
   );
   await page.goto('/');
-  const toy = page.locator('#COMM1');
+  const toy = page.locator('#THEC1');
   await toy.scrollIntoViewIfNeeded();
   await expect(toy.locator('select.input')).toHaveValue('mosslight-keypad');
   await toy.locator('.mosslight-keypad button[data-key="ArrowRight"]').click();

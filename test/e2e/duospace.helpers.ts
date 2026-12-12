@@ -27,12 +27,13 @@ export function checkHomepageGrid(html: string) {
     });
     await page.goto('https://grid.test/');
   });
-  test('centers whole cells and keeps selection in the text column', async ({
+  test('divides spare cells in the golden ratio and keeps selection in the text column', async ({
     page,
   }) => {
     await page.evaluate(() => document.fonts.ready);
     for (const [width, height] of [
       [1366, 768],
+      [787, 720],
       [393, 852],
       [321, 641],
     ]) {
@@ -70,7 +71,9 @@ export function checkHomepageGrid(html: string) {
       expect(result.width).toBe(
         Math.min(640, Math.floor(result.available / 8) * 8)
       );
-      expect(result.left).toBeCloseTo((result.available - result.width) / 2, 1);
+      const spare = Math.floor((result.available - result.width) / 8);
+      const left = Math.round(spare / (1 + (1 + Math.sqrt(5)) / 2));
+      expect(result.left).toBeCloseTo((result.available % 8) / 2 + left * 8, 1);
       expect(result.top).toBeCloseTo((height % 24) / 2, 1);
     }
   });

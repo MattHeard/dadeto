@@ -6,7 +6,7 @@ import {
 
 describe('build title', () => {
   it('returns the banner and exposes it through the handle', () => {
-    expect(headerBanner()).toContain('header-banner');
+    expect(headerBanner()).toContain('class="masthead"');
     expect(createTitleHandle().headerBanner).toBe(headerBanner);
   });
 });

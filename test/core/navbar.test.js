@@ -8,9 +8,9 @@ describe('navbar builders', () => {
   it('renders every filter option and active state', () => {
     const html = createNavbar();
     expect(html).toContain('<div class="entry nav-entry">');
-    expect(html).toContain('data-filter="all">everything</a>');
-    expect(html).toContain('data-filter="blog">blog</a>');
-    expect(html).toContain('data-filter="toys">toys</a>');
+    expect(html).toContain('data-filter="all">everything</button>');
+    expect(html).toContain('data-filter="blog">blog</button>');
+    expect(html).toContain('data-filter="toys">toys</button>');
     expect(html).toContain('filter-button active');
   });
 

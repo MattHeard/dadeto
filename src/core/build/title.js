@@ -1,23 +1,32 @@
 /**
- * Contains the ASCII art banner for the blog header
+ * Responsive terminal masthead
  * @module title
  */
 
 /**
- * ASCII art banner for the blog header
+ * Preserve the wordmark through the HTML formatter.
  * @returns {string} Header banner HTML.
  */
 export function headerBanner() {
-  return `<pre class="header-banner" aria-label="Matt Heard" role="heading" aria-level="1">
-▗▖  ▗▖ ▗▄▖▗▄▄▄▖▗▄▄▄▖
-▐▛▚▞▜▌▐▌ ▐▌ █    █
-▐▌  ▐▌▐▛▀▜▌ █    █
-▐▌  ▐▌▐▌ ▐▌ █    █
-▗▖ ▗▖▗▄▄▄▖ ▗▄▖ ▗▄▄▖ ▗▄▄▄
-▐▌ ▐▌▐▌   ▐▌ ▐▌▐▌ ▐▌▐▌  █
-▐▛▀▜▌▐▛▀▀▘▐▛▀▜▌▐▛▀▚▖▐▌  █
-▐▌ ▐▌▐▙▄▄▖▐▌ ▐▌▐▌ ▐▌▐▙▄▄▀
-</pre>`;
+  return `<header class="masthead" id="top">
+  <h1 aria-label="Matt Heard">
+    <a href="#top" aria-label="Matt Heard — back to top">
+      <span class="wordmark" aria-hidden="true">
+        <span class="wide-name">${`█▄ ▄█ ▄▀▀▀▄ ▀▀█▀▀ ▀▀█▀▀       █   █ █▀▀▀▀ ▄▀▀▀▄ █▀▀▀▄ █▀▀▀▄
+█ ▀ █ █▀▀▀█   █     █         █▀▀▀█ █▀▀▀  █▀▀▀█ █▀▀█  █   █
+▀   ▀ ▀   ▀   ▀     ▀         ▀   ▀ ▀▀▀▀▀ ▀   ▀ ▀   ▀ ▀▀▀▀`
+          .replaceAll(' ', '&#32;')
+          .replaceAll('\n', '&#10;')}</span>
+        <span class="small-name">${`█▄█ ▄▀▄ ▀█▀ ▀█▀     █ █ █▀▀ ▄▀▄ █▀▄ █▀▄
+█▝█ █▀█  █   █      █▀█ █▀  █▀█ █▀▄ █ █
+▀ ▀ ▀ ▀  ▀   ▀      ▀ ▀ ▀▀▀ ▀ ▀ ▀ ▀ ▀▀`
+          .replaceAll(' ', '&#32;')
+          .replaceAll('\n', '&#10;')}</span>
+      </span>
+      <span class="short-name">MATT HEARD</span>
+    </a>
+  </h1>
+</header>`;
 }
 
 /**

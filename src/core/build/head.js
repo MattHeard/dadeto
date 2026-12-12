@@ -51,6 +51,61 @@ export function headElement() {
       return component;
     };
   </script>
+  <script type="module">
+    const masthead = document.querySelector('.masthead');
+    if (masthead) {
+      const update = () => masthead.classList.toggle('collapsed', scrollY > 0);
+      update();
+      addEventListener('scroll', update, { passive: true });
+      addEventListener('pageshow', update);
+      masthead.querySelector('a').addEventListener('click', event => {
+        event.preventDefault();
+        scrollTo(0, 0);
+      });
+    }
+
+    // Keep published bookmarks working after the 2026 key migration.
+    const previousKeys = {
+      "COMM1": "THEC1",
+      "THRF1": "THRE1",
+      "AGRR1": "AGRI1",
+      "ATLS1": "ATLA1",
+      "CHAT1": "OPEN1",
+      "MUD1": "DYNA1",
+      "TETRA1": "TETR1",
+      "HTHP1": "HIGH1",
+      "SCN1": "SUPP1",
+      "BCC1": "BILL1"
+    };
+    function restoreAnchor() {
+      const [key, ...suffix] = location.hash.slice(1).split('-');
+      if (!Object.hasOwn(previousKeys, key)) return;
+      const id = [previousKeys[key], ...suffix].join('-');
+      const target = document.getElementById(id);
+      if (target) {
+        history.replaceState(history.state, '', '#' + id);
+        target.scrollIntoView();
+      }
+    }
+    restoreAnchor();
+    addEventListener('hashchange', restoreAnchor);
+
+    const modes = [...document.querySelectorAll('.filter-button')];
+    function selectMode(button) {
+      for (const mode of modes) mode.setAttribute('aria-pressed', String(mode === button));
+    }
+    for (const mode of modes) {
+      mode.addEventListener('click', () => {
+        selectMode(mode);
+        history.replaceState({ ...history.state, blogView: mode.dataset.filter }, '');
+      });
+    }
+    addEventListener('load', () => {
+      const saved = modes.find(mode => mode.dataset.filter === history.state?.blogView);
+      if (saved) saved.click();
+      else if (modes.length) selectMode(modes[0]);
+    });
+  </script>
 </head>`;
 }
 
