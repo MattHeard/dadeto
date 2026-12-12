@@ -1913,3 +1913,91 @@ describe('billing runtime confirmed refund intent events', () => {
     }
   });
 });
+
+it('settles and refunds an outstanding beta checkout exactly once after shutdown', async () => {
+  const db = createFakeFirestore();
+  const billing = createBillingRuntime(db, {
+    billingEnabled: true,
+    randomUUID: () => 'generated-id',
+    now: () => new Date('2026-12-12T23:59:00Z'),
+    runBillingTransaction: (_permission, update) => db.runTransaction(update),
+  });
+  const purchaseId = 'purchase-outstanding';
+  const apiKeyUuid = 'beta-key';
+  const pricingSnapshotId = 'beta-usd';
+  const stripePaymentIntentId = 'pi-outstanding';
+  await db.doc('billing-pricing-snapshots/beta-usd').set({
+    snapshotId: pricingSnapshotId,
+    effectiveAt: '2026-12-12T00:00:00.000Z',
+    packageCreditsPerUsd: 1000000,
+    operations: {},
+  });
+  await billing.createPurchase(allowEffects, {
+    purchaseId,
+    apiKeyUuid,
+    pricingSnapshotId,
+    uid: 'buyer',
+    packageId: 'usd-10',
+    creditsIssued: 10000000,
+    amountUsdMinor: 1000,
+    currency: 'usd',
+  });
+  await billing.savePurchaseCheckout(allowEffects, purchaseId, {
+    checkoutSessionId: 'cs-outstanding',
+    url: 'https://example.test/checkout',
+    expiresAt: new Date('2026-12-13T00:30:00Z'),
+  });
+  const stopped = createBillingRuntime(db, {
+    billingEnabled: false,
+    randomUUID: () => 'generated-id',
+    now: () => new Date('2026-12-13T00:01:00Z'),
+    runBillingTransaction: (_permission, update) => db.runTransaction(update),
+  });
+  expect(
+    await stopped.getPurchaseByCheckoutSession('cs-outstanding')
+  ).toMatchObject({
+    purchaseId,
+    status: 'pending',
+    checkoutUrl: 'https://example.test/checkout',
+  });
+  const payment = {
+    purchaseId,
+    eventId: 'payment-after-stop',
+    stripePaymentIntentId,
+  };
+  const refund = {
+    purchaseId,
+    refundIntentId: 'refund-after-stop',
+    eventId: 'refund-event-after-stop',
+    stripeRefundId: 're-outstanding',
+    stripePaymentIntentId,
+    amountUsdMinor: 1000,
+    currency: 'usd',
+    stripeStatus: 'succeeded',
+  };
+  for (const event of [payment, refund]) {
+    await db
+      .doc(`payment-events/${event.eventId}`)
+      .set({ purchaseId, status: 'received' });
+  }
+  const balance = async () =>
+    (await db.doc('api-key-credit/beta-key').get()).data().credit;
+  await stopped.markPurchasePaid(allowEffects, payment);
+  await stopped.markPurchasePaid(allowEffects, payment);
+  expect(await balance()).toBe(10000000);
+  const intent = await stopped.createRefundIntent(allowEffects, {
+    purchaseId,
+    refundIntentId: refund.refundIntentId,
+  });
+  expect(intent.body.refundIntent).toMatchObject({
+    amountUsdMinor: 1000,
+    creditsToReverse: 10000000,
+  });
+  await stopped.applyRefundIntentEvent(allowEffects, refund);
+  await stopped.applyRefundIntentEvent(allowEffects, refund);
+  expect(await balance()).toBe(0);
+  expect(await stopped.getPurchase(purchaseId)).toMatchObject({
+    status: 'refunded',
+    refundedUsdMinor: 1000,
+  });
+});

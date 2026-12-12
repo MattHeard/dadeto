@@ -47,3 +47,11 @@ before the create-only write and compares the stored bytes afterward.
 A successful publication log carries the UTC valuation date and
 verifiedHandlers count. Confirm it matches the catalog handler count.
 A different stored object fails the invocation without overwriting history.
+
+Separate tests for disabled admission and normal settlement did not prove
+that a pre-shutdown session could finish. The billing-runtime-core test
+now persists an outstanding USD 10 checkout at 23:59 UTC, reopens the same
+fake database with billing disabled after midnight, and replays payment
+and refund events. The balance must reach 10 million once and return to
+zero. This test begins with verified event receipts and does not prove
+production signature verification.
