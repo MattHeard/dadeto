@@ -21,6 +21,29 @@ export function headElement() {
   <link rel="manifest" href="/site.webmanifest">
   <style>${styles()}</style>
   <script type="module">
+    const grid = document.getElementById('container');
+    if (grid && 'ResizeObserver' in window) {
+      // Measure children independently of their wrappers and outer margins.
+      const observer = new ResizeObserver(entries => {
+        const row = parseFloat(getComputedStyle(grid).lineHeight);
+        for (const { target, contentRect, borderBoxSize } of entries) {
+          if (target.matches('img')) {
+            const box = target.parentElement.style;
+            box.setProperty('--image-width', contentRect.width + 'px');
+            box.setProperty('--image-height', contentRect.height + 'px');
+          } else {
+            const size = borderBoxSize[0].blockSize;
+            const fill = Math.ceil(size / row) * row - size;
+            if (fill || target.style.getPropertyValue('--row-fill')) {
+              target.style.setProperty('--row-fill', fill + 'px');
+            }
+          }
+        }
+      });
+      for (const item of grid.querySelectorAll('.entry > :is(.key, .value, .static-jsonl-table)')) {
+        observer.observe(item.querySelector(':scope > img:only-child') || item);
+      }
+    }
     window.interactiveComponents = [];
     window.addComponent = (id, modulePath, functionName) => {
       const component = { id, modulePath, functionName };

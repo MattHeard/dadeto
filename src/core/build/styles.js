@@ -38,10 +38,10 @@ const STYLES = String.raw`
     --terminal-border: #33ccff;
     --terminal-success: #00ff00;
     --terminal-error: #ff0000;
-    --cell-w: 9.64px;
+    --cell-w: 1ch;
     --cell-h: 24px;
     --cols: 80;
-    --rows: 24;
+    --edge: calc(mod(100dvh, var(--cell-h)) / 2);
     --font-stack: "DADETO Sarasa", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
 
@@ -70,20 +70,26 @@ const STYLES = String.raw`
 
   #container {
     width: min(100%, calc(var(--cols) * var(--cell-w)));
-    min-height: calc(var(--rows) * var(--cell-h));
-    margin-inline: 0 auto;
-    padding: 0 0 32px;
+    width: min(round(down, 100%, var(--cell-w)), calc(var(--cols) * var(--cell-w)));
+    margin-inline: auto;
+    padding-block: var(--edge);
+    font-kerning: none;
+    font-variant-ligatures: none;
+    overflow-wrap: anywhere;
+    position: relative;
     background: transparent;
     overflow: hidden;
   }
 
   #container.toy-focus-mode-host {
+    padding-block: 0;
     width: 100vw;
     max-width: 100vw;
     overflow: visible;
   }
 
   .entry {
+    container-type: inline-size;
     display: grid;
     grid-template-columns: 5ch minmax(0, 1fr);
     padding-bottom: 0;
@@ -172,7 +178,7 @@ const STYLES = String.raw`
     display: block;
     filter: sepia(0.8) hue-rotate(151deg) saturate(2);
     object-fit: contain;
-    object-position: top left;
+    object-position: center;
   }
 
   .value:has(> img),
@@ -181,10 +187,60 @@ const STYLES = String.raw`
     display: block;
     width: min(100%, calc(56 * var(--cell-w)));
     min-height: var(--cell-h);
-    padding: var(--cell-h) 1ch;
+    padding: 0;
     background: var(--terminal-panel);
-    border: 1px solid var(--terminal-border);
+    box-shadow: inset 0 0 0 1px var(--terminal-border);
     overflow: hidden;
+  }
+
+  .entry > .value:has(> img:only-child) {
+    display: grid;
+    place-items: center;
+    width: round(up, var(--image-width, 100%), var(--cell-w));
+    height: round(up, var(--image-height), var(--cell-h));
+  }
+
+  .entry > .value > img:only-child {
+    max-width: min(calc(100cqi - 6ch), 48ch);
+  }
+
+  .entry > .value:has(> audio) {
+    width: min(100%, 48ch);
+  }
+
+  .entry > :is(.key, .value, .static-jsonl-table) {
+    margin-block-end: var(--row-fill, 0px);
+  }
+
+  .entry > .static-jsonl-table {
+    grid-column: 2;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .entry > .value:has(table) {
+    overflow-x: auto;
+  }
+
+  .entry table {
+    border-spacing: 0;
+    width: max-content;
+    font: inherit;
+  }
+
+  .entry :is(th, td) {
+    padding: 0 1ch;
+    text-align: left;
+  }
+
+  #container[data-grid]::after {
+    content: "";
+    position: absolute;
+    inset: var(--edge) 0;
+    pointer-events: none;
+    background-image: linear-gradient(#0ff3 1px, transparent 1px),
+                      linear-gradient(90deg, #0ff3 1px, transparent 1px);
+    background-size: var(--cell-w) var(--cell-h);
   }
 
   p.value:has(> iframe) {
@@ -221,7 +277,7 @@ const STYLES = String.raw`
 
   .manual {
     display: grid;
-    gap: 1em;
+    gap: var(--cell-h);
   }
 
   .manual-toggle {
@@ -253,7 +309,7 @@ const STYLES = String.raw`
 
   .manual-body {
     display: grid;
-    gap: 1em;
+    gap: var(--cell-h);
   }
 
   .manual-markdown {
@@ -320,7 +376,12 @@ const STYLES = String.raw`
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     overflow-x: auto;
-    margin: 1.5em 0px;
+    margin: var(--cell-h) 0;
+  }
+
+  code, pre {
+    font: inherit;
+    max-width: 100%;
   }
 
   .header-banner {
@@ -328,8 +389,8 @@ const STYLES = String.raw`
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     margin: 0px;
-    margin-bottom: 1em;
-    overflow: visible;
+    margin-bottom: var(--cell-h);
+    overflow-x: auto;
   }
 
   #audio-controls {
@@ -339,7 +400,8 @@ const STYLES = String.raw`
   }
 
   button {
-    border: 1px solid var(--terminal-border);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--terminal-border);
     border-radius: 0;
     padding: 0 1ch;
     min-height: var(--cell-h);
@@ -360,13 +422,13 @@ const STYLES = String.raw`
   }
 
   .audio-btn {
-    height: 2em;
+    height: calc(2 * var(--cell-h));
     margin-right: 1em;
   }
 
   blockquote {
     font-style: italic;
-    padding: 1.5em 2ch;
+    padding: var(--cell-h) 2ch;
     margin: 0;
     background-color: #1a1a1a;
     position: relative;
@@ -463,11 +525,11 @@ const STYLES = String.raw`
   .dendrite-form > div {
     display: flex;
     flex-direction: column;
-    margin-bottom: 0.5em;
+    margin-bottom: var(--cell-h);
   }
 
   .dendrite-form label {
-    margin-bottom: 0.25em;
+    margin-bottom: 0;
   }
 
   input:not([type="file"]):not([type="checkbox"]),
@@ -478,7 +540,8 @@ const STYLES = String.raw`
     min-height: var(--cell-h);
     background-color: var(--terminal-panel);
     color: var(--terminal-accent);
-    border: 1px solid var(--terminal-border);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--terminal-border);
     border-radius: 0;
     padding: 0 1ch;
     margin: 0;
@@ -491,8 +554,8 @@ const STYLES = String.raw`
   select {
     appearance: none;
     -webkit-appearance: none;
-    padding-left: calc(1ch - 1px);
-    padding-right: 2.5ch;
+    padding-left: 1ch;
+    padding-right: 3ch;
     background-image: none;
   }
 
@@ -533,18 +596,19 @@ const STYLES = String.raw`
     content: "▾";
     position: absolute;
     inset-block: 0;
-    inset-inline-end: 0.75ch;
+    inset-inline-end: 1ch;
     display: flex;
     align-items: center;
     pointer-events: none;
     color: inherit;
     opacity: 0.8;
-    font-size: 0.8em;
+    font-size: inherit;
   }
 
   .select-wrapper > select {
     display: block;
     inline-size: 100%;
+    margin-right: 0;
   }
 
   input[type="checkbox"] {
