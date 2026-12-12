@@ -122,13 +122,16 @@ test('submits the new story form', async ({ page }) => {
   await page.getByLabel('Author').fill('Playwright');
   await page.getByLabel('Option 1').fill('Keep going');
 
-  await Promise.all([
+  const [submission] = await Promise.all([
     page.waitForResponse(
-      response => response.url() === submitNewStoryUrl && response.status() === 201,
+      response => response.url() === submitNewStoryUrl && response.request().method() === 'POST',
       { timeout: 60000 },
     ),
     page.getByRole('button', { name: 'Submit' }).click(),
   ]);
+
+  expect(submission.status()).toBe(201);
+  expect(new URLSearchParams(submission.request().postData() ?? '').get('submissionKey')).toBeTruthy();
 
   const contentsPage = await page.context().newPage();
   await contentsPage.goto(new URL('/index.html', getPageBaseUrl()).toString(), {

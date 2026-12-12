@@ -32,3 +32,4 @@ the actual quote reader and ensure measured entries win. Keep the Terraform
 archive in sync with both JSON imports. The focused pricing suite passed
 78 tests including the nine-handler snapshot and public route matching.
 The isolated story run 48874426496 exposed the live routing boolean reaching the optional transaction callback. Forward only attempt ID and outcome from the story worker. Exercise the bound handler with a committed funded submission.
+Run 48948193493 returned HTTP 400 with no submissionKey. The initial HTML claimed readiness before auth loaded. Enable submit only after wiring the handler and inspect the first POST status and key.
