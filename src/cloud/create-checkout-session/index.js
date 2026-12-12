@@ -1,3 +1,4 @@
+import { createBetaPurchaseWriter } from '../../core/cloud/billing/beta-purchase-budget.js';
 import { createPurchaseControl } from '../../core/cloud/billing/purchase-control.js';
 import { withBillingCors } from '../billing/http-cors.js';
 import Stripe from 'stripe';
@@ -30,7 +31,7 @@ void createEffectInvocationBoundary(permission =>
 )();
 const dependencies = createCheckoutSessionDependencies({
   db,
-  billing,
+  billing: { ...billing, createPurchase: createBetaPurchaseWriter(db, process.env.DENDRITE_ENVIRONMENT === 'prod') },
   verifyIdToken: verifyBillingIdToken,
   ...createCheckoutStripeAdapters(stripe),
   saveCustomerMappings: createCustomerMappingWriter(db),

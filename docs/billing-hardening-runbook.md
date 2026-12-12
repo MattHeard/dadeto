@@ -65,3 +65,15 @@ blocks new purchases even with that flag enabled. Investigate discrepancies
 before clearing a suspension. This control does not cancel sessions already
 issued or stop refunds and payment webhooks. Per-use charging stays separate.
 Never expose a client-side write path to the control documents.
+
+## Limited beta purchase capacity
+
+Each USD 10 checkout reserves one of five slots in `billing-budgets/checkout`
+in the transaction creating its pending purchase. The limit covers all customers.
+A confirmed expiry releases capacity on the next admission. Pending and
+ambiguous sessions carry over across UTC days. Paid purchases, even refunded
+ones, count through the UTC day of settlement. Returning via Cancel does not
+prove expiry. A checkout interrupted before its session ID was saved may
+hold capacity indefinitely. Reconcile with Stripe before any manual repair.
+Never clear the budget to unblock a customer. This cap limits checkout volume,
+not Google Cloud spending or the number of failed requests.

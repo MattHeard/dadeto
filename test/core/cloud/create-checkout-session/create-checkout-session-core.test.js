@@ -152,6 +152,17 @@ describe('createCheckoutSessionHandler', () => {
     );
   });
 
+  it('declines a full shared budget before Stripe checkout', async () => {
+    const { handler, create } = setup({
+      createPurchase: jest.fn().mockRejectedValue({ code: 'purchase_limit' }),
+    });
+    await expect(handler(request())).resolves.toMatchObject({
+      status: 429,
+      body: { error: { code: 'purchase_limit' } },
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('rejects checkout before authentication or side effects when billing is disabled', async () => {
     const { handler, create, dependencies } = setup({ billingEnabled: false });
 

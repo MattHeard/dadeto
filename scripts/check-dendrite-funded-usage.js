@@ -1,3 +1,4 @@
+import { createBetaPurchaseWriter } from '../src/core/cloud/billing/beta-purchase-budget.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -260,6 +261,28 @@ try {
   console.log(
     'Verified that a definitive worker failure restores the entire credit debit.'
   );
+
+  const budget = db.doc('billing-budgets/checkout');
+  const heldIds = (await budget.get()).get('ids');
+  assert.equal(heldIds.length, 2, 'Expected canceled and refunded checkouts');
+  const reserve = createBetaPurchaseWriter(db, false);
+  const contenders = await Promise.allSettled(
+    Array.from({ length: 5 }, (_, index) =>
+      reserve({}, {
+        purchaseId: 'budget-test-' + index,
+        uid: 'budget-user-' + index,
+        amountUsdMinor: 1000,
+        currency: 'usd',
+        creditsIssued: 10000000,
+      })
+    )
+  );
+  for (const result of contenders) {
+    if (result.status === 'rejected') assert.equal(result.reason.code, 'purchase_limit');
+  }
+  assert.equal(contenders.filter(result => result.status === 'fulfilled').length, 3);
+  assert.equal((await budget.get()).get('ids').length, 5);
+  console.log('Verified shared checkout capacity under concurrent Firestore transactions.');
 } finally {
   await db.terminate();
 }

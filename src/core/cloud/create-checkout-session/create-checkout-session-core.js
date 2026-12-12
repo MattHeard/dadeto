@@ -83,6 +83,12 @@ function authorization(request) {
 // Stryker disable next-line all -- Stripe failures map to fixed public error
 // responses defined by the payment-provider protocol.
 function stripeError(cause) {
+  if (cause?.code === 'purchase_limit')
+    return error(
+      429,
+      'purchase_limit',
+      'Daily purchase capacity is unavailable.'
+    );
   // Stryker disable next-line all -- provider error classification is fixed.
   if (cause?.type === 'StripeAuthenticationError')
     return error(
