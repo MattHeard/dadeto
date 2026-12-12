@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { calculateCostRegistryEntry } from '../../core/browser/cost-registry-core.js';
 import { serializeDendritePriceSnapshot } from '../../core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js';
 import { Storage } from '@google-cloud/storage';
-import { createPublisherHandle } from '../../core/cloud/dendrite-shadow-prices/publish.js';
+import { createPublisherHandle, verifyHandlerQuotes } from '../../core/cloud/dendrite-shadow-prices/publish.js';
 
 const snapshotDependencies = {
   catalog: {
@@ -22,11 +22,16 @@ const collectEvidence = createCdnEvidenceCollector(evidenceClient, {
   table: process.env.DENDRITE_PRICE_BILLING_TABLE,
   sourceCommit: process.env.DENDRITE_PRICE_SOURCE_COMMIT,
 });
+const handlers = snapshotDependencies.catalog.intents
+  .filter(intent => intent.fundingBoundary === 'handler')
+  .map(intent => intent.intentId);
 const handle = createPublisherHandle({
   getBucket: () =>
     new Storage().bucket(process.env.DENDRITE_PRICE_HISTORY_BUCKET),
-  serializeSnapshot: input =>
-    serializeDendritePriceSnapshot(input, snapshotDependencies),
+  prepareSnapshot(input, day) {
+    const contents = serializeDendritePriceSnapshot(input, snapshotDependencies);
+    return { contents, verifiedHandlers: verifyHandlerQuotes(contents, day, handlers) };
+  },
   getEvidenceSource: (scheduledAt, valuationDate) => ({
     prepare: bytes =>
       prepareDailyInput(bytes, snapshotDependencies.hashInput(bytes)),

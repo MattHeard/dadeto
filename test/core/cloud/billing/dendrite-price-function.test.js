@@ -8,6 +8,7 @@ import { calculateCostRegistryEntry } from '../../../../src/core/browser/cost-re
 import { serializeDendritePriceSnapshot } from '../../../../src/core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js';
 import { jest } from '@jest/globals';
 import {
+  verifyHandlerQuotes,
   nextValuationDate,
   createPublisherHandle,
   publishDendritePrices,
@@ -186,7 +187,13 @@ test('handles scheduler requests and reports publication errors', async () => {
   const logger = { info: jest.fn(), error: jest.fn() };
   const handle = createPublisherHandle({
     getBucket: () => bucket,
-    serializeSnapshot,
+    prepareSnapshot(bytes, day) {
+      const contents = serializeSnapshot(bytes);
+      const verifiedHandlers = verifyHandlerQuotes(contents, day, [
+        input.estimates[0].intentId,
+      ]);
+      return { contents, verifiedHandlers };
+    },
     logger,
   });
   const response = {
@@ -200,8 +207,19 @@ test('handles scheduler requests and reports publication errors', async () => {
   expect(response.sendStatus).toHaveBeenLastCalledWith(405);
   await handle({ method: 'POST', get: () => undefined }, response);
   expect(response.sendStatus).toHaveBeenLastCalledWith(400);
+  snapshot.download.mockImplementation(async () => [
+    Buffer.from(snapshot.save.mock.calls[0][0]),
+  ]);
   await handle(schedule, response);
+  expect(logger.info).toHaveBeenCalledWith('Dendrite shadow prices published', {
+    valuationDate,
+    verifiedHandlers: 1,
+  });
   expect(response.status).toHaveBeenLastCalledWith(204);
+  snapshot.download.mockResolvedValueOnce([Buffer.from('different')]);
+  await handle(schedule, response);
+  expect(response.sendStatus).toHaveBeenLastCalledWith(500);
+  expect(logger.info).toHaveBeenCalledTimes(1);
   snapshot.save.mockRejectedValue(new Error('offline'));
   await handle(schedule, response);
   expect(response.sendStatus).toHaveBeenLastCalledWith(500);
@@ -648,6 +666,18 @@ test('unreconciled CDN evidence leaves only independently modeled handlers', asy
   const bucket = { file: () => ({ download: async () => [inputBytes], save }) };
   await publishDendritePrices(bucket, day, serialize);
   const daily = JSON.parse(save.mock.calls[0][0]);
+  const handlers = snapshotDependencies.catalog.intents
+    .filter(intent => intent.fundingBoundary === 'handler')
+    .map(intent => intent.intentId);
+  expect(verifyHandlerQuotes(save.mock.calls[0][0], day, handlers)).toBe(
+    handlers.length
+  );
+  expect(() => verifyHandlerQuotes(save.mock.calls[0][0], day, [])).toThrow(
+    'Empty'
+  );
+  expect(() =>
+    verifyHandlerQuotes(save.mock.calls[0][0], day, ['missing'])
+  ).toThrow('Unavailable');
   expect(daily.reconciliation.status).toBe('cdn-unreconciled');
   expect(daily.entries.length).toBeGreaterThan(0);
   expect(daily.entries.every(entry => entry.modeled && !entry.observed)).toBe(

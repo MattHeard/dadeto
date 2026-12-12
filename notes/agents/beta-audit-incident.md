@@ -40,3 +40,10 @@ refunds, so shutting off offers must leave that function available.
 The production workflow skips a previously successful revision even when
 a GitHub variable changes. Use Firestore approval for immediate shutdown.
 Verify actual Terraform Apply and deployed flags for configuration changes.
+
+Production price objects are private. Instead of expanding reader IAM,
+the scheduled publisher now checks every handler through quoteDendriteUsage
+before the create-only write and compares the stored bytes afterward.
+A successful publication log carries the UTC valuation date and
+verifiedHandlers count. Confirm it matches the catalog handler count.
+A different stored object fails the invocation without overwriting history.

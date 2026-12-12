@@ -1,3 +1,5 @@
+import { quoteDendriteUsage } from '../billing/marketing-quote-core.js';
+
 const createOptions = {
   contentType: 'application/json',
   resumable: false,
@@ -114,13 +116,30 @@ export async function publishDendritePrices(
 }
 
 /**
+ * Verify every handler with the production quote reader before storage.
+ * @param {string} contents Serialized snapshot.
+ * @param {string} day Expected UTC date.
+ * @param {string[]} handlers Catalog handler IDs.
+ * @returns {number} Count of verified handlers.
+ */
+export function verifyHandlerQuotes(contents, day, handlers) {
+  const snapshot = JSON.parse(contents);
+  if (!handlers.length) throw new Error('Empty handler catalog');
+  for (const id of handlers) {
+    const decision = quoteDendriteUsage(snapshot, day, id);
+    if (!decision) throw new Error('Unavailable daily handler quote');
+  }
+  return handlers.length;
+}
+
+/**
  * Bind the scheduled publisher to its HTTP and Storage adapters.
- * @param {{getBucket: () => any, serializeSnapshot: (bytes: Uint8Array) => string, getEvidenceSource?: (scheduledAt: string, valuationDate: string) => {prepare: (bytes: Buffer) => Buffer, capture: () => Promise<Buffer>}, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
+ * @param {{getBucket: () => any, prepareSnapshot: (bytes: Uint8Array, day: string) => {contents:string, verifiedHandlers:number}, getEvidenceSource?: (scheduledAt: string, valuationDate: string) => {prepare: (bytes: Buffer) => Buffer, capture: () => Promise<Buffer>}, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
  * @returns {(request: any, response: any) => Promise<void>} Scheduled HTTP handler.
  */
 export function createPublisherHandle({
   getBucket,
-  serializeSnapshot,
+  prepareSnapshot,
   getEvidenceSource,
   logger,
 }) {
@@ -139,13 +158,28 @@ export function createPublisherHandle({
     try {
       const valuationDate = nextValuationDate(scheduledAt);
       const bucket = getBucket();
+      let contents = '';
+      let verifiedHandlers = 0;
       await publishDendritePrices(
         bucket,
         valuationDate,
-        serializeSnapshot,
+        bytes => {
+          const prepared = prepareSnapshot(bytes, valuationDate);
+          contents = prepared.contents;
+          verifiedHandlers = prepared.verifiedHandlers;
+          return contents;
+        },
         getEvidenceSource?.(scheduledAt, valuationDate)
       );
-      logger.info('Dendrite shadow prices published', { valuationDate });
+      const [stored] = await bucket
+        .file(`prices/${valuationDate}.json`)
+        .download();
+      if (stored.toString('utf8') !== contents)
+        throw new Error('Daily quote readback failed');
+      logger.info('Dendrite shadow prices published', {
+        valuationDate,
+        verifiedHandlers,
+      });
       response.status(204).end();
     } catch (error) {
       logger.error('Dendrite shadow price publication failed', {
