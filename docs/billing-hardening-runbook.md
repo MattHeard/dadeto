@@ -92,8 +92,8 @@ minutes. It compares successful Stripe charges carrying Dadeto purchase
 metadata with purchases, refunds, issuance events, signed ledger totals and
 remaining lots. A missing or older-than-45-minute report prevents new
 production checkout. Inspect billing-controls/audit for checkedAt (UTC
-milliseconds), discrepancies and grossCents. Two scans with the same
-nonempty discrepancy digest at least 15 minutes apart create a persistent
+milliseconds), discrepancies and grossCents. Any discrepancy present on every scan for at least
+15 minutes, even as other discrepancies change, creates a persistent
 billing-controls/suspension document. The USD 1,000 milestone stops new
 purchases at the next scan. An incomplete scan emits billing_audit_failed
 and leaves the last successful timestamp unchanged.

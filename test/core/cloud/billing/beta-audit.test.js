@@ -75,9 +75,11 @@ it.each([
   ).toContain('payment:purchase-a');
 });
 it('requires a repeated mismatch after the grace period', () => {
-  const last = { digest: 'a', since: 0 };
-  expect(auditIncident(last, 'a', 899999).confirmed).toBe(false);
-  expect(auditIncident(last, 'a', 900000).confirmed).toBe(true);
-  expect(auditIncident(last, 'b', 900000).confirmed).toBe(false);
-  expect(auditIncident(last, '', 900000).confirmed).toBe(false);
+  const last = auditIncident({}, ['a'], 0);
+  expect(auditIncident(last, ['a'], 899999).confirmed).toBe(false);
+  expect(auditIncident(last, ['a', 'b'], 900000).confirmed).toBe(true);
+  const changed = auditIncident(last, ['b'], 900000);
+  expect(changed.confirmed).toBe(false);
+  expect(auditIncident(changed, ['a'], 910000).confirmed).toBe(false);
+  expect(auditIncident(last, [], 900000).confirmed).toBe(false);
 });

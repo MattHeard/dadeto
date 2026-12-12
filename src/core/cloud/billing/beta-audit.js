@@ -62,11 +62,16 @@ export function compareBetaPayments(charges, purchases, identities) {
  * Require the same discrepancy on two scans separated by at least 15 minutes.
  * Never clear an operator or incident stop on a clean scan.
  * @param {Row} previous Prior summary.
- * @param {string} digest Digest of sorted discrepancies or empty string.
+ * @param {string[]} hashes Current discrepancy fingerprints.
  * @param {number} now UTC milliseconds.
- * @returns {{since:number,confirmed:boolean}} Incident state.
+ * @returns {{firstSeen:Record<string,number>,confirmed:boolean}} Incident state.
  */
-export function auditIncident(previous, digest, now) {
-  const since = digest && previous.digest === digest ? previous.since : now;
-  return { since, confirmed: Boolean(digest) && now - since >= 900000 };
+export function auditIncident(previous, hashes, now) {
+  const firstSeen = Object.fromEntries(
+    hashes.map(hash => [hash, previous.firstSeen?.[hash] ?? now])
+  );
+  const confirmed = Object.values(firstSeen).some(
+    since => now - since >= 900000
+  );
+  return { firstSeen, confirmed };
 }

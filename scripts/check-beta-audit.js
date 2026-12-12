@@ -36,7 +36,7 @@ export async function verifyBetaAudit(db, runtimeRequire) {
     const incident = await run();
     assert.ok(incident.discrepancies > 0);
     assert.equal(incident.confirmed, false);
-    await report.update({ since: incident.since - 901000 });
+    await report.update({ firstSeen: Object.fromEntries(Object.entries(incident.firstSeen).map(([hash, time]) => [hash, time - 901000])) });
     assert.equal((await run()).confirmed, true);
     assert.equal(await allowed(), false);
   } finally {
