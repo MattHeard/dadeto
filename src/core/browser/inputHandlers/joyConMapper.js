@@ -1937,100 +1937,99 @@ function injectStyles(dom, form) {
     text: `
     .${DENDRITE_FORM_CLASS}.joycon-mapper-form {
       display: grid;
-      gap: 0.75em;
+      gap: var(--cell-h);
       width: 100%;
-      margin: 0.25em 0 0;
+      margin: var(--cell-h) 0 0;
     }
     .joycon-mapper-hero {
       display: grid;
-      gap: 0.5em;
+      gap: 0 1ch;
       color: inherit;
     }
     .joycon-mapper-status {
       display: flex;
       align-items: center;
-      gap: 0.5em;
-      color: #33ccff;
+      gap: 0 1ch;
+      color: var(--muted);
       font-weight: 700;
       text-transform: lowercase;
     }
     .joycon-mapper-dot {
-      width: 0.65em;
-      height: 0.65em;
-      border-radius: 999px;
-      background: #ff00ff;
+      width: 1ch;
+      height: 1ch;
+      background: var(--terminal-warning);
       flex: 0 0 auto;
     }
     .joycon-mapper-dot.connected {
-      background: #00ff00;
+      background: var(--terminal-success);
     }
     .joycon-mapper-prompt {
-      color: #ffffff;
+      color: var(--terminal-heading);
       font-size: 16px;
       font-weight: 700;
       text-transform: uppercase;
     }
     .joycon-mapper-subprompt {
-      color: #cccccc;
-      line-height: 1.2;
+      color: var(--terminal-fg);
+      line-height: var(--cell-h);
     }
     .joycon-mapper-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5em;
+      gap: 0 1ch;
     }
     .joycon-mapper-actions button {
-      border: 1px solid #33ccff;
+      border: 0;
+      box-shadow: inset 0 0 0 1px var(--terminal-border);
       border-radius: 0;
-      padding: 0.3em 0.6em;
-      background: #1a1a1a;
-      color: #00ffff;
+      padding: 0 1ch;
+      background: var(--terminal-panel);
+      color: var(--terminal-accent);
       cursor: pointer;
       font: inherit;
-      line-height: 1;
+      line-height: var(--cell-h);
     }
     .joycon-mapper-actions .primary {
-      background: #00ffff;
-      color: #121212;
+      background: var(--terminal-accent);
+      color: var(--bg);
       font-weight: 700;
     }
     .joycon-mapper-meta {
       display: grid;
-      gap: 0.2em;
-      color: #33ccff;
-      font-size: 0.95em;
+      gap: 0;
+      color: var(--muted);
+      font-size: inherit;
     }
     .joycon-mapper-list {
       display: grid;
-      border-top: 1px solid #333333;
-      border-bottom: 1px solid #333333;
+      box-shadow: inset 0 1px var(--rule), inset 0 -1px var(--rule);
     }
     .joycon-mapper-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 1em;
-      border-top: 1px solid #222222;
+      gap: 1ch;
+      box-shadow: inset 0 1px var(--rule);
       align-items: baseline;
     }
     .joycon-mapper-row:first-child {
-      border-top: 0;
+      box-shadow: none;
     }
     .joycon-mapper-row.active {
       background: rgba(0, 255, 255, 0.08);
-      color: #ffffff;
+      color: var(--terminal-heading);
     }
     .joycon-mapper-row.done .joycon-mapper-value {
-      color: #00ff00;
+      color: var(--terminal-success);
     }
     .joycon-mapper-row.skipped .joycon-mapper-value {
-      color: #999999;
+      color: var(--terminal-key-muted);
     }
     .joycon-mapper-name {
       font-weight: 700;
       color: inherit;
     }
     .joycon-mapper-value {
-      color: #cccccc;
+      color: var(--terminal-fg);
       font-family: inherit;
       text-transform: lowercase;
     }

@@ -1,7 +1,7 @@
 {
   "posts": [
     {
-      "key": "BCC1",
+      "key": "BILL1",
       "title": "Billing Cost Calculator",
       "publicationDate": "2026-12-02",
       "release": "beta",
@@ -9,7 +9,7 @@
         "How much should one API operation cost when different requests take different paths? Paste JSON with dated Google Cloud unit rates, resource counts and path weights. The calculator blends the path costs, applies markup and returns one JSON pricing registry entry. The example estimates the cost of retrieving or creating an author UUID.",
         {
           "type": "manual",
-          "id": "BCC1-manual",
+          "id": "BILL1-manual",
           "title": "Field guide",
           "src": "/manuals/billing-cost-calculator.md"
         }
@@ -24,7 +24,7 @@
       "tags": ["toy", "billing", "google-cloud"]
     },
     {
-      "key": "SCN1",
+      "key": "SUPP1",
       "title": "Supply-chain Nowcasting",
       "publicationDate": "2026-10-26",
       "release": "beta",
@@ -32,7 +32,7 @@
         "Explore a synthetic supply network, disruption warning and capacity-constrained mitigation ranking at /supply-chain-nowcasting/. This model is hypothetical planning support, not a live forecast or autonomous purchasing system.",
         {
           "type": "manual",
-          "id": "SCN1-manual",
+          "id": "SUPP1-manual",
           "title": "Field guide",
           "src": "/manuals/supply-chain-nowcasting.md"
         }
@@ -52,7 +52,7 @@
       "tags": ["toy", "supply-chain", "planning", "nowcasting"]
     },
     {
-      "key": "AGRR1",
+      "key": "AGRI1",
       "title": "Agricultural Rover Feasibility",
       "publicationDate": "2026-10-23",
       "release": "beta",
@@ -60,7 +60,7 @@
         "Compare a hypothetical autonomous weeding fleet with your current process. Edit the assumptions, review three scenarios and break-even thresholds, and export or reimport a pilot-readiness brief. Play at /agricultural-rover/.",
         {
           "type": "manual",
-          "id": "AGRR1-manual",
+          "id": "AGRI1-manual",
           "title": "Field guide",
           "src": "/manuals/agricultural-rover.md"
         }
@@ -80,7 +80,7 @@
       "tags": ["toy", "agriculture", "robotics", "decision-support"]
     },
     {
-      "key": "ATLS1",
+      "key": "ATLA1",
       "title": "Atlas Research Context",
       "publicationDate": "2026-10-23",
       "release": "beta",
@@ -88,7 +88,7 @@
         "Inspect a stable, provenance-preserving snapshot of the hypotheses, experiments, evidence, and relationships linked to an Atlas mechanism.",
         {
           "type": "manual",
-          "id": "ATLS1-manual",
+          "id": "ATLA1-manual",
           "title": "Field guide",
           "src": "/manuals/atlas.md"
         }
@@ -96,7 +96,7 @@
       "tags": ["toy", "interpretability", "research", "atlas"]
     },
     {
-      "key": "HTHP1",
+      "key": "HIGH1",
       "title": "High-temperature Industrial Heat Pump Screening",
       "publicationDate": "2026-10-25",
       "release": "beta",
@@ -104,7 +104,7 @@
         "Try the editable screening tool at /industrial-heat-pump-readiness/. Change the illustrative process assumptions to compare temperature, site-power, operating-cost, and payback results. This is not equipment sizing or evidence of commercially available performance.",
         {
           "type": "manual",
-          "id": "HTHP1-manual",
+          "id": "HIGH1-manual",
           "title": "Field guide",
           "src": "/manuals/industrial-heat-pump-readiness.md"
         }
@@ -124,7 +124,7 @@
       "tags": ["toy", "energy", "industrial-heat", "screening"]
     },
     {
-      "key": "CHAT1",
+      "key": "OPEN1",
       "title": "OpenAI Chat",
       "publicationDate": "2026-10-23",
       "release": "beta",
@@ -132,7 +132,7 @@
         "A minimal authenticated chat toy routed through DADETO's credit-billed function. Provider credentials stay server-side; availability depends on operator configuration.",
         {
           "type": "manual",
-          "id": "CHAT1-manual",
+          "id": "OPEN1-manual",
           "title": "Field guide",
           "src": "/manuals/openai-chat.md"
         }
@@ -146,7 +146,7 @@
       "tags": ["toy", "chat", "openai", "billing"]
     },
     {
-      "key": "MUD1",
+      "key": "DYNA1",
       "title": "Dynamic MUD — The Rain Causeway",
       "publicationDate": "2026-10-23",
       "release": "beta",
@@ -154,7 +154,7 @@
         "A playable text scene set on a rain-soaked causeway. Ring the brass bell to get the ferry's answer, then open the floodgate. Known actions run through a bounded, validated command language; unknown actions cannot mutate the world. Play at /dynamic-mud/.",
         {
           "type": "manual",
-          "id": "MUD1-manual",
+          "id": "DYNA1-manual",
           "title": "Field guide",
           "src": "/manuals/dynamic-mud.md"
         }
@@ -162,7 +162,7 @@
       "tags": ["toy", "game", "mud", "prototype"]
     },
     {
-      "key": "TETRA1",
+      "key": "TETR1",
       "title": "Tetracube — Open Ground",
       "publicationDate": "2026-10-23",
       "release": "public",
@@ -170,7 +170,7 @@
         "Build a tower or an overhanging bridge one four-cube piece at a time. Walk and fly around your construction, adjust the ghost piece, and watch each piece settle instantly. Play at /tetracube/.",
         {
           "type": "manual",
-          "id": "TETRA1-manual",
+          "id": "TETR1-manual",
           "title": "Field guide",
           "src": "/manuals/tetracube.md"
         }
@@ -178,7 +178,7 @@
       "tags": ["toy", "game", "construction", "3d", "voxel"]
     },
     {
-      "key": "THRF1",
+      "key": "THRE1",
       "title": "THREEFOLD — The Weight of Water",
       "publicationDate": "2026-10-16",
       "release": "public",
@@ -186,7 +186,7 @@
         "A scale-shifting handheld RPG prototype set at Harrowfen's Broken Gate. Walk the same place at different sizes, break through the west wall, and watch every action advance the deterministic tide. Play at /threefold/.",
         {
           "type": "manual",
-          "id": "THRF1-manual",
+          "id": "THRE1-manual",
           "title": "Field guide",
           "src": "/manuals/threefold.md"
         }
@@ -194,7 +194,7 @@
       "tags": ["toy", "game", "rpg", "scale", "handheld"]
     },
     {
-      "key": "COMM1",
+      "key": "THEC1",
       "title": "The Commons of Tomorrow",
       "publicationDate": "2026-10-08",
       "release": "public",
@@ -202,7 +202,7 @@
         "A handheld solarpunk RPG about a post-scarcity city where neighbors value different futures. Explore Canopy Commons and the Living Weir, investigate the river, and help write a charter without pretending every value can be maximized at once.",
         {
           "type": "manual",
-          "id": "COMM1-manual",
+          "id": "THEC1-manual",
           "title": "Field guide",
           "src": "/manuals/the-commons-of-tomorrow.md"
         }

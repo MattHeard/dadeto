@@ -53,6 +53,7 @@ export default defineConfig({
     '**/get-author-uuid-v2.spec.ts',
     '**/tetracube.spec.ts',
     '**/paint-layout.spec.ts',
+    '**/duospace.spec.ts',
     '**/supply-chain-nowcasting.spec.ts',
   ],
   projects: [

@@ -5,7 +5,7 @@ import { generateBlogOuter } from '../../src/build/generator.js';
 const blog = JSON.parse(
   readFileSync(new URL('../../src/build/blog.json', import.meta.url), 'utf8')
 );
-const keys = ['AGRR1', 'HTHP1', 'SCN1'];
+const keys = ['AGRI1', 'HIGH1', 'SUPP1'];
 const posts = blog.posts.filter(post => keys.includes(post.key));
 const document = new JSDOM(generateBlogOuter({ posts })).window.document;
 

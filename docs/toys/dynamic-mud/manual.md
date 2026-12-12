@@ -1,4 +1,4 @@
-# MUD1 — Dynamic MUD: Safe Command Core
+# DYNA1 — Dynamic MUD: Safe Command Core
 
 Play the first scene at [/dynamic-mud/](/dynamic-mud/). The Rain Causeway understands `look`, `ring the bell`, and `open the floodgate`. Ring the bell to get the ferry's answer, then open the gate. When the authenticated, credit-billed chat feature is enabled, an unfamiliar command is proposed and built as a finite DSL program, then dry-run and validated before it can affect the world. The page warns that unfamiliar commands may use account credits. The browser and test environments keep model actions disabled unless both billing and chat are explicitly enabled.
 

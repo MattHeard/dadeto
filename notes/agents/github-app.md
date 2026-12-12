@@ -2,8 +2,10 @@
 
 ## Identity
 
-The repository uses the private GitHub App `vaelith-dadeto` for agent-authored
-commits and pushes.
+The Vaerith GCP VM uses the private GitHub App `vaelith-dadeto` for agent-authored
+commits and pushes. Its key is at
+`/home/matt_mattheard_net/vaelith-dadeto.2026-07-30.private-key.pem` on that VM.
+For other hosts, follow the authentication discovery guidance in `AGENTS.md`.
 
 - App ID: `4438172`
 - Installation ID: `150144774`

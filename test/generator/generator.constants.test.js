@@ -33,13 +33,13 @@ describe('generator constants usage', () => {
     expect(html.includes('<div class="value"><div class="value')).toBe(false);
   });
 
-  test('header key divs are empty except for nav and links', () => {
+  test('header key divs are empty except for view and links', () => {
     const html = generateBlogOuter({ posts: [] });
     const keyDivs = [...html.matchAll(/<div class="key">([^<]*)<\/div>/g)];
     expect(keyDivs.length).toBeGreaterThan(0);
     keyDivs.forEach(([, content]) => {
-      // nav and links keys contain text, others are empty
-      if (content !== 'nav' && content !== 'links') {
+      // view and links keys contain text, others are empty
+      if (content !== 'view' && content !== 'links') {
         expect(content).toBe('');
       }
     });
