@@ -29,3 +29,10 @@ signal. The Firestore timestamp remains authoritative for admission. Local
 Terraform is format-only and Lorandil received HTTP 403 for timeSeries.list.
 Use Terraform Validate in Actions and verify the policy and delivery channel
 in Cloud Monitoring before activation.
+
+The infrastructure defines a Firebase ruleset. A ruleset alone does not
+prove the named database uses it. Lorandil received HTTP 403 reading the
+production release metadata. The tests in test/infra/billingFeatureFlag.test.js
+guard the source paths, audit invoker and charging defaults only. Check
+the deployed release separately. The public billing function also handles
+refunds, so shutting off offers must leave that function available.
