@@ -36,3 +36,7 @@ production release metadata. The tests in test/infra/billingFeatureFlag.test.js
 guard the source paths, audit invoker and charging defaults only. Check
 the deployed release separately. The public billing function also handles
 refunds, so shutting off offers must leave that function available.
+
+The production workflow skips a previously successful revision even when
+a GitHub variable changes. Use Firestore approval for immediate shutdown.
+Verify actual Terraform Apply and deployed flags for configuration changes.

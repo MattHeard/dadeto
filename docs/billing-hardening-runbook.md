@@ -4,10 +4,17 @@ This runbook applies to the Firestore billing runtime and its Stripe webhook bou
 
 ## Emergency controls
 
-1. Disable new billing activity by setting the GitHub Actions repository variable `PROD_BILLING_ENABLED` to `false` (or removing it) and running the `gcp-prod` workflow. Terraform defaults `billing_enabled` to false and injects `BILLING_ENABLED=false` into cloud functions. The flag hides package offers, rejects checkout before side effects, and rejects new operation charges/reservations. Keep balance reads, purchase webhooks, refunds, existing reservation resolution, and reconciliation enabled so in-flight activity can complete.
+1. For immediate beta shutdown, set the boolean `billing-controls/purchases.enabled` to false in the production Firestore database. Confirm package offers disappear and a fresh checkout is rejected. Already issued sessions can still settle. Keep webhooks, refunds, balance reads, reservation resolution and reconciliation online.
 2. Disable spending for one billing identity by marking its API key suspended. The operation boundary must fail closed before reservation.
 3. Disable a package by setting its catalog `active` field to false. Existing purchases retain their immutable pricing snapshot.
 4. During provider or ledger uncertainty, use read-only mode: reject checkout and new reservations while allowing status reads and reconciliation.
+
+For a second stop, remove the GitHub variable `PROD_BILLING_ENABLED` or
+set it to `false` before the next release. Verify Terraform Apply ran and
+both purchase functions report `BILLING_ENABLED=false`. A successful
+deployment of the same commit with a recorded apply receipt skips Terraform.
+Rerunning that commit cannot be relied on to change runtime settings.
+Per-use charging has separate flags and must stay off during this beta.
 
 ## Webhook incident response
 
@@ -50,9 +57,11 @@ that milestone until the review is complete. Refunds do not reduce gross
 revenue. The beta query parameter controls discovery only. Anyone can
 supply it. It is not an access control.
 
-To enable new billing activity, set the GitHub Actions repository variable
-`PROD_BILLING_ENABLED` to the string `true` and run `gcp-prod`. If the variable is
-unset or has any other value, production remains disabled. Enabling this flag
+After explicit authorization, confirm the operator approval is false.
+Set the GitHub Actions repository variable `PROD_BILLING_ENABLED` to the
+string `true` before a new main commit passes the release gate. Verify
+the resulting production apply and both purchase functions' deployed
+flags. Keep approval false until ready for the controlled purchase. Enabling this flag
 does not seed catalog data or configure prices; those remain separate, reviewed
 steps.
 
