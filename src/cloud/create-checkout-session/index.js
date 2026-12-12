@@ -1,3 +1,4 @@
+import { createPurchaseControl } from '../../core/cloud/billing/purchase-control.js';
 import { withBillingCors } from '../billing/http-cors.js';
 import Stripe from 'stripe';
 import { verifyBillingIdToken } from '../billing/firebase-auth.js';
@@ -35,7 +36,7 @@ const dependencies = createCheckoutSessionDependencies({
   saveCustomerMappings: createCustomerMappingWriter(db),
   publicBillingOrigin: process.env.PUBLIC_BILLING_ORIGIN,
   stripeConfigured: Boolean(stripe),
-  billingEnabled: process.env.BILLING_ENABLED === 'true',
+  billingEnabled: createPurchaseControl(db, process.env),
 });
 const checkoutHandle = createCheckoutSessionExpressHandle(dependencies);
 const checkout = createEffectHttpBoundary((allowEffects, request, response) =>

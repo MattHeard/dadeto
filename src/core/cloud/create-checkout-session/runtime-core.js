@@ -47,7 +47,7 @@ export function createDynamicPackageResolver({
 
 /**
  * Build cloud dependency adapters for Checkout.
- * @param {{ db: CheckoutDatabase, billing: CheckoutBillingService, verifyIdToken: (token: string) => Promise<{uid?: string}>, createBillingCustomer: (allowEffects: AllowEffects, options: object) => Promise<{stripeCustomerId: string}>, saveCustomerMappings: (allowEffects: AllowEffects, uid: string, customerId: string, apiKeyUuid: string) => Promise<unknown>, createStripeCheckoutSession: (allowEffects: AllowEffects, options: object, requestOptions: object) => Promise<{id: string, url: string, expires_at: number}>, publicBillingOrigin?: string, stripeConfigured?: boolean, billingEnabled?: boolean }} deps Runtime dependencies.
+ * @param {{ db: CheckoutDatabase, billing: CheckoutBillingService, verifyIdToken: (token: string) => Promise<{uid?: string}>, createBillingCustomer: (allowEffects: AllowEffects, options: object) => Promise<{stripeCustomerId: string}>, saveCustomerMappings: (allowEffects: AllowEffects, uid: string, customerId: string, apiKeyUuid: string) => Promise<unknown>, createStripeCheckoutSession: (allowEffects: AllowEffects, options: object, requestOptions: object) => Promise<{id: string, url: string, expires_at: number}>, publicBillingOrigin?: string, stripeConfigured?: boolean, billingEnabled?: boolean|(() => Promise<boolean>) }} deps Runtime dependencies.
  * @returns {Parameters<typeof import('./create-checkout-session-core.js').createCheckoutSessionHandler>[0]} Checkout dependencies.
  */
 export function createCheckoutSessionDependencies(deps) {

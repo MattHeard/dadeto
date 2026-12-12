@@ -27,7 +27,7 @@ const UUID =
  * savePurchaseCheckout?: (allowEffects: AllowEffects, purchaseId: string, session: object) => Promise<unknown>,
  * publicBillingOrigin?: string,
  * stripeConfigured?: boolean,
- * billingEnabled?: boolean,
+ * billingEnabled?: boolean|(() => Promise<boolean>),
  * resolveIdempotency?: (uid: string, key: string, packageId: string) => Promise<{ conflict?: boolean, session?: object } | null>,
  * saveIdempotency?: (allowEffects: AllowEffects, uid: string, key: string, value: object) => Promise<unknown>,
  * logger?: { error?: (allowEffects: AllowEffects, ...args: unknown[]) => void }
@@ -598,7 +598,11 @@ export function createCheckoutSessionHandler(deps) {
     billingEnabled = false,
   } = deps;
   return async function handle(allowEffects, request = {}) {
-    if (!billingEnabled)
+    if (
+      !(typeof billingEnabled === 'function'
+        ? await billingEnabled()
+        : billingEnabled)
+    )
       return error(
         503,
         'billing_disabled',

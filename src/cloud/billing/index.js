@@ -1,3 +1,4 @@
+import { createPurchaseControl } from '../../core/cloud/billing/purchase-control.js';
 import { bindBillingRead } from '../billing/read-funding.js';
 import { withBillingCors } from './http-cors.js';
 import Stripe from 'stripe';
@@ -26,7 +27,7 @@ const handleOffers = createPublicBillingOffersHandler({
     return snapshot.docs.map(doc => ({ packageId: doc.id, ...doc.data() }));
   },
   getCurrentPricingSnapshot: billing.getCurrentPricingSnapshot,
-  billingEnabled,
+  billingEnabled: createPurchaseControl(db, process.env),
 });
 const handleRefund = createBillingRefundRequestHandler({
   sha256Utf8,

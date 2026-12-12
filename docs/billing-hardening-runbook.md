@@ -48,3 +48,20 @@ To enable new billing activity, set the GitHub Actions repository variable
 unset or has any other value, production remains disabled. Enabling this flag
 does not seed catalog data or configure prices; those remain separate, reviewed
 steps.
+
+## Operator approval for beta purchases
+
+Use the authenticated [Firestore console](https://console.cloud.google.com/firestore/databases/production-restore-2026-07-01-08-59/data/panel?project=irien-465710)
+in project `irien-465710`. Confirm the database matches the production workflow,
+especially after a restore. In collection `billing-controls`, document
+`purchases`, use a **boolean** field named `enabled`. Leave it false during
+setup. Only the operator should change it to true after launch approval.
+Set it to false to stop new offers and checkout requests. No redeployment
+is needed for this field once the deployment is armed.
+
+The deployment flag PROD_BILLING_ENABLED must also be armed. A missing
+approval, read error or existing `billing-controls/suspension` document
+blocks new purchases even with that flag enabled. Investigate discrepancies
+before clearing a suspension. This control does not cancel sessions already
+issued or stop refunds and payment webhooks. Per-use charging stays separate.
+Never expose a client-side write path to the control documents.
