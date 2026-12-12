@@ -41,7 +41,14 @@ Deploy the replacement Stripe webhook secret, verify test-mode delivery, then re
 
 ## Production gate
 
-Enable passive billing only after focused tests, cloud packaging, webhook test-mode verification, reconciliation review, IAM/secret review, and an independent adversarial review have all produced retained evidence.
+For the limited purchases-only beta, retain evidence of focused tests,
+cloud packaging, sandbox checkout and refunds, reconciliation, IAM and secret
+review, alerts and shutdown recovery. Defer the independent professional
+review until the first of USD 1,000 cumulative gross revenue, a proposed
+increase in limits or unrestricted launch. Keep purchases suspended at
+that milestone until the review is complete. Refunds do not reduce gross
+revenue. The beta query parameter controls discovery only. Anyone can
+supply it. It is not an access control.
 
 To enable new billing activity, set the GitHub Actions repository variable
 `PROD_BILLING_ENABLED` to the string `true` and run `gcp-prod`. If the variable is
@@ -77,3 +84,45 @@ prove expiry. A checkout interrupted before its session ID was saved may
 hold capacity indefinitely. Reconcile with Stripe before any manual repair.
 Never clear the budget to unblock a customer. This cap limits checkout volume,
 not Google Cloud spending or the number of failed requests.
+
+## Reconciliation and incident response
+
+Cloud Scheduler invokes the private prod-billing-audit function every 15
+minutes. It compares successful Stripe charges carrying Dadeto purchase
+metadata with purchases, refunds, issuance events, signed ledger totals and
+remaining lots. A missing or older-than-45-minute report prevents new
+production checkout. Inspect billing-controls/audit for checkedAt (UTC
+milliseconds), discrepancies and grossCents. Two scans with the same
+nonempty discrepancy digest at least 15 minutes apart create a persistent
+billing-controls/suspension document. The USD 1,000 milestone stops new
+purchases at the next scan. An incomplete scan emits billing_audit_failed
+and leaves the last successful timestamp unchanged.
+
+Before enabling purchases, confirm production error notifications reach
+the operator. On billing_review_required or a stale scan, disable approval,
+compare provider events with the matching Firestore records, and retain
+evidence of any correction. Allow pending webhooks and refunds to finish.
+Confirm a fresh clean audit and the review milestone status before clearing
+the suspension. Clearing a suspension does not change operator approval.
+Never delete the purchase budget or manually edit balances to clear alerts.
+
+## Launch and rollback
+
+1. Keep all charging off. Verify the deployed revision, live Stripe account,
+   webhook destination and events, active USD 10 package, quote and audit.
+2. After explicit launch authorization, arm purchases only with approval
+   false. Check that direct checkout fails. Keep usage charging off.
+3. The operator sets approval true and signs in through each site's beta
+   page. Cancel one checkout and verify no credits. Complete one USD 10 live
+   purchase personally. Confirm one payment, one matching credit entry,
+   return navigation, a clean reconciliation and no duplicate on refresh.
+4. Request the unused balance refund. Verify the Stripe refund, reversal
+   ledger entry and original balance. Retain redacted IDs and timestamps.
+5. For rollback, set approval false, verify offers disappear and a fresh
+   checkout fails, and review outstanding Stripe sessions for expiry.
+   Use the deployment stop for defense in depth. Keep settlement online.
+
+Residual exposure includes provider fees, disputes, unauthorized access,
+abuse of public endpoints, and cloud compute, storage and CDN spend outside
+the subsidy budget. Reconciliation scans provider history and stored
+purchases, so reassess scan duration and costs before scaling.

@@ -8,7 +8,7 @@ it('holds five slots across customers, retries and UTC rollover until resolved',
     get: async ref => ({
       exists: docs.has(ref),
       data: () => docs.get(ref),
-      readTime: { toDate: () => new Date(day) },
+      readTime: { toMillis: () => 0, toDate: () => new Date(day) },
     }),
     set: (ref, value) => docs.set(ref, value),
     create: (ref, value) => docs.set(ref, value),
@@ -31,6 +31,8 @@ it('holds five slots across customers, retries and UTC rollover until resolved',
     reserve({}, { ...input, purchaseId: String(id), uid: `customer-${id}` });
   await expect(buy(0)).rejects.toThrow('approval');
   docs.set('billing-controls/purchases', { enabled: true });
+  await expect(buy(0)).rejects.toThrow('stale');
+  docs.set('billing-controls/audit', { checkedAt: 0 });
   docs.set('billing-controls/suspension', {});
   await expect(buy(0)).rejects.toThrow('suspended');
   docs.delete('billing-controls/suspension');

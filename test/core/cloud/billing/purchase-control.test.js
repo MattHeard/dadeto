@@ -9,6 +9,7 @@ it('requires fresh explicit approval and honors an independent suspension', asyn
     collection: name => ({
       doc: id => ({
         get: async () => ({
+          readTime: { toMillis: () => 3000000 },
           data: () => docs.get(`${name}/${id}`),
           exists: docs.has(`${name}/${id}`),
         }),
@@ -43,6 +44,12 @@ it('requires fresh explicit approval and honors an independent suspension', asyn
   docs.set('billing-controls/purchases', { enabled: 'true' });
   await check(false);
   docs.set('billing-controls/purchases', { enabled: true });
+  await check(false);
+  for (const checkedAt of [1, 3000001]) {
+    docs.set('billing-controls/audit', { checkedAt });
+    await check(false);
+  }
+  docs.set('billing-controls/audit', { checkedAt: 300000 });
   await check(true);
   docs.set('billing-controls/suspension', {});
   await check(false);

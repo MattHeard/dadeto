@@ -10,18 +10,30 @@ export function createPurchaseControl(db, environment) {
     if (environment.BILLING_ENABLED !== 'true') return false;
     if (environment.DENDRITE_ENVIRONMENT !== 'prod')
       return /^t-[a-f0-9]{8}$/.test(environment.DENDRITE_ENVIRONMENT ?? '');
-    try {
-      const control = await db
-        .collection('billing-controls')
-        .doc('purchases')
-        .get();
-      const suspension = await db
-        .collection('billing-controls')
-        .doc('suspension')
-        .get();
-      return control.data()?.enabled === true && suspension.exists === false;
-    } catch {
-      return false;
-    }
+    return readApproval(db).catch(() => false);
   };
+}
+
+/**
+ * Require a successful provider scan within three scheduling intervals.
+ * Use Firestore's clock for both the recorded scan and admission.
+ * @param {Record<string,any>} snapshot Latest reconciliation summary.
+ * @returns {boolean} Whether checkout can depend on the report.
+ */
+export function hasFreshAudit(snapshot) {
+  const age = snapshot.readTime.toMillis() - snapshot.data()?.checkedAt;
+  return Number.isSafeInteger(age) && age >= 0 && age <= 2700000;
+}
+
+/**
+ * @param {{collection: Function}} db Runtime database.
+ * @returns {Promise<boolean>} Current approval, independent stop and audit state.
+ */
+async function readApproval(db) {
+  const controls = db.collection('billing-controls');
+  const control = await controls.doc('purchases').get();
+  if (control.data()?.enabled !== true) return false;
+  const suspension = await controls.doc('suspension').get();
+  if (suspension.exists !== false) return false;
+  return hasFreshAudit(await controls.doc('audit').get());
 }

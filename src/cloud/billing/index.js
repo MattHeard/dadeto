@@ -1,3 +1,4 @@
+import { createAuditHandler } from './reconciliation.js';
 import { createPurchaseControl } from '../../core/cloud/billing/purchase-control.js';
 import { bindBillingRead } from '../billing/read-funding.js';
 import { withBillingCors } from './http-cors.js';
@@ -12,7 +13,6 @@ import { sendPublicBillingOffersResponse } from './effect-adapters.js';
 import { createBillingHttpHandler } from './http-handler.js';
 import { createStripeRefundAdapter } from './refund-stripe-adapter.js';
 import { sha256Utf8 } from './refund-identity-adapter.js';
-
 const db = new Firestore({ databaseId: process.env.DATABASE_ID });
 const billingEnabled = process.env.BILLING_ENABLED === 'true';
 const billing = createBillingRuntime(db, {
@@ -39,10 +39,10 @@ const handleRefund = createBillingRefundRequestHandler({
   recordRefundSubmission: billing.recordRefundSubmission,
   markRefundIntentAmbiguous: billing.markRefundIntentAmbiguous,
 });
-
 const handler = createBillingHttpHandler(
   bindBillingRead(db, 'view-credit-packages', handleOffers),
   sendPublicBillingOffersResponse,
   handleRefund
 );
 export const handle = withBillingCors(handler, ['GET', 'POST'], process.env);
+export const audit = createAuditHandler(db, stripe);

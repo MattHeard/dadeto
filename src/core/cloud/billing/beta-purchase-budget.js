@@ -1,3 +1,4 @@
+import { hasFreshAudit } from './purchase-control.js';
 /** @typedef {Record<string, any>} Store */
 
 const packageCents = 1000;
@@ -42,6 +43,8 @@ export function createBetaPurchaseWriter(db, production) {
         (await tx.get(controls.doc('purchases'))).data()?.enabled !== true
       )
         throw new Error('Purchase approval revoked');
+      if (production && !hasFreshAudit(await tx.get(controls.doc('audit'))))
+        throw new Error('Billing audit is stale');
       if ((await tx.get(controls.doc('suspension'))).exists)
         throw new Error('Purchases suspended');
       if ((await tx.get(ref)).exists)
