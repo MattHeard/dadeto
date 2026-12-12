@@ -55,3 +55,7 @@ fake database with billing disabled after midnight, and replays payment
 and refund events. The balance must reach 10 million once and return to
 zero. This test begins with verified event receipts and does not prove
 production signature verification.
+
+Separate the reusable prelaunch access checklist from environment-specific
+review findings. Keep operational evidence private and report the scope of
+each check. A source-level assertion cannot establish deployed permissions.

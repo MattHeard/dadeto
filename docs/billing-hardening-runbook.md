@@ -165,3 +165,17 @@ all revisions. Verify delivery through the notification channel before
 arming. A missing metric alert cannot establish the first run succeeded.
 If reports stop, leave approval off until the next complete clean scan and
 investigate Scheduler, invoker permissions and Stripe connectivity.
+
+## Access review before launch
+
+Repeat this review after deployment, identity changes and credential rotation.
+
+1. Compare deployed credential references and version numbers with the
+   approved configuration. Keep all values hidden.
+2. Check the audit service invocation policy and inherited grants. Verify
+   the scheduled job can invoke it and public callers cannot.
+3. Review the identities used by each service and whether every permission
+   is needed. Verify the deployed database rules for the active database.
+4. Record exceptions and operational evidence in a private location. Resolve
+   unexpected access before proceeding. A passing configuration test covers
+   only the settings it inspects.
