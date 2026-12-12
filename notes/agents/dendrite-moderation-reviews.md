@@ -31,3 +31,4 @@ inputs separately when filling handler gaps. Test a mixed snapshot with
 the actual quote reader and ensure measured entries win. Keep the Terraform
 archive in sync with both JSON imports. The focused pricing suite passed
 78 tests including the nine-handler snapshot and public route matching.
+The isolated story run 48874426496 exposed the live routing boolean reaching the optional transaction callback. Forward only attempt ID and outcome from the story worker. Exercise the bound handler with a committed funded submission.

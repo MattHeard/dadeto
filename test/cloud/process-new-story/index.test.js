@@ -3,7 +3,17 @@ import { describe, expect, it, jest } from '@jest/globals';
 describe('process-new-story entry point', () => {
   it('initializes Firestore with startup permission and does not retain it', async () => {
     const startupPermission = Object.freeze({ startup: true });
-    const database = { database: true };
+    const resolve = jest.fn();
+    const funded = {
+      id: 'story',
+      get: key =>
+        ({ fundedUsageAttemptId: 'attempt', fundedUsageOutcome: 'settled' })[
+          key
+        ],
+    };
+    const database = {
+      collection: () => ({ doc: () => ({ get: async () => funded }) }),
+    };
     const initializeApp = jest.fn(() => ({ app: true }));
     const getFirestoreInstance = jest.fn(() => database);
     const createProcessNewStoryHandle = jest.fn(() => ({ handle: true }));
@@ -63,6 +73,10 @@ describe('process-new-story entry point', () => {
       await jest.unstable_mockModule(
         '../../../src/core/cloud/process-new-story/process-new-story-core.js',
         () => ({ createProcessNewStoryHandle })
+      );
+      await jest.unstable_mockModule(
+        '../../../src/core/cloud/billing/dendrite-usage-funding.js',
+        () => ({ createDendriteUsageFunding: () => ({ resolve }) })
       );
       mod = await import('../../../src/cloud/process-new-story/index.js');
     });
@@ -150,6 +164,8 @@ describe('process-new-story entry point', () => {
         }),
       ])
     );
+    await invoke(startupPermission, funded, {});
+    expect(resolve).toHaveBeenCalledWith('attempt', 'settled');
     expect(mod.handle).toEqual({ handle: true });
     expect(initializeApp).toHaveBeenCalledTimes(1);
   });

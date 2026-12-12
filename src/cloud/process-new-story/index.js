@@ -39,7 +39,7 @@ const handle = createEffectStartupBoundary(allowEffects => {
     bindEffectInvocationBoundary: handler =>
       createEffectInvocationBoundary(observeSubmissionFunding(
         observeStoryProcessing(handler),
-        funding.resolve,
+        (id, outcome) => funding.resolve(id, outcome),
         error => { throw error; },
         id => db.collection('storyFormSubmissions').doc(id).get()
       )),
