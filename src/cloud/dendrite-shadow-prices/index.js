@@ -1,4 +1,4 @@
-import { buildCdnPriceInput } from '../../core/cloud/dendrite-shadow-prices/cdn-price-input.js';
+import { prepareDailyInput } from '../../core/cloud/dendrite-shadow-prices/cdn-price-input.js';
 import { evidenceClient } from './evidence-client.js';
 import { createCdnEvidenceCollector } from '../../core/cloud/dendrite-shadow-prices/collect-evidence.js';
 import { createHash } from 'node:crypto';
@@ -29,7 +29,7 @@ const handle = createPublisherHandle({
     serializeDendritePriceSnapshot(input, snapshotDependencies),
   getEvidenceSource: (scheduledAt, valuationDate) => ({
     prepare: bytes =>
-      buildCdnPriceInput(bytes, snapshotDependencies.hashInput(bytes)),
+      prepareDailyInput(bytes, snapshotDependencies.hashInput(bytes)),
     capture: () => collectEvidence(scheduledAt, valuationDate),
   }),
   logger: console,

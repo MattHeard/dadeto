@@ -178,5 +178,39 @@ export function buildCdnPriceInput(bytes, digest) {
     unallocatedUsage,
     intents,
   });
-  return Buffer.from(`${JSON.stringify(input, null, 2)}\n`);
+  const serialized = JSON.stringify(input, null, 2);
+  return Buffer.from(`${serialized}\n`);
+}
+
+/**
+ * Isolate aggregate allocation failures from independent handler models.
+ * @param {Uint8Array} bytes Original CDN evidence.
+ * @param {string} digest SHA-256 of evidence.
+ * @returns {Buffer} Pricing input without any measured rows on mismatch.
+ */
+export function prepareDailyInput(bytes, digest) {
+  try {
+    return buildCdnPriceInput(bytes, digest);
+  } catch (error) {
+    if (
+      !(error instanceof RangeError) ||
+      !error.message.startsWith('Incomplete or overallocated billing for ')
+    )
+      throw error;
+    const { valuationDate, sourceCommit, observationDate } = JSON.parse(
+      new TextDecoder().decode(bytes)
+    );
+    return Buffer.from(
+      JSON.stringify({
+        valuationDate,
+        sourceCommit,
+        estimates: [],
+        reconciliation: {
+          status: 'cdn-unreconciled',
+          observationDate,
+          evidenceSha256: digest,
+        },
+      })
+    );
+  }
 }

@@ -15,3 +15,10 @@ writers. Review those identities and access before launch. Lorandil could
 read the control documents but could not create the disabled catalog or
 inspect scheduler configuration. Verify the resulting report timestamp
 independently of the deployment result.
+
+The 2026-12-11 scheduled pricing logs showed ten HTTP 500 responses with
+RangeError and no meter name. A synthetic over-allocation reproduced one
+possible source. For that specific CDN quantity failure retain the evidence
+digest, omit measured rows and publish only independent handler models.
+Look for reconciliation.status equal to cdn-unreconciled. Other errors
+remain fatal. Never backfill by changing already published prices.

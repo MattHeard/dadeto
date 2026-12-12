@@ -90,17 +90,18 @@ export async function publishDendritePrices(
     throw new TypeError('Expected dated reconciled billing evidence');
   }
 
-  reconcileDendriteUsage({
-    ...reconciliation,
-    intents: estimates.map(({ intentId, observed }) => ({
-      intentId,
-      successfulIntents: observed.successfulIntents,
-      attemptedIntents: observed.attemptedIntents,
-      costCoverage: observed.costCoverage,
-      usage: observed.usage,
-    })),
-  });
-
+  if (estimates.length || reconciliation.status !== 'cdn-unreconciled') {
+    reconcileDendriteUsage({
+      ...reconciliation,
+      intents: estimates.map(({ intentId, observed }) => ({
+        intentId,
+        successfulIntents: observed.successfulIntents,
+        attemptedIntents: observed.attemptedIntents,
+        costCoverage: observed.costCoverage,
+        usage: observed.usage,
+      })),
+    });
+  }
   const snapshot = serializeSnapshot(input);
   const target = bucket.file(`prices/${valuationDate}.json`);
   try {

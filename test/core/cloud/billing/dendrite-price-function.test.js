@@ -1,4 +1,7 @@
-import { buildCdnPriceInput } from '../../../../src/core/cloud/dendrite-shadow-prices/cdn-price-input.js';
+import {
+  buildCdnPriceInput,
+  prepareDailyInput,
+} from '../../../../src/core/cloud/dendrite-shadow-prices/cdn-price-input.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { calculateCostRegistryEntry } from '../../../../src/core/browser/cost-registry-core.js';
@@ -614,4 +617,43 @@ test('completes unobserved handler quotes without overwriting measured data', as
     entry.modeled[field] = 'invalid';
     expect(quoteDendriteUsage(bad, day, entry.operationId)).toBeNull();
   }
+});
+
+test('unreconciled CDN evidence leaves only independently modeled handlers', async () => {
+  const evidence = cdnEvidence();
+  const day = '2026-12-12';
+  evidence.valuationDate = day;
+  const prepare = () =>
+    prepareDailyInput(Buffer.from(JSON.stringify(evidence)), 'a'.repeat(64));
+  expect(JSON.parse(prepare()).estimates.length).toBeGreaterThan(0);
+  evidence.reader.unclassifiedCacheLookups = 20;
+  const inputBytes = prepare();
+  expect(() => serializeSnapshot(inputBytes)).toThrow(
+    'No eligible handler models'
+  );
+  const rateBook = JSON.parse(
+    readFileSync(
+      new URL(
+        '../../../../docs/dendrite-intent-cost-rates.json',
+        import.meta.url
+      )
+    )
+  );
+  const serialize = bytes =>
+    serializeDendritePriceSnapshot(bytes, {
+      ...snapshotDependencies,
+      catalog: { ...snapshotDependencies.catalog, rateBook },
+    });
+  const save = jest.fn();
+  const bucket = { file: () => ({ download: async () => [inputBytes], save }) };
+  await publishDendritePrices(bucket, day, serialize);
+  const daily = JSON.parse(save.mock.calls[0][0]);
+  expect(daily.reconciliation.status).toBe('cdn-unreconciled');
+  expect(daily.entries.length).toBeGreaterThan(0);
+  expect(daily.entries.every(entry => entry.modeled && !entry.observed)).toBe(
+    true
+  );
+  expect(daily.unpricedIntents).toContain('browse-story-index');
+  evidence.reader.schemaVersion = 0;
+  expect(prepare).toThrow(TypeError);
 });

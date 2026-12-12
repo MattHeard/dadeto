@@ -153,7 +153,10 @@ export function serializeDendritePriceSnapshot(
     markupBps = valuationDate >= '2026-12-07' ? 30_000 : 10_000,
   } = JSON.parse(new TextDecoder().decode(inputJson));
 
-  if (!Array.isArray(estimates) || estimates.length === 0) {
+  if (
+    !Array.isArray(estimates) ||
+    (estimates.length === 0 && reconciliation?.status !== 'cdn-unreconciled')
+  ) {
     throw new TypeError('Expected at least one intent estimate');
   }
   if (
@@ -225,6 +228,7 @@ export function serializeDendritePriceSnapshot(
       });
     }
   }
+  if (!entries.length) throw new TypeError('No eligible handler models');
   entries.sort((first, second) =>
     first.operationId.localeCompare(second.operationId, 'en')
   );
