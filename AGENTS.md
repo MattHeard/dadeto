@@ -247,8 +247,9 @@ If any instruction here conflicts with system/developer/user directives, follow 
 
 ## GitHub push authentication
 
-- For authenticated pushes, use the machine-local GitHub App private key at `/home/matt_mattheard_net/vaelith-dadeto.2026-07-30.private-key.pem` according to `notes/agents/github-app.md`.
-- Never print, paste, commit, or store the PEM or resulting short-lived installation token.
+- Discover which GitHub authentication methods are configured on the current host for this repository. Check the remote protocol and available GitHub CLI login (`gh auth status`), Git credential helper, SSH identity, or local GitHub App setup. Use an available authorized method that supports the intended operation.
+- On the Vaerith GCP VM, see `notes/agents/github-app.md` for the machine-specific App setup. Other hosts need no particular key path.
+- Never print, paste, commit, or persist private keys or temporary access tokens.
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:7510c1e2 -->
 
