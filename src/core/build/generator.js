@@ -1067,22 +1067,19 @@ function hasToy(post) {
 // Output types for toy dropdown
 /** @type {[string, string][]} */
 const TOY_OUTPUT_TYPES = [
-  ['text', 'text'],
-  ['pre', 'pre'],
-  ['copy-to-clipboard', 'copy-to-clipboard'],
-  ['canvas-2d', 'canvas-2d'],
-  ['paint', 'paint'],
-  ['graph-2d', 'graph-2d'],
-  ['ledger-ingest', 'ledger-ingest'],
-  ['real-hourly-wage', 'real-hourly-wage'],
-  ['joycon-mapping', 'joycon-mapping'],
-  ['realtime-voice', 'realtime-voice'],
-  ['tic-tac-toe', 'tic-tac-toe'],
-  ['battleship-solitaire-fleet', 'battleship-solitaire-fleet'],
-  [
-    'battleship-solitaire-clues-presenter',
-    'battleship-solitaire-clues-presenter',
-  ],
+  ['text', 'Text'],
+  ['pre', 'Preformatted text'],
+  ['copy-to-clipboard', 'Copy to clipboard'],
+  ['canvas-2d', 'Canvas'],
+  ['paint', 'Paint'],
+  ['graph-2d', 'Graph'],
+  ['ledger-ingest', 'Ledger report'],
+  ['real-hourly-wage', 'Real hourly wage'],
+  ['joycon-mapping', 'Joy-Con mapping'],
+  ['realtime-voice', 'Realtime voice'],
+  ['tic-tac-toe', 'Tic-tac-toe'],
+  ['battleship-solitaire-fleet', 'Solitaire fleet'],
+  ['battleship-solitaire-clues-presenter', 'Solitaire clues'],
 ];
 
 // Generic select builder for dropdowns
@@ -1103,7 +1100,7 @@ function buildSelect(selectClass, entries, selectedValue) {
       return `<option value="${value}"${selected}>${label}</option>`;
     })
     .join('');
-  return `<span class="select-wrapper"><select class="${selectClass}">${options}</select></span>`;
+  return `<span class="select-wrapper"><select class="${selectClass}" aria-label="Toy ${selectClass}">${options}</select></span>`;
 }
 
 /**
@@ -1138,25 +1135,26 @@ function generateToyScript(post) {
 }
 
 // Unified toy UI section abstraction
+/** @type {[string, string][]} */
 const INPUT_METHODS = [
-  'text',
-  'textarea',
-  'life-seed',
-  'file',
-  'number',
-  'real-hourly-wage',
-  'kv',
-  'blog-key',
-  'dendrite-story',
-  'dendrite-page',
-  'moderator-ratings',
-  'keyboard-capture',
-  'mobile-controls',
-  'mosslight-keypad',
-  'gamepad-capture',
-  'gamepad-button-mapper',
-  'object-minute-asset',
-  'possession-request',
+  ['text', 'Text'],
+  ['textarea', 'Multiline text'],
+  ['life-seed', 'Life seed'],
+  ['file', 'CSV or text file'],
+  ['number', 'Number'],
+  ['real-hourly-wage', 'Real hourly wage'],
+  ['kv', 'Key and value pairs'],
+  ['blog-key', 'Blog key'],
+  ['dendrite-story', 'Dendrite story'],
+  ['dendrite-page', 'Dendrite page'],
+  ['moderator-ratings', 'Moderator ratings'],
+  ['keyboard-capture', 'Keyboard capture'],
+  ['mobile-controls', 'Touch controls'],
+  ['mosslight-keypad', 'Mosslight keypad'],
+  ['gamepad-capture', 'Gamepad capture'],
+  ['gamepad-button-mapper', 'Map gamepad buttons'],
+  ['object-minute-asset', 'Asset details'],
+  ['possession-request', 'Possession request'],
 ];
 
 /**
@@ -1172,30 +1170,14 @@ export function getSelectedMethod(defaultMethod) {
 }
 
 /**
- * Build an `<option>` element.
- * @param {string} method - Input method value.
- * @param {string|undefined} selectedMethod - Currently selected method.
- * @returns {string} HTML option element.
- */
-function buildOption(method, selectedMethod) {
-  let selected = '';
-  if (method === selectedMethod) {
-    selected = ' selected';
-  }
-  return `<option value="${method}"${selected}>${method}</option>`;
-}
-
-/**
  * Build the input dropdown for a toy.
  * @param {string|undefined} defaultMethod - Default input method.
  * @returns {string} HTML select + input element.
  */
 function buildToyInputDropdown(defaultMethod) {
   const selectedMethod = getSelectedMethod(defaultMethod);
-  const options = INPUT_METHODS.map(method =>
-    buildOption(method, selectedMethod)
-  ).join('');
-  return `<span class="select-wrapper"><select class="input">${options}</select></span><input type="text" disabled>`;
+  const dropdown = buildSelect('input', INPUT_METHODS, selectedMethod);
+  return `${dropdown}<input type="text" disabled aria-label="Input value">`;
 }
 
 /** @type {{label: string, content: (defaults: {input: string|undefined, output: string|undefined}) => string}[]} */

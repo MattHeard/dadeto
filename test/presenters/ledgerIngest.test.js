@@ -496,7 +496,7 @@ describe('createLedgerIngestReportElement storage and fallback states', () => {
       'ledger-ingest-overview-value'
     );
     expect(overviewRow.children[1].tag).toBe('span');
-    expect(overviewRow.children[1].textContent).toBe('null');
+    expect(overviewRow.children[1].textContent).toBe('—');
     const empty = helpers.createEmptyStateParagraph(dom, 'Empty');
     expect(empty.tag).toBe('p');
     expect(empty.className).toBe('ledger-ingest-transactions-empty');

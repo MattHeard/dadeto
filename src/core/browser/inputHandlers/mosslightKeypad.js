@@ -58,7 +58,7 @@ export function mosslightKeypadHandler(dom, container, textInput) {
   createCaptureForm({
     dom,
     container,
-    textInput: /** @type {HTMLInputElement} */ (dom.createElement('input')),
+    textInput: gameInput,
     formClass: `${FORM_CLASS} dendrite-form`,
     onFormReady: (formElements, controls) => {
       const formDom = formElements.dom;

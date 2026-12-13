@@ -824,7 +824,7 @@ const STYLES = String.raw`
   }
 
   .realtime-voice-toy {
-    border: 1px solid var(--terminal-border);
+    box-shadow: inset 0 0 0 1px var(--terminal-border);
     padding: var(--cell-h) 1ch;
     background: var(--terminal-panel);
   }
@@ -836,7 +836,7 @@ const STYLES = String.raw`
   .realtime-voice-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 1ch;
+    gap: 0 1ch;
     margin: var(--cell-h) 0;
   }
 
@@ -922,6 +922,214 @@ const STYLES = String.raw`
     max-height: calc(8 * var(--cell-h));
     overflow: auto;
     padding-left: 3ch;
+  }
+
+  /* Give the method selector its own line, separate from the editable field. */
+  .value > .select-wrapper:has(> :is(.input, .output)) {
+    display: block;
+    width: min(100%, 25ch);
+    margin-bottom: var(--cell-h);
+    color: var(--terminal-accent);
+  }
+
+  .value > .select-wrapper > :is(.input, .output) {
+    background-color: var(--bg);
+    box-shadow: inset 0 -1px var(--terminal-border);
+    padding-left: 0;
+  }
+
+  .value > .select-wrapper:focus-within::after { color: var(--terminal-heading); }
+
+  .entry .value :is(input:not([type="checkbox"]), textarea, select) {
+    min-width: 0;
+    max-width: 100%;
+    caret-color: var(--terminal-accent);
+  }
+
+  .entry .value :is(input[type="text"], input[type="number"], textarea) {
+    color: var(--terminal-heading);
+    background-color: var(--terminal-panel);
+  }
+
+  .entry :is(input, textarea)::placeholder { color: var(--terminal-key-muted); opacity: 1; }
+  .entry textarea { padding-block: var(--cell-h); resize: vertical; }
+  .entry :is(textarea, pre) { tab-size: 2; }
+  .entry input[type="number"] { text-align: right; }
+
+  .entry :is(.life-seed-form, .object-minute-form, .real-hourly-wage-form-group,
+    .dendrite-form:not(.joycon-mapper-form, .mosslight-keypad-form)) {
+    display: grid;
+    gap: var(--cell-h);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entry :is(.life-seed-form, .dendrite-form, .real-hourly-wage-form-group) > div:has(> label),
+  .entry .object-minute-form > label {
+    display: grid;
+    align-items: baseline;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 2ch;
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .entry :is(.life-seed-form, .object-minute-form, .dendrite-form) :is(label, div):focus-within > :is(label, span) {
+    color: var(--terminal-accent);
+  }
+
+  .entry :is(.dendrite-form, .life-seed-form, .object-minute-form) input[type="checkbox"] {
+    align-self: center;
+    width: 2ch;
+  }
+
+  .entry .real-hourly-wage-form-group {
+    gap: 0;
+  }
+
+  .entry h4 {
+    font: inherit;
+    font-weight: bold;
+    color: var(--terminal-heading);
+    margin: 0;
+  }
+
+  .entry .kv-row, .entry .moderator-rating-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1ch;
+    margin-bottom: var(--cell-h);
+  }
+
+  .kv-row input, .moderator-rating-row input { grid-column: 1 / -1; }
+  .kv-row button { min-width: 5ch; }
+  .kv-row > .select-wrapper { grid-column: 1 / -1; grid-row: 4; }
+  .moderator-rating-row .select-wrapper { min-width: 0; }
+  .moderator-rating-row button { color: var(--terminal-fg); }
+
+  @container (min-width: 56ch) {
+    .entry :is(.life-seed-form, .dendrite-form, .real-hourly-wage-form-group) > div:has(> label),
+    .entry .object-minute-form > label {
+      grid-template-columns: 24ch minmax(0, 1fr);
+    }
+    .entry .kv-row { grid-template-columns: 16ch minmax(0, 1fr) 5ch 5ch; }
+    .kv-row input { grid-column: auto; }
+    .kv-row > .select-wrapper { grid-column: 2 / -1; grid-row: 2; }
+    .entry .moderator-rating-row { grid-template-columns: 1fr 1fr; }
+    .moderator-rating-row input { grid-column: auto; }
+    .moderator-rating-row input:nth-child(3) { grid-column: 1 / -1; }
+  }
+
+  .mobile-controls-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cell-h) 1ch;
+  }
+
+  .mobile-controls-grid button { flex: 1 0 8ch; }
+  .entry :is(.keyboard-capture-form, .gamepad-capture-form, .mobile-controls-grid) button {
+    min-height: calc(2 * var(--cell-h));
+  }
+  .entry :is(.keyboard-capture-form, .gamepad-capture-form) button { width: 100%; }
+  .entry .mosslight-keypad-form > .mosslight-keypad { margin: 0; }
+  .entry .mosslight-keypad-button { font-size: inherit; }
+  .entry .mosslight-keypad-button.a { color: var(--terminal-success); }
+  .entry .mosslight-keypad-button:active { color: var(--bg); }
+
+  /* Keep prose selectable and scroll long code, tables and boards locally. */
+  .entry .value:has(> div.output) { overflow: visible; }
+  .entry div.output { min-width: 0; max-width: 100%; }
+  .entry div.output:not(.error) > :not(.error, .warning, button) { color: var(--terminal-fg); }
+  .entry div.output > p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .entry div.output > button { min-height: calc(2 * var(--cell-h)); }
+
+  .entry div.output pre {
+    background: var(--terminal-panel);
+    -webkit-text-fill-color: currentColor;
+    padding: var(--cell-h) 1ch;
+    margin: 0;
+    overflow: auto;
+    max-height: calc(18 * var(--cell-h));
+    white-space: pre;
+    box-shadow: inset 2px 0 var(--rule);
+  }
+
+  .entry .value:has(select.output :is([value="tic-tac-toe"], [value^="battleship-"]):checked) div.output > pre {
+    width: max-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding-inline: 2ch;
+    color: var(--terminal-accent);
+    box-shadow: inset 0 0 0 1px var(--terminal-border);
+  }
+
+  .entry :is(.graph-plot-output, .canvas-doodle-output) {
+    display: grid;
+    place-items: center;
+    background: var(--terminal-panel);
+  }
+
+  .entry :is(.graph-plot-output, .canvas-doodle-output) canvas {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .entry [data-paint-surface] { --paint-padding: 0; }
+  .entry [data-paint-surface] summary { line-height: calc(2 * var(--cell-h)); color: var(--terminal-accent); }
+  .entry [data-paint-surface] label {
+    display: flex;
+    gap: 1ch;
+    align-items: center;
+    min-height: calc(2 * var(--cell-h));
+  }
+  .entry [data-paint-surface] input[type="color"] { width: 6ch; padding: 0; }
+  .entry [data-paint-surface] input[type="range"] { width: 12ch; }
+
+  .entry :is(.ledger-ingest-output, .real-hourly-wage-output, .joycon-mapping-output) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cell-h);
+  }
+  .entry :is(.ledger-ingest-section, .real-hourly-wage-section) { min-width: 0; }
+  .entry :is(.ledger-ingest-output, .real-hourly-wage-output, .joycon-mapping-output) h3 {
+    color: var(--terminal-accent);
+  }
+
+  .ledger-ingest-transactions-table-host {
+    overflow: auto;
+    max-height: calc(18 * var(--cell-h));
+  }
+  .ledger-ingest-transactions-head {
+    position: sticky;
+    top: 0;
+    background-color: var(--terminal-panel);
+    color: var(--muted);
+  }
+
+  .entry .real-hourly-wage-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .entry .real-hourly-wage-value { text-align: right; }
+
+  .entry :is(.ledger-ingest-overview-row, .joycon-mapping-row) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    padding-inline: 1ch;
+    gap: 1ch;
+    align-items: baseline;
+  }
+
+  .entry :is(.ledger-ingest-overview-value, .joycon-mapping-row span, .real-hourly-wage-value) {
+    text-align: right;
+    color: var(--terminal-heading);
+    font-variant-numeric: tabular-nums;
+  }
+  .entry :is(.ledger-ingest-overview-label, .joycon-mapping-row strong, .real-hourly-wage-label) {
+    color: var(--muted);
+    font-weight: normal;
+  }
+  .entry :is(.ledger-ingest-overview-row, .joycon-mapping-row, .real-hourly-wage-row, .ledger-ingest-transactions-row):nth-child(odd) {
+    background-color: var(--terminal-panel);
   }
 
   .nav-entry > .key {

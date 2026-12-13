@@ -41,3 +41,63 @@ test('keeps old post links usable and highlights the paired label', async ({
   await page.locator('#TETR1 .key + .value.metadata').first().hover();
   await expect(date).toHaveCSS('color', 'rgb(51, 204, 255)');
 });
+
+test('all toy modes fit the field independently at narrow and wide sizes', async ({
+  page,
+}) => {
+  // Load the built handlers without starting the rest of the site or its services.
+  await page.route(
+    /^https:\/\/grid\.test\/(core|browser|logic)\/[a-zA-Z0-9_./-]+\.js$/,
+    route =>
+      route.fulfill({
+        path: 'public' + new URL(route.request().url()).pathname,
+        contentType: 'text/javascript',
+      })
+  );
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 393, 1056]) {
+    await page.setViewportSize({ width, height: 800 });
+    const result = await page.evaluate(async () => {
+      const toys = await import('/core/browser/toys.js');
+      const { dom } = await import('/browser/document.js');
+      const article = document.getElementById('PAIN1')!;
+      const input = article.querySelector<HTMLSelectElement>('select.input')!;
+      const output = article.querySelector<HTMLSelectElement>('select.output')!;
+      const issues: string[] = [];
+      const inspect = (select: HTMLSelectElement) => {
+        const box = select.closest<HTMLElement>('.value')!;
+        if (box.scrollWidth > box.clientWidth + 1) issues.push(select.value);
+      };
+      const change = toys.createInputDropdownHandler(dom);
+      for (const option of input.options) {
+        input.value = option.value;
+        change({ currentTarget: input });
+        inspect(input);
+        if (input.value === 'life-seed') {
+          const field = article.querySelector('.life-seed-form input')!;
+          if (field.getBoundingClientRect().width < 120)
+            issues.push('seed width');
+        }
+      }
+      input.value = 'text';
+      change({ currentTarget: input });
+      const data = () => ({
+        output: {
+          PAIN1: JSON.stringify({
+            canonicalTransactions: [],
+            width: 10,
+            height: 10,
+            ships: [],
+          }),
+        },
+      });
+      for (const option of output.options) {
+        output.value = option.value;
+        toys.handleDropdownChange(output, data, dom);
+        inspect(output);
+      }
+      return { inputs: input.length, outputs: output.length, issues };
+    });
+    expect(result).toEqual({ inputs: 18, outputs: 13, issues: [] });
+  }
+});
