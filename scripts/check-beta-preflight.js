@@ -1,3 +1,4 @@
+import { projection, verifyUsageOff } from './beta-usage-check.js';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +9,11 @@ assert.equal(process.argv.length, 2, 'The preflight accepts no arguments');
 execFileSync(process.execPath, [
   fileURLToPath(new URL('./prepare-beta-catalog.js', import.meta.url)),
 ], { stdio: 'inherit' });
+
+verifyUsageOff(JSON.parse(execFileSync('gcloud', [
+  'functions', 'list', '--project=irien-465710', '--filter=name:prod-', '--format=' + projection,
+], { encoding: 'utf8' })));
+console.log('Verified seven active handlers and usage charging off.');
 
 const token = execFileSync('gcloud', ['auth', 'print-access-token'], { encoding: 'utf8' }).trim();
 const root = 'https://firestore.googleapis.com/v1/projects/irien-465710/databases/production-restore-2026-07-01-08-59/documents/billing-controls/';

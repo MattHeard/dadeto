@@ -119,9 +119,10 @@ Never delete the purchase budget or manually edit balances to clear alerts.
 
 Before arming, run `node scripts/check-beta-preflight.js` with an authenticated
 gcloud session. This read-only check expects both purchase flags and operator
-approval off, the expected catalog, a fresh clean audit below the review
+approval off, seven active usage handlers with charging off, the expected catalog, a fresh clean audit below the review
 threshold and no suspension. If it fails, leave approval off and investigate.
-A pass does not verify IAM, usage flags, alert delivery or live webhooks.
+A pass does not verify IAM, alert delivery or live webhooks. Update the handler
+inventory and flag projection in scripts/beta-usage-check.js when adding chargeable paths.
 Repeat immediately before arming since these reads are separate.
 
 For the limited beta, retain one Firestore database to preserve atomic writes.
