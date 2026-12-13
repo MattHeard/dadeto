@@ -4,6 +4,7 @@ import { initializeHomeLayout } from '../../src/core/browser/homeLayout.js';
 const setup = () => {
   const { document } = new JSDOM(`<div id="container">
     <nav><button class="filter-button">everything</button></nav>
+    <article class="entry release-beta" id="hidden"></article>
     <article class="entry" id="a"><h2>Alpha</h2><input></article>
     <article class="entry" id="b"><h2>Beta</h2></article>
     <article class="entry" id="c"></article>
@@ -41,6 +42,7 @@ test('split, merge and reset preserve live controls and the original article ord
   click('Layout');
   click('Split');
   expect(all('.layout-column')).toHaveLength(2);
+  expect(all('.layout-picker option')).toHaveLength(4);
   pick(1);
   click('+ Panel');
   expect(all('.layout-picker')[0].options[1].disabled).toBe(true);
@@ -58,7 +60,12 @@ test('split, merge and reset preserve live controls and the original article ord
   expect(all('.layout-board.editing')).toHaveLength(0);
   click('Layout');
   click('Reset layout');
-  expect(all('#container > article').map(el => el.id)).toEqual(['a', 'b', 'c']);
+  expect(all('#container > article').map(el => el.id)).toEqual([
+    'hidden',
+    'a',
+    'b',
+    'c',
+  ]);
   expect(all('input')[0]).toBe(field);
   expect(field.value).toBe('unfinished');
   click('Layout');
@@ -78,7 +85,12 @@ test('removing a panel restores feed order and clears only empty rows', () => {
   pick(1);
   click('Remove');
   click('Remove');
-  expect(all('.layout-feed article').map(el => el.id)).toEqual(['a', 'b', 'c']);
+  expect(all('.layout-feed article').map(el => el.id)).toEqual([
+    'hidden',
+    'a',
+    'b',
+    'c',
+  ]);
   expect(all('.layout-row')).toHaveLength(1);
   click('+ Panel');
   click('Remove');

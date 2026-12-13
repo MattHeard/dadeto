@@ -5,7 +5,12 @@
  * @returns {void}
  */
 export function initializeHomeLayout(doc) {
-  const posts = Array.from(doc.querySelectorAll('#container > article.entry'));
+  const articles = Array.from(
+    doc.querySelectorAll('#container > article.entry')
+  );
+  const posts = articles.filter(
+    article => !article.classList.contains('release-beta')
+  );
   const nav = doc.querySelector('.filter-button')?.parentElement;
   if (!nav || !posts.length) return;
 
@@ -70,8 +75,8 @@ export function initializeHomeLayout(doc) {
     const row = /** @type {HTMLElement} */ (column.parentElement);
     const post = panel.querySelector('article');
     if (post) {
-      const next = posts
-        .slice(posts.indexOf(post) + 1)
+      const next = articles
+        .slice(articles.indexOf(post) + 1)
         .find(item => feed.contains(item));
       feed.insertBefore(post, next || null);
     }
@@ -194,17 +199,17 @@ export function initializeHomeLayout(doc) {
   }
   const edit = button('Layout', () => {
     if (!board.isConnected) {
-      posts[0].before(board);
+      articles[0].before(board);
       const row = make(doc.createElement('div'), 'layout-row');
       board.append(row);
       addColumn(row).append(feed);
-      feed.append(...posts);
+      feed.append(...articles);
       refresh();
     }
     setEditing(!board.classList.contains('editing'));
   });
   const reset = button('Reset layout', () => {
-    board.replaceWith(...posts);
+    board.replaceWith(...articles);
     board.replaceChildren();
     feed.open = true;
     setEditing(false);

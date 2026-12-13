@@ -156,7 +156,11 @@ test('readers can arrange live posts and return to the original feed', async ({
   await button('Layout').click();
   await button('Split').click();
   const picker = page.locator('.layout-picker');
-  await picker.selectOption({ index: 1 });
+  await expect(
+    picker.locator('option').filter({ hasText: 'BILL1 ·' })
+  ).toHaveCount(0);
+  await picker.selectOption({ label: 'PAIN1 · Paint' });
+  await expect(page.locator('.layout-slot #PAIN1')).toBeVisible();
   const columns = page.locator('.layout-column');
   await expect(columns).toHaveCount(2);
   const x = () =>
@@ -175,5 +179,6 @@ test('readers can arrange live posts and return to the original feed', async ({
   await expect(page.locator('.layout-row')).toHaveCount(2);
   await button('Reset layout').click();
   await expect(page.locator('.layout-board')).toHaveCount(0);
-  await expect(page.locator('#container > article').first()).toBeVisible();
+  await expect(page.locator('#container > #PAIN1')).toBeVisible();
+  await expect(page.locator('#container > #BILL1')).toBeHidden();
 });
