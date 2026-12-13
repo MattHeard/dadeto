@@ -1135,6 +1135,7 @@ function generateToyScript(post) {
 }
 
 // Unified toy UI section abstraction
+/** @type {[string, string][]} */
 const INPUT_METHODS = [
   ['text', 'Text'],
   ['textarea', 'Multiline text'],
