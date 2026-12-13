@@ -9,22 +9,35 @@ export function initializeHomeLayout(doc) {
   const nav = doc.querySelector('.filter-button')?.parentElement;
   if (!nav || !posts.length) return;
 
-  const make = (tag, className, text = '') => {
-    const node = doc.createElement(tag);
+  /**
+   * Populate an element using text content for post titles.
+   * @template {HTMLElement} T
+   * @param {T} node New element.
+   * @param {string} className CSS classes.
+   * @param {string} text Initial text.
+   * @returns {T} Created element.
+   */
+  const make = (node, className, text = '') => {
     node.className = className;
     node.textContent = text;
     return node;
   };
+  /**
+   * Create a non-submitting control.
+   * @param {string} label Button text.
+   * @param {() => void} action Layout change.
+   * @returns {HTMLButtonElement} Control.
+   */
   const button = (label, action) => {
-    const control = make('button', 'layout-action', label);
+    const control = make(doc.createElement('button'), 'layout-action', label);
     control.type = 'button';
     control.addEventListener('click', action);
     return control;
   };
-  const board = make('div', 'layout-board');
-  const feed = make('details', 'layout-panel layout-feed');
+  const board = make(doc.createElement('div'), 'layout-board');
+  const feed = make(doc.createElement('details'), 'layout-panel layout-feed');
   feed.open = true;
-  feed.append(make('summary', '', 'Posts'));
+  feed.append(make(doc.createElement('summary'), '', 'Posts'));
   const names = posts.map(
     post => post.querySelector('h2')?.textContent.trim() || post.id
   );
@@ -35,11 +48,13 @@ export function initializeHomeLayout(doc) {
    */
   function refresh() {
     for (const row of board.children) {
-      row.style.setProperty('--count', row.childElementCount);
+      const element = /** @type {HTMLElement} */ (row);
+      element.style.setProperty('--count', String(row.childElementCount));
     }
     for (const select of board.querySelectorAll('.layout-picker')) {
+      const picker = /** @type {HTMLSelectElement} */ (select);
       posts.forEach((post, index) => {
-        select.options[index + 1].disabled = !feed.contains(post);
+        picker.options[index + 1].disabled = !feed.contains(post);
       });
     }
   }
@@ -50,9 +65,9 @@ export function initializeHomeLayout(doc) {
    * @returns {void}
    */
   function removePanel(panel) {
-    const stack = panel.parentElement;
-    const column = stack.parentElement;
-    const row = column.parentElement;
+    const stack = /** @type {HTMLElement} */ (panel.parentElement);
+    const column = /** @type {HTMLElement} */ (stack.parentElement);
+    const row = /** @type {HTMLElement} */ (column.parentElement);
     const post = panel.querySelector('article');
     if (post) {
       const next = posts
@@ -72,18 +87,25 @@ export function initializeHomeLayout(doc) {
    * @returns {void}
    */
   function addPanel(stack) {
-    const panel = make('section', 'layout-slot');
-    const details = make('details', 'layout-panel');
+    const panel = make(doc.createElement('section'), 'layout-slot');
+    const details = make(doc.createElement('details'), 'layout-panel');
     details.open = true;
-    const title = make('summary', '', 'New panel');
-    const wrapper = make('span', 'select-wrapper layout-choice');
-    const picker = make('select', 'layout-picker');
+    const title = make(doc.createElement('summary'), '', 'New panel');
+    const wrapper = make(
+      doc.createElement('span'),
+      'select-wrapper layout-choice'
+    );
+    const picker = make(doc.createElement('select'), 'layout-picker');
     wrapper.append(picker);
     picker.ariaLabel = 'Choose a post or toy';
-    picker.append(make('option', '', 'Choose a post or toy…'));
+    picker.append(
+      make(doc.createElement('option'), '', 'Choose a post or toy…')
+    );
     picker.options[0].disabled = true;
     names.forEach((name, i) =>
-      picker.append(make('option', '', `${posts[i].id} · ${name}`))
+      picker.append(
+        make(doc.createElement('option'), '', `${posts[i].id} · ${name}`)
+      )
     );
     picker.selectedIndex = 0;
     picker.addEventListener('change', () => {
@@ -107,9 +129,10 @@ export function initializeHomeLayout(doc) {
    * @returns {void}
    */
   function merge(column) {
-    const next = column.nextElementSibling;
-    const stack = column.lastElementChild;
-    for (const panel of Array.from(next.lastElementChild.children)) {
+    const next = /** @type {HTMLElement} */ (column.nextElementSibling);
+    const stack = /** @type {HTMLElement} */ (column.lastElementChild);
+    const source = /** @type {HTMLElement} */ (next.lastElementChild);
+    for (const panel of Array.from(source.children)) {
       stack.insertBefore(panel, stack.querySelector('.layout-feed'));
     }
     next.remove();
@@ -123,9 +146,9 @@ export function initializeHomeLayout(doc) {
    * @returns {HTMLElement} New stack.
    */
   function addColumn(row, previous) {
-    const column = make('div', 'layout-column');
-    const stack = make('div', 'layout-stack');
-    const tools = make('div', 'layout-tools');
+    const column = make(doc.createElement('div'), 'layout-column');
+    const stack = make(doc.createElement('div'), 'layout-stack');
+    const tools = make(doc.createElement('div'), 'layout-tools');
     const mergeButton = button('Merge →', () => merge(column));
     mergeButton.classList.add('layout-merge');
     tools.append(
@@ -133,7 +156,7 @@ export function initializeHomeLayout(doc) {
       button('Split', () => {
         const other = addColumn(row, column);
         if (stack.childElementCount > 1) {
-          other.append(stack.firstElementChild);
+          other.append(stack.children[0]);
           refresh();
         } else addPanel(other);
       }),
@@ -153,7 +176,7 @@ export function initializeHomeLayout(doc) {
    * @returns {void}
    */
   function addRow(before) {
-    const row = make('div', 'layout-row');
+    const row = make(doc.createElement('div'), 'layout-row');
     before.before(row);
     addPanel(addColumn(row));
   }
@@ -172,7 +195,7 @@ export function initializeHomeLayout(doc) {
   const edit = button('Layout', () => {
     if (!board.isConnected) {
       posts[0].before(board);
-      const row = make('div', 'layout-row');
+      const row = make(doc.createElement('div'), 'layout-row');
       board.append(row);
       addColumn(row).append(feed);
       feed.append(...posts);
