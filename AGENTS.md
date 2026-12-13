@@ -66,6 +66,7 @@ Start here before broad changes:
 - `docs/repo-map.md`
 - `docs/loop/manifesto.md`
 - `docs/loop/wiggum-playbook.md`
+- [Autonomous releases and risk learning](docs/loop/autonomous-release-risk-loops.md) (design proposal)
 - `docs/loop/agent-invocation.md`
 - `docs/loop/two-agent-model.md`
 - `docs/quality/evaluator-matrix.md`
