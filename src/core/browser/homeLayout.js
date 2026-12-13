@@ -1,0 +1,192 @@
+/**
+ * Mount the optional layout editor beside the feed filters. Keep the actual
+ * article nodes, including their input values and handlers, throughout edits.
+ * @param {Document} doc Homepage document.
+ * @returns {void}
+ */
+export function initializeHomeLayout(doc) {
+  const posts = Array.from(doc.querySelectorAll('#container > article.entry'));
+  const nav = doc.querySelector('.filter-button')?.parentElement;
+  if (!nav || !posts.length) return;
+
+  const make = (tag, className, text = '') => {
+    const node = doc.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+  };
+  const button = (label, action) => {
+    const control = make('button', 'layout-action', label);
+    control.type = 'button';
+    control.addEventListener('click', action);
+    return control;
+  };
+  const board = make('div', 'layout-board');
+  const feed = make('details', 'layout-panel layout-feed');
+  feed.open = true;
+  feed.append(make('summary', '', 'Posts'));
+  const names = posts.map(
+    post => post.querySelector('h2')?.textContent.trim() || post.id
+  );
+
+  /**
+   * Sync column sizes and prevent duplicate article IDs.
+   * @returns {void}
+   */
+  function refresh() {
+    for (const row of board.children) {
+      row.style.setProperty('--count', row.childElementCount);
+    }
+    for (const select of board.querySelectorAll('.layout-picker')) {
+      posts.forEach((post, index) => {
+        select.options[index + 1].disabled = !feed.contains(post);
+      });
+    }
+  }
+
+  /**
+   * Return the original node to its chronological position.
+   * @param {HTMLElement} panel Panel to close.
+   * @returns {void}
+   */
+  function removePanel(panel) {
+    const stack = panel.parentElement;
+    const column = stack.parentElement;
+    const row = column.parentElement;
+    const post = panel.querySelector('article');
+    if (post) {
+      const next = posts
+        .slice(posts.indexOf(post) + 1)
+        .find(item => feed.contains(item));
+      feed.insertBefore(post, next || null);
+    }
+    panel.remove();
+    if (!stack.childElementCount) column.remove();
+    if (!row.childElementCount) row.remove();
+    refresh();
+  }
+
+  /**
+   * Insert a picker above the feed or after existing panels.
+   * @param {HTMLElement} stack Destination stack.
+   * @returns {void}
+   */
+  function addPanel(stack) {
+    const panel = make('section', 'layout-slot');
+    const details = make('details', 'layout-panel');
+    details.open = true;
+    const title = make('summary', '', 'New panel');
+    const wrapper = make('span', 'select-wrapper layout-choice');
+    const picker = make('select', 'layout-picker');
+    wrapper.append(picker);
+    picker.ariaLabel = 'Choose a post or toy';
+    picker.append(make('option', '', 'Choose a post or toy…'));
+    picker.options[0].disabled = true;
+    names.forEach((name, i) =>
+      picker.append(make('option', '', `${posts[i].id} · ${name}`))
+    );
+    picker.selectedIndex = 0;
+    picker.addEventListener('change', () => {
+      const index = picker.selectedIndex - 1;
+      title.textContent = names[index];
+      wrapper.replaceWith(posts[index]);
+      title.focus();
+      refresh();
+    });
+    details.append(title, wrapper);
+    const close = button('Remove', () => removePanel(panel));
+    panel.append(details, close);
+    stack.insertBefore(panel, stack.querySelector('.layout-feed'));
+    refresh();
+    picker.focus();
+  }
+
+  /**
+   * Move the neighboring stack intact, preserving disclosure state.
+   * @param {HTMLElement} column Left column.
+   * @returns {void}
+   */
+  function merge(column) {
+    const next = column.nextElementSibling;
+    const stack = column.lastElementChild;
+    for (const panel of Array.from(next.lastElementChild.children)) {
+      stack.insertBefore(panel, stack.querySelector('.layout-feed'));
+    }
+    next.remove();
+    refresh();
+  }
+
+  /**
+   * Keep the long feed last when columns wrap on phones.
+   * @param {HTMLElement} row Parent row.
+   * @param {HTMLElement} [previous] Column being split.
+   * @returns {HTMLElement} New stack.
+   */
+  function addColumn(row, previous) {
+    const column = make('div', 'layout-column');
+    const stack = make('div', 'layout-stack');
+    const tools = make('div', 'layout-tools');
+    const mergeButton = button('Merge →', () => merge(column));
+    mergeButton.classList.add('layout-merge');
+    tools.append(
+      button('+ Panel', () => addPanel(stack)),
+      button('Split', () => {
+        const other = addColumn(row, column);
+        if (stack.childElementCount > 1) {
+          other.append(stack.firstElementChild);
+          refresh();
+        } else addPanel(other);
+      }),
+      mergeButton,
+      button('+ Row', () => addRow(row))
+    );
+    column.append(tools, stack);
+    if (!previous) row.append(column);
+    else if (previous.contains(feed)) previous.before(column);
+    else previous.after(column);
+    return stack;
+  }
+
+  /**
+   * Insert a row above the chosen row.
+   * @param {HTMLElement} before Reference row.
+   * @returns {void}
+   */
+  function addRow(before) {
+    const row = make('div', 'layout-row');
+    before.before(row);
+    addPanel(addColumn(row));
+  }
+
+  /**
+   * Show or hide layout controls.
+   * @param {boolean} active Editing state.
+   * @returns {void}
+   */
+  function setEditing(active) {
+    board.classList.toggle('editing', active);
+    edit.textContent = active ? 'Done' : 'Layout';
+    edit.setAttribute('aria-pressed', String(active));
+    reset.hidden = !active;
+  }
+  const edit = button('Layout', () => {
+    if (!board.isConnected) {
+      posts[0].before(board);
+      const row = make('div', 'layout-row');
+      board.append(row);
+      addColumn(row).append(feed);
+      feed.append(...posts);
+      refresh();
+    }
+    setEditing(!board.classList.contains('editing'));
+  });
+  const reset = button('Reset layout', () => {
+    board.replaceWith(...posts);
+    board.replaceChildren();
+    feed.open = true;
+    setEditing(false);
+    edit.focus();
+  });
+  reset.hidden = true;
+  nav.append(edit, reset);
+}

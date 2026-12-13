@@ -1,8 +1,8 @@
-# Homepage panels
+# Reader layout controls
 
-The old header helper included navigation and the intro. Splitting the page
-by matching its generated HTML would make it fragile. Pass rendered sections
-to the layout before adding the footer instead. Compare the formatted body
-from normal generation before and after changes, since the head also contains
-CSS and the observer. Check a nested 26 + 1 + 53 example on desktop and at
-393px. Re-run normal generation after previewing the preset.
+A build-time preset missed the reader interaction. The editor now mounts
+beside the filters and leaves the generated feed in place until Layout is
+chosen. Cloning articles would duplicate IDs and lose listeners. Move the
+original nodes and keep the original sequence for removal and reset. Keep
+the feed last so a narrow screen never puts a new column below the entire
+archive. Check the same input node after merging and resetting.

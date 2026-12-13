@@ -135,38 +135,45 @@ test.describe('touch controls', () => {
   });
 });
 
-test('nested homepage columns wrap in reading order on whole cells', async ({
+test('readers can arrange live posts and return to the original feed', async ({
   page,
 }) => {
-  const { grid, panel } = await import('../../../src/core/build/homepage.js');
-  const markup = grid(
-    [26, panel('First', '<div style="height:25px">One</div>')],
-    [53, grid([26, panel('Second', 'Two')], [26, panel('Third', 'Three')])]
+  await page.route('https://grid.test/core/browser/homeLayout.js', route =>
+    route.fulfill({
+      path: 'public/core/browser/homeLayout.js',
+      contentType: 'text/javascript',
+    })
   );
-  const { generateBlogOuter } = await import('../../../src/build/generator.js');
-  const body = generateBlogOuter({ posts: [] }, () => markup);
-  await page.route('https://grid.test/', route =>
-    route.fulfill({ contentType: 'text/html', body })
-  );
-  await page.reload();
-  await page.evaluate(() => document.fonts.ready);
-  await page.setViewportSize({ width: 1040, height: 800 });
-  const panels = page.locator('.home-panel');
-  await expect(panels.first()).toHaveCSS('height', '72px');
-  const positions = () =>
-    panels.evaluateAll(nodes =>
-      nodes.map(node => {
-        const { x, y, width } = node.getBoundingClientRect();
-        return [x, y, width];
-      })
+  await page.evaluate(async () => {
+    const { initializeHomeLayout } = await import(
+      '/core/browser/homeLayout.js'
     );
-  const [first, second, third] = await positions();
-  expect(first[2]).toBe(26 * 8);
-  expect(second[0] - first[0]).toBe(27 * 8);
-  expect(third[0] - second[0]).toBe(27 * 8);
+    initializeHomeLayout(document);
+  });
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true }).first();
+  await page.setViewportSize({ width: 1040, height: 800 });
+  await button('Layout').click();
+  await button('Split').click();
+  const picker = page.locator('.layout-picker');
+  await picker.selectOption({ index: 1 });
+  const columns = page.locator('.layout-column');
+  await expect(columns).toHaveCount(2);
+  const x = () =>
+    columns.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().x));
+  const [left, right] = await x();
+  expect(right).toBeGreaterThan(left);
+  expect((right - left) % 8).toBe(0);
   await page.setViewportSize({ width: 393, height: 800 });
-  const [a, b, c] = await positions();
-  expect([b[0], c[0]]).toEqual([a[0], a[0]]);
-  expect(b[1]).toBeGreaterThan(a[1]);
-  expect(c[1]).toBeGreaterThan(b[1]);
+  const [a, b] = await x();
+  expect(a).toBe(b);
+  await page.locator('.layout-slot summary').first().click();
+  await expect(page.locator('.layout-slot article').first()).toBeHidden();
+  await button('Merge →').click();
+  await expect(columns).toHaveCount(1);
+  await button('+ Row').click();
+  await expect(page.locator('.layout-row')).toHaveCount(2);
+  await button('Reset layout').click();
+  await expect(page.locator('.layout-board')).toHaveCount(0);
+  await expect(page.locator('#container > article').first()).toBeVisible();
 });

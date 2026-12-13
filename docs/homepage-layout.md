@@ -1,38 +1,21 @@
-# Composing the homepage
+# Arrange the homepage
 
-Run `npm run generate -- --panels` to try the panels preset in
-`public/index.html`. Run `npm run generate` to restore the normal homepage.
-Both commands regenerate the same file. The normal build keeps the original
-layout, including the sticky masthead and footer.
+Choose **Layout** next to the view filters. The current feed becomes a
+collapsible **Posts** panel. Changes last until you reset or reload the page.
 
-Edit `panelLayout` in `src/core/build/homepage.js` to customize the preset.
-The generator supplies `intro`, `links`, `filters` and `posts` as HTML.
-Keep each once to preserve navigation, post IDs and toy controls.
-Use `+` to stack blocks. Each grid accepts any number of
-`[widthInCharacters, html]` columns. Here the outer widths and one gap
-sum to 80 cells. The nested columns and their gap occupy 53 cells.
+- **+ Panel** adds a chooser in the current column. Pick a post or toy to
+  move it out of the feed. A post can occupy one panel at a time.
+- **Split** creates another column. If the column contains several panels,
+  its first panel moves to the new column. Otherwise, choose another post.
+- **Merge →** stacks the next column's panels in this column.
+- **+ Row** inserts a new row above the current one. Repeat any of these
+  actions to build more rows, columns and panels.
+- Select a panel heading to collapse or reopen it. Collapse **Posts** to
+  keep only the chosen items in view. Filters apply to the feed.
+- **Remove** returns a post to its original position. Empty columns and
+  rows disappear automatically.
 
-```js
-export const panelLayout = ({ intro, links, filters, posts }) =>
-  intro +
-  grid(
-    [26, panel('Now', 'Writing about games and small tools.', 4)],
-    [53, panel('Explore', grid(
-      [26, panel('Notes', 'Recent experiments')],
-      [26, panel('Toys', 'Playable sketches')]
-    ))]
-  ) +
-  links + filters + posts;
-```
-
-A panel takes a plain-text heading, trusted HTML and an optional minimum
-height in rows including the heading. Escape any untrusted text with
-`escapeHtml` before inserting it into a body. Content can grow past the
-minimum. Columns wrap in source order with one row between lines and shrink
-to the available width on small screens. Widths and minimum heights must
-be positive integers. Keep interactive toys in a full-width feed for room
-to expand.
-
-For a separate build, import `generateBlogOuter` from `src/build/generator.js`
-and call `generateBlogOuter(blog, layout)` with your own composition function.
-Omit the second argument for the standard layout.
+Choose **Done** to hide the editing controls. Choose **Layout** again to
+continue editing, or **Reset layout** to restore the single feed. The editor
+moves the original articles, so form values stay with the posts. It doesn't
+create connections between toys.

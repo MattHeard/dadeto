@@ -1,4 +1,3 @@
-import { homepageLayout } from './homepage.js';
 import { headElement } from './head.js';
 import { fullWidthElement } from './full-width.js';
 import { headerBanner } from './title.js';
@@ -315,25 +314,32 @@ function createContainerDivOpen() {
 }
 
 /**
- * Render the page opening and the configured content below the masthead.
- * @param {string} posts Generated articles.
- * @param {import('./homepage.js').Layout} layout Homepage composition.
- * @returns {string} Document through the end of the layout.
+ * Compose the array of HTML fragments for the page header.
+ * @param {string} headerElement - The already generated header section.
+ * @returns {string[]} Array of HTML fragments.
  */
-function createPageHeader(posts = '', layout = homepageLayout) {
-  return join([
+function createHeaderContentArray(headerElement) {
+  return [
     headElement(),
     '<body>',
     createContainerDivOpen(),
     '<!-- Header -->',
     headerBanner(),
-    layout({
-      intro: createHeaderSection(),
-      links: `<!-- Navigation -->${createLinksBar()}`,
-      filters: createNavbar(),
-      posts,
-    }),
-  ]);
+    headerElement,
+    '<!-- Navigation -->',
+    createLinksBar(),
+    createNavbar(),
+  ];
+}
+
+/**
+ * Generate the HTML for the beginning of the page including the header.
+ * @returns {string} Combined HTML for the head, opening body tag and header.
+ */
+function createPageHeader() {
+  const headerElement = createHeaderSection();
+  const contentArray = createHeaderContentArray(headerElement);
+  return contentArray.join('');
 }
 
 /**
@@ -1338,16 +1344,11 @@ export function getBlogGenerationArgs() {
  * Convenience wrapper to generate a blog from a blog object.
  * @param {Blog} blog - Blog data object.
  * @param {TableRenderer} renderTable Injected static table renderer.
- * @param {import('./homepage.js').Layout} layout Homepage composition.
  * @returns {string} Complete blog HTML.
  */
-export const generateBlogOuter = (
-  blog,
-  renderTable,
-  layout = homepageLayout
-) => {
-  const posts = getArticles(blog, renderTable);
-  return wrapHtml(createPageHeader(posts, layout) + createPageFooter());
+export const generateBlogOuter = (blog, renderTable) => {
+  const { header, footer, wrapFunc } = getBlogGenerationArgs();
+  return createBlogRenderer(renderTable)({ blog, header, footer }, wrapFunc);
 };
 
 /**
@@ -1361,7 +1362,7 @@ export const generateBlogOuter = (
  *   getDefaultOutputMethod: typeof getDefaultOutputMethod,
  *   generateBlog: ReturnType<typeof createBlogRenderer>,
  *   getBlogGenerationArgs: typeof getBlogGenerationArgs,
- *   generateBlogOuter: (blog: Blog, layout?: import('./homepage.js').Layout) => string
+ *   generateBlogOuter: (blog: Blog) => string
  * }} Generator exports.
  */
 export function createGeneratorHandle({ renderStaticJsonlTable }) {
@@ -1373,7 +1374,6 @@ export function createGeneratorHandle({ renderStaticJsonlTable }) {
     getDefaultOutputMethod,
     generateBlog: createBlogRenderer(renderStaticJsonlTable),
     getBlogGenerationArgs,
-    generateBlogOuter: (blog, layout) =>
-      generateBlogOuter(blog, renderStaticJsonlTable, layout),
+    generateBlogOuter: blog => generateBlogOuter(blog, renderStaticJsonlTable),
   };
 }
