@@ -18,7 +18,9 @@ describe('gcp-prod workflow database selection', () => {
   it('pins production to explicit Stripe secret versions', () => {
     const source = readFileSync('.github/workflows/gcp-prod.yml', 'utf8');
 
-    expect(source).toContain(`TF_VAR_billing_runtime_versions: '{"readiness":1}'`);
+    expect(source).toContain(
+      `TF_VAR_billing_runtime_versions: '{"readiness":1,"webhook":2}'`
+    );
     expect(source).toContain("TF_VAR_stripe_secret_key_version: '2'");
     expect(source).toContain("TF_VAR_stripe_webhook_secret_version: '2'");
   });
