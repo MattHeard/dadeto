@@ -192,3 +192,26 @@ Repeat this review after deployment, identity changes and credential rotation.
 4. Record exceptions and operational evidence in a private location. Resolve
    unexpected access before proceeding. A passing configuration test covers
    only the settings it inspects.
+
+### Staged billing identity migration
+
+The production Terraform input `billing_runtime_versions` defaults to an empty map.
+For each approved migration, persist the cumulative map in the production deployment
+configuration. Each entry selects both the dedicated identity and an explicit
+Secret Manager version. Omitting an entry restores the shared route and removes
+the dedicated Terraform deployment and database grants. Keep the shared grants
+and versions available through rollback verification.
+
+| Entry | Secret | Verification before proceeding |
+| --- | --- | --- |
+| webhook | dadeto-stripe-webhook-secret-prod | Preserve the current signing version. Verify signed delivery and duplicate handling. |
+| audit | dadeto-stripe-audit-key-prod | Verify the next scheduled reconciliation completes cleanly. |
+| checkout | dadeto-stripe-checkout-key-prod | Verify sandbox purchase and settlement. Keep production purchases disabled. |
+| readiness | dadeto-stripe-readiness-key-prod | Verify account and webhook endpoint reads without database access. |
+
+Before each switch verify the secret-level accessor, enabled version, deployer
+permissions and Terraform plan. Confirm the deployed revision uses the expected
+identity and version. Check for access failures before advancing. Revert the
+entry on failure while the old grants remain available. Never put key values
+in Terraform. Refunds still share the billing HTTP handler with reads and need
+a separate entry point before retirement of the general Stripe credential.

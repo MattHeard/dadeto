@@ -6,7 +6,7 @@ resource "google_cloud_run_v2_job" "stripe_live_readiness" {
 
   template {
     template {
-      service_account = local.cloud_function_runtime_service_account_email
+      service_account = local.billing_emails.readiness
       timeout         = "30s"
       max_retries     = 0
 
@@ -23,8 +23,8 @@ resource "google_cloud_run_v2_job" "stripe_live_readiness" {
           name = "STRIPE_SECRET_KEY"
           value_source {
             secret_key_ref {
-              secret  = local.runtime_secret_names.stripe_secret_key
-              version = tostring(var.stripe_secret_key_version)
+              secret  = local.billing_routes.readiness.secret
+              version = tostring(local.billing_routes.readiness.version)
             }
           }
         }
@@ -32,5 +32,9 @@ resource "google_cloud_run_v2_job" "stripe_live_readiness" {
     }
   }
 
-  depends_on = [google_secret_manager_secret_iam_member.runtime_accessor]
+  depends_on = [
+    google_service_account_iam_member.billing_deployer,
+    google_project_iam_member.billing_firestore,
+    google_secret_manager_secret_iam_member.runtime_accessor,
+  ]
 }

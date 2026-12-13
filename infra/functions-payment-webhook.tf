@@ -29,17 +29,19 @@ resource "google_cloudfunctions2_function" "payment_webhook" {
     available_memory      = "256M"
     timeout_seconds       = 30
     max_instance_count    = 20
-    service_account_email = local.cloud_function_runtime_service_account_email
+    service_account_email = local.billing_emails.webhook
     environment_variables = local.cloud_function_environment
     secret_environment_variables {
       key        = "STRIPE_WEBHOOK_SECRET"
       project_id = var.project_id
-      secret     = local.runtime_secret_names.stripe_webhook
-      version    = var.stripe_webhook_secret_version
+      secret     = local.billing_routes.webhook.secret
+      version    = local.billing_routes.webhook.version
     }
   }
 
   depends_on = [
+    google_service_account_iam_member.billing_deployer,
+    google_project_iam_member.billing_firestore,
     google_secret_manager_secret_iam_member.runtime_accessor,
     google_secret_manager_secret_version.test_runtime,
     google_project_service.project_level,

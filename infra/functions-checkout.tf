@@ -27,19 +27,21 @@ resource "google_cloudfunctions2_function" "checkout_session" {
     available_memory      = "256M"
     timeout_seconds       = 30
     max_instance_count    = 20
-    service_account_email = local.cloud_function_runtime_service_account_email
+    service_account_email = local.billing_emails.checkout
     environment_variables = merge(local.cloud_function_environment, { PUBLIC_BILLING_ORIGIN = var.public_billing_origin })
     secret_environment_variables {
       key        = "STRIPE_SECRET_KEY"
       project_id = var.project_id
-      secret     = local.runtime_secret_names.stripe_secret_key
-      version    = var.stripe_secret_key_version
+      secret     = local.billing_routes.checkout.secret
+      version    = local.billing_routes.checkout.version
     }
   }
   depends_on = [
     google_project_service.project_level,
     google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"],
     google_service_account_iam_member.terraform_can_impersonate_runtime,
+    google_service_account_iam_member.billing_deployer,
+    google_project_iam_member.billing_firestore,
     google_secret_manager_secret_iam_member.runtime_accessor,
     google_secret_manager_secret_version.test_runtime,
   ]

@@ -17,16 +17,20 @@ resource "google_cloudfunctions2_function" "billing_audit" {
     available_memory      = "512M"
     timeout_seconds       = 240
     max_instance_count    = 1
-    service_account_email = local.cloud_function_runtime_service_account_email
+    service_account_email = local.billing_emails.audit
     environment_variables = local.cloud_function_environment
     secret_environment_variables {
       key        = "STRIPE_SECRET_KEY"
       project_id = var.project_id
-      secret     = local.runtime_secret_names.stripe_secret_key
-      version    = var.stripe_secret_key_version
+      secret     = local.billing_routes.audit.secret
+      version    = local.billing_routes.audit.version
     }
   }
-  depends_on = [google_secret_manager_secret_iam_member.runtime_accessor]
+  depends_on = [
+    google_service_account_iam_member.billing_deployer,
+    google_project_iam_member.billing_firestore,
+    google_secret_manager_secret_iam_member.runtime_accessor,
+  ]
 }
 
 resource "google_cloud_run_service_iam_member" "billing_audit_invoker" {
