@@ -20,19 +20,19 @@ const blog = {
 };
 
 const OPTIONS = [
-  '<option value="text">text</option>',
-  '<option value="pre">pre</option>',
-  '<option value="copy-to-clipboard">copy-to-clipboard</option>',
-  '<option value="canvas-2d">canvas-2d</option>',
-  '<option value="paint">paint</option>',
-  '<option value="graph-2d">graph-2d</option>',
-  '<option value="ledger-ingest">ledger-ingest</option>',
-  '<option value="real-hourly-wage">real-hourly-wage</option>',
-  '<option value="joycon-mapping">joycon-mapping</option>',
-  '<option value="realtime-voice">realtime-voice</option>',
-  '<option value="tic-tac-toe">tic-tac-toe</option>',
-  '<option value="battleship-solitaire-fleet">battleship-solitaire-fleet</option>',
-  '<option value="battleship-solitaire-clues-presenter">battleship-solitaire-clues-presenter</option>',
+  '<option value="text">Text</option>',
+  '<option value="pre">Preformatted text</option>',
+  '<option value="copy-to-clipboard">Copy to clipboard</option>',
+  '<option value="canvas-2d">Canvas</option>',
+  '<option value="paint">Paint</option>',
+  '<option value="graph-2d">Graph</option>',
+  '<option value="ledger-ingest">Ledger report</option>',
+  '<option value="real-hourly-wage">Real hourly wage</option>',
+  '<option value="joycon-mapping">Joy-Con mapping</option>',
+  '<option value="realtime-voice">Realtime voice</option>',
+  '<option value="tic-tac-toe">Tic-tac-toe</option>',
+  '<option value="battleship-solitaire-fleet">Solitaire fleet</option>',
+  '<option value="battleship-solitaire-clues-presenter">Solitaire clues</option>',
 ];
 
 describe('toy output dropdown', () => {
@@ -45,7 +45,9 @@ describe('toy output dropdown', () => {
 
   test('contains expected number of options', () => {
     const html = generateBlog({ blog, header, footer }, wrapHtml);
-    const match = html.match(/<select class="output">([\s\S]*?)<\/select>/);
+    const match = html.match(
+      /<select class="output" aria-label="Toy output">([\s\S]*?)<\/select>/
+    );
     expect(match).not.toBeNull();
     const optionCount = (match[1].match(/<option/g) || []).length;
     expect(optionCount).toBe(OPTIONS.length);
@@ -53,7 +55,9 @@ describe('toy output dropdown', () => {
 
   test('options appear in fixed order', () => {
     const html = generateBlog({ blog, header, footer }, wrapHtml);
-    const match = html.match(/<select class="output">([\s\S]*?)<\/select>/);
+    const match = html.match(
+      /<select class="output" aria-label="Toy output">([\s\S]*?)<\/select>/
+    );
     expect(match).not.toBeNull();
     const options = match[1].replace(/\n/g, '').trim();
     expect(options).toBe(OPTIONS.join(''));
@@ -61,13 +65,15 @@ describe('toy output dropdown', () => {
 
   test('renders dropdown with expected markup', () => {
     const html = generateBlog({ blog, header, footer }, wrapHtml);
-    const expected = `<select class="output">${OPTIONS.join('')}</select>`;
+    const expected = `<select class="output" aria-label="Toy output">${OPTIONS.join('')}</select>`;
     expect(html).toContain(expected);
   });
 
   test('parsed dropdown options match expected pairs', () => {
     const html = generateBlog({ blog, header, footer }, wrapHtml);
-    const match = html.match(/<select class="output">([\s\S]*?)<\/select>/);
+    const match = html.match(
+      /<select class="output" aria-label="Toy output">([\s\S]*?)<\/select>/
+    );
     expect(match).not.toBeNull();
     const optionRegex = /<option value="([^"]+)">([^<]*)<\/option>/g;
     const pairs = [];
@@ -76,22 +82,19 @@ describe('toy output dropdown', () => {
       pairs.push([m[1], m[2]]);
     }
     const expectedPairs = [
-      ['text', 'text'],
-      ['pre', 'pre'],
-      ['copy-to-clipboard', 'copy-to-clipboard'],
-      ['canvas-2d', 'canvas-2d'],
-      ['paint', 'paint'],
-      ['graph-2d', 'graph-2d'],
-      ['ledger-ingest', 'ledger-ingest'],
-      ['real-hourly-wage', 'real-hourly-wage'],
-      ['joycon-mapping', 'joycon-mapping'],
-      ['realtime-voice', 'realtime-voice'],
-      ['tic-tac-toe', 'tic-tac-toe'],
-      ['battleship-solitaire-fleet', 'battleship-solitaire-fleet'],
-      [
-        'battleship-solitaire-clues-presenter',
-        'battleship-solitaire-clues-presenter',
-      ],
+      ['text', 'Text'],
+      ['pre', 'Preformatted text'],
+      ['copy-to-clipboard', 'Copy to clipboard'],
+      ['canvas-2d', 'Canvas'],
+      ['paint', 'Paint'],
+      ['graph-2d', 'Graph'],
+      ['ledger-ingest', 'Ledger report'],
+      ['real-hourly-wage', 'Real hourly wage'],
+      ['joycon-mapping', 'Joy-Con mapping'],
+      ['realtime-voice', 'Realtime voice'],
+      ['tic-tac-toe', 'Tic-tac-toe'],
+      ['battleship-solitaire-fleet', 'Solitaire fleet'],
+      ['battleship-solitaire-clues-presenter', 'Solitaire clues'],
     ];
     expect(pairs).toEqual(expectedPairs);
   });

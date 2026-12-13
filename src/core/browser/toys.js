@@ -29,6 +29,7 @@ import { createRealHourlyWageReportElement } from './presenters/realHourlyWage.j
 import { createPrefixedLoggers } from './document.js';
 import {
   deepClone,
+  createElementRemover,
   createRemoveListener,
   defaultHandler,
   getInputValue,
@@ -326,12 +327,29 @@ export const toysTestOnly = {
   inputHandlerTypes: Object.keys(inputHandlersMap),
 };
 
+// Managed controls are inserted immediately after the backing text input.
+// Dispose the complete widget before any handler looks for nested fields.
+const removeInputWidget = createElementRemover(
+  ':scope > input[type="text"] + *'
+);
+
 export const createInputDropdownHandler = dom => {
   return event => {
     const select = dom.getCurrentTarget(event);
-    const container = dom.getParentElement(select);
+    const field = select.closest?.('.value');
+    const container = field ?? dom.getParentElement(select);
     const textInput = dom.querySelector(container, 'input[type="text"]');
     const selectValue = dom.getValue(select);
+
+    if (field) {
+      removeInputWidget(field, dom);
+      if (
+        selectValue === 'mobile-controls' ||
+        selectValue === 'mosslight-keypad'
+      ) {
+        hideAndDisable(textInput, dom);
+      }
+    }
 
     const handleInput =
       inputHandlersMap[selectValue] || inputHandlersMap.default;

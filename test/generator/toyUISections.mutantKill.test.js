@@ -23,7 +23,7 @@ describe('TOY_UI_SECTIONS exact markup', () => {
     };
     const html = generateBlog({ blog, header, footer }, wrapHtml);
     const inSection =
-      '<option value="mobile-controls">mobile-controls</option><option value="mosslight-keypad">mosslight-keypad</option><option value="gamepad-capture">gamepad-capture</option>';
+      '<option value="mobile-controls">Touch controls</option><option value="mosslight-keypad">Mosslight keypad</option><option value="gamepad-capture">Gamepad capture</option>';
     const buttonSection =
       '<div class="key"></div><div class="value"><button type="button" class="toy-swap-toggle" aria-pressed="false">Swap input/output</button>' +
       '<button type="button" class="toy-focus-toggle">Focus mode</button>' +

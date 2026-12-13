@@ -8,19 +8,21 @@
  */
 export function createPaintElement(_input, dom) {
   const root = dom.createElement('div');
-  root.style.cssText = 'background:#eee;padding:12px;box-sizing:border-box;';
+  root.style.cssText =
+    'background:var(--bg,#101214);padding:var(--paint-padding,12px);box-sizing:border-box;';
   root.setAttribute('data-paint-surface', '');
-  root.style.color = '#202020';
+  root.style.color = 'var(--terminal-fg,#d4d4d4)';
   const controls = dom.createElement('details');
   controls.setAttribute('open', '');
-  controls.style.cssText = 'background:#ddd;padding:8px;margin-bottom:8px;';
+  controls.style.cssText =
+    'background:var(--terminal-panel,#1a1a1a);padding:0 1ch;margin-bottom:var(--cell-h,8px);';
   const summary = dom.createElement('summary');
   summary.textContent = 'Controls';
-  summary.style.cssText = 'cursor:pointer;min-height:44px;';
+  summary.style.cssText = 'cursor:pointer;min-height:48px;';
   dom.appendChild(controls, summary);
   const toolbar = dom.createElement('div');
   toolbar.style.cssText =
-    'display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;';
+    'display:flex;flex-wrap:wrap;gap:0 2ch;align-items:center;padding-bottom:var(--cell-h,12px);';
   const color = /** @type {HTMLInputElement} */ (dom.createElement('input'));
   color.type = 'color';
   color.value = '#202020';
@@ -82,7 +84,7 @@ function addButton(toolbar, text, dom) {
   const button = /** @type {HTMLButtonElement} */ (dom.createElement('button'));
   button.type = 'button';
   button.textContent = text;
-  button.style.minHeight = '44px';
+  button.style.minHeight = '48px';
   dom.appendChild(toolbar, button);
   return button;
 }

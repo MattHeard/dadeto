@@ -22,7 +22,7 @@ describe('TOY_UI_SECTIONS integration', () => {
       ],
     };
     const html = generateBlog({ blog, header, footer }, wrapHtml);
-    expect(html).toContain('<select class="input">');
+    expect(html).toContain('<select class="input" aria-label="Toy input">');
     expect(html).toContain('class="toy-swap-toggle" aria-pressed="false"');
     expect(html).toContain('<button type="button" class="toy-focus-toggle">');
     expect(html).toContain('<button type="submit" disabled>Submit</button>');
@@ -45,7 +45,7 @@ describe('TOY_UI_SECTIONS integration', () => {
       ],
     };
     const html = generateBlog({ blog, header, footer }, wrapHtml);
-    expect(html).toContain('<option value="number" selected>number</option>');
+    expect(html).toContain('<option value="number" selected>Number</option>');
   });
 
   test('generateBlog offers and selects the Mosslight virtual keypad', () => {
@@ -66,7 +66,7 @@ describe('TOY_UI_SECTIONS integration', () => {
     };
     const html = generateBlog({ blog, header, footer }, wrapHtml);
     expect(html).toContain(
-      '<option value="mosslight-keypad" selected>mosslight-keypad</option>'
+      '<option value="mosslight-keypad" selected>Mosslight keypad</option>'
     );
   });
 
@@ -146,8 +146,8 @@ describe('TOY_UI_SECTIONS integration', () => {
       ],
     };
     const html = generateBlog({ blog, header, footer }, wrapHtml);
-    expect(html).toContain('<select class="input">');
-    expect(html).toContain('<option value="text">text</option>');
+    expect(html).toContain('<select class="input" aria-label="Toy input">');
+    expect(html).toContain('<option value="text">Text</option>');
     expect(html).not.toContain('selected');
   });
 
@@ -167,7 +167,9 @@ describe('TOY_UI_SECTIONS integration', () => {
       ],
     };
     const html = generateBlog({ blog, header, footer }, wrapHtml);
-    const match = html.match(/<select class="input">([\s\S]*?)<\/select>/);
+    const match = html.match(
+      /<select class="input" aria-label="Toy input">([\s\S]*?)<\/select>/
+    );
     expect(match).not.toBeNull();
     const dropdown = match[1];
     const expectedOptions = [
@@ -185,7 +187,7 @@ describe('TOY_UI_SECTIONS integration', () => {
       'dendrite-page',
     ];
     for (const value of expectedOptions) {
-      expect(dropdown).toContain(`<option value="${value}">${value}</option>`);
+      expect(dropdown).toContain(`<option value="${value}">`);
     }
   });
 });

@@ -174,7 +174,7 @@ function createOverviewRow(dom, label, value) {
   const valueNode = createTextElement(dom, {
     tag: 'span',
     className: OVERVIEW_VALUE_CLASS,
-    text: String(value),
+    text: formatDisplayValue(value),
   });
 
   dom.appendChild(row, labelNode);
@@ -773,6 +773,12 @@ function appendReportSections(root, dom, parsed) {
  * @returns {HTMLElement} Presenter root element.
  */
 function renderLedgerIngestReport(parsed, dom) {
+  if (!Array.isArray(parsed.canonicalTransactions)) {
+    return createEmptyStateParagraph(
+      dom,
+      'Choose a ledger result to display transactions.'
+    );
+  }
   const root = createPresenterRoot(dom, ROOT_CLASS);
   dom.appendChild(root, createHeader(dom));
   dom.appendChild(root, createOverview(parsed, dom));
