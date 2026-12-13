@@ -117,6 +117,18 @@ Never delete the purchase budget or manually edit balances to clear alerts.
 
 ## Launch and rollback
 
+Before arming, run `node scripts/check-beta-preflight.js` with an authenticated
+gcloud session. This read-only check expects both purchase flags and operator
+approval off, the expected catalog, a fresh clean audit below the review
+threshold and no suspension. If it fails, leave approval off and investigate.
+A pass does not verify IAM, usage flags, alert delivery or live webhooks.
+Repeat immediately before arming since these reads are separate.
+
+For the limited beta, retain one Firestore database to preserve atomic writes.
+Database writers can affect financial records and approval controls. Revisit
+this accepted risk at professional review or before expanding access or limits.
+Verify Stripe credential isolation before arming.
+
 1. Keep all charging off. Verify the deployed revision, live Stripe account,
    webhook destination and events, active USD 10 package, quote and audit.
 2. After explicit launch authorization, arm purchases only with approval
