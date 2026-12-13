@@ -85,6 +85,62 @@ const STYLES = String.raw`
     overflow: clip;
   }
 
+  /* Only expand beyond the reading measure for multi-column layouts. */
+  #container:has(.layout-column + .layout-column) {
+    width: 100%;
+    margin-inline: 0;
+  }
+  .layout-board, .layout-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cell-h);
+  }
+  .layout-row, .layout-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--cell-h) 1ch;
+  }
+  .layout-column {
+    --part: round(down, (100% + 1ch) / var(--count), 1ch);
+    width: clamp(min(100%, 34ch), var(--part) - 1ch, 100%);
+    min-width: 0;
+  }
+  @media (max-width: 560px) {
+    .layout-column { width: 100%; }
+  }
+  .layout-tools {
+    margin-bottom: var(--cell-h);
+    row-gap: 0;
+  }
+  .layout-tools button, .layout-slot > button, .nav-entry .layout-action {
+    color: var(--terminal-accent);
+    background: transparent;
+    margin: 0;
+    padding-inline: 1ch;
+  }
+  .layout-panel > summary {
+    color: var(--terminal-heading);
+    cursor: pointer;
+    background: var(--terminal-panel);
+    padding-inline: 1ch;
+    overflow-wrap: anywhere;
+  }
+  .layout-panel > summary:hover, .layout-board .layout-action:hover {
+    color: var(--terminal-hover);
+  }
+  .layout-slot { position: relative; }
+  .layout-slot > button { position: absolute; top: 0; right: 0; }
+  .layout-board.editing .layout-slot > .layout-panel > summary { padding-right: 10ch; }
+  .select-wrapper.layout-choice { display: block; width: 100%; margin: var(--cell-h) 0; }
+  .layout-column:last-child > .layout-tools > .layout-merge,
+  .layout-board:not(.editing) :is(.layout-tools, .layout-slot > button) { display: none; }
+  .layout-slot article.entry:not(.toy-focus-mode) { display: grid !important; }
+  @media (pointer: coarse) {
+    .layout-panel > summary { line-height: calc(2 * var(--cell-h)); }
+    .layout-board :is(.layout-action, .layout-picker) { min-height: calc(2 * var(--cell-h)); }
+  }
+
   #container.toy-focus-mode-host {
     padding-block: 0;
     margin-inline: 0;

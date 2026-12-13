@@ -134,3 +134,51 @@ test.describe('touch controls', () => {
     await expect(button).toHaveAttribute('data-tapped', 'yes');
   });
 });
+
+test('readers can arrange live posts and return to the original feed', async ({
+  page,
+}) => {
+  await page.route('https://grid.test/core/browser/homeLayout.js', route =>
+    route.fulfill({
+      path: 'public/core/browser/homeLayout.js',
+      contentType: 'text/javascript',
+    })
+  );
+  await page.evaluate(async () => {
+    const { initializeHomeLayout } = await import(
+      '/core/browser/homeLayout.js'
+    );
+    initializeHomeLayout(document);
+  });
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true }).first();
+  await page.setViewportSize({ width: 1040, height: 800 });
+  await button('Layout').click();
+  await button('Split').click();
+  const picker = page.locator('.layout-picker');
+  await expect(
+    picker.locator('option').filter({ hasText: 'BILL1 ·' })
+  ).toHaveCount(0);
+  await picker.selectOption({ label: 'PAIN1 · Paint' });
+  await expect(page.locator('.layout-slot #PAIN1')).toBeVisible();
+  const columns = page.locator('.layout-column');
+  await expect(columns).toHaveCount(2);
+  const x = () =>
+    columns.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().x));
+  const [left, right] = await x();
+  expect(right).toBeGreaterThan(left);
+  expect((right - left) % 8).toBe(0);
+  await page.setViewportSize({ width: 393, height: 800 });
+  const [a, b] = await x();
+  expect(a).toBe(b);
+  await page.locator('.layout-slot summary').first().click();
+  await expect(page.locator('.layout-slot article').first()).toBeHidden();
+  await button('Merge →').click();
+  await expect(columns).toHaveCount(1);
+  await button('+ Row').click();
+  await expect(page.locator('.layout-row')).toHaveCount(2);
+  await button('Reset layout').click();
+  await expect(page.locator('.layout-board')).toHaveCount(0);
+  await expect(page.locator('#container > #PAIN1')).toBeVisible();
+  await expect(page.locator('#container > #BILL1')).toBeHidden();
+});
