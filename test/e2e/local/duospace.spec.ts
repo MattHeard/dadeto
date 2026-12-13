@@ -101,3 +101,36 @@ test('all toy modes fit the field independently at narrow and wide sizes', async
     expect(result).toEqual({ inputs: 18, outputs: 13, issues: [] });
   }
 });
+
+test.describe('touch controls', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 820 } });
+
+  test('aligns keys with two-row controls and includes the manual brackets', async ({
+    page,
+  }) => {
+    await page.evaluate(() => document.fonts.ready);
+    for (const selector of [
+      '.filter-button',
+      '#PAIN1 .manual-link',
+      '#PAIN1 select.input',
+      '#PAIN1 select.output',
+    ]) {
+      const control = page.locator(selector).first();
+      const offset = await control.evaluate(el => {
+        const key = el.closest('.manual, .value')!.previousElementSibling!;
+        const box = el.getBoundingClientRect();
+        const line = parseFloat(getComputedStyle(key).lineHeight);
+        return (
+          key.getBoundingClientRect().top + line / 2 - box.top - box.height / 2
+        );
+      });
+      expect(offset).toBeCloseTo(0);
+    }
+    const button = page.locator('#PAIN1 .manual-link');
+    await button.evaluate(el => {
+      el.addEventListener('click', () => el.setAttribute('data-tapped', 'yes'));
+    });
+    await button.tap({ position: { x: 3, y: 24 } });
+    await expect(button).toHaveAttribute('data-tapped', 'yes');
+  });
+});

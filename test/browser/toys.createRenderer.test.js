@@ -4,7 +4,7 @@ const { createRenderer } = toys;
 
 const makeDom = () => ({
   removeAllChildren: jest.fn(),
-  createElement: jest.fn(),
+  createElement: jest.fn(() => ({})),
   setClassName: jest.fn(),
   setType: jest.fn(),
   setPlaceholder: jest.fn(),

@@ -13,7 +13,7 @@ describe('handleKVType', () => {
     // Create a DOM object with required methods
     const dom = {
       querySelector,
-      createElement: jest.fn(),
+      createElement: jest.fn(() => ({})),
       setClassName: jest.fn(),
       getNextSibling: jest.fn(),
       insertBefore: jest.fn(),
