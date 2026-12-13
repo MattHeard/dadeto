@@ -1033,6 +1033,8 @@ export const createTypeToggleButton = ({ dom, typeSelectEl, disposers }) => {
   const btn = dom.createElement('button');
   dom.setType(btn, 'button');
   dom.setTextContent(btn, '\u25be');
+  btn.ariaLabel = 'Value type';
+  btn.ariaExpanded = 'false';
   dom.addClass(btn, 'kv-type-toggle');
   dom.hide(typeSelectEl);
 
@@ -1046,6 +1048,8 @@ export const createTypeToggleButton = ({ dom, typeSelectEl, disposers }) => {
     }
 
     hidden = !hidden;
+    btn.ariaExpanded = String(!hidden);
+    dom.setTextContent(btn, hidden ? '▾' : '▴');
   };
 
   dom.addEventListener(btn, 'click', onToggle);

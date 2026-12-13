@@ -73,6 +73,13 @@ describe('createTypeToggleButton', () => {
     const [, , handler] = dom.addEventListener.mock.calls[0];
     handler();
     expect(dom.reveal).toHaveBeenCalledWith(typeSelectEl);
+    const button = dom.createElement.mock.results[0].value;
+    expect(button.ariaLabel).toBe('Value type');
+    expect(button.ariaExpanded).toBe('true');
+    expect(dom.setTextContent).toHaveBeenLastCalledWith(button, '▴');
+    handler();
+    expect(button.ariaExpanded).toBe('false');
+    expect(dom.setTextContent).toHaveBeenLastCalledWith(button, '▾');
   });
 
   it('hides the type select on second click', () => {

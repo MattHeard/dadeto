@@ -631,14 +631,14 @@ function createManualBlock(manual) {
   const toggleButton = `<button type="button" class="manual-link" data-manual-toggle aria-controls="${bodyId}" aria-expanded="false">show</button>`;
   const manualScript = createManualToggleScript(manualId);
   if (typeof manual.src === 'string') {
-    return `<div class="manual" id="${escapedManualId}" data-manual-src="${escapeHtml(manual.src)}"><p class="manual-toggle">${title} <span class="manual-toggle-menu">[${toggleButton}]</span></p><pre class="manual-body manual-markdown" id="${bodyId}" aria-live="polite" hidden></pre>${manualScript}</div>`;
+    return `<div class="manual" id="${escapedManualId}" data-manual-src="${escapeHtml(manual.src)}"><p class="manual-toggle">${title} <span class="manual-toggle-menu">${toggleButton}</span></p><pre class="manual-body manual-markdown" id="${bodyId}" aria-live="polite" hidden></pre>${manualScript}</div>`;
   }
   if (typeof manual.markdown === 'string') {
     const markdown = escapeHtml(manual.markdown);
-    return `<div class="manual" id="${escapedManualId}"><p class="manual-toggle">${title} <span class="manual-toggle-menu">[${toggleButton}]</span></p><pre class="manual-body manual-markdown" id="${bodyId}" hidden>${markdown}</pre>${manualScript}</div>`;
+    return `<div class="manual" id="${escapedManualId}"><p class="manual-toggle">${title} <span class="manual-toggle-menu">${toggleButton}</span></p><pre class="manual-body manual-markdown" id="${bodyId}" hidden>${markdown}</pre>${manualScript}</div>`;
   }
   const paragraphs = createParagraphs(manual.content || []);
-  return `<div class="manual" id="${escapedManualId}"><p class="manual-toggle">${title} <span class="manual-toggle-menu">[${toggleButton}]</span></p><div class="manual-body" id="${bodyId}" hidden>${paragraphs}</div>${manualScript}</div>`;
+  return `<div class="manual" id="${escapedManualId}"><p class="manual-toggle">${title} <span class="manual-toggle-menu">${toggleButton}</span></p><div class="manual-body" id="${bodyId}" hidden>${paragraphs}</div>${manualScript}</div>`;
 }
 
 /**

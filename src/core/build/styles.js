@@ -310,6 +310,9 @@ const STYLES = String.raw`
     text-decoration: none;
   }
 
+  .manual-link::before { content: "["; }
+  .manual-link::after { content: "]"; }
+
   .manual-link:hover,
   .manual-link:focus {
     color: var(--terminal-hover);
@@ -792,6 +795,9 @@ const STYLES = String.raw`
       min-height: calc(2 * var(--cell-h));
     }
     .auto-submit-label { align-items: center; }
+    .key:has(+ .manual, + .value > :is(.filter-button, .select-wrapper)) {
+      line-height: calc(2 * var(--cell-h));
+    }
   }
 
   .toy-file-input, .toy-file-input::file-selector-button {
@@ -1025,7 +1031,7 @@ const STYLES = String.raw`
     gap: var(--cell-h) 1ch;
   }
 
-  .mobile-controls-grid button { flex: 1 0 8ch; }
+  .mobile-controls-grid button { flex: 0 0 9ch; }
   .entry :is(.keyboard-capture-form, .gamepad-capture-form, .mobile-controls-grid) button {
     min-height: calc(2 * var(--cell-h));
   }
@@ -1073,7 +1079,15 @@ const STYLES = String.raw`
     min-width: 0;
   }
 
-  .entry [data-paint-surface] { --paint-padding: 0; }
+  /* Center the 1200 by 800 drawing surface in the next whole row. */
+  .value:has([data-paint-surface]) { container-type: inline-size; }
+  .entry [data-paint-surface] {
+    --paint-padding: 0;
+    --drawing-height: min(100cqw * 2 / 3, 100dvh - 150px);
+    display: grid;
+    grid-template-rows: auto round(up, var(--drawing-height), var(--cell-h));
+    align-items: center;
+  }
   .entry [data-paint-surface] summary { line-height: calc(2 * var(--cell-h)); color: var(--terminal-accent); }
   .entry [data-paint-surface] label {
     display: flex;

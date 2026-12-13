@@ -16,7 +16,7 @@ describe('createKeyValueRow', () => {
   beforeEach(() => {
     // Setup mock DOM utilities
     mockDom = {
-      createElement: jest.fn(),
+      createElement: jest.fn(() => ({})),
       setClassName: jest.fn(),
       setType: jest.fn(),
       setTextContent: jest.fn(),
@@ -282,7 +282,7 @@ describe('createKeyValueRow event setup', () => {
 
   beforeEach(() => {
     mockDom = {
-      createElement: jest.fn(),
+      createElement: jest.fn(() => ({})),
       setClassName: jest.fn(),
       setType: jest.fn(),
       setTextContent: jest.fn(),
@@ -418,7 +418,7 @@ describe('createKeyValueRow cleanup', () => {
 
   beforeEach(() => {
     mockDom = {
-      createElement: jest.fn(),
+      createElement: jest.fn(() => ({})),
       setClassName: jest.fn(),
       setType: jest.fn(),
       setTextContent: jest.fn(),
