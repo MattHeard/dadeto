@@ -43,6 +43,9 @@ export function headElement() {
       for (const item of grid.querySelectorAll('.entry > :is(.key, .value, .static-jsonl-table)')) {
         observer.observe(item.querySelector(':scope > img:only-child') || item);
       }
+      for (const content of grid.querySelectorAll('.home-content')) {
+        observer.observe(content);
+      }
     }
     window.interactiveComponents = [];
     window.addComponent = (id, modulePath, functionName) => {

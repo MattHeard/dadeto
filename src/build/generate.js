@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import prettier from 'prettier';
 
 import { generateBlogOuter } from './generator.js';
+import { panelLayout } from '../core/build/homepage.js';
 import { createWriteFormattedHtml } from '../core/build/buildCore.js';
 import { publishManuals } from '../core/build/manuals.js';
 import { bindEffectBoundary } from './allow-effects.js';
@@ -15,11 +16,12 @@ import { bindEffectBoundary } from './allow-effects.js';
 const require = createRequire(import.meta.url);
 
 // Construct a sample blog object
+const layout = process.argv.includes('--panels') ? panelLayout : undefined;
 const blog = require('./blog.json');
 publishManuals(blog, fs);
 
 const writeFormattedHtml = createWriteFormattedHtml({
-  generateHtml: generateBlogOuter,
+  generateHtml: blog => generateBlogOuter(blog, layout),
   resolveConfig: prettier.resolveConfig,
   formatHtml: prettier.format,
   writeFile: (_permission, outputPath, contents, encoding) =>

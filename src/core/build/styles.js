@@ -85,6 +85,41 @@ const STYLES = String.raw`
     overflow: clip;
   }
 
+  .home-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cell-h) var(--cell-w);
+    align-items: start;
+  }
+
+  .home-column {
+    flex: none;
+    width: min(100%, calc(var(--column-cells) * var(--cell-w)));
+    min-width: 0;
+  }
+
+  .home-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: calc(var(--panel-rows) * var(--cell-h));
+    align-content: start;
+  }
+
+  .home-panel > h2 {
+    margin: 0;
+    font: inherit;
+    font-weight: bold;
+    color: var(--terminal-accent);
+  }
+
+  .home-content {
+    display: flow-root;
+    --row-fill: 0px;
+    --before-fill: round(down, var(--row-fill) / 2, 1px);
+    margin-block: var(--before-fill) calc(var(--row-fill) - var(--before-fill));
+    overflow-x: auto;
+  }
+
   #container.toy-focus-mode-host {
     padding-block: 0;
     margin-inline: 0;
