@@ -244,3 +244,18 @@ named production Firestore release with the reviewed rules file and checks
 the two enabled alert policies against the configured operator channel.
 A release mismatch requires review of the deployed rules. Never publish a
 replacement automatically. Check actual email delivery separately.
+
+### Controlled refund drill
+
+Only after explicit approval and the operator's own verified purchase,
+use the purchaser's authenticated session to POST to the deployed
+`prod-billing-refunds` endpoint. Use a fresh UUID as the Idempotency-Key
+and JSON body `{"purchaseId":"<Dadeto purchase ID>"}`. Keep the Firebase
+bearer token inside the authenticated client. The offers endpoint rejects
+POST. See `test/e2e/stripe-real-payment.spec.ts` for the sandbox request.
+
+A 200, 201 or 202 response alone does not prove settlement. Confirm the
+provider refund, a single matching ledger reversal, the original balance
+and a clean audit. On timeout or ambiguity stop and reconcile before
+retrying. Retain the same idempotency key for the same operation. Keep
+purchase approval off during investigation and leave settlement running.

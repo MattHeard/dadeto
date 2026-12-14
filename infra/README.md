@@ -18,11 +18,13 @@ Cloud Build API is also enabled so that functions can be built from source.
 Resources for this function live in `main.tf` and all input variables are
 declared in `variables.tf`.
 
-Firestore security rules and composite indexes for the Dendrite collections are
-defined in `dendrite-firestore.tf`. The rules file lives in
-`rules/firestore.rules` and is released through Terraform to ensure consistent
-access control across environments. Supply `database_id` (defaults to
-`"(default)"`) to point rules, indexes, and Cloud Functions triggers at an
+Terraform creates a Firebase ruleset from `rules/firestore.rules` in
+`dendrite-firestore.tf`. It does not publish that ruleset to a database.
+Verify the named production release using the Verify beta launch metadata
+workflow before arming purchases. If absent, review the intended client
+access model before publishing any rules. The file allows public creates
+in several story collections. Supply `database_id` (defaults to
+`"(default)"`) to point indexes and Cloud Functions triggers at an
 alternate Firestore database when deploying additional environments inside the
 same GCP project. If the default database already exists, disable
 `create_default_firestore_database` (defaults to `true`) so Terraform skips the
