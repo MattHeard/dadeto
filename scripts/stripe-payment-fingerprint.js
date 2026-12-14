@@ -30,7 +30,7 @@ const tracked = new Map(
 const paymentEntry =
   /^(?:src\/cloud\/(?:billing|billing-purchase-status|create-checkout-session|payment-webhook|get-api-key-credit-v2|get-author-uuid-v2|openai-chat)\/|infra\/(?:browser\/)?billing)/;
 const configuration =
-  /^(?:infra\/.*\.tf(?:\.json)?$|infra\/\.terraform\.lock\.hcl$|src\/cloud\/runtime-deps\/|src\/build\/|vendor\/|package(?:-lock)?\.json$|\.github\/workflows\/gcp-(?:test|prod)\.yml$|scripts\/(?:[^/]*stripe[^/]*\.js|gcp-test-fixture\.js|run-e2e\.js)$|test\/e2e\/(?:cloud\.config\.ts|stripe-real-payment\.spec\.ts|payment-webhook\.spec\.ts)$|docker\/playwright\/)/;
+  /^(?:infra\/.*\.tf(?:vars)?(?:\.json)?$|infra\/\.terraform\.lock\.hcl$|src\/cloud\/runtime-deps\/|src\/build\/|vendor\/|package(?:-lock)?\.json$|\.github\/workflows\/gcp-(?:test|prod)\.yml$|scripts\/(?:[^/]*stripe[^/]*\.js|gcp-test-fixture\.js|run-e2e\.js)$|test\/e2e\/(?:cloud\.config\.ts|stripe-real-payment\.spec\.ts|payment-webhook\.spec\.ts)$|docker\/playwright\/)/;
 const pending = [...tracked.keys()].filter(
   path => paymentEntry.test(path) || configuration.test(path)
 );

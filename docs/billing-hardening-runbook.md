@@ -196,8 +196,10 @@ Repeat this review after deployment, identity changes and credential rotation.
 ### Staged billing identity migration
 
 The production Terraform input `billing_runtime_versions` defaults to an empty map.
-For each approved migration, persist the cumulative map in the production deployment
-configuration. Each entry selects both the dedicated identity and an explicit
+For each approved migration, edit the cumulative map in
+`infra/billing.auto.tfvars.json` in the release commit. Terraform loads this
+file ahead of the frozen workflow environment fallback in precedence. The
+nonproduction routing guard ignores production pins. Each entry selects both the dedicated identity and an explicit
 Secret Manager version. Omitting an entry restores the shared route and removes
 the dedicated Terraform deployment and database grants. Keep the shared grants
 and versions available through rollback verification.

@@ -21,6 +21,17 @@ describe('gcp-prod workflow database selection', () => {
     expect(source).toContain(
       `TF_VAR_billing_runtime_versions: '{"readiness":1,"webhook":2,"audit":1}'`
     );
+    const rollout = JSON.parse(
+      readFileSync('infra/billing.auto.tfvars.json', 'utf8')
+    );
+    expect(rollout).toEqual({
+      ['billing_runtime_versions']: {
+        readiness: 1,
+        webhook: 2,
+        audit: 1,
+        checkout: 1,
+      },
+    });
     expect(source).toContain("TF_VAR_stripe_secret_key_version: '2'");
     expect(source).toContain("TF_VAR_stripe_webhook_secret_version: '2'");
   });
