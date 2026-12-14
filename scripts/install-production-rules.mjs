@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 const project = 'projects/irien-465710';
 const database = 'production-restore-2026-07-01-08-59';
 const path = '/releases/cloud.firestore/' + database;
+const attachmentPoint = 'firestore.googleapis.com/projects/848377461162/databases/' + database;
 const content = readFileSync('infra/rules/production.rules', 'utf8');
 assert.equal(createHash('sha256').update(content).digest('hex'),
   '7bff2de50c73415a3b12a6783f42ff621b1b04803ffc4e2634e6ba68e5d655f9');
@@ -36,7 +37,8 @@ async function currentRelease() {
 
 async function verify(name) {
   assert.match(name, /^projects\/(irien-465710|848377461162)\/rulesets\/[a-zA-Z0-9-]+$/);
-  const { source } = await api(name);
+  const { source, attachmentPoint: target } = await api(name);
+  assert.equal(target, attachmentPoint);
   assert.ok(source.files.length === 1 && source.files[0].content === content,
     'Rules differ from the approved production policy. Stopping.');
 }
@@ -48,7 +50,7 @@ if (existing) {
 } else {
   const ruleset = await api(project + '/rulesets', {
     source: { files: [{ name: 'firestore.rules', content }] },
-    attachmentPoint: 'firestore.googleapis.com/databases/' + database,
+    attachmentPoint,
   });
   await verify(ruleset.name);
   // Create only. A concurrent release must cause a conflict, never an overwrite.
