@@ -65,7 +65,14 @@ export function checkBillingGrants(read = metadata) {
         '--full-resource-name=//secretmanager.googleapis.com/projects/848377461162/secrets/' + secret,
         '--permissions=secretmanager.versions.access']);
       result.policyMatch = runtimeAccessMatches(response, component, result.shared);
-    } catch { /* Missing analysis cannot establish runtime isolation. */ }
+      result.analysis = response.fullyExplored && response.mainAnalysis?.fullyExplored
+        ? 'complete' : 'partial';
+    } catch (error) {
+      // Classify CLI failures locally. Never emit stderr or caller identities.
+      const detail = String(error.stderr);
+      result.analysis = /PERMISSION_DENIED|does not have permission|not authorized/i.test(detail)
+        ? 'denied' : 'unavailable';
+    }
   }
   return results;
 }

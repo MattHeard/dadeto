@@ -65,10 +65,18 @@ it('requires complete policy analysis matching the runtime identities', () => {
   expect(matches(response(principal, shared))).toBe(false);
   expect(matches(response(principal, 'group:unknown'))).toBe(false);
   expect(
-    matches(response(principal, 'serviceAccount:dadeto-prod-reads' + suffix))
+    matches(response(principal, `serviceAccount:dadeto-prod-reads${suffix}`))
   ).toBe(false);
   expect(matches(response(shared))).toBe(false);
   expect(matches({})).toBe(false);
   expect(matches({ ...response(principal), fullyExplored: false })).toBe(false);
   expect(runtimeAccessMatches(response(shared), 'legacy', true)).toBe(true);
+});
+
+it('distinguishes IAM denials without exposing the caller', () => {
+  const rows = checkBillingGrants(() => {
+    throw Object.assign(new Error(), { stderr: 'PERMISSION_DENIED private' });
+  });
+  expect(rows.every(row => row.analysis === 'denied')).toBe(true);
+  expect(JSON.stringify(rows)).not.toContain('private');
 });
