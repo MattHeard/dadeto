@@ -30,6 +30,7 @@ describe('gcp-prod workflow database selection', () => {
         webhook: 2,
         audit: 1,
         checkout: 1,
+        refunds: 1,
       },
     });
     expect(source).toContain("TF_VAR_stripe_secret_key_version: '2'");
