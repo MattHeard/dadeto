@@ -238,3 +238,9 @@ Verify shared access on the legacy key and webhook signing secret and check
 the enabled versions. Only then remove the affected route pin in a second
 release. Coordinate refund client routing with that release. Repeat live
 readiness and beta preflight before considering any billing change.
+
+Run Verify beta launch metadata on main before arming. It compares the
+named production Firestore release with the reviewed rules file and checks
+the two enabled alert policies against the configured operator channel.
+A release mismatch requires review of the deployed rules. Never publish a
+replacement automatically. Check actual email delivery separately.
