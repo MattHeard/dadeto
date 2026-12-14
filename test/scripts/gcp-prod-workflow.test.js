@@ -25,6 +25,7 @@ describe('gcp-prod workflow database selection', () => {
       readFileSync('infra/billing.auto.tfvars.json', 'utf8')
     );
     expect(rollout).toEqual({
+      ['retire_shared_stripe_access']: true,
       ['billing_runtime_versions']: {
         readiness: 1,
         webhook: 2,
