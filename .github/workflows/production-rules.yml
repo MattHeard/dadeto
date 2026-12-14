@@ -1,0 +1,51 @@
+name: Test and install production Firestore rules
+on:
+  workflow_dispatch:
+    inputs:
+      install:
+        description: Create the named production release only if absent
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: production-firestore-rules
+
+jobs:
+  emulator:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          echo '{"firestore":{"rules":"infra/rules/production.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.production-test.json
+          npx --yes firebase-tools@15.39.0 emulators:exec --config firebase.production-test.json --only firestore --project demo-dadeto 'node scripts/test-production-rules.mjs'
+
+  install:
+    needs: emulator
+    if: inputs.install && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: '${{ secrets.GOOGLE_CREDENTIALS }}'
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: node scripts/install-production-rules.mjs
+      - run: node scripts/check-beta-metadata.js
+        env:
+          ALERT_EMAIL: ${{ secrets.PRODUCTION_ALERT_EMAIL }}

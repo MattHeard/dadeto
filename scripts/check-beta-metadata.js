@@ -46,7 +46,7 @@ await verify('Production database release matches reviewed rules', async () => {
   if (![project, 'projects/848377461162'].some(id => release.rulesetName?.startsWith(id + '/rulesets/'))) return false;
   const { source } = await get('firebaserules', 'v1/' + release.rulesetName);
   return source.files.length === 1 &&
-    source.files[0].content === readFileSync('infra/rules/firestore.rules', 'utf8');
+    source.files[0].content === readFileSync('infra/rules/production.rules', 'utf8');
 });
 
 await verify('Both enabled alerts route to the configured operator email', async () => {

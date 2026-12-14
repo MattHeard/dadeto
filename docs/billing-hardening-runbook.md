@@ -259,3 +259,17 @@ provider refund, a single matching ledger reversal, the original balance
 and a clean audit. On timeout or ambiguity stop and reconcile before
 retrying. Retain the same idempotency key for the same operation. Keep
 purchase approval off during investigation and leave settlement running.
+
+### Production client access
+
+Only `infra/rules/production.rules` is approved for the backend-only
+production database. Run Test and install production Firestore rules
+on main without install to test in isolation. After CI and sandbox success,
+select install to create the release for production-restore-2026-07-01-08-59.
+This workflow refuses to replace a different release. Verify the beta
+metadata workflow, scheduled audit and HTTP endpoints after deployment.
+
+The initial state had no named release. Keep billing disarmed if a client
+breaks. Restore service through the authenticated backend or a reviewed,
+narrow replacement policy. Do not publish the permissive story rules or
+delete the production release as a shortcut. Server IAM remains separate.

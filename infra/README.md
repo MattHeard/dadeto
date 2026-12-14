@@ -20,6 +20,8 @@ declared in `variables.tf`.
 
 Terraform creates a Firebase ruleset from `rules/firestore.rules` in
 `dendrite-firestore.tf`. It does not publish that ruleset to a database.
+The separate backend-only policy in `rules/production.rules` is deployed
+by the manual production Firestore rules workflow.
 Verify the named production release using the Verify beta launch metadata
 workflow before arming purchases. If absent, review the intended client
 access model before publishing any rules. The file allows public creates
