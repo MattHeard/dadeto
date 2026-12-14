@@ -27,7 +27,7 @@ resource "google_cloudfunctions2_function" "billing_purchase_status" {
     available_memory      = "256M"
     timeout_seconds       = 10
     max_instance_count    = 20
-    service_account_email = local.cloud_function_runtime_service_account_email
+    service_account_email = local.billing_reads_email
     environment_variables = merge(local.cloud_function_environment, var.dendrite_usage_charging_enabled ? {
       DENDRITE_BILLING_READS_ENABLED   = "true"
       DENDRITE_MARKETING_SHADOW_BUCKET = local.dendrite_marketing_shadow_bucket
@@ -43,7 +43,7 @@ resource "google_cloudfunctions2_function" "billing_purchase_status" {
       }
     }
   }
-  depends_on = [google_project_service.project_level, google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"], google_service_account_iam_member.terraform_can_impersonate_runtime]
+  depends_on = [google_service_account_iam_member.billing_deployer, google_project_iam_member.billing_firestore, google_project_service.project_level, google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"], google_service_account_iam_member.terraform_can_impersonate_runtime]
 }
 
 resource "google_cloud_run_service_iam_member" "billing_purchase_status_public" {

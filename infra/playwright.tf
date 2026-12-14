@@ -315,6 +315,10 @@ resource "google_cloud_run_v2_job" "playwright" {
           name  = "DADETO_BILLING_URL"
           value = google_cloudfunctions2_function.billing.service_config[0].uri
         }
+        env {
+          name  = "DADETO_REFUNDS_URL"
+          value = google_cloudfunctions2_function.billing_refunds[0].service_config[0].uri
+        }
 
         env {
           name  = "PAYMENT_WEBHOOK_URL"

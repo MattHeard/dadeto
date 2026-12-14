@@ -2,7 +2,7 @@ import { createEffectHttpBoundary } from '../allow-effects.js';
 
 /**
  * Compose the public offers query and authenticated refund command boundary.
- * @param {(request: {authorization?: unknown, idempotencyKey?: unknown}) => Promise<{status: number, body: object}>} handleOffers Pure offers handler.
+ * @param {null | ((request: {authorization?: unknown, idempotencyKey?: unknown}) => Promise<{status: number, body: object}>)} handleOffers Pure offers handler.
  * @param {(permission: import('../../../types/allow-effects').AllowEffects, response: import('../../../types/native-http').NativeHttpResponse, result: {status: number, body: unknown, format: 'json' | 'text'}) => unknown} sendResponse Permission-aware response adapter.
  * @param {(permission: import('../../../types/allow-effects').AllowEffects, request: {authorization?: unknown, purchaseId?: unknown, idempotencyKey?: unknown}) => Promise<{status: number, body: unknown}>} [handleRefund] Authenticated refund handler.
  * @returns {(request: import('../../../types/native-http').NativeHttpRequest, response: import('../../../types/native-http').NativeHttpResponse) => Promise<void>} Public HTTP handler.
@@ -28,7 +28,7 @@ export function createBillingHttpHandler(
       sendResponse(permission, res, { ...result, format: 'json' });
       return;
     }
-    if (req.method !== 'GET') {
+    if (req.method !== 'GET' || !handleOffers) {
       sendResponse(permission, res, {
         status: 405,
         body: 'Method not allowed',

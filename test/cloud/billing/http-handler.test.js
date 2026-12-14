@@ -80,3 +80,12 @@ describe('public billing offers HTTP boundary', () => {
     expect(handleOffers).not.toHaveBeenCalled();
   });
 });
+
+it('rejects GET on the refund-only entry point', async () => {
+  const send = jest.fn();
+  const refund = jest.fn();
+  const handle = createBillingHttpHandler(null, send, refund);
+  await handle({ method: 'GET' }, {});
+  expect(refund).not.toHaveBeenCalled();
+  expect(send.mock.calls[0][2].status).toBe(405);
+});

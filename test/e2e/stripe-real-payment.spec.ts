@@ -343,7 +343,9 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   expect((await repeated.json()).id).toBe(firstId);
   expect((await status()).credit).toBe(paid.credit - 400);
 
-  const refund = await request.post(process.env.DADETO_BILLING_URL!, {
+  const rejected = await request.post(process.env.DADETO_BILLING_URL!);
+  expect(rejected.status()).toBe(405);
+  const refund = await request.post(process.env.DADETO_REFUNDS_URL!, {
     headers: { ...headers, 'Idempotency-Key': randomUUID() },
     data: { purchaseId: paid.purchaseId },
   });

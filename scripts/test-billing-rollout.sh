@@ -23,12 +23,12 @@ run "baseline" {
 }
 run "partial" {
   command = plan
-  variables { billing_runtime_versions = { checkout = 1, webhook = 3, audit = 2 } }
+  variables { billing_runtime_versions = { checkout = 1, webhook = 3, audit = 2, refunds = 5 } }
   assert {
     condition = alltrue([for k, r in local.billing_routes :
       r.dedicated == (k != "readiness") &&
       r.secret == lookup({ webhook = "signing", readiness = "shared" }, k, "dadeto-stripe-${k}-key-prod") &&
-      r.version == { checkout = 1, webhook = 3, audit = 2, readiness = 9 }[k]])
+      r.version == { checkout = 1, webhook = 3, audit = 2, refunds = 5, readiness = 9 }[k]])
     error_message = "Each component must switch independently."
   }
 }
@@ -58,7 +58,7 @@ run "invalid_version" {
 }
 run "unsupported_component" {
   command = plan
-  variables { billing_runtime_versions = { refunds = 1 } }
+  variables { billing_runtime_versions = { unknown = 1 } }
   expect_failures = [var.billing_runtime_versions]
 }
 HCL

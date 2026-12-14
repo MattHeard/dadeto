@@ -60,7 +60,9 @@ describe('limited beta billing boundaries', () => {
       /allUsers|allAuthenticatedUsers|var\.billing_enabled/
     );
     const billing = await readFile('infra/functions-billing.tf', 'utf8');
-    expect(billing).toMatch(/entry_point\s*=\s*"handle"/);
+    expect(billing).toMatch(
+      /entry_point\s*=\s*local\.split_refunds \? "offers" : "handle"/
+    );
     expect(billing).not.toContain('var.billing_enabled');
   });
 });

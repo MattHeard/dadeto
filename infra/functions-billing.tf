@@ -16,7 +16,7 @@ resource "google_cloudfunctions2_function" "billing" {
 
   build_config {
     runtime     = "nodejs22"
-    entry_point = "handle"
+    entry_point = local.split_refunds ? "offers" : "handle"
     source {
       storage_source {
         bucket = google_storage_bucket.gcf_source_bucket.name
@@ -29,7 +29,7 @@ resource "google_cloudfunctions2_function" "billing" {
     available_memory      = "256M"
     timeout_seconds       = 10
     max_instance_count    = 20
-    service_account_email = local.cloud_function_runtime_service_account_email
+    service_account_email = local.billing_reads_email
     environment_variables = merge(local.cloud_function_environment, var.dendrite_usage_charging_enabled ? {
       DENDRITE_BILLING_READS_ENABLED   = "true"
       DENDRITE_MARKETING_SHADOW_BUCKET = local.dendrite_marketing_shadow_bucket
@@ -44,15 +44,20 @@ resource "google_cloudfunctions2_function" "billing" {
         version    = local.dendrite_marketing_stripe_version
       }
     }
-    secret_environment_variables {
-      key        = "STRIPE_SECRET_KEY"
-      project_id = var.project_id
-      secret     = local.runtime_secret_names.stripe_secret_key
-      version    = var.stripe_secret_key_version
+    dynamic "secret_environment_variables" {
+      for_each = local.split_refunds ? [] : [local.runtime_secret_names.stripe_secret_key]
+      content {
+        key        = "STRIPE_SECRET_KEY"
+        project_id = var.project_id
+        secret     = secret_environment_variables.value
+        version    = var.stripe_secret_key_version
+      }
     }
   }
 
   depends_on = [
+    google_service_account_iam_member.billing_deployer,
+    google_project_iam_member.billing_firestore,
     google_secret_manager_secret_iam_member.runtime_accessor,
     google_secret_manager_secret_version.test_runtime,
     google_project_service.project_level,

@@ -39,10 +39,10 @@ const handleRefund = createBillingRefundRequestHandler({
   recordRefundSubmission: billing.recordRefundSubmission,
   markRefundIntentAmbiguous: billing.markRefundIntentAmbiguous,
 });
-const handler = createBillingHttpHandler(
-  bindBillingRead(db, 'view-credit-packages', handleOffers),
-  sendPublicBillingOffersResponse,
-  handleRefund
-);
-export const handle = withBillingCors(handler, ['GET', 'POST'], process.env);
+const readOffers = bindBillingRead(db, 'view-credit-packages', handleOffers);
+const route = (read, refund, methods) =>
+  withBillingCors(createBillingHttpHandler(read, sendPublicBillingOffersResponse, refund), methods, process.env);
+export const handle = route(readOffers, handleRefund, ['GET', 'POST']);
+export const offers = route(readOffers, null, ['GET']);
+export const refunds = route(null, handleRefund, ['POST']);
 export const audit = createAuditHandler(db, stripe);

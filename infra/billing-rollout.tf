@@ -5,17 +5,17 @@ variable "billing_runtime_versions" {
   nullable    = false
   validation {
     condition = alltrue([for component, version in var.billing_runtime_versions :
-      contains(["checkout", "webhook", "audit", "readiness"], component) &&
+      contains(["checkout", "webhook", "audit", "readiness", "refunds"], component) &&
       try(version >= 1 && floor(version) == version, false)
     ])
-    error_message = "Use checkout, webhook, audit or readiness with positive integer secret versions."
+    error_message = "Use checkout, webhook, audit, readiness or refunds with positive integer secret versions."
   }
 }
 
 locals {
   billing_versions = var.environment == "prod" ? var.billing_runtime_versions : tomap({})
   billing_routes = {
-    for component in ["checkout", "webhook", "audit", "readiness"] : component => {
+    for component in ["checkout", "webhook", "audit", "readiness", "refunds"] : component => {
       dedicated = contains(keys(local.billing_versions), component)
       secret = component == "webhook" ? local.runtime_secret_names.stripe_webhook : (
         contains(keys(local.billing_versions), component) ? "dadeto-stripe-${component}-key-prod" : local.runtime_secret_names.stripe_secret_key

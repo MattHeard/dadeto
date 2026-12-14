@@ -207,11 +207,17 @@ and versions available through rollback verification.
 | webhook | dadeto-stripe-webhook-secret-prod | Preserve the current signing version. Verify signed delivery and duplicate handling. |
 | audit | dadeto-stripe-audit-key-prod | Verify the next scheduled reconciliation completes cleanly. |
 | checkout | dadeto-stripe-checkout-key-prod | Verify sandbox purchase and settlement. Keep production purchases disabled. |
+| refunds | dadeto-stripe-refunds-key-prod | Verify sandbox refund and reversal, and a 405 for POST on the offers URL. |
 | readiness | dadeto-stripe-readiness-key-prod | Verify account and webhook endpoint reads without database access. |
 
 Before each switch verify the secret-level accessor, enabled version, deployer
 permissions and Terraform plan. Confirm the deployed revision uses the expected
 identity and version. Check for access failures before advancing. Revert the
 entry on failure while the old grants remain available. Never put key values
-in Terraform. Refunds still share the billing HTTP handler with reads and need
-a separate entry point before retirement of the general Stripe credential.
+in Terraform. The refunds version also moves package and purchase-status reads to the reads
+identity. In ephemeral test environments and after production opts in, send
+authenticated refund POST requests to the billing-refunds function with the
+existing authorization and idempotency headers. The billing-packages endpoint
+then accepts only reads. Roll back clients to the combined endpoint if the
+refund entry is removed. Verify no other callers depend on the old POST route
+before switching production.
