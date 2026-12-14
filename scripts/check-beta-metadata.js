@@ -29,7 +29,20 @@ async function verify(label, check) {
 }
 
 await verify('Production database release matches reviewed rules', async () => {
-  const release = await get('firebaserules', 'v1/' + project + '/releases/cloud.firestore/' + database);
+  const path = '/releases/cloud.firestore/' + database;
+  let pageToken = '';
+  let release;
+  do {
+    const page = await get('firebaserules', 'v1/' + project +
+      '/releases?pageSize=100&pageToken=' + encodeURIComponent(pageToken));
+    release = page.releases?.find(item => item.name.endsWith(path));
+    pageToken = page.nextPageToken;
+  } while (!release && pageToken);
+  if (!release) {
+    console.log('Named production database absent from Firebase rules release inventory');
+    return false;
+  }
+  console.log('Named production database has a Firebase rules release');
   if (![project, 'projects/848377461162'].some(id => release.rulesetName?.startsWith(id + '/rulesets/'))) return false;
   const { source } = await get('firebaserules', 'v1/' + release.rulesetName);
   return source.files.length === 1 &&
