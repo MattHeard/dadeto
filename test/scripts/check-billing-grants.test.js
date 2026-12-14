@@ -1,6 +1,7 @@
 import {
   checkBillingGrants,
   readyForMigration,
+  runtimeAccessMatches,
 } from '../../scripts/check-billing-grants.js';
 
 const role = 'roles/secretmanager.secretAccessor';
@@ -20,8 +21,9 @@ it('uses metadata only and rejects a disabled pin, conditional or excess grants'
   expect(readyForMigration({ ...audit, enabled: false })).toBe(false);
   expect(readyForMigration({ ...audit, shared: true })).toBe(false);
   expect(readyForMigration({ ...audit, other: 1 })).toBe(false);
-  expect(calls).toHaveLength(12);
+  expect(calls).toHaveLength(18);
   for (const call of calls) {
+    if (call === 'asset analyze-iam-policy --show-response') continue;
     expect(call).toMatch(
       /^secrets (versions describe$|get-iam-policy dadeto-stripe-)/
     );
@@ -43,4 +45,30 @@ it('fails closed without disclosing error details', () => {
   });
   expect(rows.some(readyForMigration)).toBe(false);
   expect(JSON.stringify(rows)).not.toContain('private');
+});
+
+it('requires complete policy analysis matching the runtime identities', () => {
+  const response = (...names) => ({
+    fullyExplored: true,
+    mainAnalysis: {
+      fullyExplored: true,
+      analysisResults: [
+        {
+          fullyExplored: true,
+          identityList: { identities: names.map(name => ({ name })) },
+        },
+      ],
+    },
+  });
+  const matches = data => runtimeAccessMatches(data, 'audit', false);
+  expect(matches(response(principal))).toBe(true);
+  expect(matches(response(principal, shared))).toBe(false);
+  expect(matches(response(principal, 'group:unknown'))).toBe(false);
+  expect(
+    matches(response(principal, 'serviceAccount:dadeto-prod-reads' + suffix))
+  ).toBe(false);
+  expect(matches(response(shared))).toBe(false);
+  expect(matches({})).toBe(false);
+  expect(matches({ ...response(principal), fullyExplored: false })).toBe(false);
+  expect(runtimeAccessMatches(response(shared), 'legacy', true)).toBe(true);
 });

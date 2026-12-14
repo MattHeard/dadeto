@@ -507,7 +507,7 @@ resource "google_secret_manager_secret" "runtime" {
 }
 
 resource "google_secret_manager_secret_iam_member" "runtime_accessor" {
-  for_each = local.runtime_secret_names
+  for_each = local.runtime_accessor_names
 
   project   = var.project_id
   secret_id = each.value

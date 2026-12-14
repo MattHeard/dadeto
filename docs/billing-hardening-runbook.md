@@ -223,3 +223,18 @@ existing authorization and idempotency headers. The billing-packages endpoint
 then accepts only reads. Roll back clients to the combined endpoint if the
 refund entry is removed. Verify no other callers depend on the old POST route
 before switching production.
+
+### Retiring shared Stripe grants and rolling back
+
+After verifying all five dedicated routes, both credential-free reads and
+active traffic, set `retire_shared_stripe_access` to true in the release
+tfvars. This removes the shared runtime's two Stripe accessor bindings.
+Keep both secret resources and pinned versions available. Run Verify billing
+secret metadata and confirm shared is false on every row. Check inherited
+access separately. Keep purchases and usage charging disabled.
+
+To roll back, first deploy with the retirement flag false and all pins intact.
+Verify shared access on the legacy key and webhook signing secret and check
+the enabled versions. Only then remove the affected route pin in a second
+release. Coordinate refund client routing with that release. Repeat live
+readiness and beta preflight before considering any billing change.

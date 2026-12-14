@@ -26,6 +26,8 @@ describe('runtime secret Terraform contract', () => {
     expect(main).toContain(
       'resource "google_secret_manager_secret_iam_member" "runtime_accessor"'
     );
+    expect(main).toContain('for_each = local.runtime_accessor_names');
+    expect(main).toContain('for_each = local.managed_runtime_secret_names');
     expect(main).toContain('secret_environment_variables');
     expect(variables).toContain('stripe_webhook_secret_version');
     expect(variables).toContain('openai_api_key_version');

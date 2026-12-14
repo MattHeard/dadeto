@@ -12,6 +12,25 @@ function metadata(args) {
   }));
 }
 
+// Compare known runtime identities across IAM allow policies. Treat groups
+// as unresolved because their membership is outside this project's scope.
+export function runtimeAccessMatches(response, component, sharedGrant) {
+  const analysis = response.mainAnalysis;
+  if (!response.fullyExplored || !analysis?.fullyExplored || sharedGrant === null) return false;
+  const identities = new Set();
+  for (const result of analysis.analysisResults ?? []) {
+    if (!result.fullyExplored || !result.identityList?.identities?.length) return false;
+    for (const { name } of result.identityList.identities) {
+      if (!name || /^(group:|domain:|allUsers|allAuthenticatedUsers|principalSet:)/.test(name)) return false;
+      identities.add(name);
+    }
+  }
+  if (identities.has(shared) !== sharedGrant) return false;
+  return ['reads', 'checkout', 'refunds', 'audit', 'webhook', 'readiness'].every(
+    id => identities.has(account('dadeto-prod-' + id)) === (id === component)
+  );
+}
+
 // Report only fixed labels, version numbers and counts. Do not fetch payloads.
 export function checkBillingGrants(read = metadata) {
   const results = [];
@@ -25,7 +44,7 @@ export function checkBillingGrants(read = metadata) {
   ]) {
     const secret = 'dadeto-stripe-' + suffix + '-prod';
     const expected = account('dadeto-prod-' + component);
-    const result = { component, pin, enabled: null, direct: null, shared: null, other: null };
+    const result = { component, pin, enabled: null, direct: null, shared: null, other: null, policyMatch: false };
     results.push(result);
     try {
       const version = read(['secrets', 'versions', 'describe', pin, '--secret=' + secret]);
@@ -41,6 +60,12 @@ export function checkBillingGrants(read = metadata) {
       if (component !== 'legacy') members.delete(expected);
       result.other = members.size;
     } catch { /* Do not log gcloud error bodies or policy data. */ }
+    try {
+      const response = read(['asset', 'analyze-iam-policy', '--show-response',
+        '--full-resource-name=//secretmanager.googleapis.com/projects/848377461162/secrets/' + secret,
+        '--permissions=secretmanager.versions.access']);
+      result.policyMatch = runtimeAccessMatches(response, component, result.shared);
+    } catch { /* Missing analysis cannot establish runtime isolation. */ }
   }
   return results;
 }
@@ -54,6 +79,6 @@ export function readyForMigration(row) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const rows = checkBillingGrants();
   console.table(rows);
-  console.log('Direct Secret Accessor bindings only. Check inherited and custom roles separately.');
-  if (!rows.every(readyForMigration)) process.exitCode = 1;
+  console.log('policyMatch compares project IAM analysis for billing and shared runtimes with direct grants. False includes incomplete analysis.');
+  if (!rows.every(row => readyForMigration(row) && row.policyMatch)) process.exitCode = 1;
 }

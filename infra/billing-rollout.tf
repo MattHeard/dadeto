@@ -24,3 +24,18 @@ locals {
     }
   }
 }
+
+variable "retire_shared_stripe_access" {
+  description = "Remove shared Stripe grants only after every production route has been verified."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
+locals {
+  retire_shared_stripe = var.retire_shared_stripe_access && alltrue([for route in local.billing_routes : route.dedicated])
+  runtime_accessor_names = {
+    for key, name in local.runtime_secret_names : key => name
+    if !local.retire_shared_stripe || !contains(["stripe_secret_key", "stripe_webhook"], key)
+  }
+}

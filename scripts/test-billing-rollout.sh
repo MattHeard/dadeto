@@ -9,7 +9,7 @@ variable "environment" { default = "prod" }
 variable "stripe_secret_key_version" { default = 9 }
 variable "stripe_webhook_secret_version" { default = 7 }
 locals {
-  runtime_secret_names = { stripe_secret_key = "shared", stripe_webhook = "signing" }
+  runtime_secret_names = { stripe_secret_key = "shared", stripe_webhook = "signing", openai_api_key = "keep" }
 }
 HCL
 cat > "$fixture/routes.tftest.hcl" <<'HCL'
@@ -49,6 +49,54 @@ run "sandbox" {
   assert {
     condition = length(local.billing_versions) == 0 && local.billing_routes.checkout.secret == "shared"
     error_message = "Sandbox must ignore production overrides."
+  }
+}
+run "retired" {
+  command = plan
+  variables {
+    environment = "prod"
+    retire_shared_stripe_access = true
+    billing_runtime_versions = { checkout = 1, webhook = 2, audit = 1, refunds = 1, readiness = 1 }
+  }
+  assert {
+    condition = length(local.runtime_accessor_names) == 1 && local.runtime_accessor_names.openai_api_key == "keep"
+    error_message = "Unexpected shared grants for retired."
+  }
+}
+run "restore_first" {
+  command = plan
+  variables {
+    environment = "prod"
+    retire_shared_stripe_access = false
+    billing_runtime_versions = { checkout = 1, webhook = 2, audit = 1, refunds = 1, readiness = 1 }
+  }
+  assert {
+    condition = length(local.runtime_accessor_names) == 3 && local.runtime_accessor_names.openai_api_key == "keep"
+    error_message = "Unexpected shared grants for restore_first."
+  }
+}
+run "incomplete" {
+  command = plan
+  variables {
+    environment = "prod"
+    retire_shared_stripe_access = true
+    billing_runtime_versions = { checkout = 1, webhook = 2, audit = 1, refunds = 1 }
+  }
+  assert {
+    condition = length(local.runtime_accessor_names) == 3 && local.runtime_accessor_names.openai_api_key == "keep"
+    error_message = "Unexpected shared grants for incomplete."
+  }
+}
+run "sandbox_grants" {
+  command = plan
+  variables {
+    environment = "test"
+    retire_shared_stripe_access = true
+    billing_runtime_versions = { checkout = 1, webhook = 2, audit = 1, refunds = 1, readiness = 1 }
+  }
+  assert {
+    condition = length(local.runtime_accessor_names) == 3 && local.runtime_accessor_names.openai_api_key == "keep"
+    error_message = "Unexpected shared grants for sandbox_grants."
   }
 }
 run "invalid_version" {
