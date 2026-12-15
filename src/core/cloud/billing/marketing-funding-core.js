@@ -21,11 +21,7 @@ export function planMarketingFunding(tier, balances, quote) {
     tier === 'anonymous' ? 0 : Math.min(quote.priceCredits, balances.paid);
   if (paidCredits === quote.priceCredits) return { paidCredits, subsidies: {} };
 
-  // Round up once, before distributing the direct cost across the pools.
-  const price = BigInt(quote.priceCredits);
-  const uncoveredCost =
-    BigInt(quote.costCredits) * BigInt(quote.priceCredits - paidCredits);
-  let remaining = Number((uncoveredCost + price - 1n) / price);
+  let remaining = quote.priceCredits - paidCredits;
   /** @type {Partial<Record<SubsidyPool, number>>} */
   const subsidies = {};
   for (const source of sources) {

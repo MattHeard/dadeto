@@ -45,10 +45,10 @@ it('pins the quote, replays across midnight, and releases to the original day on
     status: 'reserved',
     day: '2026-12-08',
     quote,
-    allocation: { paidCredits: 10, subsidies: { paymentMethod: 5 } },
+    allocation: { paidCredits: 10, subsidies: { paymentMethod: 10 } },
   });
   const pool = '/marketing-shadow-days/2026-12-08';
-  expect(values.get(pool).paymentMethod).toBe(2_999_995);
+  expect(values.get(pool).paymentMethod).toBe(2_999_990);
   expect(values.get(`${pool}/paid/account-1`).used).toBe(10);
   expect(await ledger.reserve(attemptId, account, quote, nextDay)).toEqual(
     reserved
@@ -70,10 +70,10 @@ it('settles once and accounts for earlier shadow paid draws', async () => {
   const second = await ledger.reserve('second', account, quote, firstDay);
   expect(second.allocation).toEqual({
     paidCredits: 0,
-    subsidies: { paymentMethod: 10 },
+    subsidies: { paymentMethod: 20 },
   });
   expect(values.get('/marketing-shadow-days/2026-12-08').paymentMethod).toBe(
-    2_999_985
+    2_999_970
   );
 });
 
@@ -82,7 +82,7 @@ it('persists insufficient funding without debiting any balance', async () => {
   const declined = await ledger.reserve(
     attemptId,
     { ...account, tier: 'anonymous' },
-    { ...quote, costCredits: 3_000_001 },
+    { ...quote, priceCredits: 3_000_001 },
     firstDay
   );
   expect(declined).toMatchObject({ status: 'insufficient', allocation: null });
@@ -97,13 +97,13 @@ it('uses the registered pool once the payment method reserve is empty', async ()
   await ledger.reserve(
     attemptId,
     unpaid,
-    { ...quote, costCredits: 3_000_000 },
+    { ...quote, priceCredits: 3_000_000 },
     firstDay
   );
   const fallback = await ledger.reserve('fallback', unpaid, quote, firstDay);
   expect(fallback.allocation).toEqual({
     paidCredits: 0,
-    subsidies: { registered: 10 },
+    subsidies: { registered: 20 },
   });
 });
 

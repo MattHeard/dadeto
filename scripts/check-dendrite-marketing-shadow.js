@@ -97,8 +97,8 @@ async function checkPage(tier, token, initial, paid, subsidy) {
   );
 }
 
-await checkPage('anonymous', undefined, 3_000_000, 0, 100);
-await checkPage('registered', seed.idToken, 4_000_000, 0, 100);
+await checkPage('anonymous', undefined, 3_000_000, 0, 400);
+await checkPage('registered', seed.idToken, 4_000_000, 0, 400);
 
 const customer = await stripeFixture('customers', {
   description: 'Dendrite shadow fixture',
@@ -116,7 +116,7 @@ await writeFixture(`billing-customers/${ADMIN_UID}`, {
 await writeFixture(`api-key-credit/${balanceId}`, {
   credit: { integerValue: '200' },
 });
-await checkPage('paymentMethod', seed.idToken, 3_000_000, 200, 50);
+await checkPage('paymentMethod', seed.idToken, 3_000_000, 200, 200);
 assert.equal(
   (await getDocument(`api-key-credit/${balanceId}`)).credit.integerValue,
   '200'

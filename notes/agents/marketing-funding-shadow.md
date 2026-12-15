@@ -1,12 +1,15 @@
 # Marketing funding shadow rollout
 
 The funding planner takes a trusted eligibility tier, available integer
-balances, and a pinned quote with both retail and direct-cost credits. It
-spends paid credits first for accounts with a billing method. The remaining
-share of estimated direct cost is rounded up once and allocated in order from
-the eligible pools. A shortfall produces no allocation.
+balances, and a pinned quote with both retail and direct-cost credits.
+Signed-in users spend paid credits first, even without a saved method.
+The pools cover the unpaid sticker price, including the markup for fixed
+costs. A shortfall produces no allocation. Direct-cost proration previously
+understated budget use. Keep the cloud check's 400-credit sticker price and
+100-credit direct cost distinct so it catches regressions. With 200 paid
+credits the subsidy is 200 credits.
 
-The initial proposed daily budget is USD 10 in estimated direct cost, split
+The proposed daily budget is USD 10 in retail value, split
 USD 3 for anonymous, USD 4 for registered, and USD 3 for accounts with a
 billing method. Each tier can spend from its own pool and the pools below it.
 The next slice must create UTC-day shadow balances, persist attempt IDs and
