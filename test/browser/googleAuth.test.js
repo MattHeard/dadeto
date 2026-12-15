@@ -69,8 +69,7 @@ describe('googleAuth', () => {
     } = await import('../../src/browser/googleAuth.js'));
   });
 
-  const cached =
-    'header.' + Buffer.from('{"sub":"buyer"}').toString('base64url') + '.sig';
+  const cached = `header.${Buffer.from('{"sub":"buyer"}').toString('base64url')}.sig`;
 
   it('waits for Firebase restoration and forces refresh before checkout', async () => {
     sessionStorage.setItem('id_token', cached);
