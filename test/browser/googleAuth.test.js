@@ -2,6 +2,14 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 
+jest.unstable_mockModule('../mocks/firebase-auth.js', () => ({
+  getAuth: () => ({ signOut: async () => {} }),
+  GoogleAuthProvider: { credential: () => ({}) },
+  signInWithCredential: async () => ({
+    user: { getIdToken: async () => 'firebase-token' },
+  }),
+}));
+
 let initGoogleSignIn;
 let signOut;
 let getIdToken;
@@ -13,6 +21,7 @@ const publicBrowserGoogleAuthPath = fileURLToPath(
 
 describe('googleAuth', () => {
   beforeEach(async () => {
+    jest.resetModules();
     global.sessionStorage ??= {
       store: {},
       getItem(key) {
@@ -57,6 +66,29 @@ describe('googleAuth', () => {
     expect(console.error).toHaveBeenCalledWith(
       'Google Identity script missing'
     );
+  });
+
+  it('persists the Firebase session after Google sign-in and clears it on logout', async () => {
+    const initialize = jest.fn();
+    global.window.google = {
+      accounts: {
+        id: {
+          initialize,
+          renderButton: jest.fn(),
+          disableAutoSelect: jest.fn(),
+        },
+      },
+    };
+    const onSignIn = jest.fn();
+    await initGoogleSignIn({ onSignIn });
+    await initialize.mock.calls[0][0].callback({
+      credential: 'google-credential',
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    expect(getIdToken()).toBe('firebase-token');
+    expect(onSignIn).toHaveBeenCalledWith('firebase-token');
+    await signOut();
+    expect(sessionStorage.getItem('id_token')).toBeNull();
   });
 
   it('signOut clears token and disables auto select', async () => {
