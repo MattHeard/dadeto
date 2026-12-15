@@ -2,8 +2,10 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 
+let auth;
+let getBillingToken;
 jest.unstable_mockModule('../mocks/firebase-auth.js', () => ({
-  getAuth: () => ({ signOut: async () => {} }),
+  getAuth: () => auth,
   GoogleAuthProvider: { credential: () => ({}) },
   signInWithCredential: async () => ({
     user: { getIdToken: async () => 'firebase-token' },
@@ -22,6 +24,7 @@ const publicBrowserGoogleAuthPath = fileURLToPath(
 describe('googleAuth', () => {
   beforeEach(async () => {
     jest.resetModules();
+    auth = { signOut: async () => {}, authStateReady: jest.fn(async () => {}) };
     global.sessionStorage ??= {
       store: {},
       getItem(key) {
@@ -56,8 +59,51 @@ describe('googleAuth', () => {
       querySelectorAll: jest.fn().mockReturnValue([el]),
     };
     global.atob = str => Buffer.from(str, 'base64').toString('binary');
-    ({ initGoogleSignIn, signOut, getIdToken, isAdmin, getAuthorUuid } =
-      await import('../../src/browser/googleAuth.js'));
+    ({
+      getBillingToken,
+      initGoogleSignIn,
+      signOut,
+      getIdToken,
+      isAdmin,
+      getAuthorUuid,
+    } = await import('../../src/browser/googleAuth.js'));
+  });
+
+  const cached = `header.${Buffer.from('{"sub":"buyer"}').toString('base64url')}.sig`;
+
+  it('waits for Firebase restoration and forces refresh before checkout', async () => {
+    sessionStorage.setItem('id_token', cached);
+    const user = { uid: 'buyer', getIdToken: jest.fn(async () => 'fresh') };
+    auth.authStateReady.mockImplementation(async () => {
+      auth.currentUser = user;
+    });
+    expect(await getBillingToken(true)).toBe('fresh');
+    expect(user.getIdToken).toHaveBeenCalledWith(true);
+    expect(await getBillingToken()).toBe('fresh');
+    expect(user.getIdToken).toHaveBeenLastCalledWith(false);
+  });
+
+  it('rejects missing, mismatched and expired sessions without a cached fallback', async () => {
+    sessionStorage.setItem('id_token', cached);
+    expect(await getBillingToken(true)).toBeNull();
+    auth.currentUser = { uid: 'other', getIdToken: jest.fn() };
+    expect(await getBillingToken(true)).toBeNull();
+    expect(auth.currentUser.getIdToken).not.toHaveBeenCalled();
+    auth.currentUser.uid = 'buyer';
+    auth.currentUser.getIdToken.mockRejectedValue(new Error('expired'));
+    expect(await getBillingToken(true)).toBeNull();
+  });
+
+  it('discards a refresh racing sign-out', async () => {
+    sessionStorage.setItem('id_token', cached);
+    auth.currentUser = {
+      uid: 'buyer',
+      getIdToken: async () => {
+        sessionStorage.clear();
+        return 'fresh';
+      },
+    };
+    expect(await getBillingToken(true)).toBeNull();
   });
 
   it('logs an error when google object is missing', () => {
