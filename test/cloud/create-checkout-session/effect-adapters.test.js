@@ -1,3 +1,8 @@
+import {
+  provisionOperatorAccount,
+  isBetaOperator,
+} from '../../../src/cloud/create-checkout-session/operator-account.js';
+import { ADMIN_UID } from '../../../src/core/commonCore.js';
 import { describe, expect, it, jest } from '@jest/globals';
 import {
   createCheckoutResponseAdapter,
@@ -97,4 +102,52 @@ describe('checkout startup warning adapter', () => {
 
     expect(warn).not.toHaveBeenCalled();
   });
+});
+
+describe('operator credit provisioning', () => {
+  it('only provisions the production operator', () => {
+    expect(isBetaOperator('prod', ADMIN_UID)).toBe(true);
+    expect(isBetaOperator('prod', 'unrelated')).toBe(false);
+    expect(isBetaOperator('test', ADMIN_UID)).toBe(false);
+  });
+
+  const provision = (owner, customer = false) => {
+    const tx = {
+      get: async ref =>
+        ref === 'api-key-ownership/operator'
+          ? { exists: owner !== undefined, get: () => owner }
+          : { exists: customer },
+      create: jest.fn(),
+    };
+    const db = {
+      collection: name => ({ doc: id => `${name}/${id}` }),
+      runTransaction: update => update(tx),
+    };
+    return {
+      result: provisionOperatorAccount({}, db, 'operator', () => 'fresh'),
+      create: tx.create,
+    };
+  };
+
+  it('creates only a fresh zero balance and the verified UID link together', async () => {
+    const { result, create } = provision();
+    await expect(result).resolves.toEqual({ apiKeyUuid: 'fresh' });
+    expect(create.mock.calls).toEqual([
+      ['api-key-credit/fresh', { credit: 0 }],
+      ['api-key-ownership/operator', { apiKeyUuid: 'fresh' }],
+    ]);
+  });
+
+  it.each([
+    ['original', false, { apiKeyUuid: 'original' }],
+    [null, false, null],
+    [undefined, true, null],
+  ])(
+    'preserves existing or conflicting records %s %s',
+    async (owner, customer, expected) => {
+      const { result, create } = provision(owner, customer);
+      await expect(result).resolves.toEqual(expected);
+      expect(create).not.toHaveBeenCalled();
+    }
+  );
 });

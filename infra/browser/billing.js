@@ -9,6 +9,8 @@ const getIdToken = async () => (await getAuth()).getIdToken();
 const initGoogleSignIn = async options =>
   (await getAuth()).initGoogleSignIn(options);
 
+class MissingCreditAccount extends Error {}
+
 const status = document.querySelector('#billing-status');
 const packages = document.querySelector('#billing-packages');
 const controller = createBillingController({
@@ -41,6 +43,9 @@ const controller = createBillingController({
       },
       body: JSON.stringify({ packageId }),
     });
+    if (response.status === 403 && (await response.json())?.error?.code === 'api_key_unavailable') {
+      throw new MissingCreditAccount();
+    }
     if (!response.ok) throw new Error('Unable to start checkout');
     return response.json();
   },
@@ -70,6 +75,10 @@ try {
       try {
         await controller.startPurchase(offer.packageId);
       } catch (error) {
+        if (error instanceof MissingCreditAccount) {
+          status.textContent = 'This Google account has no linked credit account. Sign in with your beta account or contact support before trying again.';
+          return;
+        }
         status.textContent = 'Checkout could not be started. Try again.';
         button.disabled = false;
       }
