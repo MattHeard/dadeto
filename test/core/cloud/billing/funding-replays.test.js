@@ -32,7 +32,7 @@ const denied = { status: 'insufficient' };
  * @param {number} price Published integer price.
  * @returns {object} Request fixture.
  */
-function setup(price = 3) {
+function setup(price = 8) {
   const docs = {};
   const tx = {
     set: jest.fn(),
