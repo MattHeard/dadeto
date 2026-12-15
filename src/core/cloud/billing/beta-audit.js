@@ -30,7 +30,10 @@ export function compareBetaPayments(charges, purchases, identities) {
     paid.delete(id);
     if (
       charge.currency !== 'usd' ||
-      charge.amount !== purchase.amountUsdMinor ||
+      charge.amount !==
+        (purchase.checkoutSessionId
+          ? purchase.checkoutGross
+          : purchase.amountUsdMinor) ||
       charge.amount_refunded !== purchase.refundedUsdMinor ||
       charge.payment_intent !== purchase.stripePaymentIntentId ||
       charge.metadata.api_key_uuid !== purchase.apiKeyUuid ||

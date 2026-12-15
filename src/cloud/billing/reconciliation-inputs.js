@@ -1,3 +1,5 @@
+import { checkoutTotal } from '../../core/cloud/billing/checkout-total.js';
+
 /** Read provider data and consistent ledger projections for beta customers.
  * @param {any} db Firestore client.
  * @param {any} stripe Stripe client.
@@ -9,6 +11,10 @@ export async function readAuditInputs(db, stripe) {
       charges.push(charge);
   }
   const purchases = (await db.collection('billing-purchases').get()).docs.map(doc => doc.data());
+  for (const purchase of purchases) {
+    if (purchase.paidAt)
+      purchase.checkoutGross = await checkoutTotal(db, purchase);
+  }
   const identities = [];
   for (const id of new Set(purchases.map(purchase => purchase.apiKeyUuid))) {
     const ref = db.collection('api-key-credit').doc(id);

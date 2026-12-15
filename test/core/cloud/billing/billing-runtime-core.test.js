@@ -1971,7 +1971,7 @@ it('settles and refunds an outstanding beta checkout exactly once after shutdown
     eventId: 'refund-event-after-stop',
     stripeRefundId: 're-outstanding',
     stripePaymentIntentId,
-    amountUsdMinor: 1000,
+    amountUsdMinor: 1190,
     currency: 'usd',
     stripeStatus: 'succeeded',
   };
@@ -1980,6 +1980,31 @@ it('settles and refunds an outstanding beta checkout exactly once after shutdown
       .doc(`payment-events/${event.eventId}`)
       .set({ purchaseId, status: 'received' });
   }
+  await db.doc('payment-events/verified-checkout').set({
+    purchaseId,
+    verifiedEvent: {
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: 'cs-outstanding',
+          currency: 'usd',
+          ['payment_status']: 'paid',
+          ['payment_intent']: stripePaymentIntentId,
+          metadata: {
+            ['purchase_id']: purchaseId,
+            ['api_key_uuid']: apiKeyUuid,
+          },
+          ['amount_subtotal']: 1000,
+          ['amount_total']: 1190,
+          ['total_details']: {
+            ['amount_discount']: 0,
+            ['amount_shipping']: 0,
+            ['amount_tax']: 190,
+          },
+        },
+      },
+    },
+  });
   const balance = async () =>
     (await db.doc('api-key-credit/beta-key').get()).data().credit;
   await stopped.markPurchasePaid(allowEffects, payment);
@@ -1990,7 +2015,7 @@ it('settles and refunds an outstanding beta checkout exactly once after shutdown
     refundIntentId: refund.refundIntentId,
   });
   expect(intent.body.refundIntent).toMatchObject({
-    amountUsdMinor: 1000,
+    amountUsdMinor: 1190,
     creditsToReverse: 10000000,
   });
   await stopped.applyRefundIntentEvent(allowEffects, refund);
@@ -1998,6 +2023,6 @@ it('settles and refunds an outstanding beta checkout exactly once after shutdown
   expect(await balance()).toBe(0);
   expect(await stopped.getPurchase(purchaseId)).toMatchObject({
     status: 'refunded',
-    refundedUsdMinor: 1000,
+    refundedUsdMinor: 1190,
   });
 });
