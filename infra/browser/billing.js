@@ -1,21 +1,21 @@
-import { getIdToken as cachedToken } from '../core/browser/browserUtilities.js';
 import { createSubmissionKey } from '../core/browser/submission-key.js';
 import { createBillingController } from '../core/browser/billing/billing-core.js';
 import { loadStaticConfig } from './loadStaticConfig.js';
 import { bindEffectBoundary, createEffectFetchFn } from '../allow-effects.js';
 
 const getAuth = () => import('./googleAuth.js');
-const getIdToken = async () => (await getAuth()).getIdToken();
+const getIdToken = async (refresh = false) => (await getAuth()).getBillingToken(refresh);
 const initGoogleSignIn = async options =>
   (await getAuth()).initGoogleSignIn(options);
 
+class SignInRequired extends Error {}
 class MissingCreditAccount extends Error {}
 
 const status = document.querySelector('#billing-status');
 const packages = document.querySelector('#billing-packages');
 const controller = createBillingController({
   loadOffers: async () => {
-    const token = cachedToken();
+    const token = await getIdToken();
     return fetch((await loadStaticConfig()).billingPackagesUrl, {
       headers: {
         'Idempotency-Key': createSubmissionKey(),
@@ -27,8 +27,8 @@ const controller = createBillingController({
       return response.json();
     });
   },
-  getFreshToken: async () => (await getIdToken()) || null,
-  signIn: async () => initGoogleSignIn({}),
+  getFreshToken: () => getIdToken(true),
+  signIn: async () => { throw new SignInRequired(); },
   createUuid: () => crypto.randomUUID(),
   bindEffectBoundary,
   postCheckout: async (permission, packageId, token, attemptId) => {
@@ -43,6 +43,7 @@ const controller = createBillingController({
       },
       body: JSON.stringify({ packageId }),
     });
+    if (response.status === 401) throw new SignInRequired();
     if (response.status === 403 && (await response.json())?.error?.code === 'api_key_unavailable') {
       throw new MissingCreditAccount();
     }
@@ -52,21 +53,26 @@ const controller = createBillingController({
   navigate: (_permission, url) => location.assign(url),
 });
 
+let awaitingSignIn = false;
+async function promptSignIn() {
+  awaitingSignIn = true;
+  status.textContent = 'Sign in with Google to buy credits.';
+  await initGoogleSignIn({ onSignIn: () => location.reload() });
+}
+
 try {
   const offers = await controller.loadOffers();
   if (offers.length === 0) {
     status.textContent = 'Credit purchases are currently unavailable.';
   } else if (!(await getIdToken())) {
-    status.textContent = 'Sign in with Google to buy credits.';
-    await initGoogleSignIn({
-      onSignIn: () => { status.textContent = ''; },
-    });
+    await promptSignIn();
   } else {
     status.textContent = '';
   }
   for (const offer of offers) {
     const button = document.createElement('button');
     button.type = 'button';
+    button.disabled = awaitingSignIn;
     button.className = 'dendrite-button';
     button.textContent = `Buy $${(offer.amountUsdMinor / 100).toFixed(2)} (${offer.credits.toLocaleString()} credits)`;
     button.addEventListener('click', async () => {
@@ -75,6 +81,11 @@ try {
       try {
         await controller.startPurchase(offer.packageId);
       } catch (error) {
+        if (error instanceof SignInRequired) {
+          packages.replaceChildren();
+          await promptSignIn();
+          return;
+        }
         if (error instanceof MissingCreditAccount) {
           status.textContent = 'This Google account has no linked credit account. Sign in with your beta account or contact support before trying again.';
           return;

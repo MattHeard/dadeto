@@ -71,3 +71,21 @@ export const refreshAuthorUuid = () =>
       loadStaticConfig().then(config => config.getAuthorUuidUrl || ''),
   });
 export { getIdToken };
+
+// Billing must never silently switch to a different Firebase user from another tab.
+export async function getBillingToken(forceRefresh = false) {
+  const cached = getIdToken();
+  if (!cached || isInternalPlaywrightOrigin(globalThis)) return cached;
+  try {
+    const auth = getAuth();
+    await auth.authStateReady();
+    const user = auth.currentUser;
+    const payload = cached.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    if (!user || JSON.parse(atob(payload)).sub !== user.uid) return null;
+    const token = await user.getIdToken(forceRefresh);
+    if (user !== auth.currentUser || getIdToken() !== cached) return null;
+    return token;
+  } catch {
+    return null;
+  }
+}
