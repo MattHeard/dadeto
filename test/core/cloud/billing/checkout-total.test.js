@@ -185,3 +185,30 @@ it('rejects mismatched evidence and preserves zero tax', async () => {
   expect(await checkoutTotal(db, purchase)).toBeNull();
   expect(grossRefund(333, 1000, 1190)).toBe(396);
 });
+
+it('requires complete evidence alongside a sparse duplicate and rejects conflicting totals', async () => {
+  const db = await setup();
+  const replay = {
+    id: 'cs',
+    ['payment_status']: 'paid',
+    metadata: { ['purchase_id']: purchaseId },
+  };
+  await record(db, replay, 'duplicate');
+  expect(await checkoutTotal(db, purchase)).toBeNull();
+  await record(db, session);
+  await record(db, session, 'retry');
+  expect(await checkoutTotal(db, purchase)).toBe(1190);
+  await record(db, { ...replay, ['amount_total']: 1200 }, 'duplicate');
+  expect(await checkoutTotal(db, purchase)).toBeNull();
+  await record(db, replay, 'duplicate');
+  await record(
+    db,
+    {
+      ...session,
+      ['amount_total']: 1200,
+      ['total_details']: { ...session.total_details, ['amount_tax']: 200 },
+    },
+    'different'
+  );
+  expect(await checkoutTotal(db, purchase)).toBeNull();
+});
