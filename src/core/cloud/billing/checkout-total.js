@@ -46,9 +46,24 @@ export async function checkoutTotal(db, purchase, transaction) {
       (/** @type {Row} */ event) => event?.type === 'checkout.session.completed'
     )
     .map((/** @type {Row} */ event) => event.data?.object ?? {});
-  if (sessions.length !== 1 || !matchesCheckout(purchase, sessions[0]))
-    return null;
-  return sessions[0].amount_total;
+  let gross = null;
+  for (const session of sessions) {
+    // A replay can identify the paid session without supplying price evidence.
+    if (
+      session.id === purchase.checkoutSessionId &&
+      session.metadata?.purchase_id === purchase.purchaseId &&
+      session.payment_status === 'paid' &&
+      session.amount_total === undefined &&
+      session.amount_subtotal === undefined &&
+      session.total_details === undefined &&
+      session.payment_intent === undefined
+    )
+      continue;
+    if (!matchesCheckout(purchase, session)) return null;
+    if (gross !== null && gross !== session.amount_total) return null;
+    gross = session.amount_total;
+  }
+  return gross;
 }
 
 /**
