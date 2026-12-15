@@ -1,1 +1,1 @@
-export const minimumChargeCredits = 3;
+export const minimumChargeCredits = 8;

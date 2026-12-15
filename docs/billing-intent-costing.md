@@ -683,7 +683,9 @@ take precedence. For missing handler observations the publisher models the
 catalog paths using the dated USD rate book, retaining the model digest and
 rate date alongside the reconciled input digest. The rate book is a fixed
 scenario and needs updating as supplier rates change. Existing snapshots
-remain immutable. A rounded price below three credits produces no ledger entry.
+remain immutable. A rounded price of seven credits or less is free and uses
+neither purchased credits nor marketing funds. Eight credits is the first
+chargeable price. The reader applies this policy to older snapshots too.
 
 The moderation catalog describes the whole click. At settlement the review
 read, assignment and rating have independent keys. The modeled rating excludes

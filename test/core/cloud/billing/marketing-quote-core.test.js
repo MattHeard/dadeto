@@ -6,7 +6,7 @@ import {
 const day = '2026-12-08';
 const entry = {
   operationId: 'write-story-page',
-  candidatePriceCredits: 7,
+  candidatePriceCredits: 9,
   totalDirectCostUsd: '0.000005000000000001',
   observed: { successfulIntents: 3 },
 };
@@ -22,7 +22,7 @@ const snapshot = {
 it('pins the dated publication and rounds mean direct cost separately from sticker price', () => {
   expect(quoteStoryPageWrite(snapshot, day)).toEqual({
     snapshotId: `${day}:${snapshot.inputSha256}`,
-    priceCredits: 7,
+    priceCredits: 9,
     costCredits: 2,
   });
 });
@@ -46,23 +46,24 @@ it.each([
   expect(quoteStoryPageWrite(input, day)).toBeNull();
 });
 
-it('reserves the exact three-credit minimum from the published quote', () => {
+it('reserves the exact eight-credit minimum from the published quote', () => {
   expect(
     quoteStoryPageWrite(
       {
         ...snapshot,
-        entries: [{ ...entry, candidatePriceCredits: 3 }],
+        entries: [{ ...entry, candidatePriceCredits: 8 }],
       },
       day
     )?.priceCredits
-  ).toBe(3);
+  ).toBe(8);
 });
 
 it('distinguishes a free published price from a missing intent', () => {
   const free = {
     ...entry,
     operationId: 'access-author-profile',
-    candidatePriceCredits: 2,
+    candidatePriceCredits: 7,
+    usageCharge: { mode: 'per-use', credits: 7 },
   };
   const registry = { ...snapshot, entries: [free, entry] };
   expect(quoteDendriteUsage(registry, day, 'access-author-profile')).toEqual({

@@ -512,9 +512,11 @@ test('applies the 300 percent default starting with the December 7 UTC price win
 test.each([
   ['0.0000011', 1, 'free', 0],
   ['0.000002', 1, 'free', 0],
-  ['0.0000021', 1, 'per-use', 3],
-  ['0.000003', 1, 'per-use', 3],
-  ['0.0000031', 1, 'per-use', 4],
+  ['0.000003', 1, 'free', 0],
+  ['0.0000061', 1, 'free', 0],
+  ['0.000007', 1, 'free', 0],
+  ['0.0000071', 1, 'per-use', 8],
+  ['0.000008', 1, 'per-use', 8],
   ['0.000008', 0, 'unpriced', null],
 ])(
   'decides usage charging after rounding %s USD with %i successes',
@@ -542,7 +544,7 @@ test.each([
         )
       )
     );
-    expect(snapshot.minimumChargeCredits).toBe(3);
+    expect(snapshot.minimumChargeCredits).toBe(8);
     expect(snapshot.entries[0].usageCharge).toEqual({ mode, credits });
   }
 );
@@ -621,7 +623,7 @@ test('completes unobserved handler quotes without overwriting measured data', as
   ).toBeUndefined();
   for (const entry of snapshot.entries) {
     expect(quoteDendriteUsage(snapshot, day, entry.operationId)?.mode).toBe(
-      'per-use'
+      entry.usageCharge.mode
     );
   }
   expect(publish(rateBook)).toEqual(snapshot);

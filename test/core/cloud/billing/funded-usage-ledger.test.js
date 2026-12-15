@@ -175,9 +175,9 @@ it.each(['settled', 'released'])(
 );
 
 it.each([
-  { price: 2, saved: true, queued: false },
-  { price: 3, saved: false, queued: true },
-  { price: 3, exhausted: true, error: 'insufficient_funds' },
+  { price: 7, saved: true, queued: false },
+  { price: 8, saved: false, queued: true },
+  { price: 8, exhausted: true, error: 'insufficient_funds' },
   { price: null, error: 'pricing_unavailable' },
 ])('enforces the published page funding decision for %j', async scenario => {
   const { db, adapter } = fixture();
@@ -210,7 +210,7 @@ it.each([
   const submit = enforcePageSubmissionFunding(save, readSnapshot, readAccount);
   const data = {
     authorId: null,
-    ...(scenario.price === 3 && { requestFingerprint: 'original' }),
+    ...(scenario.price === 8 && { requestFingerprint: 'original' }),
   };
   const result = submit({}, adapter, attemptId, data);
   if (scenario.error) {
@@ -234,7 +234,7 @@ it.each([
   const submission = await db.doc(`pageFormSubmissions/${attemptId}`).get();
   expect(submission.exists).toBe(Boolean(scenario.queued));
   const attempt = await db.doc(`dendrite-funded-usage/${attemptId}`).get();
-  expect(attempt.exists).toBe(scenario.price === 3);
+  expect(attempt.exists).toBe(scenario.price === 8);
 });
 
 it('restores a funded page debit after the worker records a definitive failure', async () => {

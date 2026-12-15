@@ -3,9 +3,9 @@ import { createFundedAuthorUuidHandler } from '../../../../src/core/cloud/get-au
 import { createFakeFirestore } from '../../../../src/core/local/gcp-simulator/fake-firestore.js';
 
 it.each([
-  { price: 2, status: 200 },
-  { price: 3, status: 200 },
-  { price: 3, status: 402 },
+  { price: 7, status: 200 },
+  { price: 8, status: 200 },
+  { price: 8, status: 402 },
 ])(
   'executes author retrieval according to the daily quote %j',
   async scenario => {
@@ -55,8 +55,8 @@ it.each([
     const author = await db.doc('authors/uid').get();
     expect(author.exists).toBe(scenario.status === 200);
     const attempt = await db.doc('dendrite-funded-usage/profile-attempt').get();
-    expect(attempt.exists).toBe(scenario.price === 3);
-    if (scenario.price === 3) {
+    expect(attempt.exists).toBe(scenario.price === 8);
+    if (scenario.price === 8) {
       readSnapshot.mockRejectedValue(new Error('pricing offline'));
       await expect(handle({}, request, 'uid')).resolves.toEqual(response);
       expect(readSnapshot).toHaveBeenCalledTimes(1);

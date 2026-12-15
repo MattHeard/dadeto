@@ -10,7 +10,7 @@ const ok = { status: 200, body: { title: 'Review' } };
  * @param {number|null} price Rounded daily quote.
  * @returns {object} Isolated funding and read dependencies.
  */
-function fixture(price = 3) {
+function fixture(price = 8) {
   const db = createFakeFirestore();
   const day = new Date().toISOString().slice(0, 10);
   const pool = db.doc(`marketing-fund-days/${day}`);
@@ -59,7 +59,7 @@ test('replays the same review only and pins its price', async () => {
     (await run('a', key, async () => ({ status: 200, body: 'changed' }))).status
   ).toBe(409);
   expect(readSnapshot).toHaveBeenCalledTimes(1);
-  expect((await pool.get()).data().registered).toBe(3999997);
+  expect((await pool.get()).data().registered).toBe(3999992);
   expect((await attempt.get()).data().status).toBe('settled');
 });
 
@@ -86,6 +86,7 @@ test('rejects invalid keys and exhausted funds before reading', async () => {
 
 test.each([
   [2, 200],
+  [7, 200],
   [null, 503],
 ])('does not book price %s', async (price, status) => {
   const { run, read, attempt } = fixture(price);
