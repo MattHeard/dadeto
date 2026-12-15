@@ -14,6 +14,8 @@ const stripeField = {
   cancelUrl: 'cancel_url',
   priceData: 'price_data',
   unitAmount: 'unit_amount',
+  productData: 'product_data',
+  taxCode: 'tax_code',
   pricingSnapshotId: 'pricing_snapshot_id',
   purchaseId: 'purchase_id',
 };
@@ -262,6 +264,9 @@ describe('createCheckoutSessionHandler pricing paths', () => {
             [stripeField.priceData]: expect.objectContaining({
               currency: 'usd',
               [stripeField.unitAmount]: 1_000,
+              [stripeField.productData]: expect.objectContaining({
+                [stripeField.taxCode]: 'txcd_10103001',
+              }),
             }),
           }),
         ],

@@ -198,7 +198,10 @@ function lineItemsForPackage(packageId, creditPackage) {
           currency: 'usd',
           ['unit_amount']: creditPackage.amountUsdMinor,
           // Stryker disable next-line all -- fixed Stripe product label.
-          ['product_data']: { name: `${packageId} Dadeto credits` },
+          ['product_data']: {
+            name: `${packageId} Dadeto credits`,
+            ['tax_code']: 'txcd_10103001',
+          },
         },
         quantity: 1,
       },
