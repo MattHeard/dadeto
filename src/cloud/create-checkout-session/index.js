@@ -1,3 +1,5 @@
+import { provisionOperatorAccount, isBetaOperator } from './operator-account.js';
+import { randomUUID } from 'node:crypto';
 import { createBetaPurchaseWriter } from '../../core/cloud/billing/beta-purchase-budget.js';
 import { createPurchaseControl } from '../../core/cloud/billing/purchase-control.js';
 import { withBillingCors } from '../billing/http-cors.js';
@@ -9,14 +11,8 @@ import { createBillingRuntime } from '../billing/runtime-adapter.js';
 import { createBillingTransactionRunner } from '../billing/transaction-effect-adapter.js';
 import { createCheckoutSessionDependencies } from '../../core/cloud/create-checkout-session/runtime-core.js';
 import { createCheckoutSessionExpressHandle } from '../../core/cloud/create-checkout-session/create-checkout-session-core.js';
-import {
-  createEffectHttpBoundary,
-  createEffectInvocationBoundary,
-} from '../allow-effects.js';
-import {
-  createCheckoutResponseAdapter,
-  createCustomerMappingWriter,
-} from './effect-adapters.js';
+import { createEffectHttpBoundary, createEffectInvocationBoundary } from '../allow-effects.js';
+import { createCheckoutResponseAdapter, createCustomerMappingWriter } from './effect-adapters.js';
 import { warnIfStripeUnavailable } from './startup-effect-adapters.js';
 import { createCheckoutStripeAdapters } from './stripe-effects.js';
 const db = createDb(Firestore, process.env);
@@ -39,8 +35,14 @@ const dependencies = createCheckoutSessionDependencies({
   stripeConfigured: Boolean(stripe),
   billingEnabled: createPurchaseControl(db, process.env),
 });
-const checkoutHandle = createCheckoutSessionExpressHandle(dependencies);
-const checkout = createEffectHttpBoundary((allowEffects, request, response) =>
-  checkoutHandle(allowEffects, request, createCheckoutResponseAdapter(response))
-);
+const checkout = createEffectHttpBoundary((allowEffects, request, response) => {
+  const checkoutHandle = createCheckoutSessionExpressHandle({
+    ...dependencies,
+    resolveApiKeyUuidForUid: uid =>
+      isBetaOperator(process.env.DENDRITE_ENVIRONMENT, uid)
+        ? provisionOperatorAccount(allowEffects, db, uid, randomUUID)
+        : dependencies.resolveApiKeyUuidForUid(uid),
+  });
+  return checkoutHandle(allowEffects, request, createCheckoutResponseAdapter(response));
+});
 export const handle = withBillingCors(checkout, ['POST'], process.env);
