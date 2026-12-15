@@ -29,7 +29,7 @@ const handle = installAuthorUuidCaching(
   createGoogleAuthModule(
     {
       getAuthFn: getAuth,
-      storage: effectStorage,
+      storage: sessionStorage,
       globalScope: globalThis,
       signInWithCredential,
     },
