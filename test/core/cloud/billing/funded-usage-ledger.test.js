@@ -67,12 +67,12 @@ it('reserves and enqueues once, then restores the same paid and marketing amount
   const result = await ledger.reserve(attemptId, input, readPaid, stageWork);
   expect(result.allocation).toEqual({
     paidCredits: 10,
-    subsidies: { paymentMethod: 5 },
+    subsidies: { paymentMethod: 10 },
   });
   expect((await paid.get()).data().credit).toBe(0);
   expect(
     (await db.doc('marketing-fund-days/2026-12-10').get()).data().paymentMethod
-  ).toBe(2_999_995);
+  ).toBe(2_999_990);
   expect(
     await ledger.reserve(
       attemptId,
@@ -157,7 +157,7 @@ it.each(['settled', 'released'])(
     );
     expect(decision.allocation).toEqual({
       paidCredits: 10,
-      subsidies: { paymentMethod: 5 },
+      subsidies: { paymentMethod: 10 },
     });
     expect((await lot.get()).data().remainingCredits).toBe(0);
     const finish = (transaction, _attempt, status) =>
@@ -512,8 +512,8 @@ it('limits aggregate subsidy to ten million credits and renews on the next UTC d
     ...input,
     quote: {
       snapshotId: 'fixture',
-      priceCredits: 40000000,
-      costCredits: 10000000,
+      priceCredits: 10000000,
+      costCredits: 2500000,
     },
   };
   const reserve = (id, data) => ledger.reserve(id, data, readPaid, jest.fn());

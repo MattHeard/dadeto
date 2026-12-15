@@ -49,7 +49,7 @@ test('settles a priced report against its authenticated identity and rejects a d
   expect(attempt.data()).toMatchObject({
     status: 'settled',
     accountId: 'verified-user',
-    allocation: { paidCredits: 0, subsidies: { registered: 100 } },
+    allocation: { paidCredits: 0, subsidies: { registered: 400 } },
   });
   await expect(writer({}, report)).rejects.toThrow('report_exists');
   expect(readSnapshot).toHaveBeenCalledTimes(1);
