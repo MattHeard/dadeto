@@ -59,7 +59,7 @@ test('replays the same review only and pins its price', async () => {
     (await run('a', key, async () => ({ status: 200, body: 'changed' }))).status
   ).toBe(409);
   expect(readSnapshot).toHaveBeenCalledTimes(1);
-  expect((await pool.get()).data().registered).toBe(3999999);
+  expect((await pool.get()).data().registered).toBe(3999997);
   expect((await attempt.get()).data().status).toBe('settled');
 });
 

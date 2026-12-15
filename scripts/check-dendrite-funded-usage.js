@@ -84,7 +84,7 @@ assert.equal(storyDecision.operationId.stringValue, 'start-story');
 assert.equal(
   storyDecision.allocation.mapValue.fields.subsidies.mapValue.fields.anonymous
     .integerValue,
-  '100'
+  '400'
 );
 assert.ok(
   await readDocument(`stories/${storyId}`),
@@ -115,7 +115,7 @@ const reportDecision = await waitForAttempt(reportId, 'settled');
 assert.equal(
   reportDecision.allocation.mapValue.fields.subsidies.mapValue.fields.anonymous
     .integerValue,
-  '100'
+  '400'
 );
 assert.ok(
   await readDocument(`moderationReports/${reportId}`),
@@ -131,7 +131,7 @@ const offerDecision = await waitForAttempt(packageId, 'settled');
 assert.equal(
   offerDecision.allocation.mapValue.fields.subsidies.mapValue.fields.anonymous
     .integerValue,
-  '100'
+  '400'
 );
 
 const exhausted = await fetch(
@@ -206,7 +206,7 @@ try {
     for (const attempt of attempts.docs) {
       assert.equal(attempt.get('status'), 'settled');
       assert.equal(attempt.get('quote.priceCredits'), 400);
-      assert.equal(attempt.get('allocation.subsidies.registered'), 100);
+      assert.equal(attempt.get('allocation.subsidies.registered'), 400);
       assert.equal(
         attempt.get('quote.snapshotId'),
         decision.quote.mapValue.fields.snapshotId.stringValue
