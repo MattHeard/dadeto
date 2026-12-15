@@ -1,3 +1,4 @@
+import { checkoutTotal, grossRefund } from './checkout-total.js';
 import { calculateOperationCredits } from './pricing-core.js';
 import { consumeCreditLots } from './credit-lots-core.js';
 import {
@@ -853,12 +854,19 @@ function createRefundIntentService(deps) {
       );
       if (quote.amountUsdMinor <= 0)
         return { status: 409, body: { error: 'no_refundable_amount' } };
+      const gross = await checkoutTotal(deps.db, purchase, transaction);
+      if (gross === null)
+        return { status: 409, body: { error: 'checkout_total_unverified' } };
       const refundIntent = {
         refundIntentId: input.refundIntentId,
         purchaseId: purchase.purchaseId,
         apiKeyUuid: purchase.apiKeyUuid,
         stripePaymentIntentId: purchase.stripePaymentIntentId,
-        amountUsdMinor: quote.amountUsdMinor,
+        amountUsdMinor: grossRefund(
+          quote.amountUsdMinor,
+          purchase.amountUsdMinor,
+          gross
+        ),
         creditsToReverse: quote.remainingCredits,
         pricingSnapshotId: quote.snapshotId,
         status: 'requested',
