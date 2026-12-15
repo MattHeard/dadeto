@@ -17,6 +17,8 @@ function inventory() {
       environmentVariables: off,
     },
     ...[
+      'billing-packages',
+      'billing-purchase-status',
       'submit-new-story',
       'assign-moderation-job',
       'get-moderation-variant',
@@ -55,4 +57,12 @@ it('rejects missing, duplicate, inactive and incomplete inventory', () => {
   expect(() => verifyUsageOff(rows)).toThrow('Inactive');
   delete rows[0].serviceConfig;
   expect(() => verifyUsageOff(rows)).toThrow('Check usage switch');
+});
+
+it('detects separately enabled billing reads', () => {
+  const rows = inventory();
+  const flag = 'DENDRITE_BILLING_READS_ENABLED';
+  expect(projection).toContain(flag);
+  rows[2].serviceConfig = { environmentVariables: { [flag]: 'true' } };
+  expect(() => verifyUsageOff(rows)).toThrow(flag);
 });

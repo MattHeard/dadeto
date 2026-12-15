@@ -13,7 +13,7 @@ execFileSync(process.execPath, [
 verifyUsageOff(JSON.parse(execFileSync('gcloud', [
   'functions', 'list', '--project=irien-465710', '--filter=name:prod-', '--format=' + projection,
 ], { encoding: 'utf8' })));
-console.log('Verified seven active handlers and usage charging off.');
+console.log('Verified nine active handlers and usage charging off.');
 
 const token = execFileSync('gcloud', ['auth', 'print-access-token'], { encoding: 'utf8' }).trim();
 const root = 'https://firestore.googleapis.com/v1/projects/irien-465710/databases/production-restore-2026-07-01-08-59/documents/billing-controls/';
