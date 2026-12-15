@@ -71,11 +71,19 @@ describe('googleAuth', () => {
   it('persists the Firebase session after Google sign-in and clears it on logout', async () => {
     const initialize = jest.fn();
     global.window.google = {
-      accounts: { id: { initialize, renderButton: jest.fn(), disableAutoSelect: jest.fn() } },
+      accounts: {
+        id: {
+          initialize,
+          renderButton: jest.fn(),
+          disableAutoSelect: jest.fn(),
+        },
+      },
     };
     const onSignIn = jest.fn();
     await initGoogleSignIn({ onSignIn });
-    await initialize.mock.calls[0][0].callback({ credential: 'google-credential' });
+    await initialize.mock.calls[0][0].callback({
+      credential: 'google-credential',
+    });
     await new Promise(resolve => setImmediate(resolve));
     expect(getIdToken()).toBe('firebase-token');
     expect(onSignIn).toHaveBeenCalledWith('firebase-token');
