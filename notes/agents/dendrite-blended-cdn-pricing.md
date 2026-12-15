@@ -65,9 +65,10 @@ job access but lacks permission to administer the table. The Terraform
 removed block leaves the externally managed table grant in place.
 
 The daily shadow publication makes a per-use charge decision from the
-rounded candidate price. Prices below three credits produce no ledger
-reservation. A price of 1.1 rounds up to two and stays free. A price of
-2.1 rounds up to three and is chargeable at three. Unpriced entries stay
+rounded candidate price. The shared constant is the first chargeable price.
+Set it to eight so seven stays free. A price of 7.1 rounds up to eight
+and is chargeable at eight. Check both the publisher and the runtime
+reader because older snapshots can still label seven as per-use. Unpriced entries stay
 unpriced. Existing dated snapshots remain immutable. The page-write
 shadow consumer applies the same cutoff when it reads older snapshots.
 Global and user quotas are deferred. The shadow policy does not enable
