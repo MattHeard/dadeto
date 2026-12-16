@@ -297,3 +297,18 @@ all nine handlers. To roll back charging set PROD_DENDRITE_USAGE_ENABLED
 false, apply a fresh release, and run verifyUsageOff from
 scripts/beta-usage-check.js on the production inventory. Changing the
 purchase switch does not disable usage charging.
+
+### Usage activation and rollback
+
+On a fresh main release verify all eight paid intents in the real Stripe
+sandbox, including retry and failure receipts. The sandbox advances the
+ledger date for the reset test. The projection apply switches off both
+usage and legacy author charging. The rollback step requires nine active
+handlers with usage off and an available package without a metering key.
+
+For approved activation set PROD_DENDRITE_USAGE_ENABLED to true, leaving
+PROD_BILLING_ENABLED unchanged. Apply gcp-prod for the verified main SHA.
+Inspect the seven usage flags across nine deployed handlers, the current
+dated price registry and the billing audit. If any check fails, set
+PROD_DENDRITE_USAGE_ENABLED to false and reapply the same verified release.
+Confirm verifyUsageOff passes and packages are still available.

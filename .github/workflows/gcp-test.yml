@@ -558,9 +558,15 @@ jobs:
           set -euo pipefail
           terraform plan -lock-timeout=5m -input=false \
             -var="environment=${ENVIRONMENT}" \
+            -var="dendrite_usage_charging_enabled=false" \
+            -var="get_author_uuid_v2_billing_enabled=false" \
             -var="enable_runner_commitment_projection=true" \
             -out=projection-tfplan
           terraform apply -lock-timeout=5m -auto-approve projection-tfplan
+
+      - name: Verify usage rollback preserves purchases
+        if: success() && steps.stripe_provision.outcome == 'success'
+        run: node "$GITHUB_WORKSPACE/scripts/check-usage-rollback.js"
 
       - name: Measure object-minute rental query latency
         if: success()

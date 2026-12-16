@@ -657,6 +657,8 @@ describe('moderate core', () => {
     );
   });
 
+  describe('credit denials', creditDenialTests);
+
   it('handles missing rating authentication and failed rating responses', async () => {
     createModerateHandle({
       documentObj: mockDocument,
@@ -787,3 +789,46 @@ it('routes moderation warnings and errors through the default logger', () => {
   mockEndpointLogger.error('endpoint error');
   mockBeaconOptions.logError('beacon error');
 });
+
+/** Register the moderation funding failure cases. */
+function creditDenialTests() {
+  it('explains exhausted credits when the review or rating is blocked', async () => {
+    mockToken = 'token';
+    createModerateHandle({
+      documentObj: mockDocument,
+      fetchFn: mockFetch,
+      effectFetchFn: async () => ({ ok: false, status: 402 }),
+      sessionStorageObj: {},
+      globalObject: {},
+    });
+    mockFetch.mockRejectedValueOnce(new Error('HTTP 402: insufficient_funds'));
+    await loadVariant(true);
+    await submitRating(true);
+    expect(globalThis.alert).toHaveBeenCalledTimes(2);
+    expect(globalThis.alert).toHaveBeenCalledWith(
+      expect.stringContaining('Insufficient credits')
+    );
+  });
+
+  it('distinguishes a blocked assignment from a failed rating', async () => {
+    mockToken = 'token';
+    mockFetch
+      .mockRejectedValueOnce(new Error('HTTP 404: missing'))
+      .mockResolvedValueOnce({ ok: false, status: 402 })
+      .mockResolvedValueOnce({ ok: false, status: 402 });
+    createModerateHandle({
+      documentObj: mockDocument,
+      fetchFn: mockFetch,
+      sessionStorageObj: {},
+      globalObject: {},
+    });
+    await loadVariant();
+    expect(globalThis.alert).toHaveBeenLastCalledWith(
+      expect.stringMatching(/^Insufficient credits/)
+    );
+    await submitRating(true);
+    expect(globalThis.alert).toHaveBeenLastCalledWith(
+      expect.stringMatching(/^Rating saved. Insufficient credits/)
+    );
+  });
+}

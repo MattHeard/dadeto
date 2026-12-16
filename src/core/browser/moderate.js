@@ -239,6 +239,11 @@ async function retryLoadVariant() {
     await assignJob();
     await loadVariant(true);
   } catch (innerErr) {
+    if (
+      innerErr instanceof Error &&
+      innerErr.message === 'assign job: HTTP 402'
+    )
+      alert(insufficient);
     errorBeaconHandlers.logError(innerErr);
   }
 }
@@ -276,6 +281,8 @@ export async function assignJob() {
   );
 }
 
+const insufficient =
+  'Insufficient credits for moderation. Add credits or try again after midnight UTC.';
 /** @type {string|undefined} */
 let pendingAssignmentKey;
 
@@ -321,6 +328,8 @@ export async function loadVariant(retried = false) {
     if (shouldRetryLoad(err, retried)) {
       await retryLoadVariant();
     } else {
+      if (err instanceof Error && err.message.startsWith('HTTP 402'))
+        alert(insufficient);
       moderateConsoleObj.error(err);
     }
   } finally {
@@ -383,7 +392,15 @@ async function submitRatingWithPermission(permission, isApproved) {
   } catch (err) {
     stopSaving();
     moderateConsoleObj.error(err);
-    alert("Sorry, that didn't work. See console for details.");
+    if (err instanceof Error && err.message === 'assign job: HTTP 402') {
+      alert(`Rating saved. ${insufficient}`);
+      return;
+    }
+    alert(
+      err instanceof Error && err.message === 'HTTP 402'
+        ? insufficient
+        : "Sorry, that didn't work. See console for details."
+    );
     toggleApproveReject(false);
   }
 }
