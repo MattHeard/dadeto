@@ -111,6 +111,18 @@ locals {
       content_type  = "application/javascript"
       cache_control = "no-cache"
     }
+    dendrite_overview_prices_js = {
+      name          = "billing/overview-prices.js"
+      source        = "${path.module}/../src/content/pages/billing/overview-prices.js"
+      content_type  = "application/javascript"
+      cache_control = "no-cache"
+    }
+    dendrite_overview_table_js = {
+      name          = "billing/overview-table.js"
+      source        = "${path.module}/../src/content/pages/billing/overview-table.js"
+      content_type  = "application/javascript"
+      cache_control = "no-cache"
+    }
     dendrite_overview_css = {
       name          = "billing/overview.css"
       source        = "${path.module}/../src/content/pages/billing/overview.css"
