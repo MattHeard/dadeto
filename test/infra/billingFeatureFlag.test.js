@@ -27,7 +27,13 @@ describe('limited beta billing boundaries', () => {
     ]) {
       const block = variables.split(`variable "${flag}" {`)[1];
       expect(block.split('}')[0]).toMatch(/default\s*=\s*false\b/);
-      expect(workflow).not.toContain(`TF_VAR_${flag}`);
+      if (flag === 'dendrite_usage_charging_enabled') {
+        expect(workflow).toContain(
+          "TF_VAR_dendrite_usage_charging_enabled: ${{ vars.PROD_DENDRITE_USAGE_ENABLED || 'false' }}"
+        );
+      } else {
+        expect(workflow).not.toContain(`TF_VAR_${flag}`);
+      }
     }
     expect(workflow).toContain("vars.PROD_BILLING_ENABLED || 'false'");
   });

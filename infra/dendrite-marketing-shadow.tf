@@ -22,19 +22,19 @@ resource "google_storage_bucket_iam_member" "dendrite_marketing_price_reader" {
 }
 
 resource "google_secret_manager_secret_iam_member" "dendrite_marketing_stripe_reader" {
-  count     = local.dendrite_marketing_test || var.dendrite_marketing_stripe_read_secret == "" ? 0 : 1
+  count     = var.environment == "prod" ? (var.dendrite_marketing_key_version > 0 ? 1 : 0) : (local.dendrite_marketing_test || var.dendrite_marketing_stripe_read_secret == "" ? 0 : 1)
   project   = var.project_id
-  secret_id = var.dendrite_marketing_stripe_read_secret
+  secret_id = local.dendrite_marketing_stripe_secret
   role      = "roles/secretmanager.secretAccessor"
   member    = local.cloud_function_runtime_service_account_member
 }
 
 locals {
   dendrite_marketing_test           = var.environment != "prod" && var.stripe_real_e2e
-  dendrite_marketing_shadow_bucket  = local.dendrite_marketing_test ? local.test_static_site_bucket_name : var.dendrite_marketing_shadow_bucket
+  dendrite_marketing_shadow_bucket  = var.environment == "prod" ? google_storage_bucket.dendrite_shadow_price_history[0].name : (local.dendrite_marketing_test ? local.test_static_site_bucket_name : var.dendrite_marketing_shadow_bucket)
   dendrite_marketing_price_prefix   = local.dendrite_marketing_test ? "${var.environment}/marketing-prices/" : "prices/"
-  dendrite_marketing_stripe_secret  = local.dendrite_marketing_test ? local.runtime_secret_names.stripe_secret_key : var.dendrite_marketing_stripe_read_secret
-  dendrite_marketing_stripe_version = local.dendrite_marketing_test ? var.stripe_secret_key_version : "latest"
+  dendrite_marketing_stripe_secret  = var.environment == "prod" ? (var.dendrite_marketing_key_version > 0 ? google_secret_manager_secret.marketing_read[0].secret_id : "") : (local.dendrite_marketing_test ? local.runtime_secret_names.stripe_secret_key : var.dendrite_marketing_stripe_read_secret)
+  dendrite_marketing_stripe_version = local.dendrite_marketing_test ? var.stripe_secret_key_version : (var.environment == "prod" ? tostring(var.dendrite_marketing_key_version) : "latest")
   dendrite_marketing_fixture_day    = formatdate("YYYY-MM-DD", plantimestamp())
 }
 
@@ -96,4 +96,48 @@ resource "google_storage_bucket_object" "dendrite_marketing_test_quote" {
       observed              = { successfulIntents = 1 }
     }]
   })
+}
+
+# Only the operator supplies the restricted key, outside Terraform state.
+variable "dendrite_marketing_key_version" {
+  type    = number
+  default = 0
+  validation {
+    condition     = var.dendrite_marketing_key_version >= 0 && floor(var.dendrite_marketing_key_version) == var.dendrite_marketing_key_version
+    error_message = "Use zero to disable the key or a positive integer version."
+  }
+}
+
+resource "google_secret_manager_secret" "marketing_read" {
+  count     = var.environment == "prod" ? 1 : 0
+  project   = var.project_id
+  secret_id = "dadeto-prod-marketing-read"
+  replication {
+    auto {}
+  }
+  lifecycle {
+    precondition {
+      condition     = !var.dendrite_usage_charging_enabled || var.dendrite_marketing_key_version > 0
+      error_message = "Production usage requires a pinned restricted payment-method reader."
+    }
+  }
+}
+
+resource "google_storage_bucket_iam_member" "billing_price_reader" {
+  count  = var.environment == "prod" && local.billing_routes.refunds.dedicated ? 1 : 0
+  bucket = local.dendrite_marketing_shadow_bucket
+  role   = "roles/storage.objectViewer"
+  member = "serviceAccount:${local.billing_reads_email}"
+  condition {
+    title      = "ReadPublishedBillingPrices"
+    expression = "resource.type == 'storage.googleapis.com/Object' && resource.name.startsWith('projects/_/buckets/${local.dendrite_marketing_shadow_bucket}/objects/prices/')"
+  }
+}
+
+resource "google_secret_manager_secret_iam_member" "billing_marketing_reader" {
+  count     = var.environment == "prod" && local.billing_routes.refunds.dedicated && var.dendrite_marketing_key_version > 0 ? 1 : 0
+  project   = var.project_id
+  secret_id = google_secret_manager_secret.marketing_read[0].secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${local.billing_reads_email}"
 }

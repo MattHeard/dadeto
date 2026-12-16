@@ -122,6 +122,8 @@ jobs:
       TF_VAR_environment: prod
       TF_VAR_project_level_environment: prod
       TF_VAR_database_id: production-restore-2026-07-01-08-59
+      TF_VAR_dendrite_usage_charging_enabled: ${{ vars.PROD_DENDRITE_USAGE_ENABLED || 'false' }}
+      TF_VAR_dendrite_marketing_key_version: ${{ vars.PROD_MARKETING_KEY_VERSION || '0' }}
       TF_VAR_billing_enabled: ${{ vars.PROD_BILLING_ENABLED || 'false' }}
       # Frozen fallback for earlier release candidates without billing.auto.tfvars.json.
       TF_VAR_billing_runtime_versions: '{"readiness":1,"webhook":2,"audit":1}'

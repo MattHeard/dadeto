@@ -119,7 +119,7 @@ Never delete the purchase budget or manually edit balances to clear alerts.
 
 Before arming, run `node scripts/check-beta-preflight.js` with an authenticated
 gcloud session. This read-only check expects both purchase flags and operator
-approval off, seven active usage handlers with charging off, the expected catalog, a fresh clean audit below the review
+approval off, nine active usage handlers with charging off, the expected catalog, a fresh clean audit below the review
 threshold and no suspension. If it fails, leave approval off and investigate.
 A pass does not verify IAM, alert delivery or live webhooks. Update the handler
 inventory and flag projection in scripts/beta-usage-check.js when adding chargeable paths.
@@ -273,3 +273,29 @@ The initial state had no named release. Keep billing disarmed if a client
 breaks. Restore service through the authenticated backend or a reviewed,
 narrow replacement policy. Do not publish the permissive story rules or
 delete the production release as a shortcut. Server IAM remains separate.
+
+## Preparing the usage rollout
+
+The purchase beta keeps PROD_DENDRITE_USAGE_ENABLED false. Terraform
+stages read access to published prices and an empty Secret Manager secret
+named dadeto-prod-marketing-read. The production dashboard reads that
+registry even while charging is off. The page shadow pilot stays off.
+
+Create a separate restricted live Stripe key for payment-method listing
+only. Add it as a secret version through Secret Manager. Never paste the
+key in GitHub or a terminal command. Set PROD_MARKETING_KEY_VERSION to
+the positive version number only after reviewing the runtime principals.
+Pinning it grants access to the shared Dendrite runtime and dedicated
+billing reads identity. Do not reuse the checkout or refund credentials.
+Verify permission for the customer payment-method list before launch.
+
+Run gcp-test on main with test_only and stripe_real_e2e true. Verify
+the funded usage step and cleanup. Exercise exhausted budgets for both
+offer reads and purchase status. These calls use the same cutoff as other
+intents. A 402 blocks the read, while Stripe settlement continues.
+Keep refunds and webhooks running. Check the latest main release receipt
+before changing settings. Use a fresh release for flag changes and verify
+all nine handlers. To roll back charging set PROD_DENDRITE_USAGE_ENABLED
+false, apply a fresh release, and run verifyUsageOff from
+scripts/beta-usage-check.js on the production inventory. Changing the
+purchase switch does not disable usage charging.

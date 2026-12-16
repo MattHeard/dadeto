@@ -6,6 +6,8 @@ const explicit = [
 ];
 const handlers = [
   ...explicit,
+  'prod-billing-packages',
+  'prod-billing-purchase-status',
   'prod-submit-new-story',
   'prod-assign-moderation-job',
   'prod-get-moderation-variant',
@@ -15,6 +17,8 @@ const handlers = [
 
 const flags = ['USAGE', 'STORY', 'ASSIGNMENT', 'REVIEW', 'RATING', 'REPORT']
   .map(kind => 'DENDRITE_' + kind + '_CHARGING_ENABLED');
+
+flags.push('DENDRITE_BILLING_READS_ENABLED');
 
 // Request only state and charging flags from both Cloud Functions generations.
 export const projection = 'json(name,state,status,' + flags.flatMap(flag => [

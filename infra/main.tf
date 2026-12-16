@@ -763,13 +763,13 @@ resource "google_cloudfunctions_function" "submit_new_page" {
 
   environment_variables = merge(local.cloud_function_environment, {
     DENDRITE_USAGE_CHARGING_ENABLED = tostring(var.dendrite_usage_charging_enabled)
-    }, local.dendrite_marketing_shadow_bucket == "" ? {} : {
+    }, local.dendrite_marketing_shadow_bucket == "" || (var.environment == "prod" && !var.dendrite_usage_charging_enabled) ? {} : {
     DENDRITE_MARKETING_SHADOW_BUCKET = local.dendrite_marketing_shadow_bucket
     DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
   })
 
   dynamic "secret_environment_variables" {
-    for_each = local.dendrite_marketing_stripe_secret == "" ? [] : [local.dendrite_marketing_stripe_secret]
+    for_each = local.dendrite_marketing_stripe_secret == "" || (var.environment == "prod" && !var.dendrite_usage_charging_enabled) ? [] : [local.dendrite_marketing_stripe_secret]
     content {
       key        = "STRIPE_MARKETING_READ_KEY"
       project_id = var.project_id

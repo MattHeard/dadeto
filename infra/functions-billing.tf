@@ -30,8 +30,8 @@ resource "google_cloudfunctions2_function" "billing" {
     timeout_seconds       = 10
     max_instance_count    = 20
     service_account_email = local.billing_reads_email
-    environment_variables = merge(local.cloud_function_environment, var.dendrite_usage_charging_enabled ? {
-      DENDRITE_BILLING_READS_ENABLED   = "true"
+    environment_variables = merge(local.cloud_function_environment, var.dendrite_usage_charging_enabled || var.environment == "prod" ? {
+      DENDRITE_BILLING_READS_ENABLED   = tostring(var.dendrite_usage_charging_enabled)
       DENDRITE_MARKETING_SHADOW_BUCKET = local.dendrite_marketing_shadow_bucket
       DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
     } : {})
@@ -56,6 +56,8 @@ resource "google_cloudfunctions2_function" "billing" {
   }
 
   depends_on = [
+    google_storage_bucket_iam_member.billing_price_reader,
+    google_secret_manager_secret_iam_member.billing_marketing_reader,
     google_service_account_iam_member.billing_deployer,
     google_project_iam_member.billing_firestore,
     google_secret_manager_secret_iam_member.runtime_accessor,

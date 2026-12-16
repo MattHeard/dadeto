@@ -132,7 +132,9 @@
     "deepmerge": "$deepmerge",
     "babel-plugin-istanbul": {
       "test-exclude": "7.0.2"
-    }
+    },
+    "semver@6": "6.3.2",
+    "semver@7": "7.8.6"
   },
   "allowScripts": {
     "@firebase/util@1.15.1": true,
