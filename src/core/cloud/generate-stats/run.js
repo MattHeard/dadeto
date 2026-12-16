@@ -129,6 +129,7 @@ export const getFirestoreInstance = (allowEffects, options = {}) => {
  *   sendHttpResponse: (permission: AllowEffects, res: import('../../../../types/native-http').NativeHttpResponse, response: { status: number, body: unknown, method: 'send' | 'json' }) => void,
  *   logError: (permission: AllowEffects, logger: { error: (...args: unknown[]) => void }, ...args: unknown[]) => void,
  *   logWarning: (permission: AllowEffects, logger: { warn?: (...args: unknown[]) => void }, ...args: unknown[]) => void,
+ *   loadActivity?: (day: string) => Promise<Record<string, number>>,
  *   verifySchedulerRequest?: (req: import('../../../../types/native-http').NativeHttpRequest) => Promise<boolean>,
  *   console?: { error: (...args: unknown[]) => void },
  *   functions: { region: (region: string) => { https: { onRequest: (app: unknown) => unknown } } },
@@ -236,6 +237,7 @@ function createRegionOnRequest(functions, app) {
  *   fetchFn: (permission: import('../../../../types/allow-effects').AllowEffects, ...args: Parameters<typeof globalThis.fetch>) => ReturnType<typeof globalThis.fetch>,
  *   effectFetchFn: (permission: import('../../../../types/allow-effects').AllowEffects, input: string, init?: object) => Promise<Response>,
  *   crypto: { randomUUID: () => string },
+ *   loadActivity?: (day: string) => Promise<Record<string, number>>,
  *   verifySchedulerRequest?: (req: import('../../../../types/native-http').NativeHttpRequest) => Promise<boolean>,
  * }} deps Runtime dependencies supplied by the cloud wrapper.
  * @returns {unknown} Generate-stats Cloud Function handle.

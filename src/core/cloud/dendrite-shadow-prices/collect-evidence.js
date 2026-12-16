@@ -201,3 +201,48 @@ function observationDay(cutoff) {
   const latestCompleteDay = midnight - 2 * dayMs;
   return new Date(latestCompleteDay).toISOString().slice(0, 10);
 }
+
+/**
+ * Backfill missing completed UTC days after scheduled price verification.
+ * @param {any} client Logging client.
+ * @param {string} project Project ID.
+ * @param {any} bucket Private history.
+ * @param {number} now Epoch milliseconds.
+ * @returns {Promise<void>} Completed capture.
+ */
+export async function publishActivity(client, project, bucket, now) {
+  for (let offset = 1; offset <= 7; offset++) {
+    const day = new Date(now - offset * dayMs).toISOString().slice(0, 10);
+    const file = bucket.file('prices/activity/' + day + '.json');
+    if ((await file.exists())[0]) continue;
+    const end = new Date(Date.parse(day) + dayMs).toISOString();
+    const reader = /** @type {any} */ (
+      await readReader(client, project, day, new Date(now).toISOString())
+    );
+    const reports = await readLogs(
+      client,
+      project,
+      [
+        'resource.type="cloud_function"',
+        'resource.labels.function_name="prod-report-for-moderation"',
+        'jsonPayload.event="dendrite.intent.observation"',
+        'jsonPayload.intentId="report-story-variant"',
+        'jsonPayload.status>=200 AND jsonPayload.status<300',
+        `timestamp>="${day}T00:00:00Z" AND timestamp<"${end}"`,
+      ].join(' AND '),
+      'nextPageToken,entries(jsonPayload(attemptId))'
+    );
+    const counts = Object.fromEntries(
+      Object.entries(reader.intents).map(([id, usage]) => [
+        id,
+        usage.responses2xx + usage.responses304,
+      ])
+    );
+    counts['report-story-variant'] = new Set(
+      reports.map(row => row.jsonPayload.attemptId)
+    ).size;
+    await file.save(JSON.stringify(counts), {
+      preconditionOpts: { ifGenerationMatch: 0 },
+    });
+  }
+}

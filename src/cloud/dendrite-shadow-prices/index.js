@@ -1,6 +1,6 @@
 import { prepareDailyInput } from '../../core/cloud/dendrite-shadow-prices/cdn-price-input.js';
 import { evidenceClient } from './evidence-client.js';
-import { createCdnEvidenceCollector } from '../../core/cloud/dendrite-shadow-prices/collect-evidence.js';
+import { publishActivity, createCdnEvidenceCollector } from '../../core/cloud/dendrite-shadow-prices/collect-evidence.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { calculateCostRegistryEntry } from '../../core/browser/cost-registry-core.js';
@@ -37,6 +37,7 @@ const handle = createPublisherHandle({
       prepareDailyInput(bytes, snapshotDependencies.hashInput(bytes)),
     capture: () => collectEvidence(scheduledAt, valuationDate),
   }),
+  captureActivity: bucket => publishActivity(evidenceClient, process.env.DENDRITE_PRICE_PROJECT, bucket, Date.now()),
   logger: console,
 });
 export { handle };

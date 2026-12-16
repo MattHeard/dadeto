@@ -1474,6 +1474,7 @@ resource "google_cloudfunctions_function" "generate_stats" {
   environment_variables = merge(
     local.cloud_function_environment,
     var.environment == "prod" ? {
+      DENDRITE_ACTIVITY_BUCKET          = local.dendrite_marketing_shadow_bucket
       GENERATE_STATS_SCHEDULER_EMAIL    = google_service_account.generate_stats_scheduler[0].email
       GENERATE_STATS_SCHEDULER_AUDIENCE = "https://${var.region}-${var.project_id}.cloudfunctions.net/${var.environment}-generate-stats"
     } : {}

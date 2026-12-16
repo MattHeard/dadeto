@@ -134,10 +134,11 @@ export function verifyHandlerQuotes(contents, day, handlers) {
 
 /**
  * Bind the scheduled publisher to its HTTP and Storage adapters.
- * @param {{getBucket: () => any, prepareSnapshot: (bytes: Uint8Array, day: string) => {contents:string, verifiedHandlers:number}, getEvidenceSource?: (scheduledAt: string, valuationDate: string) => {prepare: (bytes: Buffer) => Buffer, capture: () => Promise<Buffer>}, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
+ * @param {{captureActivity?: (bucket: any) => Promise<void>, getBucket: () => any, prepareSnapshot: (bytes: Uint8Array, day: string) => {contents:string, verifiedHandlers:number}, getEvidenceSource?: (scheduledAt: string, valuationDate: string) => {prepare: (bytes: Buffer) => Buffer, capture: () => Promise<Buffer>}, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
  * @returns {(request: any, response: any) => Promise<void>} Scheduled HTTP handler.
  */
 export function createPublisherHandle({
+  captureActivity,
   getBucket,
   prepareSnapshot,
   getEvidenceSource,
@@ -180,6 +181,9 @@ export function createPublisherHandle({
         valuationDate,
         verifiedHandlers,
       });
+      await captureActivity?.(bucket).catch(() =>
+        logger.error('Activity capture failed')
+      );
       response.status(204).end();
     } catch (error) {
       logger.error('Dendrite shadow price publication failed', {

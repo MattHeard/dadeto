@@ -87,7 +87,160 @@
         <input id="regenAuthorInput" type="text" required />
         <button type="submit">Regenerate author page</button>
       </form>
+      <section id="week">
+        <h2>Activity and marketing pools</h2>
+        <p>
+          Last seven completed UTC days. A dash means no record is available.
+          Zero is a measured value.
+        </p>
+        <button id="weekLoad" type="button">Load seven-day report</button>
+        <p role="status" id="weekStatus"></p>
+        <div id="weekTables"></div>
+      </section>
     </main>
+    <style>
+      #week {
+        margin-top: 2rem;
+      }
+      #week table {
+        font-size: 0.85rem;
+        font-variant-numeric: tabular-nums;
+      }
+      #week th,
+      #week td {
+        white-space: nowrap;
+        text-align: right;
+        padding: 0.5rem;
+      }
+      #week th:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--pico-background-color);
+        text-align: left;
+      }
+      #week caption {
+        text-align: left;
+        font-weight: bold;
+        margin-bottom: 0.6rem;
+      }
+      #week figure {
+        overflow-x: auto;
+      }
+    </style>
+    <script type="module">
+      import { loadStaticConfig } from './loadStaticConfig.js';
+      import { getAuth } from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js';
+      const button = document.querySelector('#weekLoad');
+      const status = document.querySelector('#weekStatus');
+      const tables = document.querySelector('#weekTables');
+      const funded = [
+        'access-author-profile',
+        'check-credit-purchase',
+        'open-moderation-review',
+        'request-moderation-assignment',
+        'start-story',
+        'submit-moderation-rating',
+        'view-credit-packages',
+        'write-story-page',
+      ];
+      const logged = [
+        'browse-story-alternatives',
+        'browse-story-index',
+        'open-new-page-form',
+        'open-new-story-form',
+        'read-dendrite-help',
+        'read-public-author-page',
+        'read-story-contribution',
+        'report-story-variant',
+        'view-dendrite-stats',
+      ];
+      const pools = {
+        anonymous: 'Anonymous',
+        registered: 'Registered',
+        positive: 'Positive balance',
+      };
+      function add(parent, tag, text = '') {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        parent.append(node);
+        return node;
+      }
+      function draw(days, title, labels, value) {
+        const figure = add(tables, 'figure');
+        figure.tabIndex = 0;
+        const table = add(figure, 'table');
+        add(table, 'caption', title);
+        const header = add(add(table, 'thead'), 'tr');
+        for (const label of ['UTC', ...days.map(d => d.day)])
+          add(header, 'th', label).scope = 'col';
+        const body = add(table, 'tbody');
+        for (const [id, label] of Object.entries(labels)) {
+          const row = add(body, 'tr');
+          add(row, 'th', label).scope = 'row';
+          for (const day of days) {
+            const n = value(day, id);
+            add(
+              row,
+              'td',
+              Number.isSafeInteger(n) ? n.toLocaleString('en-US') : '—'
+            );
+          }
+        }
+      }
+      button.onclick = async () => {
+        button.disabled = true;
+        tables.replaceChildren();
+        status.textContent = 'Loading…';
+        try {
+          const { generateStatsUrl } = await loadStaticConfig();
+          const user = getAuth().currentUser;
+          const token = await user.getIdToken();
+          const response = await fetch(generateStatsUrl, {
+            method: 'POST',
+            cache: 'no-store',
+            redirect: 'error',
+            headers: {
+              Authorization: 'Bearer ' + token,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ report: 'activity' }),
+          });
+          if (!response.ok) throw Error();
+          const { days } = await response.json();
+          if (user !== getAuth().currentUser) throw Error();
+          draw(
+            days,
+            'Closing pool balances · credits after adjustments',
+            pools,
+            (d, id) => d.balances[id]
+          );
+          const labels = ids => Object.fromEntries(ids.map(id => [id, id]));
+          draw(
+            days,
+            'Settled uses · by reservation day',
+            labels(funded),
+            (d, id) => d.settled[id] ?? (d.recorded ? 0 : null)
+          );
+          draw(
+            days,
+            'Successful requests · nightly logs including CDN and 304 responses',
+            labels(logged),
+            (d, id) => d.logs[id]
+          );
+          status.textContent =
+            'Log counts update after the 23:17 UTC pricing run. The newest day may still be pending.';
+        } catch {
+          tables.replaceChildren();
+          status.textContent =
+            'Report unavailable. Sign in as an administrator and try again.';
+        } finally {
+          button.disabled = false;
+        }
+      };
+      document
+        .querySelector('#signoutLink')
+        .addEventListener('click', () => tables.replaceChildren());
+    </script>
     <script src="https://accounts.google.com/gsi/client" defer></script>
     <script type="module" src="./admin.js"></script>
     <script>
