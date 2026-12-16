@@ -186,6 +186,11 @@ test('handles scheduler requests and reports publication errors', async () => {
   const { bucket, snapshot } = fakeBucket();
   const logger = { info: jest.fn(), error: jest.fn() };
   const handle = createPublisherHandle({
+    getEvidenceSource: () => ({
+      captureActivity: async () => {
+        throw Error('logging unavailable');
+      },
+    }),
     getBucket: () => bucket,
     prepareSnapshot(bytes, day) {
       const contents = serializeSnapshot(bytes);
@@ -688,4 +693,32 @@ test('unreconciled CDN evidence leaves only independently modeled handlers', asy
   expect(daily.unpricedIntents).toContain('browse-story-index');
   evidence.reader.schemaVersion = 0;
   expect(prepare).toThrow(TypeError);
+});
+
+it('backfills missing log totals without saving private events', async () => {
+  const { publishActivity } = await import(
+    '../../../../src/core/cloud/dendrite-shadow-prices/collect-evidence.js'
+  );
+  const save = jest.fn();
+  const file = jest.fn(name => ({
+    exists: async () => [!name.endsWith('01.json')],
+    save,
+  }));
+  const request = jest
+    .fn()
+    .mockResolvedValueOnce({ data: { entries: [] } })
+    .mockResolvedValueOnce({
+      data: { entries: Array(2).fill({ jsonPayload: { attemptId: 'one' } }) },
+    });
+  await publishActivity(
+    { request },
+    'project',
+    { file },
+    Date.parse('2026-12-02')
+  );
+  expect(file).toHaveBeenCalledTimes(7);
+  expect(JSON.parse(save.mock.calls[0][0])).toMatchObject({
+    'report-story-variant': 1,
+    'read-dendrite-help': 0,
+  });
 });

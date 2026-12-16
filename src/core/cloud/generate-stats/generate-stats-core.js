@@ -357,6 +357,7 @@ function selectCdnHost(candidate) {
  *   urlMap?: string,
  *   cryptoModule: StatsCryptoModule,
  *   console?: StatsLogger,
+ *   loadActivity?: (day: string) => Promise<Record<string, number>>,
  *   verifySchedulerRequest?: (req: NativeHttpRequest) => Promise<boolean>,
  * }} deps Dependencies required by the workflow.
  * @returns {{
@@ -689,6 +690,28 @@ export function createGenerateStatsCore(deps) {
    * @returns {Promise<void>} Resolves when the request finishes.
    */
   async function handleAuthorizedRequest(permission, req, res) {
+    if (/** @type {any} */ (req.body)?.report === 'activity') {
+      if (!(await verifyAdmin(permission, req, res))) return;
+      try {
+        const days = await activityWeek(
+          db,
+          /** @type {any} */ (deps.loadActivity),
+          Date.now()
+        );
+        sendHttpResponse(permission, res, {
+          status: 200,
+          method: 'json',
+          body: { days },
+        });
+      } catch {
+        sendHttpResponse(permission, res, {
+          status: 503,
+          method: 'send',
+          body: 'Activity unavailable',
+        });
+      }
+      return;
+    }
     const isSchedulerRequest = await verifySchedulerRequest(req);
     const isAuthorized =
       isSchedulerRequest || (await verifyAdmin(permission, req, res));
@@ -1183,5 +1206,43 @@ function sendGenerateFailure(permission, res, sendHttpResponse, err) {
 function getGenerateErrorMessage(err) {
   return /** @type {string} */ (
     resolveErrorMessage(err, () => 'generate failed')
+  );
+}
+
+/**
+ * Return aggregate observations only. An absent ledger day is not a recorded zero.
+ * @param {any} db Firestore.
+ * @param {(day:string)=>Promise<Record<string,number>>} loadActivity Private log aggregates.
+ * @param {number} now Epoch milliseconds.
+ * @returns {Promise<object[]>} Seven completed UTC days.
+ */
+export function activityWeek(db, loadActivity, now) {
+  return Promise.all(
+    Array.from({ length: 7 }, async (_, i) => {
+      const day = new Date(now - (7 - i) * 86400000).toISOString().slice(0, 10);
+      const [pool, logs, attempts] = await Promise.all([
+        db.collection('marketing-fund-days').doc(day).get(),
+        loadActivity(day).catch(() => ({})),
+        db
+          .collection('dendrite-funded-usage')
+          .where('day', '==', day)
+          .select('status', 'operationId')
+          .get(),
+      ]);
+      const { anonymous, registered, paymentMethod } = pool.data() ?? {};
+      const settled = /** @type {Record<string,number>} */ ({});
+      for (const doc of attempts.docs) {
+        const { status, operationId } = doc.data();
+        if (status === 'settled')
+          settled[operationId] = (settled[operationId] ?? 0) + 1;
+      }
+      return {
+        day,
+        logs,
+        settled,
+        recorded: pool.exists,
+        balances: { anonymous, registered, positive: paymentMethod },
+      };
+    })
   );
 }

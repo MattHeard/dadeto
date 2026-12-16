@@ -134,7 +134,7 @@ export function verifyHandlerQuotes(contents, day, handlers) {
 
 /**
  * Bind the scheduled publisher to its HTTP and Storage adapters.
- * @param {{getBucket: () => any, prepareSnapshot: (bytes: Uint8Array, day: string) => {contents:string, verifiedHandlers:number}, getEvidenceSource?: (scheduledAt: string, valuationDate: string) => {prepare: (bytes: Buffer) => Buffer, capture: () => Promise<Buffer>}, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
+ * @param {{getBucket: () => any, prepareSnapshot: (bytes: Uint8Array, day: string) => {contents:string, verifiedHandlers:number}, getEvidenceSource?: (scheduledAt: string, valuationDate: string) => {captureActivity: (bucket:any)=>Promise<void>, prepare: (bytes: Buffer) => Buffer, capture: () => Promise<Buffer>}, logger: {info: (...args: any[]) => void, error: (...args: any[]) => void}}} effects Runtime dependencies.
  * @returns {(request: any, response: any) => Promise<void>} Scheduled HTTP handler.
  */
 export function createPublisherHandle({
@@ -160,6 +160,7 @@ export function createPublisherHandle({
       const bucket = getBucket();
       let contents = '';
       let verifiedHandlers = 0;
+      const source = getEvidenceSource?.(scheduledAt, valuationDate);
       await publishDendritePrices(
         bucket,
         valuationDate,
@@ -169,7 +170,7 @@ export function createPublisherHandle({
           verifiedHandlers = prepared.verifiedHandlers;
           return contents;
         },
-        getEvidenceSource?.(scheduledAt, valuationDate)
+        source
       );
       const [stored] = await bucket
         .file(`prices/${valuationDate}.json`)
@@ -180,6 +181,9 @@ export function createPublisherHandle({
         valuationDate,
         verifiedHandlers,
       });
+      await source
+        ?.captureActivity(bucket)
+        .catch(() => logger.error('Activity capture failed'));
       response.status(204).end();
     } catch (error) {
       logger.error('Dendrite shadow price publication failed', {

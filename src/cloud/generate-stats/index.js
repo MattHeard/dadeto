@@ -25,6 +25,11 @@ const verifySchedulerRequest = createSchedulerRequestVerifier({
 });
 
 const handle = createGenerateStatsHandle({
+  async loadActivity(day) {
+    const [bytes] = await new Storage().bucket(environment.DENDRITE_ACTIVITY_BUCKET)
+      .file("prices/activity/" + day + ".json").download();
+    return JSON.parse(bytes.toString("utf8"));
+  },
   saveStatsHtml: createSaveStatsHtml(new Storage()),
   cors,
   express,

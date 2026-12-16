@@ -1387,3 +1387,71 @@ describe('generate stats helpers', () => {
     expect(html).not.toContain('Story 1');
   });
 });
+
+it('requires admin credentials even for a scheduler and returns only daily aggregates', async () => {
+  const doc = data => ({ data: () => data });
+  const db = {
+    collection: () => ({
+      doc: day => ({
+        get: () => ({
+          ...doc(
+            day.endsWith('30')
+              ? undefined
+              : { anonymous: 0, registered: 4, paymentMethod: 3, secret: 1 }
+          ),
+          exists: !day.endsWith('30'),
+        }),
+      }),
+      where: () => ({
+        select: () => ({
+          get: () => ({
+            docs: ['settled', 'released', 'settled'].map(status =>
+              doc({ status, operationId: 'start-story' })
+            ),
+          }),
+        }),
+      }),
+    }),
+  };
+  const core = createGenerateStatsCore({
+    db,
+    env: {},
+    auth: { verifyIdToken: async () => ({ uid: ADMIN_UID }) },
+    verifySchedulerRequest: async () => true,
+    loadActivity: async day => {
+      if (day.endsWith('30')) throw Error();
+      return { 'read-dendrite-help': 0 };
+    },
+  });
+  mockReq.body = { report: 'activity' };
+  await core.handleRequest(permission, mockReq, mockRes);
+  expect(mockRes.statusCode).toBe(401);
+  mockReq.authorization = 'Bearer valid-token';
+  const clock = jest
+    .spyOn(Date, 'now')
+    .mockReturnValue(Date.parse('2027-01-06T00:00Z'));
+  try {
+    await core.handleRequest(permission, mockReq, mockRes);
+    const { days } = mockRes.jsonResponse;
+    expect(days).toHaveLength(7);
+    expect(days[0]).toMatchObject({
+      day: '2026-12-30',
+      logs: {},
+      recorded: false,
+    });
+    expect(days[6]).toEqual({
+      day: '2027-01-05',
+      logs: { 'read-dendrite-help': 0 },
+      settled: { 'start-story': 2 },
+      recorded: true,
+      balances: { anonymous: 0, registered: 4, positive: 3 },
+    });
+    db.collection = () => {
+      throw Error();
+    };
+    await core.handleRequest(permission, mockReq, mockRes);
+    expect(mockRes.statusCode).toBe(503);
+  } finally {
+    clock.mockRestore();
+  }
+});

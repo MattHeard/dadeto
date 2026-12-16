@@ -1,6 +1,7 @@
 /** Send an HTTP response from the request boundary. */
 export function sendHttpResponse(allowEffects, res, response) {
   void allowEffects;
+  if (response.method === "json") res.set?.("Cache-Control", "private, no-store");
   const result = res.status(response.status);
   result[response.method](response.body);
 }
