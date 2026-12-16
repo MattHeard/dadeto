@@ -262,7 +262,13 @@
               headers,
             });
             if (!response.ok) {
-              if (response.status === 402) previousAttempt = undefined;
+              if (response.status === 402) {
+                previousAttempt = undefined;
+                clearInterval(intervalId);
+                button.disabled = false;
+                saving.textContent = 'Insufficient credits to save. Your draft is still here. Add credits or retry after midnight UTC when shared credits reset.';
+                return;
+              }
               throw new Error('Submission failed');
             }
             const { id } = await response.json();

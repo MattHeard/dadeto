@@ -657,6 +657,24 @@ describe('moderate core', () => {
     );
   });
 
+  it('explains exhausted credits when the review or rating is blocked', async () => {
+    mockToken = 'token';
+    createModerateHandle({
+      documentObj: mockDocument,
+      fetchFn: mockFetch,
+      effectFetchFn: async () => ({ ok: false, status: 402 }),
+      sessionStorageObj: {},
+      globalObject: {},
+    });
+    mockFetch.mockRejectedValueOnce(new Error('HTTP 402: insufficient_funds'));
+    await loadVariant(true);
+    await submitRating(true);
+    expect(globalThis.alert).toHaveBeenCalledTimes(2);
+    expect(globalThis.alert).toHaveBeenCalledWith(
+      expect.stringContaining('Insufficient credits')
+    );
+  });
+
   it('handles missing rating authentication and failed rating responses', async () => {
     createModerateHandle({
       documentObj: mockDocument,

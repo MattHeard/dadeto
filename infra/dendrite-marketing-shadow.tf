@@ -70,12 +70,12 @@ resource "google_storage_bucket_object" "dendrite_marketing_test_quote" {
       observed              = { successfulIntents = 1 }
       }, {
       operationId           = "check-credit-purchase"
-      candidatePriceCredits = 2
+      candidatePriceCredits = 14
       totalDirectCostUsd    = "0.000001"
       observed              = { successfulIntents = 1 }
       }, {
       operationId           = "access-author-profile"
-      candidatePriceCredits = 2
+      candidatePriceCredits = 46
       totalDirectCostUsd    = "0.000001"
       observed              = { successfulIntents = 1 }
     }]

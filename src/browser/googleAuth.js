@@ -25,6 +25,13 @@ const loadStaticConfig = createLoadStaticConfig({
   bindEffectBoundary,
   warn: console.warn.bind(console),
 });
+async function fetchAuthorProfile(url, options) {
+  const response = await globalThis.fetch(url, options);
+  if (response.status === 402) {
+    alert('Insufficient credits to load your author profile. Add credits or try again after midnight UTC.');
+  }
+  return response;
+}
 const handle = installAuthorUuidCaching(
   createGoogleAuthModule(
     {
@@ -37,7 +44,7 @@ const handle = installAuthorUuidCaching(
   ),
   effectStorage,
   {
-    fetchFn: createEffectFetchFn(globalThis.fetch.bind(globalThis)),
+    fetchFn: createEffectFetchFn(fetchAuthorProfile),
     getAuthorUuidUrl: () =>
       loadStaticConfig().then(config => config.getAuthorUuidUrl || ''),
   },
@@ -65,7 +72,7 @@ export const getAuthorUuid = () => getCachedAuthorUuid(sessionStorage);
 export const refreshAuthorUuid = () =>
   refreshCachedAuthorUuid({
     storage: effectStorage,
-    fetchFn: createEffectFetchFn(globalThis.fetch.bind(globalThis)),
+    fetchFn: createEffectFetchFn(fetchAuthorProfile),
     bindEffectBoundary,
     getAuthorUuidUrl: () =>
       loadStaticConfig().then(config => config.getAuthorUuidUrl || ''),

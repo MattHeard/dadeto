@@ -1,3 +1,4 @@
+import { verifyFundingBoundaries } from './verify-funding-boundaries.js';
 import { verifyBetaAudit } from './check-beta-audit.js';
 import { createBetaPurchaseWriter } from '../src/core/cloud/billing/beta-purchase-budget.js';
 import assert from 'node:assert/strict';
@@ -27,16 +28,13 @@ async function readDocument(path) {
   return (await response.json()).fields;
 }
 
-const freeId = hash([
+const profileId = hash([
   'access-author-profile',
   uid,
-  'stripe-funded-free-profile',
+  'stripe-funded-paid-profile',
 ]);
-assert.equal(
-  await readDocument(`dendrite-funded-usage/${freeId}`),
-  null,
-  'Free profile lookup left a funding entry'
-);
+const profile = await waitForAttempt(profileId, 'settled');
+assert.equal(profile.allocation.mapValue.fields.paidCredits.integerValue, '46');
 
 const pageId = hash([uid, 'aa70b70f-dcce-4a14-9f4d-ee62f9a43c45']);
 async function waitForAttempt(id, expectedStatus) {
@@ -59,7 +57,7 @@ assert.equal(
 );
 assert.equal(decision.quote.mapValue.fields.priceCredits.integerValue, '400');
 console.log(
-  'Verified a settled 400-credit page charge and no funding entry for the free profile lookup.'
+  'Verified a settled 400-credit page charge and a 46-credit profile lookup.'
 );
 
 const day = decision.day.stringValue;
@@ -191,7 +189,10 @@ try {
     .collection('dendrite-funded-usage')
     .where('operationId', '==', 'check-credit-purchase')
     .get();
-  assert.ok(statusReads.empty, 'Free purchase polling left a charge');
+  assert.ok(statusReads.docs.some(row =>
+    row.get('status') === 'settled' && row.get('allocation.paidCredits') === 14
+  ), 'Expected a paid purchase status read');
+  await verifyFundingBoundaries(db, day);
   // Playwright approves the seeded contribution and obtains its replacement.
   for (const [operationId, expected] of [
     ['submit-moderation-rating', 1],
