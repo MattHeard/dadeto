@@ -105,6 +105,30 @@ locals {
     "eventarc",
   ]
   static_site_objects = {
+    dendrite_overview_js = {
+      name          = "billing/overview.js"
+      source        = "${path.module}/../src/content/pages/billing/overview.js"
+      content_type  = "application/javascript"
+      cache_control = "no-cache"
+    }
+    dendrite_overview_prices_js = {
+      name          = "billing/overview-prices.js"
+      source        = "${path.module}/../src/content/pages/billing/overview-prices.js"
+      content_type  = "application/javascript"
+      cache_control = "no-cache"
+    }
+    dendrite_overview_table_js = {
+      name          = "billing/overview-table.js"
+      source        = "${path.module}/../src/content/pages/billing/overview-table.js"
+      content_type  = "application/javascript"
+      cache_control = "no-cache"
+    }
+    dendrite_overview_css = {
+      name          = "billing/overview.css"
+      source        = "${path.module}/../src/content/pages/billing/overview.css"
+      content_type  = "text/css"
+      cache_control = "no-cache"
+    }
     dendrite_billing_html = {
       name         = "billing/index.html"
       source       = "${path.module}/billing.html"

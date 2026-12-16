@@ -1,3 +1,4 @@
+import { billingError, showOverview } from '/billing/overview.js';
 import { createSubmissionKey } from '../core/browser/submission-key.js';
 import { createBillingController } from '../core/browser/billing/billing-core.js';
 import { loadStaticConfig } from './loadStaticConfig.js';
@@ -16,15 +17,21 @@ const packages = document.querySelector('#billing-packages');
 const controller = createBillingController({
   loadOffers: async () => {
     const token = await getIdToken();
-    return fetch((await loadStaticConfig()).billingPackagesUrl, {
+    const url = new URL((await loadStaticConfig()).billingPackagesUrl);
+    url.searchParams.set('overview', '1');
+    return fetch(url, {
+      cache: 'no-store',
+      redirect: 'error',
       headers: {
         'Idempotency-Key': createSubmissionKey(),
         ...(token && { Authorization: `Bearer ${token}` }),
       },
       signal: AbortSignal.timeout(10_000),
-    }).then(response => {
-      if (!response.ok) throw new Error('Unable to load billing packages');
-      return response.json();
+    }).then(async response => {
+      if (!response.ok) throw new Error(billingError(response.status), { cause: response.status });
+      const payload = await response.json();
+      showOverview(document.querySelector('.billing-overview'), payload.summary, Boolean(token));
+      return payload;
     });
   },
   getFreshToken: () => getIdToken(true),
@@ -97,5 +104,5 @@ try {
     packages.append(button);
   }
 } catch (error) {
-  status.textContent = 'Billing is temporarily unavailable.';
+  status.textContent = billingError(error.cause);
 }

@@ -1,0 +1,42 @@
+.billing-overview {
+  margin-block: 1.25rem;
+}
+.billing-overview .balance-card {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  padding: 1.1rem 1.3rem;
+  border-inline-start: 0.25rem solid #36915a;
+  border-radius: 0.25rem;
+}
+.billing-overview .balance-card strong {
+  display: block;
+  font-size: clamp(1.25rem, 5vw, 2rem);
+  line-height: 1.4;
+}
+.billing-overview p {
+  margin: 0.5rem 0 0;
+  font-size: 0.94em;
+}
+.billing-overview details {
+  margin: 0;
+  border-bottom: 1px solid #8886;
+  padding: 1rem 0;
+}
+.billing-overview summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.billing-overview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 1em;
+}
+.billing-overview :is(th, td) {
+  text-align: left;
+  padding: 0.5em 0;
+  border-bottom: 1px solid #8884;
+}
+.billing-overview :is(th, td):last-child {
+  text-align: right;
+  padding-left: 0.5em;
+  font-variant-numeric: tabular-nums;
+}

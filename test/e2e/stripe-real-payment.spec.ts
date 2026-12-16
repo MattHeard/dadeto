@@ -278,6 +278,9 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   await expect
     .poll(async () => (await status()).status, { timeout: 75_000 })
     .toBe('paid');
+  const retry = page.getByRole('button', { name: /Check again/ });
+  await expect(page.getByText('Payment confirmed and credits issued.').or(retry)).toBeVisible();
+  if (await retry.isVisible()) await retry.click();
   await expect(
     page.getByText('Payment confirmed and credits issued.')
   ).toBeVisible();

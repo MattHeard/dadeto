@@ -89,3 +89,23 @@ it('rejects GET on the refund-only entry point', async () => {
   expect(refund).not.toHaveBeenCalled();
   expect(send.mock.calls[0][2].status).toBe(405);
 });
+
+it('disables caching for overview requests and ignores browser-supplied identity', async () => {
+  const offers = jest.fn(async () => ({ status: 200, body: {} }));
+  const set = jest.fn();
+  const handler = createBillingHttpHandler(offers, jest.fn());
+  await handler(
+    {
+      method: 'GET',
+      query: { overview: '1', uid: 'other' },
+      headers: { authorization: 'Bearer fixture' },
+    },
+    { set }
+  );
+  expect(set).toHaveBeenCalledWith('Cache-Control', 'private, no-store');
+  expect(offers).toHaveBeenCalledWith({
+    authorization: 'Bearer fixture',
+    overview: true,
+    idempotencyKey: undefined,
+  });
+});

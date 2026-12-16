@@ -8,9 +8,10 @@ const ok = { status: 200, body: { title: 'Review' } };
 
 /**
  * @param {number|null} price Rounded daily quote.
+ * @param {string} intent Funded operation.
  * @returns {object} Isolated funding and read dependencies.
  */
-function fixture(price = 8) {
+function fixture(price = 8, intent = operationId) {
   const db = createFakeFirestore();
   const day = new Date().toISOString().slice(0, 10);
   const pool = db.doc(`marketing-fund-days/${day}`);
@@ -23,7 +24,7 @@ function fixture(price = 8) {
     inputSha256: 'a'.repeat(64),
     entries: [
       {
-        operationId,
+        operationId: intent,
         candidatePriceCredits: price,
         totalDirectCostUsd: '0.000001',
         observed: { successfulIntents: 1 },
@@ -41,7 +42,7 @@ function fixture(price = 8) {
         })
       ),
   };
-  const run = createFundedRead(store, operationId, {
+  const run = createFundedRead(store, intent, {
     hashUsageRequest: value => (value.startsWith('[') ? 'review' : value),
     randomUUID: () => 'unused',
     readAccount: async uid => ({ accountId: uid, tier: 'registered' }),
@@ -93,3 +94,17 @@ test.each([
   expect((await run('a', key, read)).status).toBe(status);
   expect((await attempt.get()).exists).toBe(false);
 });
+
+it.each(['view-credit-packages', 'check-credit-purchase'])(
+  'blocks %s when there are no paid credits and shared funding is exhausted',
+  async intent => {
+    const { run, pool, read } = fixture(14, intent);
+    await pool.set({ anonymous: 0, registered: 0, paymentMethod: 3000000 });
+    expect(await run('a', key, read)).toEqual({
+      status: 402,
+      body: 'insufficient_funds',
+    });
+    expect(read).not.toHaveBeenCalled();
+    expect((await pool.get()).data().paymentMethod).toBe(3000000);
+  }
+);
