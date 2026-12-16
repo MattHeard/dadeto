@@ -752,21 +752,11 @@ resource "google_cloudfunctions_function" "submit_new_story" {
   )
 
 
-  dynamic "secret_environment_variables" {
-    for_each = var.dendrite_usage_charging_enabled && local.dendrite_marketing_stripe_secret != "" ? [local.dendrite_marketing_stripe_secret] : []
-    content {
-      key        = "STRIPE_MARKETING_READ_KEY"
-      project_id = var.project_id
-      secret     = secret_environment_variables.value
-      version    = local.dendrite_marketing_stripe_version
-    }
-  }
 
   depends_on = [
     google_project_service.project_level,
     google_storage_bucket_iam_member.dendrite_marketing_price_reader,
     google_storage_bucket_object.dendrite_marketing_test_quote,
-    google_secret_manager_secret_iam_member.dendrite_marketing_stripe_reader,
     google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"],
     google_service_account_iam_member.terraform_can_impersonate_runtime,
     google_service_account_iam_member.terraform_can_impersonate_default_compute,
@@ -792,22 +782,12 @@ resource "google_cloudfunctions_function" "submit_new_page" {
     DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
   })
 
-  dynamic "secret_environment_variables" {
-    for_each = local.dendrite_marketing_stripe_secret == "" || (var.environment == "prod" && !var.dendrite_usage_charging_enabled) ? [] : [local.dendrite_marketing_stripe_secret]
-    content {
-      key        = "STRIPE_MARKETING_READ_KEY"
-      project_id = var.project_id
-      secret     = secret_environment_variables.value
-      version    = local.dendrite_marketing_stripe_version
-    }
-  }
 
 
   depends_on = [
     google_project_service.project_level,
     google_storage_bucket_iam_member.dendrite_marketing_price_reader,
     google_storage_bucket_object.dendrite_marketing_test_quote,
-    google_secret_manager_secret_iam_member.dendrite_marketing_stripe_reader,
     google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"],
     google_service_account_iam_member.terraform_can_impersonate_runtime,
     google_service_account_iam_member.terraform_can_impersonate_default_compute,
@@ -929,21 +909,11 @@ resource "google_cloudfunctions_function" "assign_moderation_job" {
     DENDRITE_MARKETING_PRICE_PREFIX      = local.dendrite_marketing_price_prefix
   } : {})
 
-  dynamic "secret_environment_variables" {
-    for_each = var.dendrite_usage_charging_enabled && local.dendrite_marketing_stripe_secret != "" ? [local.dendrite_marketing_stripe_secret] : []
-    content {
-      key        = "STRIPE_MARKETING_READ_KEY"
-      project_id = var.project_id
-      secret     = secret_environment_variables.value
-      version    = local.dendrite_marketing_stripe_version
-    }
-  }
 
   depends_on = [
     google_project_service.project_level,
     google_storage_bucket_iam_member.dendrite_marketing_price_reader,
     google_storage_bucket_object.dendrite_marketing_test_quote,
-    google_secret_manager_secret_iam_member.dendrite_marketing_stripe_reader,
     google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"],
     google_service_account_iam_member.terraform_can_impersonate_runtime,
     google_service_account_iam_member.terraform_can_impersonate_default_compute,
@@ -991,15 +961,6 @@ resource "google_cloudfunctions_function" "get_moderation_variant" {
     DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
   } : {})
 
-  dynamic "secret_environment_variables" {
-    for_each = var.dendrite_usage_charging_enabled && local.dendrite_marketing_stripe_secret != "" ? [local.dendrite_marketing_stripe_secret] : []
-    content {
-      key        = "STRIPE_MARKETING_READ_KEY"
-      project_id = var.project_id
-      secret     = secret_environment_variables.value
-      version    = local.dendrite_marketing_stripe_version
-    }
-  }
 
   depends_on = [
     google_storage_bucket_object.dendrite_marketing_test_quote,
@@ -1052,21 +1013,11 @@ resource "google_cloudfunctions_function" "submit_moderation_rating" {
     DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
   } : {})
 
-  dynamic "secret_environment_variables" {
-    for_each = var.dendrite_usage_charging_enabled && local.dendrite_marketing_stripe_secret != "" ? [local.dendrite_marketing_stripe_secret] : []
-    content {
-      key        = "STRIPE_MARKETING_READ_KEY"
-      project_id = var.project_id
-      secret     = secret_environment_variables.value
-      version    = local.dendrite_marketing_stripe_version
-    }
-  }
 
   depends_on = [
     google_project_service.project_level,
     google_storage_bucket_iam_member.dendrite_marketing_price_reader,
     google_storage_bucket_object.dendrite_marketing_test_quote,
-    google_secret_manager_secret_iam_member.dendrite_marketing_stripe_reader,
     google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"],
     google_service_account_iam_member.terraform_can_impersonate_runtime,
     google_service_account_iam_member.terraform_can_impersonate_default_compute,
@@ -1115,21 +1066,11 @@ resource "google_cloudfunctions_function" "report_for_moderation" {
     DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
   } : {})
 
-  dynamic "secret_environment_variables" {
-    for_each = var.dendrite_usage_charging_enabled && local.dendrite_marketing_stripe_secret != "" ? [local.dendrite_marketing_stripe_secret] : []
-    content {
-      key        = "STRIPE_MARKETING_READ_KEY"
-      project_id = var.project_id
-      secret     = secret_environment_variables.value
-      version    = local.dendrite_marketing_stripe_version
-    }
-  }
 
   depends_on = [
     google_project_service.project_level,
     google_storage_bucket_iam_member.dendrite_marketing_price_reader,
     google_storage_bucket_object.dendrite_marketing_test_quote,
-    google_secret_manager_secret_iam_member.dendrite_marketing_stripe_reader,
     google_project_iam_member.terraform_service_account_roles["cloudfunctions_access"],
     google_service_account_iam_member.terraform_can_impersonate_runtime,
     google_service_account_iam_member.terraform_can_impersonate_default_compute,

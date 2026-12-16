@@ -31,12 +31,12 @@ export function showPools(root, pools) {
     add(
       funding,
       'p',
-      'These pools are shared across users and reset at midnight UTC. Signed-in users can also use the guest pool. Users with a saved payment method can use all three.'
+      'These pools are shared across users and reset at midnight UTC. Signed-in users can also use the guest pool. If you start an action with a positive credit balance, all three pools can cover any shortfall. Eligibility is checked again for each action.'
     );
     table(funding, 'Pool', [
       ['Guest', amount(pools.anonymous)],
       ['Signed in', amount(pools.registered)],
-      ['Saved payment method', amount(pools.paymentMethod)],
+      ['Positive balance', amount(pools.paymentMethod)],
     ]);
   }
 }

@@ -49,13 +49,21 @@ export function createFundedUsageLedger(db, attempts, days) {
       const pools = (await transaction.get(poolRef)).data() ?? dailyPools;
       validatePools(pools);
       const paid = await readPaid(transaction);
+      // Preserve the historical pool key while deriving eligibility at reservation.
+      const tier =
+        input.tier === 'anonymous'
+          ? 'anonymous'
+          : paid.available > 0
+            ? 'paymentMethod'
+            : 'registered';
       const allocation = planMarketingFunding(
-        input.tier,
+        tier,
         { ...pools, paid: paid.available },
         input.quote
       );
       const attempt = {
         ...input,
+        tier,
         allocation,
         status: allocation ? 'reserved' : 'insufficient',
       };

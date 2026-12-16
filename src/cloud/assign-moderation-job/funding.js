@@ -10,6 +10,6 @@ export function bindFundedAssignment(db, select) {
     hashUsageRequest: value => createHash('sha256').update(value).digest('hex'),
     randomUUID,
     readSnapshot: day => readDailySnapshot(environment, day),
-    readAccount: uid => readMarketingAccount(db, uid, environment.STRIPE_MARKETING_READ_KEY),
+    readAccount: uid => readMarketingAccount(db, uid),
   }, select);
 }

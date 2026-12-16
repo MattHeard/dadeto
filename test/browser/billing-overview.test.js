@@ -24,6 +24,7 @@ it('shows zero balances, the funding policy and daily prices without interpretin
   );
   expect(root.querySelector('strong').textContent).toBe('0');
   expect(root.textContent).toContain('4,000,000');
+  expect(root.textContent).toContain('Positive balance');
   expect(root.textContent).toContain('Free');
   expect(root.textContent).toContain('Check a purchase');
   expect(root.querySelector('img')).toBeNull();
