@@ -393,7 +393,7 @@ async function submitRatingWithPermission(permission, isApproved) {
     stopSaving();
     moderateConsoleObj.error(err);
     if (err instanceof Error && err.message === 'assign job: HTTP 402') {
-      alert('Rating saved. ' + insufficient);
+      alert(`Rating saved. ${insufficient}`);
       return;
     }
     alert(
