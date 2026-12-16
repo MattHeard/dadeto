@@ -307,8 +307,10 @@ usage and legacy author charging. The rollback step requires nine active
 handlers with usage off and an available package without a metering key.
 
 For approved activation set PROD_DENDRITE_USAGE_ENABLED to true, leaving
-PROD_BILLING_ENABLED unchanged. Apply gcp-prod for the verified main SHA.
-Inspect the seven usage flags across nine deployed handlers, the current
+PROD_BILLING_ENABLED unchanged. Release a new main revision through gcp-test and Full Check.
+A revision with a successful apply receipt skips repeat applies.
+Use verifyUsageOn from scripts/beta-usage-check.js on the production
+function inventory. Inspect the Terraform Apply step, the current
 dated price registry and the billing audit. If any check fails, set
-PROD_DENDRITE_USAGE_ENABLED to false and reapply the same verified release.
+PROD_DENDRITE_USAGE_ENABLED to false and release another new main revision.
 Confirm verifyUsageOff passes and packages are still available.
