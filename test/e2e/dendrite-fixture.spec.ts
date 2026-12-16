@@ -102,9 +102,16 @@ function getPageUrl(path: string) {
  * @param {string} token Seeded admin ID token.
  */
 async function gotoAuthenticated(page, path, token) {
-  await page.goto(getPageUrl('/seed.json'), {
-    waitUntil: 'domcontentloaded',
-  });
+  const visitSeed = () =>
+    page.goto(getPageUrl('/seed.json'), { waitUntil: 'domcontentloaded' });
+  try {
+    await visitSeed();
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes('net::ERR_ABORTED'))) {
+      throw error;
+    }
+    await visitSeed();
+  }
   await page.evaluate(idToken => {
     sessionStorage.setItem('id_token', idToken);
   }, token);
@@ -220,6 +227,12 @@ test.describe.serial('seeded dendrite fixture', () => {
 
     const adminContent = page.locator('#adminContent');
     await expect(adminContent).toBeVisible();
+    await page.getByRole('button', { name: 'Load seven-day report' }).click();
+    const report = page.locator('#weekTables');
+    await expect(report.locator('tbody tr')).toHaveCount(20, { timeout: 60000 });
+    await expect(report.locator('thead tr').first().locator('th')).toHaveCount(8);
+    await expect(report).toContainText('start-story');
+    await expect(report).toContainText('Positive balance');
     await page.getByRole('button', { name: 'Generate stats' }).click();
     await expect(page.locator('#renderStatus')).toContainText('Stats generated', {
       timeout: 60000,
