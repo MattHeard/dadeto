@@ -357,9 +357,15 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
     data: { purchaseId: paid.purchaseId },
   });
   expect([200, 201, 202]).toContain(refund.status());
+  // Checking purchase status can spend the credits awaiting reversal.
+  // Observe the read-only balance until the refund webhook commits.
   await expect
-    .poll(async () => (await status()).status, { timeout: 75_000 })
-    .toBe('partially_refunded');
+    .poll(async () => {
+      const current = await request.get(testBalanceUrl());
+      return current.ok() ? (await current.json()).credit : undefined;
+    }, { timeout: 75_000 })
+    .toBe(0);
+  expect((await status()).status).toBe('partially_refunded');
   const balance = await request.get(testBalanceUrl());
   expect(balance.status()).toBe(200);
   await expect(balance.json()).resolves.toEqual({ credit: 0 });
