@@ -281,9 +281,9 @@ export async function assignJob() {
   );
 }
 
-/** @type {string|undefined} */
 const insufficient =
   'Insufficient credits for moderation. Add credits or try again after midnight UTC.';
+/** @type {string|undefined} */
 let pendingAssignmentKey;
 
 /**

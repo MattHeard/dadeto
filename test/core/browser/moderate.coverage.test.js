@@ -675,6 +675,28 @@ describe('moderate core', () => {
     );
   });
 
+  it('distinguishes a blocked assignment from a failed rating', async () => {
+    mockToken = 'token';
+    mockFetch
+      .mockRejectedValueOnce(new Error('HTTP 404: missing'))
+      .mockResolvedValueOnce({ ok: false, status: 402 })
+      .mockResolvedValueOnce({ ok: false, status: 402 });
+    createModerateHandle({
+      documentObj: mockDocument,
+      fetchFn: mockFetch,
+      sessionStorageObj: {},
+      globalObject: {},
+    });
+    await loadVariant();
+    expect(globalThis.alert).toHaveBeenLastCalledWith(
+      expect.stringMatching(/^Insufficient credits/)
+    );
+    await submitRating(true);
+    expect(globalThis.alert).toHaveBeenLastCalledWith(
+      expect.stringMatching(/^Rating saved. Insufficient credits/)
+    );
+  });
+
   it('handles missing rating authentication and failed rating responses', async () => {
     createModerateHandle({
       documentObj: mockDocument,
