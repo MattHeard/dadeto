@@ -35,9 +35,9 @@ const handle = createPublisherHandle({
   getEvidenceSource: (scheduledAt, valuationDate) => ({
     prepare: bytes =>
       prepareDailyInput(bytes, snapshotDependencies.hashInput(bytes)),
+    captureActivity: bucket => publishActivity(evidenceClient, process.env.DENDRITE_PRICE_PROJECT, bucket, Date.now()),
     capture: () => collectEvidence(scheduledAt, valuationDate),
   }),
-  captureActivity: bucket => publishActivity(evidenceClient, process.env.DENDRITE_PRICE_PROJECT, bucket, Date.now()),
   logger: console,
 });
 export { handle };

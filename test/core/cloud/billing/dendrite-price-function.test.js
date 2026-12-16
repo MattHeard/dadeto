@@ -186,9 +186,11 @@ test('handles scheduler requests and reports publication errors', async () => {
   const { bucket, snapshot } = fakeBucket();
   const logger = { info: jest.fn(), error: jest.fn() };
   const handle = createPublisherHandle({
-    captureActivity: async () => {
-      throw Error('logging unavailable');
-    },
+    getEvidenceSource: () => ({
+      captureActivity: async () => {
+        throw Error('logging unavailable');
+      },
+    }),
     getBucket: () => bucket,
     prepareSnapshot(bytes, day) {
       const contents = serializeSnapshot(bytes);

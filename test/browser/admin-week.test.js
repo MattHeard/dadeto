@@ -11,7 +11,7 @@ it('shows seven daily columns for all catalog intents and pools and clears on fa
   );
   const user = { getIdToken: async () => 'test' };
   const days = Array.from({ length: 7 }, (_, i) => ({
-    day: '2026-01-0' + (i + 1),
+    day: `2026-01-0${i + 1}`,
     balances: { positive: 12345 },
     settled: {},
     recorded: true,

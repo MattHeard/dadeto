@@ -199,7 +199,7 @@ export function createCdnEvidenceCollector(client, config) {
 function observationDay(cutoff) {
   const midnight = Date.parse(cutoff.slice(0, 10));
   const latestCompleteDay = midnight - 2 * dayMs;
-  return new Date(latestCompleteDay).toISOString().slice(0, 10);
+  return new Date(latestCompleteDay).toISOString().substring(0, 10);
 }
 
 /**
@@ -213,7 +213,7 @@ function observationDay(cutoff) {
 export async function publishActivity(client, project, bucket, now) {
   for (let offset = 1; offset <= 7; offset++) {
     const day = new Date(now - offset * dayMs).toISOString().slice(0, 10);
-    const file = bucket.file('prices/activity/' + day + '.json');
+    const file = bucket.file(`prices/activity/${day}.json`);
     if ((await file.exists())[0]) continue;
     const end = new Date(Date.parse(day) + dayMs).toISOString();
     const reader = /** @type {any} */ (
