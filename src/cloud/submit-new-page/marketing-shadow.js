@@ -11,7 +11,7 @@ import { readMarketingAccount } from './marketing-account.js';
  */
 export function observePageSubmissionFunding(save, environment) {
   const readSnapshot = day => readDailySnapshot(environment, day);
-  const readAccount = (db, authorId) => readMarketingAccount(db, authorId, environment.STRIPE_MARKETING_READ_KEY);
+  const readAccount = (db, authorId) => readMarketingAccount(db, authorId);
   if (environment.DENDRITE_USAGE_CHARGING_ENABLED === 'true') {
     return enforcePageSubmissionFunding(save, readSnapshot, readAccount);
   }

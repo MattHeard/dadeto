@@ -16,7 +16,7 @@ export function readContext(db, operationId, enabled, env) {
       randomUUID,
       readSnapshot,
       readAccount: uid =>
-        readMarketingAccount(db, uid || null, env.STRIPE_MARKETING_READ_KEY),
+        readMarketingAccount(db, uid || null),
     });
   return { run, readSnapshot };
 }

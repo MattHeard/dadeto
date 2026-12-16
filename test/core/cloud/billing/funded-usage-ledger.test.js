@@ -507,18 +507,19 @@ it.each([3000001, -1, 0.1])(
 
 it('limits aggregate subsidy to ten million credits and renews on the next UTC day', async () => {
   const { db, paid, ledger, readPaid } = fixture();
-  await paid.set({ credit: 0 });
+  await paid.set({ credit: 1 });
   const all = {
     ...input,
     quote: {
       snapshotId: 'fixture',
-      priceCredits: 10000000,
+      priceCredits: 10000001,
       costCredits: 2500000,
     },
   };
   const reserve = (id, data) => ledger.reserve(id, data, readPaid, jest.fn());
   expect((await reserve('full', all)).status).toBe('reserved');
   expect((await reserve('extra', input)).status).toBe('insufficient');
+  await paid.set({ credit: 1 });
   expect((await reserve('next', { ...all, day: '2026-12-11' })).status).toBe(
     'reserved'
   );
@@ -527,4 +528,25 @@ it('limits aggregate subsidy to ten million credits and renews on the next UTC d
   await expect(ledger.resolve('full', 'released', jest.fn())).rejects.toThrow(
     'Invalid marketing fund balance'
   );
+});
+
+it('uses the last paid credit to qualify only the current reservation', async () => {
+  const { db, paid, ledger, readPaid } = fixture();
+  await paid.set({ credit: 1 });
+  const pool = db.doc('marketing-fund-days/' + input.day);
+  await pool.set({ anonymous: 0, registered: 0, paymentMethod: 60 });
+  const reserve = (id, tier) =>
+    ledger.reserve(id, { ...input, tier }, readPaid, () => {});
+  const first = await reserve('first', 'registered');
+  expect(first.allocation).toEqual({
+    paidCredits: 1,
+    subsidies: { paymentMethod: 19 },
+  });
+  expect((await paid.get()).data().credit).toBe(0);
+  expect(await reserve('second', 'paymentMethod')).toMatchObject({
+    tier: 'registered',
+    status: 'insufficient',
+  });
+  expect(await reserve('first', 'registered')).toEqual(first);
+  expect((await pool.get()).data().paymentMethod).toBe(41);
 });

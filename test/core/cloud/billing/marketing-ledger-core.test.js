@@ -70,10 +70,10 @@ it('settles once and accounts for earlier shadow paid draws', async () => {
   const second = await ledger.reserve('second', account, quote, firstDay);
   expect(second.allocation).toEqual({
     paidCredits: 0,
-    subsidies: { paymentMethod: 20 },
+    subsidies: { registered: 20 },
   });
   expect(values.get('/marketing-shadow-days/2026-12-08').paymentMethod).toBe(
-    2_999_970
+    2_999_990
   );
 });
 
@@ -91,7 +91,7 @@ it('persists insufficient funding without debiting any balance', async () => {
   expect(await ledger.resolve('missing', 'released')).toBeUndefined();
 });
 
-it('uses the registered pool once the payment method reserve is empty', async () => {
+it('uses the registered pool when the paid balance is zero', async () => {
   const { ledger } = fixture();
   const unpaid = { ...account, paidBalance: 0 };
   await ledger.reserve(

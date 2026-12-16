@@ -9,7 +9,7 @@ export function bindReviewFunding(db) {
   return createFundedRead(db, 'open-moderation-review', {
     randomUUID,
     hashUsageRequest: value => createHash('sha256').update(value).digest('hex'),
-    readAccount: uid => readMarketingAccount(db, uid, env.STRIPE_MARKETING_READ_KEY),
+    readAccount: uid => readMarketingAccount(db, uid),
     readSnapshot: day => readDailySnapshot(env, day),
   });
 }

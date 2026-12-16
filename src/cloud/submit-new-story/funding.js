@@ -18,7 +18,7 @@ export function createStorySubmissionFunding(environment, save) {
       save,
       day => readDailySnapshot(environment, day),
       (db, authorId) =>
-        readMarketingAccount(db, authorId, environment.STRIPE_MARKETING_READ_KEY)
+        readMarketingAccount(db, authorId)
     ),
   };
 }

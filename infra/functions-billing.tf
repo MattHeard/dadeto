@@ -36,15 +36,6 @@ resource "google_cloudfunctions2_function" "billing" {
       DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
     } : {})
     dynamic "secret_environment_variables" {
-      for_each = var.dendrite_usage_charging_enabled && local.dendrite_marketing_stripe_secret != "" ? [local.dendrite_marketing_stripe_secret] : []
-      content {
-        key        = "STRIPE_MARKETING_READ_KEY"
-        project_id = var.project_id
-        secret     = secret_environment_variables.value
-        version    = local.dendrite_marketing_stripe_version
-      }
-    }
-    dynamic "secret_environment_variables" {
       for_each = local.split_refunds ? [] : [local.runtime_secret_names.stripe_secret_key]
       content {
         key        = "STRIPE_SECRET_KEY"
@@ -57,7 +48,6 @@ resource "google_cloudfunctions2_function" "billing" {
 
   depends_on = [
     google_storage_bucket_iam_member.billing_price_reader,
-    google_secret_manager_secret_iam_member.billing_marketing_reader,
     google_service_account_iam_member.billing_deployer,
     google_project_iam_member.billing_firestore,
     google_secret_manager_secret_iam_member.runtime_accessor,

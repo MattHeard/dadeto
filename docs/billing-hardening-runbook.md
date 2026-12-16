@@ -277,17 +277,15 @@ delete the production release as a shortcut. Server IAM remains separate.
 ## Preparing the usage rollout
 
 The purchase beta keeps PROD_DENDRITE_USAGE_ENABLED false. Terraform
-stages read access to published prices and an empty Secret Manager secret
-named dadeto-prod-marketing-read. The production dashboard reads that
-registry even while charging is off. The page shadow pilot stays off.
+grants access to daily prices. The unused marketing secret container
+remains empty and requires no key or runtime access.
 
-Create a separate restricted live Stripe key for payment-method listing
-only. Add it as a secret version through Secret Manager. Never paste the
-key in GitHub or a terminal command. Set PROD_MARKETING_KEY_VERSION to
-the positive version number only after reviewing the runtime principals.
-Pinning it grants access to the shared Dendrite runtime and dedicated
-billing reads identity. Do not reuse the checkout or refund credentials.
-Verify permission for the customer payment-method list before launch.
+For each new reservation the transaction checks available paid credits
+before debiting them. A positive balance unlocks the third pool for that
+action, including any shortfall after the last paid credit. At zero only
+registered and guest pools remain for signed-in accounts. The stored
+paymentMethod field retains its original name for ledger compatibility.
+No Stripe lookup is required.
 
 Run gcp-test on main with test_only and stripe_real_e2e true. Verify
 the funded usage step and cleanup. Exercise exhausted budgets for both

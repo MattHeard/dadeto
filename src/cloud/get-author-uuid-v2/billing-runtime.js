@@ -21,7 +21,7 @@ export function createGetAuthorUuidV2BillingRuntime(
     return {
       fundedHandler: createFundedAuthorUuidHandler(db, {
         readSnapshot: day => readDailySnapshot(environment, day),
-        readAccount: uid => readMarketingAccount(db, uid, environment.STRIPE_MARKETING_READ_KEY),
+        readAccount: uid => readMarketingAccount(db, uid),
         attemptId: (uid, key) => createHash('sha256').update(JSON.stringify(['access-author-profile', uid, key])).digest('hex'),
         randomUUID,
       }),

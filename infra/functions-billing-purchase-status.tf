@@ -33,19 +33,9 @@ resource "google_cloudfunctions2_function" "billing_purchase_status" {
       DENDRITE_MARKETING_SHADOW_BUCKET = local.dendrite_marketing_shadow_bucket
       DENDRITE_MARKETING_PRICE_PREFIX  = local.dendrite_marketing_price_prefix
     } : {})
-    dynamic "secret_environment_variables" {
-      for_each = var.dendrite_usage_charging_enabled && local.dendrite_marketing_stripe_secret != "" ? [local.dendrite_marketing_stripe_secret] : []
-      content {
-        key        = "STRIPE_MARKETING_READ_KEY"
-        project_id = var.project_id
-        secret     = secret_environment_variables.value
-        version    = local.dendrite_marketing_stripe_version
-      }
-    }
   }
   depends_on = [
     google_storage_bucket_iam_member.billing_price_reader,
-    google_secret_manager_secret_iam_member.billing_marketing_reader,
     google_service_account_iam_member.billing_deployer,
     google_project_iam_member.billing_firestore,
     google_project_service.project_level,

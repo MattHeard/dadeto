@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { ADMIN_UID } from '../src/core/commonCore.js';
 import { setTimeout } from 'node:timers/promises';
 
@@ -46,23 +45,6 @@ async function settledAttempt(id) {
   assert.fail('Timed out waiting for page funding settlement');
 }
 
-async function stripeFixture(path, fields) {
-  const { key } = JSON.parse(
-    await readFile(
-      join(process.env.RUNNER_TEMP, 'dadeto-real-stripe-registration.json'),
-      'utf8'
-    )
-  );
-  assert.match(key, /^(sk|rk)_test_/);
-  const response = await fetch(`https://api.stripe.com/v1/${path}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}` },
-    body: new URLSearchParams(fields),
-  });
-  assert.ok(response.ok, `Stripe sandbox fixture failed (${response.status})`);
-  return response.json();
-}
-
 async function writeFixture(path, fields) {
   const response = await fetch(`${base}/${path}`, {
     method: 'PATCH',
@@ -100,17 +82,9 @@ async function checkPage(tier, token, initial, paid, subsidy) {
 await checkPage('anonymous', undefined, 3_000_000, 0, 400);
 await checkPage('registered', seed.idToken, 4_000_000, 0, 400);
 
-const customer = await stripeFixture('customers', {
-  description: 'Dendrite shadow fixture',
-});
-assert.equal(customer.livemode, false);
-await stripeFixture('payment_methods/pm_card_visa/attach', {
-  customer: customer.id,
-});
 const balanceId = 'marketing-shadow-paid-fixture';
 await writeFixture(`billing-customers/${ADMIN_UID}`, {
   uid: { stringValue: ADMIN_UID },
-  stripeCustomerId: { stringValue: customer.id },
   apiKeyUuid: { stringValue: balanceId },
 });
 await writeFixture(`api-key-credit/${balanceId}`, {

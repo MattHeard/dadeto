@@ -15,7 +15,7 @@ export function bindFundedReportWriter(db, request, environment) {
       if (header && !uid) throw submissionFundingRejected('invalid_authorization');
       return uid;
     },
-    readAccount: uid => readMarketingAccount(db, uid, environment.STRIPE_MARKETING_READ_KEY),
+    readAccount: uid => readMarketingAccount(db, uid),
     readSnapshot: day => readDailySnapshot(environment, day),
     hash: value => createHash('sha256').update(JSON.stringify(value)).digest('hex'),
   });
