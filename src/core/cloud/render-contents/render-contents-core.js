@@ -219,7 +219,7 @@ const HEADER_HTML = `    <header class="site-header">
         <a href="/stats.html">Stats</a>
         <a id="profileLink" href="#" style="display:none">Me</a>
         <a href="/about.html">About</a>
-        <a data-beta-billing style="display:none" href="/billing/?beta&amp;from=dendrite">Buy credits</a>
+        <a data-beta-billing style="display:none" href="/billing/?beta&amp;from=dendrite">Buy credits and view balance</a>
         <a class="admin-link" href="/admin.html" style="display:none">Admin</a>
         <div id="signinButton"></div>
         <div id="signoutWrap" style="display:none">
@@ -252,7 +252,7 @@ const MOBILE_MENU_HTML = `    <!-- Mobile menu -->
           <div class="menu-group">
             <h3>About</h3>
             <a href="/about.html">About</a>
-            <a data-beta-billing style="display:none" href="/billing/?beta&amp;from=dendrite">Buy credits</a>
+            <a data-beta-billing style="display:none" href="/billing/?beta&amp;from=dendrite">Buy credits and view balance</a>
           </div>
 
           <div class="menu-group">

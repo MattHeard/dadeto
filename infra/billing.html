@@ -11,6 +11,7 @@
       href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.fluid.classless.min.css"
     />
     <link rel="stylesheet" href="/dendrite.css" />
+    <link rel="stylesheet" href="/billing/overview.css" />
   </head>
   <body>
     <header class="site-header">
@@ -20,7 +21,10 @@
       </a>
     </header>
     <main hidden>
-      <h1>Buy credits</h1>
+      <h1>Billing and credits</h1>
+      <section class="billing-overview" aria-label="Dendrite account"></section>
+      <h2>Buy credits</h2>
+      <p>Prices are in US dollars. Checkout shows any applicable tax before payment.</p>
       <p id="billing-status" role="status">Loading packages…</p>
       <div id="billing-packages"></div>
       <div id="signinButton"></div>
