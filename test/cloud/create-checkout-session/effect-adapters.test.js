@@ -1,8 +1,4 @@
-import {
-  provisionOperatorAccount,
-  isBetaOperator,
-} from '../../../src/cloud/create-checkout-session/operator-account.js';
-import { ADMIN_UID } from '../../../src/core/commonCore.js';
+import { provisionCheckoutAccount } from '../../../src/cloud/create-checkout-session/checkout-account.js';
 import { describe, expect, it, jest } from '@jest/globals';
 import {
   createCheckoutResponseAdapter,
@@ -104,19 +100,22 @@ describe('checkout startup warning adapter', () => {
   });
 });
 
-describe('operator credit provisioning', () => {
-  it('only provisions the production operator', () => {
-    expect(isBetaOperator('prod', ADMIN_UID)).toBe(true);
-    expect(isBetaOperator('prod', 'unrelated')).toBe(false);
-    expect(isBetaOperator('test', ADMIN_UID)).toBe(false);
-  });
+describe('customer credit provisioning', () => {
+  it.each(['', 'a/b/c', '..', '__reserved__'])(
+    'rejects invalid customer path %s',
+    async uid => {
+      await expect(
+        provisionCheckoutAccount({}, {}, uid, jest.fn())
+      ).resolves.toBeNull();
+    }
+  );
 
   const provision = (owner, customer = false) => {
     const tx = {
       get: async ref =>
-        ref === 'api-key-ownership/operator'
+        ref === 'api-key-ownership/buyer'
           ? { exists: owner !== undefined, get: () => owner }
-          : { exists: customer },
+          : { exists: Boolean(customer), get: field => customer[field] },
       create: jest.fn(),
     };
     const db = {
@@ -124,7 +123,7 @@ describe('operator credit provisioning', () => {
       runTransaction: update => update(tx),
     };
     return {
-      result: provisionOperatorAccount({}, db, 'operator', () => 'fresh'),
+      result: provisionCheckoutAccount({}, db, 'buyer', () => 'fresh'),
       create: tx.create,
     };
   };
@@ -134,12 +133,21 @@ describe('operator credit provisioning', () => {
     await expect(result).resolves.toEqual({ apiKeyUuid: 'fresh' });
     expect(create.mock.calls).toEqual([
       ['api-key-credit/fresh', { credit: 0 }],
-      ['api-key-ownership/operator', { apiKeyUuid: 'fresh' }],
+      ['api-key-ownership/buyer', { apiKeyUuid: 'fresh' }],
     ]);
   });
 
   it.each([
     ['original', false, { apiKeyUuid: 'original' }],
+    [
+      'original',
+      { uid: 'buyer', apiKeyUuid: 'original' },
+      { apiKeyUuid: 'original' },
+    ],
+    ['original', { uid: 'other', apiKeyUuid: 'original' }, null],
+    ['original', { uid: 'buyer', apiKeyUuid: 'other' }, null],
+    [' ', false, null],
+    ['a/b/c', false, null],
     [null, false, null],
     [undefined, true, null],
   ])(

@@ -412,7 +412,7 @@ describe('createPaymentWebhookHandler processing', () => {
 
   it('durably dispatches individual Stripe refund events', async () => {
     const markProcessedEvent = jest.fn();
-    for (const type of ['refund.created', 'refund.updated']) {
+    for (const type of ['refund.created', 'refund.updated', 'refund.failed']) {
       const event = { id: `evt_${type}`, type, data: { object: {} } };
       const response = { status: 200, body: { deferred: true } };
       const handler = createPaymentWebhookHandler({

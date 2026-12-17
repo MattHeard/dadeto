@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import {
   billingRuntimeTestUtils,
   createBillingRuntime,
+  createPaidUsageFunding,
 } from '../../../../src/core/cloud/billing/billing-runtime-core.js';
 import { createFakeFirestore } from '../../../../src/core/local/gcp-simulator/fake-firestore.js';
 import { createPricingSnapshot } from '../../../../src/core/cloud/billing/pricing-core.js';
@@ -541,7 +542,7 @@ describe('billing runtime snapshot paths', () => {
     expect(billing.applyRefundEvent).toBeUndefined();
   });
 
-  it('creates idempotent refund intents without changing credit balances or lots', async () => {
+  it('creates idempotent refund intents without deducting the held credits', async () => {
     const { db, billing } = setup();
     const refundPricing = {
       ...snapshot,
@@ -1665,6 +1666,11 @@ describe('billing runtime confirmed refund intent events', () => {
         reason: 'refund_lot_mismatch',
       },
       {
+        suffix: 'other-hold',
+        lot: { refundHold: 'different' },
+        reason: 'refund_lot_mismatch',
+      },
+      {
         suffix: 'balance',
         balance: { credit: 0 },
         reason: 'refund_balance_conflict',
@@ -1854,7 +1860,7 @@ describe('billing runtime confirmed refund intent events', () => {
       ['amount', { amountUsdMinor: 501 }, 'refund_intent_mismatch'],
       ['refund-id', { stripeRefundId: 're-other' }, 'refund_intent_mismatch'],
       ['currency', { currency: 'eur' }, 'refund_intent_mismatch'],
-      ['status', { stripeStatus: 'failed' }, 'refund_intent_mismatch'],
+      ['status', { stripeStatus: 'unknown' }, 'refund_intent_mismatch'],
     ]) {
       const { db, billing } = setup();
       await db.doc(`billing-refund-intents/intent-${suffix}`).set({
@@ -2025,4 +2031,127 @@ it('settles and refunds an outstanding beta checkout exactly once after shutdown
     status: 'refunded',
     refundedUsdMinor: 1190,
   });
+});
+
+describe('pending refund lot protection', () => {
+  const purchaseId = 'refund-edge-purchase';
+  const uuid = 'refund-edge-key';
+  const refundIntentId = 'hold';
+  const operation = {
+    uuid,
+    operationType: 'function.invoke',
+    operationAttemptId: 'read',
+    eventId: 'read',
+    pricingSnapshot: snapshot,
+  };
+  async function heldFixture(reserveFirst = false) {
+    const { db, billing } = setup();
+    await seedRefundablePurchase(db, {
+      creditsIssued: 10000,
+      remainingCredits: 10000,
+    });
+    if (reserveFirst) await billing.reserveOperation(allowEffects, operation);
+    const result = await billing.createRefundIntent(allowEffects, {
+      purchaseId,
+      refundIntentId,
+    });
+    expect(result.status).toBe(201);
+    const input = {
+      refundIntentId,
+      purchaseId,
+      eventId: 'refund-evt',
+      stripeRefundId: 're-1',
+      stripePaymentIntentId: 'pi-refund-edge',
+      amountUsdMinor: result.body.refundIntent.amountUsdMinor,
+      currency: 'usd',
+      stripeStatus: 'succeeded',
+    };
+    return { db, billing, input };
+  }
+
+  it('preserves credits returned by an earlier reservation after the quote', async () => {
+    const { db, billing, input } = await heldFixture(true);
+    await billing.resolveOperation(allowEffects, {
+      ...operation,
+      eventId: 'release',
+      outcome: 'failure',
+    });
+    await billing.applyRefundIntentEvent(allowEffects, input);
+    expect((await db.doc(`api-key-credit/${uuid}`).get()).data().credit).toBe(
+      3
+    );
+    expect(
+      (await db.doc(`api-key-credit/${uuid}/lots/${purchaseId}`).get()).data()
+    ).toMatchObject({ remainingCredits: 3, refundHold: null });
+  });
+
+  it('excludes the held lot from status checks and keeps other purchases spendable', async () => {
+    const { db, billing, input } = await heldFixture();
+    await billing.markRefundIntentAmbiguous(allowEffects, refundIntentId);
+    const paid = createPaidUsageFunding(db);
+    const available = () =>
+      db.runTransaction(
+        async tx => (await paid.prepare(tx, operation)).available
+      );
+    expect(await available()).toBe(0);
+    expect(
+      (await billing.reserveOperation(allowEffects, operation)).status
+    ).toBe(409);
+    expect(
+      (await billing.applyOperationCharge(allowEffects, operation)).status
+    ).toBe(409);
+    await billing.createPurchase(allowEffects, {
+      purchaseId: 'other',
+      apiKeyUuid: uuid,
+      creditsIssued: 12,
+      pricingSnapshotId: snapshot.snapshotId,
+    });
+    await billing.markPurchasePaid(allowEffects, {
+      purchaseId: 'other',
+      eventId: 'other-paid',
+    });
+    expect(await available()).toBe(12);
+    expect(
+      (await db.doc(`api-key-credit/${uuid}/lots/legacy`).get()).exists
+    ).toBe(false);
+    await billing.applyOperationCharge(allowEffects, {
+      ...operation,
+      eventId: 'new-event',
+      operationAttemptId: 'new-read',
+    });
+    expect(await available()).toBe(9);
+    await billing.applyRefundIntentEvent(allowEffects, input);
+    await billing.applyRefundIntentEvent(allowEffects, input);
+    expect((await db.doc(`api-key-credit/${uuid}`).get()).data().credit).toBe(
+      9
+    );
+  });
+
+  it.each(['failed', 'canceled'])(
+    'releases only a matching %s refund once',
+    async stripeStatus => {
+      const { db, billing, input } = await heldFixture();
+      const event = { ...input, stripeStatus };
+      const apply = value =>
+        billing.applyRefundIntentEvent(allowEffects, value);
+      expect(
+        (await apply({ ...event, amountUsdMinor: event.amountUsdMinor + 1 }))
+          .body.quarantined
+      ).toBe(true);
+      expect((await apply(event)).body.released).toBe(true);
+      expect((await apply(event)).body.duplicate).toBe(true);
+      await billing.recordRefundSubmission(allowEffects, event);
+      await billing.markRefundIntentAmbiguous(allowEffects, refundIntentId);
+      expect(
+        (await db.doc('billing-refund-intents/hold').get()).data().status
+      ).toBe(stripeStatus);
+      expect(
+        (await billing.getPurchase(purchaseId)).activeRefundIntentId
+      ).toBeNull();
+      await billing.applyOperationCharge(allowEffects, operation);
+      expect((await db.doc(`api-key-credit/${uuid}`).get()).data().credit).toBe(
+        9997
+      );
+    }
+  );
 });
