@@ -4,14 +4,14 @@ import { createFirebaseTenantIdToken } from './get-author-uuid-v2-auth.js';
 
 test.use({ screenshot: 'off', trace: 'off', video: 'off' });
 
-function createBillingTestToken() {
+function createBillingTestToken(uid = 'dadeto-gcp-test-real-stripe') {
   return createFirebaseTenantIdToken({
     apiKey: process.env.FIREBASE_API_KEY!,
     projectId: process.env.FIREBASE_PROJECT_ID!,
     tenantId: process.env.GET_AUTHOR_UUID_V2_TENANT_ID!,
     signerServiceAccount:
       process.env.GET_AUTHOR_UUID_V2_TEST_SIGNER_SERVICE_ACCOUNT!,
-    uid: 'dadeto-gcp-test-real-stripe',
+    uid,
   });
 }
 
@@ -159,7 +159,17 @@ test('returning from Stripe to Dendrite without paying adds no credits', async (
     'Uses an isolated Stripe sandbox'
   );
   test.setTimeout(75_000);
-  const token = await createBillingTestToken();
+  const token = await createBillingTestToken('dadeto-first-checkout');
+  const customerBalance = async () => {
+    const url = new URL(process.env.DADETO_BILLING_URL!);
+    url.searchParams.set('overview', '1');
+    const response = await request.get(url.href, {
+      headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': randomUUID() },
+    });
+    expect(response.status()).toBe(200);
+    return (await response.json()).summary.credit;
+  };
+  expect(await customerBalance()).toBeNull();
   const { billingOrigin, checkoutSessionId } = await startHostedCheckout(
     page,
     token,
@@ -187,9 +197,7 @@ test('returning from Stripe to Dendrite without paying adds no credits', async (
   });
   expect(status.status()).toBe(200);
   expect((await status.json()).status).toBe('pending');
-  const balance = await request.get(testBalanceUrl());
-  expect(balance.status()).toBe(200);
-  await expect(balance.json()).resolves.toEqual({ credit: 0 });
+  expect(await customerBalance()).toBe(0);
 });
 
 test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', async ({
@@ -357,15 +365,10 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
     data: { purchaseId: paid.purchaseId },
   });
   expect([200, 201, 202]).toContain(refund.status());
-  // Checking purchase status can spend the credits awaiting reversal.
-  // Observe the read-only balance until the refund webhook commits.
+  // The pending lot must survive billable status checks before webhook arrival.
   await expect
-    .poll(async () => {
-      const current = await request.get(testBalanceUrl());
-      return current.ok() ? (await current.json()).credit : undefined;
-    }, { timeout: 75_000 })
-    .toBe(0);
-  expect((await status()).status).toBe('partially_refunded');
+    .poll(async () => (await status()).status, { timeout: 75_000 })
+    .toBe('partially_refunded');
   const balance = await request.get(testBalanceUrl());
   expect(balance.status()).toBe(200);
   await expect(balance.json()).resolves.toEqual({ credit: 0 });

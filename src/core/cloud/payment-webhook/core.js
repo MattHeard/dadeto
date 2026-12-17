@@ -16,6 +16,7 @@ const DEFAULT_ALLOWED_EVENT_TYPES = new Set([
   'payment_intent.succeeded',
   'refund.created',
   'refund.updated',
+  'refund.failed',
   'charge.refunded',
   'charge.dispute.created',
 ]);

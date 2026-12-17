@@ -442,7 +442,11 @@ export function createBillingRuntime(db, runtime) {
         const legacy = await transaction.get(legacyReference);
         // Stryker disable next-line all -- legacy aggregate migration is a
         // compatibility projection performed only when no legacy lot exists.
-        if (before > 0 && !legacy.exists)
+        if (
+          before > 0 &&
+          !legacy.exists &&
+          !(await listBillingLots(db, purchase.apiKeyUuid, transaction)).length
+        )
           transaction.set(legacyReference, createLegacyLot(before, now()));
         // Stryker disable next-line all -- persisted lot schema is the billing
         // adapter contract.
@@ -872,6 +876,12 @@ function createRefundIntentService(deps) {
         status: 'requested',
         createdAt: deps.now(),
       };
+      // Lock the quoted lot in the same transaction that authorizes Stripe.
+      transaction.set(lotReference, {
+        ...readData(lotSnapshot),
+        refundHold: input.refundIntentId,
+        restoredWhileHeld: 0,
+      });
       transaction.set(intentReference, refundIntent);
       transaction.set(purchaseReference, {
         ...purchase,
@@ -894,7 +904,9 @@ function createRefundIntentService(deps) {
       if (!snapshot.exists)
         return { status: 404, body: { error: 'refund_intent_not_found' } };
       const intent = readData(snapshot);
-      if (['applied', 'confirmed'].includes(intent.status))
+      if (
+        ['applied', 'confirmed', 'failed', 'canceled'].includes(intent.status)
+      )
         return {
           status: 200,
           body: { duplicate: true, refundIntent: intent },
@@ -943,7 +955,11 @@ function createRefundIntentService(deps) {
           status: 200,
           body: { quarantined: true, reason: 'refund_intent_mismatch' },
         };
-      if (intent.status === 'applied')
+      if (
+        intent.status === 'applied' ||
+        (['failed', 'canceled'].includes(intent.status) &&
+          input.stripeStatus === intent.status)
+      )
         return {
           status: 200,
           body: { duplicate: true, refundIntentId: input.refundIntentId },
@@ -965,7 +981,7 @@ function createRefundIntentService(deps) {
             stripeRefundId: input.stripeRefundId,
           },
         };
-      if (input.stripeStatus !== 'succeeded')
+      if (!['succeeded', 'failed', 'canceled'].includes(input.stripeStatus))
         return {
           status: 200,
           body: { quarantined: true, reason: 'refund_intent_mismatch' },
@@ -996,7 +1012,9 @@ function createRefundIntentService(deps) {
       if (
         !lotSnapshot.exists ||
         lot.refundable !== true ||
-        lot.remainingCredits !== intent.creditsToReverse ||
+        (lot.refundHold && lot.refundHold !== input.refundIntentId) ||
+        lot.remainingCredits !==
+          intent.creditsToReverse + (lot.restoredWhileHeld ?? 0) ||
         !Number.isSafeInteger(intent.creditsToReverse) ||
         intent.creditsToReverse <= 0
       )
@@ -1005,13 +1023,35 @@ function createRefundIntentService(deps) {
           body: { quarantined: true, reason: 'refund_lot_mismatch' },
         };
 
+      if (input.stripeStatus !== 'succeeded') {
+        transaction.set(lotReference, {
+          ...readData(lotSnapshot),
+          refundHold: null,
+          restoredWhileHeld: 0,
+        });
+        transaction.set(purchaseReference, {
+          ...purchase,
+          activeRefundIntentId: null,
+        });
+        transaction.set(intentReference, {
+          ...intent,
+          status: input.stripeStatus,
+          stripeStatus: input.stripeStatus,
+          stripeRefundId: input.stripeRefundId,
+        });
+        return {
+          status: 200,
+          body: { released: true, refundIntentId: input.refundIntentId },
+        };
+      }
       const balanceReference = creditRef(deps.db, intent.apiKeyUuid);
       const balanceSnapshot = await transaction.get(balanceReference);
       const paymentEventReference = deps.db
         .collection('payment-events')
         .doc(input.eventId);
-      const paymentEventSnapshot = await transaction.get(paymentEventReference);
-      const paymentEvent = readData(paymentEventSnapshot);
+      const paymentEvent = readData(
+        await transaction.get(paymentEventReference)
+      );
       const before = Number(readData(balanceSnapshot).credit ?? 0);
       const after = before - intent.creditsToReverse;
       if (!Number.isSafeInteger(before) || after < 0)
@@ -1039,7 +1079,9 @@ function createRefundIntentService(deps) {
       const appliedAt = deps.now();
       transaction.set(lotReference, {
         ...lot,
-        remainingCredits: 0,
+        remainingCredits: lot.remainingCredits - intent.creditsToReverse,
+        refundHold: null,
+        restoredWhileHeld: 0,
         refundable: false,
       });
       transaction.set(balanceReference, {
@@ -1119,7 +1161,11 @@ function createRefundIntentService(deps) {
       if (!snapshot.exists)
         return { status: 404, body: { error: 'refund_intent_not_found' } };
       const intent = readData(snapshot);
-      if (['applied', 'confirmed', 'submitted'].includes(intent.status))
+      if (
+        ['applied', 'confirmed', 'submitted', 'failed', 'canceled'].includes(
+          intent.status
+        )
+      )
         return {
           status: 200,
           body: { duplicate: true, refundIntent: intent },
@@ -1287,6 +1333,13 @@ function createReservationRelease(db, now) {
             reference,
             value: {
               ...lot,
+              // An earlier reservation may fail after the refund was quoted.
+              ...(lot.refundHold
+                ? {
+                    restoredWhileHeld:
+                      lot.restoredWhileHeld + allocation.amount,
+                  }
+                : {}),
               remainingCredits:
                 Number(lot.remainingCredits ?? 0) + allocation.amount,
             },
@@ -1351,7 +1404,8 @@ function createReadLotsAndBalance(db, now) {
         ref: lotRef(db, uuid, 'legacy'),
         data: createLegacyLot(before, now()),
       });
-    return { lots, before };
+    // Filter after legacy migration so held credits cannot reappear as legacy.
+    return { lots: lots.filter(lot => !lot.data.refundHold), before };
   };
 }
 

@@ -1,4 +1,4 @@
-import { provisionOperatorAccount, isBetaOperator } from './operator-account.js';
+import { provisionCheckoutAccount } from './checkout-account.js';
 import { randomUUID } from 'node:crypto';
 import { createBetaPurchaseWriter } from '../../core/cloud/billing/beta-purchase-budget.js';
 import { createPurchaseControl } from '../../core/cloud/billing/purchase-control.js';
@@ -39,9 +39,7 @@ const checkout = createEffectHttpBoundary((allowEffects, request, response) => {
   const checkoutHandle = createCheckoutSessionExpressHandle({
     ...dependencies,
     resolveApiKeyUuidForUid: uid =>
-      isBetaOperator(process.env.DENDRITE_ENVIRONMENT, uid)
-        ? provisionOperatorAccount(allowEffects, db, uid, randomUUID)
-        : dependencies.resolveApiKeyUuidForUid(uid),
+      provisionCheckoutAccount(allowEffects, db, uid, randomUUID),
   });
   return checkoutHandle(allowEffects, request, createCheckoutResponseAdapter(response));
 });

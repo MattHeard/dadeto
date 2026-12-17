@@ -100,7 +100,9 @@ export function createPaymentWebhookIndexHandler(deps) {
  */
 async function handlePurchaseEvent(allowEffects, billing, event) {
   const metadata = readMetadata(event.data?.object ?? {});
-  if (event.type === 'refund.created' || event.type === 'refund.updated')
+  if (
+    ['refund.created', 'refund.updated', 'refund.failed'].includes(event.type)
+  )
     return handleRefundEvent(allowEffects, billing, metadata, event);
   if (event.type === 'charge.refunded')
     return handleChargeRefunded(allowEffects, billing, metadata, event);
