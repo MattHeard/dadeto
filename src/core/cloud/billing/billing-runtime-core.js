@@ -1049,8 +1049,9 @@ function createRefundIntentService(deps) {
       const paymentEventReference = deps.db
         .collection('payment-events')
         .doc(input.eventId);
-      const paymentEventSnapshot = await transaction.get(paymentEventReference);
-      const paymentEvent = readData(paymentEventSnapshot);
+      const paymentEvent = readData(
+        await transaction.get(paymentEventReference)
+      );
       const before = Number(readData(balanceSnapshot).credit ?? 0);
       const after = before - intent.creditsToReverse;
       if (!Number.isSafeInteger(before) || after < 0)

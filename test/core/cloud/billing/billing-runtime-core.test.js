@@ -2044,6 +2044,11 @@ describe('pending refund lot protection', () => {
     eventId: 'read',
     pricingSnapshot: snapshot,
   };
+  /**
+   * Create a paid lot and quote its available credits.
+   * @param {boolean} reserveFirst Reserve three credits before the quote.
+   * @returns {Promise<object>} Runtime, database and matching event.
+   */
   async function heldFixture(reserveFirst = false) {
     const { db, billing } = setup();
     await seedRefundablePurchase(db, {
