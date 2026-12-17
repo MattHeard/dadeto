@@ -265,7 +265,27 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
     .fill('Dadeto CI');
   const postcode = payment.getByRole('textbox', { name: /ZIP|postal code/i });
   if (await postcode.isVisible()) await postcode.fill('10115');
-  await expect(page.getByText(/\$10\.00/).first()).toBeVisible();
+  // Hosted Checkout may split the currency and digits across elements.
+  const tenDollars =
+    /(?:(?<![A-Z])(?:US\$|USD|\$)\s*10(?:[.,]00)?(?![\d.,])|(?<![\d.,])10(?:[.,]00)?\s*(?:US\$|USD|\$)(?![A-Z]))/;
+  await expect
+    .poll(
+      async () => {
+        for (const frame of page.frames()) {
+          if (frame !== page.mainFrame()) {
+            const visible = await frame.frameElement()
+              .then(element => element.isVisible())
+              .catch(() => false);
+            if (!visible) continue;
+          }
+          const visibleText = await frame.locator('body').innerText({ timeout: 500 }).catch(() => '');
+          if (tenDollars.test(visibleText)) return true;
+        }
+        return false;
+      },
+      { timeout: 15_000, message: 'Stripe displays the $10 credit package price' }
+    )
+    .toBe(true);
   await payment.getByRole('button', { name: 'Pay', exact: true }).click();
   await page.waitForURL(
     returnUrl =>
