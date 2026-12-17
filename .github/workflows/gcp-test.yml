@@ -210,9 +210,7 @@ jobs:
           install_components: alpha
 
       - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: 1.13.3
+        run: bash "$GITHUB_WORKSPACE/infra/install-terraform.sh"
 
       - name: Cache Terraform plugin dir
         uses: actions/cache@v5
@@ -303,7 +301,7 @@ jobs:
 
       - name: Terraform Init
         id: terraform_init
-        run: terraform init -reconfigure -backend-config="prefix=terraform/test/${{ github.run_id }}-${ENVIRONMENT}"
+        run: terraform init -reconfigure -backend-config="prefix=terraform/test/${{ github.run_id }}-${ENVIRONMENT}" -lockfile=readonly
 
       - name: Terraform Fmt (diff + report)
         id: tffmt
@@ -791,9 +789,7 @@ jobs:
           install_components: alpha
 
       - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: 1.13.3
+        run: bash "$GITHUB_WORKSPACE/infra/install-terraform.sh"
 
       - name: Cache Terraform plugin dir
         uses: actions/cache@v5
@@ -808,7 +804,7 @@ jobs:
           printf 'plugin_cache_dir = "%s"\n' "$plugin_cache_dir" > ~/.terraformrc
 
       - name: Terraform Init
-        run: terraform init -reconfigure -backend-config="prefix=terraform/test/${{ github.run_id }}-${ENVIRONMENT}"
+        run: terraform init -reconfigure -backend-config="prefix=terraform/test/${{ github.run_id }}-${ENVIRONMENT}" -lockfile=readonly
 
       - name: Terraform Destroy
         run: |
