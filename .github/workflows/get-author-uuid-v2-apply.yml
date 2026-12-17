@@ -67,12 +67,10 @@ jobs:
           credentials_json: '${{ secrets.GOOGLE_CREDENTIALS }}'
 
       - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: 1.13.3
+        run: bash "$GITHUB_WORKSPACE/infra/install-terraform.sh"
 
       - name: Initialize production state
-        run: terraform init -input=false
+        run: terraform init -input=false -lockfile=readonly
 
       - name: Create the scoped production plan
         run: |

@@ -173,9 +173,7 @@ jobs:
           gcloud config get-value project
 
       - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: 1.13.3
+        run: bash "$GITHUB_WORKSPACE/infra/install-terraform.sh"
 
       - name: Cache Terraform plugin dir
         uses: actions/cache@v4
@@ -190,13 +188,13 @@ jobs:
           printf 'plugin_cache_dir = "%s"\n' "$plugin_cache_dir" > ~/.terraformrc
 
       - name: Terraform Init (Validate)
-        run: terraform init -backend=false
+        run: terraform init -backend=false -lockfile=readonly
 
       - name: Terraform Validate
         run: terraform validate
 
       - name: Terraform Init
-        run: terraform init -migrate-state
+        run: terraform init -migrate-state -lockfile=readonly
 
       - name: Confirm the release advances production
         id: advance

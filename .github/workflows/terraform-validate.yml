@@ -55,13 +55,11 @@ jobs:
         run: npm run verify:cloud-packages
 
       - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: 1.13.3
+        run: bash "$GITHUB_WORKSPACE/infra/install-terraform.sh"
 
       - name: Initialize providers without remote state
         working-directory: infra
-        run: terraform init -backend=false -input=false
+        run: terraform init -backend=false -input=false -lockfile=readonly
 
       - name: Check Terraform formatting
         working-directory: infra
