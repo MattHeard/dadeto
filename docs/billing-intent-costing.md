@@ -1,4 +1,7 @@
-# User intent cost catalog
+# User action cost catalog
+
+A **user action** is one outcome a person requests, such as writing a story page.
+The catalog and logs retain `intentId` as the identifier for each action.
 
 The [initial catalog](billing-intent-catalog.json) assigns costs to the outcome
 a user asked for. A Cloud Function call, document write, trigger, or retry is
@@ -11,7 +14,7 @@ until correlated measurements replace them.
 
 The [browser sign-in callback](../src/core/browser/google-auth-cache.js#L123)
 currently looks up the author UUID as a side effect of signing in. The desired
-paid intent is a standalone profile action. That action needs an idempotency
+paid action is an explicit profile lookup. It needs an idempotency
 key and a funded identity before we enable billing for it.
 The [author resolver](../src/core/cloud/get-author-uuid-v2/get-author-uuid-v2-core.js#L30)
 reads the author record and writes a UUID on first access.
@@ -27,7 +30,7 @@ Include the invocation in the eventual measurement even though it exits early.
 
 ### Write a page on an existing story
 
-One submission is the intent. The
+One submission is the action. The
 [submission handler](../src/core/cloud/submit-new-page/submit-new-page-core.js#L549)
 resolves the target and stores a submission. A
 [Firestore create trigger](../infra/main.tf#L1112) processes it. The processor
@@ -50,7 +53,7 @@ stories and authors. Treat the size of that spread as a measurement question.
 · [Visibility propagation](../src/core/cloud/render-variant/render-variant-core.js#L185)
 · [Author profile rendering](../src/core/cloud/render-author/render-author-core.js#L104)
 
-Separate moderation actions get their own root intent. Background sweeps
+Each moderation decision counts as one user action. Background sweeps
 without a reliable causal link belong in shared overhead. The catalog assumes
 roughly equal weights across the three entry paths for now. The modeled
 page price uses assumed render and trigger counts.
@@ -89,7 +92,7 @@ requests can race. The 50/50 prior covers well-formed attempts only.
 
 The checked-in trigger wiring has no consumer on `moderationReports`. The
 direct trace ends at report persistence. A later moderation decision is a
-separate intent. This catalog entry records resource use without proposing
+separate action. This catalog entry records resource use without proposing
 that people pay to report content.
 
 ### Request a story contribution to review
@@ -141,7 +144,7 @@ the next assignment and loads it after saving a rating. Attribute that
 follow-on work to the rating click when it starts there. Attribute replacement
 work to opening a review when the initial load triggers it. In both cases,
 the assignment catalog entry describes the reusable stage. Give each
-observed execution one root intent so aggregate estimates count it once.
+observed execution one root action so aggregate estimates count it once.
 
 ### Browse the index and read a story contribution
 
@@ -160,21 +163,21 @@ for rewriting can do the same. Loading the form and submitting new writing
 are separate actions. Follow a choice to a published destination and open
 a contribution from the index both use the same reading entry.
 
-Use a 50/50 cache split as a provisional assumption for each reading intent.
+Use a 50/50 cache split as a provisional assumption for each reading action.
 Measure the HTML response status, bytes, cache outcome, and origin fetches.
 Track ancillary assets and browser actions separately until they can be
 attributed to a navigation. The initial paths cover the main HTML request.
 
 ## December 7 modeled costs
 
-The catalog now contains metered paths for 17 Google Cloud user intents.
+The catalog now contains metered paths for 17 Dendrite user actions.
 The scenario uses the dated [rate book](dendrite-intent-cost-rates.json),
 the catalog path weights, and a 300% markup. The table shows direct cost
 in microdollars, before markup, and candidate credits rounded up at the end.
 Unit rates are representative list prices before free tiers, billing
 credits, or commitments.
 
-| User intent                             | Direct cost (µUSD) | Candidate credits |
+| User action                             | Direct cost (µUSD) | Candidate credits |
 | --------------------------------------- | -----------------: | ----------------: |
 | Access my author profile                |             11.444 |                46 |
 | Start a story with its opening page     |             47.788 |               192 |
@@ -197,14 +200,14 @@ credits, or commitments.
 The form and help documents are deployed through the [static bucket
 configuration](../infra/main.tf#L149). The [variant renderer](../src/core/cloud/render-variant/render-variant-core.js#L551)
 links unpublished choices and rewrites to the page form. Submitting the
-form starts the writing intent. Polling its pending result belongs to that
+form starts the writing action. Polling its pending result belongs to that
 submission. Poll counts, ancillary assets, individual HTTPS requests
 uncaptured by the model, unresolved origin processing, and longer-term
 retention still need measurement. An administrator can explicitly regenerate
 the index, statistics, a variant, or an author page through the
 [admin page](../infra/admin.html#L75). These are platform operations
 when triggered by an administrator. A render triggered by writing or a
-rating belongs to that user intent. Sign-in is shared by multiple actions
+rating belongs to that user action. Sign-in is shared by multiple actions
 and its standalone author UUID lookup is listed separately. The
 package list and purchase status read Firestore. Creating checkout,
 processing payment events, and requesting a refund depend on Stripe
@@ -242,8 +245,8 @@ jq -n --arg sourceCommit "$(git rev-parse HEAD)" \
 
 ## Measurement and price model
 
-Issue an opaque intent ID at submission and carry it into the submission
-document and downstream effect records. For each stage report the intent ID,
+Issue an opaque action ID at submission and carry it into the submission
+document and downstream effect records. For each stage report the action ID,
 path, stable work or event ID, execution attempt, outcome, and meter
 quantities. Count repeated deliveries as separate resource usage when they
 actually ran, while deduplicating duplicate telemetry for the same execution.
@@ -257,8 +260,8 @@ A root HTTP response is an acknowledgment for writing a page. Use the async
 completion and an observation window to distinguish settled samples from work
 whose triggers are still in flight. Track missing correlations and late events
 before trusting the totals. Attributable failure and retry costs belong in the
-numerator when estimating cost per successful intent, with the successful
-intent count as the denominator.
+numerator when estimating cost per successful action, with the successful
+action count as the denominator.
 
 Keep raw metered quantities apart from price. Compute observed path frequency
 and mean quantities per path, then calculate the expected cost from dated
@@ -269,7 +272,7 @@ and author variant count as predictors. A Kalman filter is an option if a
 latent-cost model and its noise assumptions improve prediction on held-out
 observations.
 
-Publish one flat credit price per intent when a daily snapshot takes effect.
+Publish one flat credit price per action when a daily snapshot takes effect.
 As a first step, collect and compare estimates without enabling new charges.
 
 ## Daily shadow snapshot
@@ -280,7 +283,7 @@ takes one JSON object with `valuationDate`, `sourceCommit`, `rates`, and
 `paths` array. The command emits one JSON snapshot for the UTC day starting
 on `valuationDate`. Markup defaults to 10,000 basis points. The snapshot
 retains its rates, path quantities and weights, and source commit so the
-calculation can be replayed. Intents without estimates are listed explicitly.
+calculation can be replayed. Actions without estimates are listed explicitly.
 
 Supply an existing local history directory to publish the JSON under its
 valuation date. Publishing the same bytes again succeeds. A different
@@ -332,7 +335,7 @@ The default markup is 300% (30,000 basis points) from the December 7,
 2026 UTC price window, so the marked-up price
 is four times the direct cost before rounding.
 Earlier valuation dates retain the 100% default for reproducible replay.
-The publisher divides the marked-up total USD cost by the successful intent
+The publisher divides the marked-up total USD cost by the successful action
 count, then converts to credits and rounds up once. It stores the totals
 and denominator so the mean can be reproduced without rounding meter counts.
 Report completion flags and handler latency still need reconciliation before
@@ -431,7 +434,7 @@ to the existing environment teardown.
 The reader summary consumes a JSON array from the production load balancer.
 Project only timestamp, log identity, request method, URL, status and byte
 counts, plus the CDN status and parent request ID. The command discards
-URLs and IDs and emits daily totals by intent. It counts logged CDN child
+URLs and IDs and emits daily totals by action. It counts logged CDN child
 requests separately from the browser and crawler requests that prompted
 them. The response classes distinguish direct cache service, cache
 revalidation, and responses from the backend.
@@ -473,16 +476,16 @@ publication.
 
 For the December 2 valuation using December 1 observations, illustrative
 rates of USD 0.0075 per 10,000 lookups, USD 0.08 per GiB served, and USD
-0.01 per GiB filled produced a 3-credit candidate for each intent at
+0.01 per GiB filled produced a 3-credit candidate for each action at
 100% markup. The transfer rates assume a low-volume Europe pricing
 scenario. This omits other charges, including origin operations,
 non-cache egress, regional differences, and shared load balancer cost.
 
 The fixed global forwarding-rule minimum (SKU `DEE3-C42E-3E4D`) is
 platform overhead. Retain the charge in the aggregate billing evidence
-and exclude it from per-intent prices. Variable load-balancer data
-processing and transfer can enter an intent price when the charge can
-be linked to the serving resource and attributed to the intent.
+and exclude it from per-action prices. Variable load-balancer data
+processing and transfer can enter an action price when the charge can
+be linked to the serving resource and attributed to the action.
 [Cloud CDN pricing](https://cloud.google.com/cdn/pricing)
 
 Use `bash scripts/collect-dendrite-reader-observations.sh YYYY-MM-DD PROJECT`
@@ -493,7 +496,7 @@ the query reaches its row limit or Cloud Logging returns an error.
 
 Prepare scheduled input with
 `node scripts/prepare-dendrite-reconciled-price-input.js`. Supply approved
-billed meter quantities, a dated billing evidence reference, the per-intent
+billed meter quantities, a dated billing evidence reference, the per-action
 allocations and successful counts, and any unallocated remainder. The
 builder rejects overlapping allocations that exceed billed totals and
 requires every billed quantity to be accounted for. The scheduled job
@@ -533,7 +536,7 @@ records the cutoff. The optional sixth argument filters by exact
 collect Firestore evidence without mixing in ephemeral test usage.
 On December 3 UTC, detailed export SKU `4762-E550-B5D2` recorded 5,868
 project-wide CDN lookups with no resource identifier. Recognized Dendrite
-reader intents logged 1,222 cache lookups for the same day. The difference
+reader actions logged 1,222 cache lookups for the same day. The difference
 includes 4,623 lookup flags on unclassified GET requests and ten on
 HEAD requests in the same load balancer logs. Counting all three groups
 gives 5,855 logged lookups, 13 fewer than the project bill. A separate
@@ -555,7 +558,7 @@ top-level requests. The matching project bill reported about 0.04563
 GiB of CDN transfer and 0.00481 GiB of CDN fill across regional SKUs.
 The response-size counter is not yet a verified measure of billed
 transfer bytes, and these aggregates cannot assign a region-specific
-rate to an intent. All 5,855 top-level December 3 rows in the location
+rate to an action. All 5,855 top-level December 3 rows in the location
 projection carried a cache ID, covering those same byte totals. Cloud CDN
 documents the prefix as the cache location. The export's location field
 was `global` for all matching SKUs, while the SKU descriptions identified
@@ -563,7 +566,7 @@ the geographic charge. Use the cache location prefix for aggregate
 comparisons and retain a separate bucket for unknown locations. A cache
 location does not by itself establish the billed destination. The
 collector emits only the three-letter location or `unknown`, grouped by
-intent. December 3 produced 38 location groups and preserved the original
+action. December 3 produced 38 location groups and preserved the original
 lookup, cache-served, and fill totals.
 [Cloud CDN logging fields](https://docs.cloud.google.com/cdn/docs/logging)
 
@@ -607,7 +610,7 @@ verified against production metrics.
 
 Run `node scripts/reconcile-dendrite-cdn-lookups.js BILLING_JSON READER_JSON`
 to compare lookup counts for the same UTC day. The output preserves
-per-intent counts, observed unclassified lookups, and any unexplained
+per-action counts, observed unclassified lookups, and any unexplained
 billed remainder separately. It rejects a sample when the logs exceed
 the billed total. This checks quantity conservation for the lookup SKU.
 The mapping from log flags to the billed meter and the remaining billed
@@ -618,15 +621,15 @@ database separately from each ephemeral test database. The production
 database had 1,150 billed read operations under SKU `F6FA-8D85-B06E`.
 The captured entity-write SKU `06D7-EF92-490A` had rows for four
 ephemeral databases and no row for the production database. The
-production intent logs yielded no correlated writing observations.
+production action logs yielded no correlated writing observations.
 Exclude ephemeral usage. Keep production reads unattributed until
-matching intent evidence exists.
+matching action evidence exists.
 
 Resource-level totals identify meters for reconciliation. Shared and
 unattributed groups must remain visible in the allocation evidence.
 [Detailed billing export schema](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-tables/detailed-usage)
 
-Three additional static reading intents share the same CDN delivery
+Three additional static reading actions share the same CDN delivery
 boundary. **Browse alternate contributions** opens the
 [page's alternate list](../src/core/cloud/render-variant/render-variant-core.js#L891).
 **Read a public author page** opens the
@@ -650,7 +653,7 @@ writes, reads, and downstream renders still need their own measurements.
 
 Pass `write-story-page` as the third argument to the correlated story
 summarizer for page-writing observations. Supply only logs for that
-intent. The summary joins enqueues and processor attempts through the
+action. The summary joins enqueues and processor attempts through the
 same cutoff and omits the index counters, which belong to start-story.
 
 For production writing observations, run
@@ -664,7 +667,7 @@ updates. Older processor observations count batch writes only. A
 failed standalone update contributes an attempted write without a
 confirmed write.
 
-New variants carry the originating writing intent and its opaque
+New variants carry the originating writing action and its opaque
 correlation ID. The variant trigger observes the creation event and
 ignores this metadata on later updates and deletes. The daily summary
 includes the initial trigger stage. Renderer-side resource counts and
@@ -678,7 +681,7 @@ cascades still need separate measurement.
 
 ## Daily funding boundaries
 
-The nine handler intents use the day's published quote. Reconciled entries
+The nine handler actions use the day's published quote. Reconciled entries
 take precedence. For missing handler observations the publisher models the
 catalog paths using the dated USD rate book, retaining the model digest and
 rate date alongside the reconciled input digest. The rate book is a fixed
