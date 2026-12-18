@@ -412,21 +412,32 @@
       min-width: 0;
     }
     #scene {
-      width: clamp(72px, 19vmin, 240px);
-      border-radius: 0.6em;
-      aspect-ratio: 4/3;
+      width: min(100%, 40dvh, 400px);
+      aspect-ratio: 4 / 3;
       object-fit: cover;
-      flex: none;
+      border-radius: 0.6em;
+      justify-self: center;
     }
     .prompt {
-      display: flex;
-      gap: 0.8em;
-      align-items: center;
-      margin: 0.6em 0;
+      grid-template-columns: minmax(0, 1fr);
+      display: grid;
+      gap: 0.6em;
+      margin-top: 0.6em;
     }
     .prompt h1 {
       margin: 0;
-      flex: 1;
+    }
+    @media (min-width: 520px) and (orientation: landscape) {
+      .prompt:has(#scene:not([hidden])) {
+        grid-template-columns: minmax(0, 1fr) min(37%, 64dvh, 480px);
+        align-items: center;
+        column-gap: 1em;
+      }
+      #scene {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        width: 100%;
+      }
     }
     #claim {
       background: #7df5ce;
@@ -434,10 +445,8 @@
     }
     @media (max-height: 500px) and (orientation: landscape) {
       .prompt {
-        margin: 0.3em 0;
-      }
-      #scene {
-        width: clamp(64px, 18dvh, 90px);
+        margin-top: 0.3em;
+        row-gap: 0.3em;
       }
       #scores button {
         padding: 0.1em 0.45em;
@@ -578,8 +587,8 @@
     <article class="prompt">
       <h1 tabindex="-1"></h1>
       <img id="scene" alt="" hidden />
+      <section></section>
     </article>
-    <section></section>
     <footer>
       <div role="status"></div>
       <button id="next"></button><button id="claim" hidden></button>
