@@ -17,6 +17,11 @@ afterEach(() => {
   globalThis.alert = originalAlert;
 });
 
+/**
+ * Bind a report link with a legacy inline handler.
+ * @param {string} [variant] Explicit variant for newly rendered pages.
+ * @returns {() => unknown} Trigger a report click.
+ */
 function bind(variant) {
   const link = document.createElement('a');
   if (variant) link.dataset.variant = variant;
