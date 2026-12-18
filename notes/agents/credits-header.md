@@ -1,0 +1,1 @@
+The shorter Credits label alone still left New story touching the brand in a 1440px Chromium preview with German Google sign-in. Give the navigation room and wrap whole links. Check the mobile sheet and the separate mattheard.net beta links too.

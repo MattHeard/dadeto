@@ -207,6 +207,11 @@ describe('render contents test utilities', () => {
 });
 
 describe('buildHtml', () => {
+  it('labels both beta billing links Credits', () => {
+    const link = 'href="/billing/?beta&amp;from=dendrite">Credits</a>';
+    expect(buildHtml([]).split(link)).toHaveLength(3);
+  });
+
   it('escapes titles and renders list items', () => {
     const html = buildHtml([
       { pageNumber: 5, title: 'Hello <World>' },
