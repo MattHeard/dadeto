@@ -5,9 +5,7 @@ import { showOverview, billingError } from './overview.js';
 
 const status = document.querySelector('#status');
 async function load() {
-  const { getBillingToken, initGoogleSignIn } = await import(
-    '/browser/googleAuth.js'
-  );
+  const { getBillingToken, initGoogleSignIn } = await import('/browser/googleAuth.js');
   const token = await getBillingToken();
   if (!token) {
     status.textContent =
