@@ -1,6 +1,29 @@
 {
   "posts": [
     {
+      "key": "QUIZ1",
+      "title": "Quiz Circuit",
+      "publicationDate": "2026-12-18",
+      "release": "beta",
+      "content": [
+        "Roll the die and pick a colour. Play 360 trivia questions across six categories on one shared screen, then race to three correct answers in the final.",
+        {
+          "type": "manual",
+          "id": "QUIZ1-manual",
+          "title": "How to play",
+          "src": "/manuals/quiz-circuit.md"
+        }
+      ],
+      "relatedLinks": [
+        {
+          "url": "/quiz-circuit/",
+          "title": "Play Quiz Circuit",
+          "type": "tool"
+        }
+      ],
+      "tags": ["toy", "game", "trivia"]
+    },
+    {
       "key": "BILL1",
       "title": "Billing Cost Calculator",
       "publicationDate": "2026-12-02",
