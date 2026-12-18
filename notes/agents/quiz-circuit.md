@@ -5,3 +5,7 @@ A separate Cast receiver requires registration. Keep the question screen self-co
 ## Fullscreen
 
 Android Chrome toolbars crowded out the footer in landscape. Use document fullscreen and follow fullscreenchange for system exits. Check the footer and a long question on a mirrored phone after rotation.
+
+## Player sessions
+
+Random answer order precludes filtering by button position. Ratings follow the unshuffled cards in groups of ten. Keep topic photos and levels aligned when adding cards. Each level draws without replacement across players until exhausted. Check the local photo credit list and test actual camera capture on Android separately from the mocked crop.
