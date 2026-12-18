@@ -44,7 +44,7 @@ test.each([
     buttons.find(b => (b.lastChild.textContent === right) === correct).click();
     if (next.textContent !== 'Finish') next.click();
   }
-  expect(doc.querySelector('div').textContent).toContain(message);
+  expect(doc.querySelector('footer div').textContent).toContain(message);
   next.click();
   expect(doc.querySelectorAll('section button')).toHaveLength(6);
   window.close();
@@ -226,5 +226,128 @@ test('camera crop follows zoom and pan and saves only the small portrait', async
   find('.row > button:nth-of-type(2)').click();
   find('#clearFace').click();
   expect(find('#scores b').textContent).toBe('G');
+  window.close();
+});
+
+/**
+ * @returns {object} Camera fixture with recorded draw operations and track stops.
+ */
+function cameraGame() {
+  const { window, find, add } = game();
+  add('Guest', 3);
+  const dialog = find('#portrait');
+  dialog.showModal = () => {
+    dialog.open = true;
+  };
+  dialog.close = () => {
+    dialog.open = false;
+    dialog.onclose();
+  };
+  const feed = find('#feed');
+  feed.play = async () => feed.onplaying();
+  const calls = [];
+  const stopped = [];
+  const context = {};
+  for (const name of [
+    'save',
+    'beginPath',
+    'arc',
+    'clip',
+    'translate',
+    'scale',
+    'drawImage',
+    'restore',
+  ]) {
+    context[name] = (...args) => calls.push([name, ...args]);
+  }
+  find('canvas').getContext = () => context;
+  find('canvas').toDataURL = () => 'data:image/jpeg;base64,YQ==';
+  const stream = side => {
+    const track = {
+      stop: () => stopped.push(side),
+      getSettings: () => ({ facingMode: side }),
+    };
+    return { getTracks: () => [track], getVideoTracks: () => [track] };
+  };
+  window.navigator.mediaDevices = {
+    getUserMedia: async options => {
+      calls.push(options);
+      return stream(options.video.facingMode.ideal);
+    },
+  };
+  const open = () => find('.row > button:nth-of-type(2)').click();
+  return { window, find, dialog, feed, calls, stopped, stream, open };
+}
+
+test.each([
+  [1280, 720, 352, 72],
+  [720, 1280, 72, 352],
+])(
+  'live guide crops %i by %i and releases both cameras',
+  async (w, h, x, y) => {
+    const { window, find, open, feed, calls, stopped } = cameraGame();
+    Object.defineProperties(feed, {
+      videoWidth: { value: w },
+      videoHeight: { value: h },
+    });
+    open();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(calls[0]).toEqual({
+      video: { facingMode: { ideal: 'user' } },
+      audio: false,
+    });
+    expect(find('#snap').disabled).toBe(false);
+    find('#snap').click();
+    expect(calls).toContainEqual(['scale', -1, 1]);
+    expect(calls).toContainEqual(['arc', 128, 128, 128, 0, 2 * Math.PI]);
+    expect(calls).toContainEqual([
+      'drawImage',
+      feed,
+      x,
+      y,
+      576,
+      576,
+      0,
+      0,
+      256,
+      256,
+    ]);
+    expect(stopped).toEqual(['user']);
+    expect(find('#result').hidden).toBe(false);
+    expect(find('fieldset').hidden).toBe(true);
+    await find('#retake').onclick();
+    await find('#flip').onclick();
+    expect(feed.classList.contains('mirror')).toBe(false);
+    expect(stopped).toEqual(['user', 'user']);
+    find('#snap').click();
+    expect(stopped).toEqual(['user', 'user', 'environment']);
+    expect(calls.filter(item => item[0] === 'scale')).toHaveLength(1);
+    find('#saveFace').click();
+    expect(find('#scores b').style.backgroundImage).toContain(
+      'data:image/jpeg'
+    );
+    window.close();
+  }
+);
+
+test('closing a pending camera request stops a late stream and denial leaves file input usable', async () => {
+  const { window, open, dialog, find, stream, stopped } = cameraGame();
+  open();
+  dialog.close();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  expect(stopped).toEqual(['user']);
+  window.navigator.mediaDevices.getUserMedia = async () => {
+    throw new Error('Denied');
+  };
+  open();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  expect(find('#picker').hidden).toBe(false);
+  expect(find('#live').hidden).toBe(true);
+  window.navigator.mediaDevices.getUserMedia = async () => stream('user');
+  await find('#retry').onclick();
+  window.dispatchEvent(new window.Event('pagehide'));
+  expect(stopped).toEqual(['user', 'user']);
+  expect(find('#feed').srcObject).toBeNull();
+  dialog.close();
   window.close();
 });

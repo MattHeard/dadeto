@@ -38,6 +38,6 @@ Tap Fullscreen to hide browser controls on supported devices. Tap Exit fullscree
 
 Open Players to set the ring target from one to six and add names. Pick a level from 1 to 5 for each person. Each notch filters all six colours and the final to its own question pool. Questions reshuffle after that pool runs out. Without players the game draws from all levels.
 
-Tap Photo beside a player to take a picture. Zoom and position the face in the circle and choose Use photo. The camera view may be visible on a mirrored TV. Photos and scores stay in memory and disappear on reload.
+Pause screen mirroring first if you want to keep the camera view private. Tap Photo beside a player and allow camera access. Use Switch camera to change sides on supported devices. Centre the face inside the circle and tap Capture. The game crops the circle automatically. Check the bobblehead, then choose Retake or Use photo. You can also choose a picture and adjust the crop with the sliders. Photos and scores stay in memory and disappear on reload.
 
 Tap a player on the board screen to give them the turn. Correct answers keep the turn. At a hub, tap Claim after answering correctly. Players can correct rings in Players. Only distinct rings count. Misses pass play to the next player. Reach the target to unlock Final and get three right to win.

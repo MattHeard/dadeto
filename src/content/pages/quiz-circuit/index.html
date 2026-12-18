@@ -325,11 +325,87 @@
       background: var(--ring);
       color: #14152b;
     }
-    canvas {
+    #viewfinder {
+      position: relative;
+      width: min(72vw, 48dvh, 22em);
+      aspect-ratio: 1;
+      margin: 0 auto 0.8em;
+      overflow: hidden;
+      border-radius: 1em;
+    }
+    #feed {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
-      width: min(48vw, 35dvh);
+    }
+    .mirror {
+      transform: scaleX(-1);
+    }
+    #viewfinder::after {
+      content: '';
+      position: absolute;
+      inset: 10%;
       border-radius: 50%;
-      margin: auto;
+      outline: 3px solid #7df5ce;
+      box-shadow: 0 0 0 100vmax #090a20aa;
+    }
+    #portrait {
+      text-align: center;
+    }
+    #portrait h2 {
+      text-align: left;
+    }
+    #portrait button {
+      margin-bottom: 0.55em;
+    }
+    #snap,
+    #saveFace {
+      background: #7df5ce;
+      color: #101124;
+    }
+    #snap:disabled {
+      opacity: 0.55;
+    }
+    #result .figure {
+      font-size: min(24vw, 13dvh, 6rem);
+      margin: 0.1em auto;
+    }
+    #result canvas {
+      width: 100%;
+      border-radius: 50%;
+      display: block;
+    }
+    #picker {
+      margin: 0.5em 0;
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #portrait {
+        padding: 0.6em;
+      }
+      #portrait h2 {
+        font-size: 1.1em;
+        margin-bottom: 0.3em;
+      }
+      #photoStatus {
+        margin: 0.3em 0;
+      }
+      #live:not([hidden]),
+      #result:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1em;
+      }
+      #viewfinder {
+        margin: 0;
+        width: 54dvh;
+      }
+      #live button {
+        display: block;
+      }
     }
     fieldset {
       border: 0;
@@ -455,33 +531,48 @@
     <dialog id="portrait" aria-label="Make a bobblehead">
       <form method="dialog"><button class="done">Cancel</button></form>
       <h2>Fit the face</h2>
-      <input
-        type="file"
-        id="camera"
-        accept="image/*"
-        capture="user"
-        aria-label="Take a photo"
-      />
       <p id="photoStatus" role="status"></p>
-      <fieldset hidden>
-        <canvas width="256" height="256"></canvas>
+      <article id="live" hidden>
+        <div id="viewfinder">
+          <video id="feed" autoplay playsinline muted></video>
+        </div>
+        <aside>
+          <button id="snap" disabled>Capture</button>
+          <button id="flip">Switch camera</button>
+        </aside>
+      </article>
+      <button id="retry" hidden>Open camera</button>
+      <article id="picker">
         <label
-          >Zoom<input
-            id="zoom"
-            type="range"
-            min="1"
-            max="6"
-            step=".05"
-            value="1"
+          >Choose a picture<input type="file" id="camera" accept="image/*"
         /></label>
-        <label
-          >Left / right<input id="panX" type="range" min="0" max="100"
-        /></label>
-        <label
-          >Up / down<input id="panY" type="range" min="0" max="100"
-        /></label>
-        <button id="saveFace">Use photo</button>
-      </fieldset>
+      </article>
+      <article id="result" hidden>
+        <i class="figure"
+          ><b><canvas width="256" height="256"></canvas></b
+        ></i>
+        <aside>
+          <fieldset hidden>
+            <label
+              >Zoom<input
+                id="zoom"
+                type="range"
+                min="1"
+                max="6"
+                step=".05"
+                value="1"
+            /></label>
+            <label
+              >Left / right<input id="panX" type="range" min="0" max="100"
+            /></label>
+            <label
+              >Up / down<input id="panY" type="range" min="0" max="100"
+            /></label>
+          </fieldset>
+          <button id="retake">Retake</button>
+          <button id="saveFace">Use photo</button>
+        </aside>
+      </article>
       <button id="clearFace">Remove photo</button>
     </dialog>
     <article class="prompt">
@@ -1275,6 +1366,141 @@ What is the third month of the year?|March|May|April|June`,
         x = get('#panX'),
         y = get('#panY');
       let image;
+      const live = get('#live'),
+        video = get('#feed'),
+        snap = get('#snap');
+      const retry = get('#retry'),
+        result = get('#result'),
+        picker = get('#picker');
+      const media = navigator.mediaDevices;
+      let facing = 'user',
+        generation = 0,
+        accepted = false;
+      function release(stream) {
+        stream?.getTracks().forEach(track => track.stop());
+      }
+      function stop() {
+        generation++;
+        video.onplaying = null;
+        video.onerror = null;
+        release(video.srcObject);
+        video.srcObject = null;
+        live.hidden = true;
+        snap.disabled = true;
+      }
+      function fallback() {
+        stop();
+        status.textContent =
+          'Camera unavailable. Choose a picture or try again.';
+        retry.hidden = !media?.getUserMedia;
+        picker.hidden = false;
+      }
+      function review(manual) {
+        stop();
+        picker.hidden = true;
+        retry.hidden = true;
+        result.hidden = false;
+        fields.hidden = !manual;
+        status.textContent = manual
+          ? 'Adjust the face to fit.'
+          : 'How does it look?';
+        portrait.scrollTop = 0;
+      }
+      async function start() {
+        stop();
+        image?.close();
+        image = null;
+        camera.value = '';
+        preview.width = 256;
+        portrait.scrollTop = 0;
+        fields.hidden = result.hidden = retry.hidden = true;
+        picker.hidden = false;
+        if (!media?.getUserMedia) {
+          fallback();
+          return;
+        }
+        status.textContent = 'Opening camera…';
+        const request = generation;
+        try {
+          const stream = await media.getUserMedia({
+            video: { facingMode: { ideal: facing } },
+            audio: false,
+          });
+          if (request !== generation || !portrait.open) {
+            release(stream);
+            return;
+          }
+          video.srcObject = stream;
+          const track = stream.getVideoTracks()[0];
+          const actual = track.getSettings?.().facingMode || facing;
+          video.classList.toggle('mirror', actual === 'user');
+          track.onended = () => {
+            if (request === generation) fallback();
+          };
+          video.onerror = track.onended;
+          video.onplaying = () => {
+            if (request === generation) snap.disabled = false;
+          };
+          live.hidden = false;
+          status.textContent = 'Line up the face inside the circle.';
+          await video.play();
+        } catch {
+          if (request === generation) fallback();
+        }
+      }
+      snap.onclick = () => {
+        const w = video.videoWidth,
+          h = video.videoHeight;
+        if (!w || !h || !video.srcObject) return;
+        // The square video uses object-fit cover. The guide spans 80% of it.
+        const side = Math.min(w, h) * 0.8;
+        const context = preview.getContext('2d');
+        context.save();
+        context.beginPath();
+        context.arc(128, 128, 128, 0, Math.PI * 2);
+        context.clip();
+        if (video.classList.contains('mirror')) {
+          context.translate(256, 0);
+          context.scale(-1, 1);
+        }
+        try {
+          context.drawImage(
+            video,
+            (w - side) / 2,
+            (h - side) / 2,
+            side,
+            side,
+            0,
+            0,
+            256,
+            256
+          );
+          review(false);
+        } catch {
+          fallback();
+        } finally {
+          context.restore();
+        }
+      };
+      get('#flip').onclick = () => {
+        facing = video.classList.contains('mirror') ? 'environment' : 'user';
+        return start();
+      };
+      retry.onclick = start;
+      get('#retake').onclick = start;
+      function suspend() {
+        if (!result.hidden) return;
+        stop();
+        retry.hidden = false;
+        status.textContent = 'Camera paused.';
+      }
+      function visibility() {
+        if (document.hidden) suspend();
+      }
+      document.addEventListener('visibilitychange', visibility);
+      window.addEventListener('pagehide', suspend);
+      result.style.setProperty('--shirt', player.tint);
+
       function draw() {
         const side = Math.min(image.width, image.height) / zoom.value;
         preview
@@ -1298,11 +1524,17 @@ What is the third month of the year?|March|May|April|June`,
       camera.onchange = async () => {
         const file = camera.files[0];
         if (!file) return;
+        stop();
+        const request = generation;
         fields.hidden = true;
         status.textContent = 'Loading…';
         try {
           const decoded = await createImageBitmap(file);
-          if (!portrait.open || camera.files[0] !== file) {
+          if (
+            generation !== request ||
+            !portrait.open ||
+            camera.files[0] !== file
+          ) {
             decoded.close();
             return;
           }
@@ -1311,13 +1543,16 @@ What is the third month of the year?|March|May|April|June`,
           zoom.value = 1;
           x.value = y.value = 50;
           draw();
-          fields.hidden = false;
-          status.textContent = '';
+          review(true);
         } catch {
-          status.textContent = 'Try a different photo.';
+          if (request === generation) {
+            fallback();
+            status.textContent = 'Try a different photo.';
+          }
         }
       };
       get('#saveFace').onclick = () => {
+        accepted = true;
         player.photo = preview.toDataURL('image/jpeg', 0.85);
         portrait.close();
       };
@@ -1327,12 +1562,18 @@ What is the third month of the year?|March|May|April|June`,
         portrait.close();
       };
       portrait.onclose = () => {
+        stop();
+        document.removeEventListener('visibilitychange', visibility);
+        window.removeEventListener('pagehide', suspend);
         image?.close();
         camera.value = '';
         preview.width = 256;
         settings();
+        if (accepted)
+          roster.children[players.indexOf(player)]?.classList.add('earned');
       };
       portrait.showModal();
+      start();
     }
     function pass() {
       if (active)
