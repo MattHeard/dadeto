@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz Circuit</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top, #252348, #101124 80%);
+      color: #fff;
+      font: clamp(16px, 2.4vmin, 32px) system-ui;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+    }
+    main {
+      width: min(92%, 54em);
+      padding: 1em 0;
+    }
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1em;
+    }
+    header {
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      font-size: 0.86em;
+      color: #cbc6ff;
+    }
+    header:before {
+      content: '';
+      width: 1.2em;
+      height: 1.2em;
+      border: 0.32em solid #7df5ce;
+      border-radius: 50%;
+    }
+    strong {
+      margin-right: auto;
+    }
+    h1 {
+      font-size: clamp(24px, 5.5vmin, 78px);
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+      margin: 0.65em 0;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6em;
+    }
+    button {
+      border: none;
+      border-radius: 0.65em;
+      background: #34365a;
+      color: white;
+      font: 700 1.2em system-ui;
+      padding: 0.8em;
+      text-align: left;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    button:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 3px;
+    }
+    section.pick {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .pick button {
+      color: #121227;
+    }
+    small {
+      display: block;
+      font-size: 0.66em;
+      font-weight: 600;
+      margin-bottom: 0.3em;
+    }
+    footer {
+      margin-top: 1em;
+      color: #d4d4ed;
+    }
+    footer button {
+      white-space: nowrap;
+      font-size: 1em;
+    }
+    @media (max-width: 640px) {
+      section.pick {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      button {
+        padding: 0.7em;
+        font-size: 1em;
+      }
+    }
+    @media (max-height: 500px) {
+      button {
+        padding: 0.5em;
+      }
+      h1 {
+        margin: 0.4em 0;
+      }
+      main {
+        padding: 0.4em 0;
+      }
+    }
+  </style>
+  <main>
+    <header><strong>Quiz Circuit</strong><span></span></header>
+    <h1 tabindex="-1"></h1>
+    <section></section>
+    <footer>
+      <div role="status"></div>
+      <button></button>
+    </footer>
+  </main>
+  <script>
+    const decks = [
+      [
+        'Red',
+        'History',
+        '#ff838b',
+        `
+Which civilisation built Machu Picchu?|Inca|Roman|Aztec|Viking
+Who was the first human in orbit?|Yuri Gagarin|Neil Armstrong|Buzz Aldrin|John Glenn
+Which came first?|Printing press in Europe|Steam train|Telescope|Photography
+Which city did Vesuvius bury in AD 79?|Pompeii|Athens|Venice|Rome
+Which ancient people used runes in Scandinavia?|Vikings|Spartans|Maya|Persians
+Which country gave the Statue of Liberty to the US?|France|Spain|Italy|Canada
+Which Egyptian queen allied with Mark Antony?|Cleopatra|Elizabeth I|Joan of Arc|Boudica
+What did the Wright brothers first fly in 1903 under engine power?|An aeroplane|A balloon|A rocket|A helicopter
+Which wall fell in 1989?|Berlin Wall|Great Wall of China|Hadrian’s Wall|Wall of Troy
+What was the Titanic powered by?|Steam|Wind|Diesel|Electric batteries`,
+      ],
+      [
+        'Orange',
+        'Arts',
+        '#ffaf72',
+        `
+Which instrument has 88 keys in its standard concert form?|Piano|Violin|Trumpet|Flute
+What colour do blue and yellow paint usually make?|Green|Purple|Red|Orange
+Who painted The Starry Night?|Van Gogh|Monet|Picasso|Dalí
+What is the Japanese art of folding paper called?|Origami|Haiku|Bonsai|Kabuki
+Which instrument has a slide instead of valves in its most common form?|Trombone|Tuba|Trumpet|Horn
+Who wrote Romeo and Juliet?|Shakespeare|Dickens|Austen|Homer
+What does a sculptor use to chip away marble?|Chisel|Whisk|Compass|Needle
+Which dance is performed en pointe?|Ballet|Tango|Tap|Salsa
+Which city is home to the Louvre?|Paris|Madrid|London|Vienna
+How many strings does a standard violin have?|4|5|6|8`,
+      ],
+      [
+        'Yellow',
+        'Science',
+        '#ffdc68',
+        `
+Which planet has the shortest year?|Mercury|Mars|Earth|Venus
+What is frozen carbon dioxide called?|Dry ice|Frost|Hail|Sleet
+Which travels fastest in air?|Light|Sound|A jet|A tornado
+What does a light-year measure?|Distance|Time|Speed|Brightness
+Which metal is liquid at 20°C?|Mercury|Gold|Copper|Iron
+Which planet spins almost on its side?|Uranus|Mars|Jupiter|Earth
+What gas makes up most of Earth’s air?|Nitrogen|Oxygen|Hydrogen|Helium
+Which force keeps the Moon in orbit?|Gravity|Friction|Magnetism|Buoyancy
+How many faces does a cube have?|6|4|8|12
+Which part of an atom has a negative charge?|Electron|Proton|Neutron|Nucleus`,
+      ],
+      [
+        'Green',
+        'Nature',
+        '#79e5b3',
+        `
+Which animal has three hearts?|Octopus|Dolphin|Shark|Penguin
+Which mammal can fly under its own power?|Bat|Flying squirrel|Koala|Lemur
+What is a baby goat called?|Kid|Calf|Cub|Foal
+Where does a butterfly taste with special sensors?|Feet|Wings only|Eyes|Tail
+Which tree grows acorns?|Oak|Pine|Ash|Birch
+Which bird can fly backwards for sustained periods?|Hummingbird|Ostrich|Eagle|Swan
+Which animal produces cube-shaped droppings?|Wombat|Badger|Otter|Rabbit
+Which is the largest living fish?|Whale shark|Blue whale|Great white|Manta ray
+Which of these mammals lays eggs?|Platypus|Seal|Panda|Dolphin
+Which plant snaps shut to trap insects?|Venus flytrap|Daisy|Bamboo|Fern`,
+      ],
+      [
+        'Blue',
+        'World',
+        '#80c6ff',
+        `
+Which country has a maple leaf on its flag?|Canada|Japan|Brazil|India
+Which ocean is largest?|Pacific|Atlantic|Indian|Arctic
+Which river flows through London?|Thames|Seine|Rhine|Danube
+Which continent contains the Sahara?|Africa|Asia|Australia|South America
+What is the capital of Australia?|Canberra|Sydney|Melbourne|Perth
+Which country looks like a boot on a map?|Italy|Finland|Ireland|Chile
+Which country surrounds Lesotho?|South Africa|Kenya|Egypt|Namibia
+Which city sits on two continents?|Istanbul|Tokyo|Lima|Berlin
+Which country is home to Mount Fuji?|Japan|China|Nepal|Thailand
+Which continent has no permanent native human population?|Antarctica|Europe|Asia|Africa`,
+      ],
+      [
+        'Purple',
+        'Mix',
+        '#c5a1ff',
+        `
+How many knights start a chess game in total?|4|2|6|8
+What is the main ingredient in hummus?|Chickpeas|Potatoes|Rice|Peas
+What is the only even prime number?|2|4|6|8
+What does a baker’s dozen mean?|13|11|12|14
+Which sport uses a shuttlecock?|Badminton|Tennis|Cricket|Squash
+What does the Roman numeral L mean?|50|10|100|500
+Which fruit is dried to make a prune?|Plum|Grape|Apricot|Fig
+How many dots are on a standard six-sided die in total?|21|18|24|36
+Which chess piece moves in an L shape?|Knight|King|Queen|Bishop
+What is the third month of the year?|March|May|April|June`,
+      ],
+    ].map(([colour, name, tint, data]) => ({
+      colour,
+      name,
+      tint,
+      cards: data.trim().split('\n'),
+      pile: [],
+    }));
+
+    // Each group supplies plausible alternatives from the same subject.
+    const groups = [
+      [
+        ['In what year did the Titanic sink?', '1912'],
+        ['In what year did the first Moon landing happen?', '1969'],
+        ['In what year did World War I begin?', '1914'],
+        ['In what year did World War II end?', '1945'],
+        ['In what year did the French Revolution begin?', '1789'],
+        ['In what year did the Great Fire of London start?', '1666'],
+        ['In what year did the Battle of Hastings take place?', '1066'],
+        ['In what year did India gain independence from British rule?', '1947'],
+        [
+          'In what year did the Wright brothers make their first powered flight?',
+          '1903',
+        ],
+        ['In what year did the first modern Olympics open?', '1896'],
+      ],
+      [
+        ['Which present-day country is home to the pyramids of Giza?', 'Egypt'],
+        ['Which present-day country is home to Stonehenge?', 'United Kingdom'],
+        ['Which present-day country is home to the Colosseum?', 'Italy'],
+        ['Which present-day country is home to Chichén Itzá?', 'Mexico'],
+        ['Which present-day country is home to the Parthenon?', 'Greece'],
+        ['Which present-day country is home to Angkor Wat?', 'Cambodia'],
+        ['Which present-day country is home to the Terracotta Army?', 'China'],
+        ['Which present-day country is home to Petra?', 'Jordan'],
+        ['Which present-day country is home to Troy?', 'Turkey'],
+        ['Which present-day country is home to the Taj Mahal?', 'India'],
+      ],
+      [
+        ['Who was the first US president?', 'George Washington'],
+        ['Who became the first woman in space?', 'Valentina Tereshkova'],
+        ['Who led the Salt March in India?', 'Mahatma Gandhi'],
+        ['Who was defeated at Waterloo?', 'Napoleon'],
+        ['Who was the first person to walk on the Moon?', 'Neil Armstrong'],
+        ['Who was the first woman to win a Nobel Prize?', 'Marie Curie'],
+        ['Who was South Africa’s first Black president?', 'Nelson Mandela'],
+        ['Who was the first Tudor king?', 'Henry VII'],
+        ['Who was assassinated on the Ides of March?', 'Julius Caesar'],
+        ['Who was called the Maid of Orléans?', 'Joan of Arc'],
+      ],
+      [
+        ['Which city hosted the first modern Olympic Games?', 'Athens'],
+        ['Which city was once called Constantinople?', 'Istanbul'],
+        ['Which city was buried by volcanic ash in AD 79?', 'Pompeii'],
+        ['Which city hosted the 1936 Summer Olympics?', 'Berlin'],
+        ['Which city was once called New Amsterdam?', 'New York'],
+        ['Which city was once called Edo?', 'Tokyo'],
+        ['Which city was the Inca capital?', 'Cusco'],
+        [
+          'Which city hosted the 1889 World’s Fair and a new iron tower?',
+          'Paris',
+        ],
+        ['Which city was the site of a famous Tea Party in 1773?', 'Boston'],
+        [
+          'Which city was home to an ancient lighthouse on Pharos?',
+          'Alexandria',
+        ],
+      ],
+      [
+        [
+          'In which year did this happen? First powered aeroplane flight',
+          '1903',
+        ],
+        ['In which year did this happen? Titanic sinks', '1912'],
+        ['In which year did this happen? World War I begins', '1914'],
+        ['In which year did this happen? First Winter Olympics', '1924'],
+        ['In which year did this happen? First football World Cup', '1930'],
+        ['In which year did this happen? United Nations founded', '1945'],
+        ['In which year did this happen? Sputnik 1 launches', '1957'],
+        ['In which year did this happen? First Moon landing', '1969'],
+        ['In which year did this happen? Berlin Wall falls', '1989'],
+        ['In which year did this happen? Euro banknotes appear', '2002'],
+      ],
+      [
+        ['Who wrote The Hobbit?', 'J.R.R. Tolkien'],
+        ['Who wrote Pride and Prejudice?', 'Jane Austen'],
+        ['Who wrote Oliver Twist?', 'Charles Dickens'],
+        ['Who wrote Frankenstein?', 'Mary Shelley'],
+        ['Who wrote Dracula?', 'Bram Stoker'],
+        ['Who wrote The Jungle Book?', 'Rudyard Kipling'],
+        ['Who wrote Treasure Island?', 'Robert Louis Stevenson'],
+        ['Who wrote Alice’s Adventures in Wonderland?', 'Lewis Carroll'],
+        ['Who wrote Little Women?', 'Louisa May Alcott'],
+        ['Who wrote The Time Machine?', 'H.G. Wells'],
+      ],
+      [
+        ['Who painted the Mona Lisa?', 'Leonardo da Vinci'],
+        ['Who painted Guernica?', 'Pablo Picasso'],
+        ['Who painted The Scream?', 'Edvard Munch'],
+        ['Who painted The Night Watch?', 'Rembrandt'],
+        ['Who painted Girl with a Pearl Earring?', 'Vermeer'],
+        ['Who painted The Birth of Venus?', 'Botticelli'],
+        ['Who painted The Persistence of Memory?', 'Salvador Dalí'],
+        ['Who painted The Kiss with its famous gold leaf?', 'Gustav Klimt'],
+        ['Who painted the Water Lilies series?', 'Claude Monet'],
+        ['Who painted the ceiling of the Sistine Chapel?', 'Michelangelo'],
+      ],
+      [
+        ['Who composed The Four Seasons?', 'Vivaldi'],
+        ['Who composed The Magic Flute?', 'Mozart'],
+        ['Who composed Swan Lake?', 'Tchaikovsky'],
+        ['Who composed Für Elise?', 'Beethoven'],
+        ['Who composed The Blue Danube?', 'Johann Strauss II'],
+        ['Who composed The Planets?', 'Holst'],
+        ['Who composed Carmen?', 'Bizet'],
+        ['Who composed The Brandenburg Concertos?', 'Bach'],
+        ['Who composed Boléro?', 'Ravel'],
+        ['Who composed The Firebird?', 'Stravinsky'],
+      ],
+      [
+        [
+          'Which instrument has black and white keys and strings struck by hammers?',
+          'Piano',
+        ],
+        [
+          'Which instrument has six strings in its standard acoustic form?',
+          'Guitar',
+        ],
+        [
+          'Which instrument has pedals and a tall triangular frame of strings?',
+          'Concert harp',
+        ],
+        ['Which instrument has bars of wood struck with mallets?', 'Xylophone'],
+        [
+          'Which instrument is a small four-stringed favourite from Hawaii?',
+          'Ukulele',
+        ],
+        [
+          'Which instrument has bellows and a keyboard in its piano version?',
+          'Accordion',
+        ],
+        [
+          'Which instrument is a large bowed instrument held between the knees?',
+          'Cello',
+        ],
+        [
+          'Which instrument has a circular frame with small metal jingles?',
+          'Tambourine',
+        ],
+        [
+          'Which instrument uses a double reed and gives the orchestra its tuning A?',
+          'Oboe',
+        ],
+        [
+          'Which instrument has a round body covered by a drum-like skin and often five strings?',
+          'Banjo',
+        ],
+      ],
+      [
+        [
+          'What do artists call a painting of another person, shown realistically?',
+          'Portrait',
+        ],
+        ['What do artists call a picture of arranged objects?', 'Still life'],
+        [
+          'What do artists call an artwork made from small coloured tiles?',
+          'Mosaic',
+        ],
+        ['What do artists call a painting on wet plaster?', 'Fresco'],
+        ['What do artists call a picture made from glued scraps?', 'Collage'],
+        [
+          'What do artists call a painting of countryside scenery?',
+          'Landscape',
+        ],
+        ['What do artists call a quick preliminary drawing?', 'Sketch'],
+        ['What do artists call a work carved in stone?', 'Sculpture'],
+        ['What do artists call a picture of a sea view?', 'Seascape'],
+        [
+          'What do artists call a deliberately exaggerated comic likeness?',
+          'Caricature',
+        ],
+      ],
+      [
+        ['Which element has the symbol Fe?', 'Iron'],
+        ['Which element has the symbol Au?', 'Gold'],
+        ['Which element has the symbol Ag?', 'Silver'],
+        ['Which element has the symbol Na?', 'Sodium'],
+        ['Which element has the symbol K?', 'Potassium'],
+        ['Which element has the symbol O?', 'Oxygen'],
+        ['Which element has the symbol C?', 'Carbon'],
+        ['Which element has the symbol N?', 'Nitrogen'],
+        ['Which element has the symbol He?', 'Helium'],
+        ['Which element has the symbol Cu?', 'Copper'],
+      ],
+      [
+        ['Which unit measures electric current?', 'Ampere'],
+        ['Which unit measures force?', 'Newton'],
+        ['Which unit measures power?', 'Watt'],
+        ['Which unit measures energy?', 'Joule'],
+        ['Which unit measures frequency?', 'Hertz'],
+        ['Which unit measures pressure?', 'Pascal'],
+        ['Which unit measures electric resistance?', 'Ohm'],
+        ['Which unit measures voltage?', 'Volt'],
+        ['Which unit measures temperature?', 'Kelvin'],
+        ['Which unit measures mass?', 'Kilogram'],
+      ],
+      [
+        ['Which body part pumps blood?', 'Heart'],
+        ['Which body part stores urine?', 'Bladder'],
+        ['Which body part makes insulin?', 'Pancreas'],
+        ['Which body part produces bile?', 'Liver'],
+        ['Which body part stores bile?', 'Gallbladder'],
+        ['Which body part contains the retina?', 'Eye'],
+        ['Which body part contains the cochlea?', 'Ear'],
+        ['Which body part contains the cerebellum?', 'Brain'],
+        ['Which body part contains the vocal folds?', 'Larynx'],
+        ['Which body part churns food with strong acid?', 'Stomach'],
+      ],
+      [
+        [
+          'What do we call a liquid turning into a gas at its surface?',
+          'Evaporation',
+        ],
+        ['What do we call a solid turning directly into gas?', 'Sublimation'],
+        ['What do we call water vapour turning into droplets?', 'Condensation'],
+        ['What do we call a solid becoming liquid?', 'Melting'],
+        ['What do we call liquid water becoming ice?', 'Freezing'],
+        ['What do we call light bouncing off a mirror?', 'Reflection'],
+        ['What do we call light bending as it enters glass?', 'Refraction'],
+        ['What do we call a sound heard again after bouncing back?', 'Echo'],
+        ['What do we call the splitting of a heavy atomic nucleus?', 'Fission'],
+        ['What do we call light atomic nuclei joining together?', 'Fusion'],
+      ],
+      [
+        ['Which instrument measures air pressure?', 'Barometer'],
+        ['Which instrument measures temperature?', 'Thermometer'],
+        ['Which instrument measures wind speed?', 'Anemometer'],
+        ['Which instrument measures humidity?', 'Hygrometer'],
+        ['Which instrument measures the speed of a car?', 'Speedometer'],
+        ['Which instrument measures distance travelled by a car?', 'Odometer'],
+        ['Which instrument measures altitude?', 'Altimeter'],
+        ['Which instrument measures elapsed time in a race?', 'Stopwatch'],
+        ['Which instrument measures rainfall?', 'Rain gauge'],
+        ['Which instrument measures earthquake vibrations?', 'Seismometer'],
+      ],
+      [
+        [
+          'Which animal is famous for changing colour and moving its eyes independently?',
+          'Chameleon',
+        ],
+        [
+          'Which animal is famous for black and white stripes and a horse-like build?',
+          'Zebra',
+        ],
+        [
+          'Which animal is famous for carrying its young in a pouch and hopping?',
+          'Kangaroo',
+        ],
+        ['Which animal is famous for building dams with branches?', 'Beaver'],
+        [
+          'Which animal is famous for a long neck and a spotted coat?',
+          'Giraffe',
+        ],
+        ['Which animal is famous for a spiral tusk in Arctic seas?', 'Narwhal'],
+        [
+          'Which animal is famous for a fan of colourful eyespots in its tail display?',
+          'Peacock',
+        ],
+        [
+          'Which animal is famous for a black mask and a ringed tail?',
+          'Raccoon',
+        ],
+        [
+          'Which animal is famous for hanging upside down and moving very slowly?',
+          'Sloth',
+        ],
+        [
+          'Which animal is famous for a long sticky tongue and a diet of ants in South America?',
+          'Giant anteater',
+        ],
+      ],
+      [
+        ['What is a young frog called?', 'Tadpole'],
+        ['What is a young horse called?', 'Foal'],
+        ['What is a young swan called?', 'Cygnet'],
+        ['What is a young goose called?', 'Gosling'],
+        ['What is a young sheep called?', 'Lamb'],
+        ['What is a young deer called?', 'Fawn'],
+        ['What is a young kangaroo called?', 'Joey'],
+        ['What is a young duck called?', 'Duckling'],
+        ['What is a young dog called?', 'Puppy'],
+        ['What is a young cat called?', 'Kitten'],
+      ],
+      [
+        ['Which plant gives us chocolate?', 'Cacao tree'],
+        ['Which plant gives us linen?', 'Flax'],
+        ['Which plant gives us traditional Japanese rice wine?', 'Rice'],
+        ['Which plant gives us cork for bottles?', 'Cork oak'],
+        ['Which plant gives us semolina for pasta?', 'Durum wheat'],
+        ['Which plant gives us popcorn?', 'Maize'],
+        ['Which plant gives us the main fibre in denim?', 'Cotton'],
+        ['Which plant gives us natural latex for tyres?', 'Rubber tree'],
+        ['Which plant gives us the beans used to make tofu?', 'Soya'],
+        ['Which plant gives us raisins?', 'Grapevine'],
+      ],
+      [
+        ['Which creature makes honey in a hive?', 'Honeybee'],
+        ['Which creature spins a cocoon used for fine fabric?', 'Silkworm'],
+        ['Which creature has eight arms and a beak?', 'Octopus'],
+        ['Which creature has five arms in its common sea form?', 'Starfish'],
+        [
+          'Which creature is a flightless bird native to New Zealand with nostrils near its beak tip?',
+          'Kiwi',
+        ],
+        ['Which creature is the largest living bird?', 'Ostrich'],
+        ['Which creature is the tallest living penguin?', 'Emperor penguin'],
+        ['Which creature is the fastest land mammal?', 'Cheetah'],
+        [
+          'Which creature is the largest living land animal?',
+          'African bush elephant',
+        ],
+        ['Which creature is the largest living primate?', 'Eastern gorilla'],
+      ],
+      [
+        ['Which word means an animal that eats plants?', 'Herbivore'],
+        [
+          'Which word means an animal that eats both plants and meat?',
+          'Omnivore',
+        ],
+        ['Which word means an animal that eats meat?', 'Carnivore'],
+        ['Which word means active mainly at night?', 'Nocturnal'],
+        ['Which word means active mainly by day?', 'Diurnal'],
+        ['Which word means living mostly in trees?', 'Arboreal'],
+        ['Which word means living in water?', 'Aquatic'],
+        ['Which word means having no living members left?', 'Extinct'],
+        ['Which word means native only to one particular area?', 'Endemic'],
+        ['Which word means active mainly at dawn and dusk?', 'Crepuscular'],
+      ],
+      [
+        ['What is the capital of France?', 'Paris'],
+        ['What is the capital of Germany?', 'Berlin'],
+        ['What is the capital of Spain?', 'Madrid'],
+        ['What is the capital of Portugal?', 'Lisbon'],
+        ['What is the capital of Italy?', 'Rome'],
+        ['What is the capital of Ireland?', 'Dublin'],
+        ['What is the capital of Poland?', 'Warsaw'],
+        ['What is the capital of Austria?', 'Vienna'],
+        ['What is the capital of Hungary?', 'Budapest'],
+        ['What is the capital of Greece?', 'Athens'],
+      ],
+      [
+        ['What is the capital of Japan?', 'Tokyo'],
+        ['What is the capital of China?', 'Beijing'],
+        ['What is the capital of South Korea?', 'Seoul'],
+        ['What is the capital of Thailand?', 'Bangkok'],
+        ['What is the capital of Vietnam?', 'Hanoi'],
+        ['What is the capital of India?', 'New Delhi'],
+        ['What is the capital of Nepal?', 'Kathmandu'],
+        ['What is the capital of Mongolia?', 'Ulaanbaatar'],
+        ['What is the capital of Pakistan?', 'Islamabad'],
+        ['What is the capital of the Philippines?', 'Manila'],
+      ],
+      [
+        ['What is the capital of Canada?', 'Ottawa'],
+        ['What is the capital of Brazil?', 'Brasília'],
+        ['What is the capital of Argentina?', 'Buenos Aires'],
+        ['What is the capital of Peru?', 'Lima'],
+        ['What is the capital of Chile?', 'Santiago'],
+        ['What is the capital of Uruguay?', 'Montevideo'],
+        ['What is the capital of Colombia?', 'Bogotá'],
+        ['What is the capital of Cuba?', 'Havana'],
+        ['What is the capital of Jamaica?', 'Kingston'],
+        ['What is the capital of Venezuela?', 'Caracas'],
+      ],
+      [
+        ['What is the capital of Egypt?', 'Cairo'],
+        ['What is the capital of Kenya?', 'Nairobi'],
+        ['What is the capital of Morocco?', 'Rabat'],
+        ['What is the capital of Ghana?', 'Accra'],
+        ['What is the capital of Senegal?', 'Dakar'],
+        ['What is the capital of Nigeria?', 'Abuja'],
+        ['What is the capital of Ethiopia?', 'Addis Ababa'],
+        ['What is the capital of Uganda?', 'Kampala'],
+        ['What is the capital of Rwanda?', 'Kigali'],
+        ['What is the capital of Zambia?', 'Lusaka'],
+      ],
+      [
+        ['Which country is home to the Eiffel Tower?', 'France'],
+        ['Which country is home to the Leaning Tower of Pisa?', 'Italy'],
+        ['Which country is home to the Great Barrier Reef?', 'Australia'],
+        ['Which country is home to the Brandenburg Gate?', 'Germany'],
+        ['Which country is home to the Grand Canyon?', 'USA'],
+        ['Which country is home to Loch Ness?', 'United Kingdom'],
+        ['Which country is home to the Sagrada Família?', 'Spain'],
+        ['Which country is home to the city of Kyoto?', 'Japan'],
+        ['Which country is home to the city of Porto?', 'Portugal'],
+        ['Which country is home to the city of Kraków?', 'Poland'],
+      ],
+      [
+        ['Which sport uses the term slam dunk?', 'Basketball'],
+        ['Which sport uses the term hole in one?', 'Golf'],
+        ['Which sport uses the term wicketkeeper?', 'Cricket'],
+        ['Which sport uses the term scrum half?', 'Rugby'],
+        ['Which sport uses the term pommel horse?', 'Gymnastics'],
+        ['Which sport uses the term butterfly stroke?', 'Swimming'],
+        ['Which sport uses the term épée?', 'Fencing'],
+        ['Which sport uses the term slalom on snow?', 'Alpine skiing'],
+        ['Which sport uses the term penalty corner?', 'Field hockey'],
+        ['Which sport uses the term triple axel?', 'Figure skating'],
+      ],
+      [
+        ['Which number does IV represent in Roman numerals?', '4'],
+        ['Which number does IX represent in Roman numerals?', '9'],
+        ['Which number does XII represent in Roman numerals?', '12'],
+        ['Which number does XX represent in Roman numerals?', '20'],
+        ['Which number does XL represent in Roman numerals?', '40'],
+        ['Which number does LX represent in Roman numerals?', '60'],
+        ['Which number does XC represent in Roman numerals?', '90'],
+        ['Which number does C represent in Roman numerals?', '100'],
+        ['Which number does D represent in Roman numerals?', '500'],
+        ['Which number does M represent in Roman numerals?', '1000'],
+      ],
+      [
+        [
+          'Which food is traditionally made with chickpeas and tahini?',
+          'Hummus',
+        ],
+        ['Which food is traditionally made with basil and pine nuts?', 'Pesto'],
+        [
+          'Which food is traditionally made with mashed avocado and lime?',
+          'Guacamole',
+        ],
+        [
+          'Which food is traditionally made with rice and nori rolled together?',
+          'Maki sushi',
+        ],
+        [
+          'Which food is traditionally made with coffee-soaked ladyfingers and mascarpone?',
+          'Tiramisu',
+        ],
+        [
+          'Which food is traditionally made with egg whites whipped with sugar and baked?',
+          'Meringue',
+        ],
+        [
+          'Which food is traditionally made with oats simmered in milk?',
+          'Porridge',
+        ],
+        [
+          'Which food is traditionally made with fermented spicy cabbage in Korea?',
+          'Kimchi',
+        ],
+        [
+          'Which food is traditionally made with crushed sesame seeds alone?',
+          'Tahini',
+        ],
+        [
+          'Which food is traditionally made with potatoes fried in thin strips?',
+          'French fries',
+        ],
+      ],
+      [
+        ['How many minutes in two hours?', '120'],
+        ['How many days in a leap year?', '366'],
+        [
+          'How many squares on a standard chessboard, counting only the smallest?',
+          '64',
+        ],
+        ['How many cards in a standard deck without jokers?', '52'],
+        ['How many sides on a hexagon?', '6'],
+        ['How many wheels on a typical car?', '4'],
+        [
+          'How many players per football team on the pitch at kickoff in a full match?',
+          '11',
+        ],
+        ['How many hours in a week?', '168'],
+        ['How many degrees in a right angle?', '90'],
+        ['How many months in three years?', '36'],
+      ],
+      [
+        ['In which language does “danke” mean thanks?', 'German'],
+        ['In which language does “merci” mean thanks?', 'French'],
+        ['In which language does “gracias” mean thanks?', 'Spanish'],
+        ['In which language does “grazie” mean thanks?', 'Italian'],
+        ['In which language does “obrigado” mean thanks?', 'Portuguese'],
+        ['In which language does “arigatō” mean thanks?', 'Japanese'],
+        ['In which language does “dziękuję” mean thanks?', 'Polish'],
+        ['In which language does “kiitos” mean thanks?', 'Finnish'],
+        ['In which language does “ευχαριστώ” mean thanks?', 'Greek'],
+        ['In which language does “teşekkürler” mean thanks?', 'Turkish'],
+      ],
+    ];
+    groups.forEach((group, index) => {
+      for (const [question, right] of group) {
+        const others = group
+          .map(pair => pair[1])
+          .filter(value => value !== right);
+        decks[Math.floor(index / 5)].cards.push(
+          [question, right, ...shuffle(others).slice(0, 3)].join('|')
+        );
+      }
+    });
+
+    const get = selector => document.querySelector(selector);
+    const grid = get('section'),
+      action = get('footer button'),
+      statusLine = get('div');
+    let finalRound, wins, attempts;
+    function shuffle(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+    function screen(label, title, tip, next, go) {
+      get('span').textContent = label;
+      get('h1').textContent = title;
+      grid.replaceChildren();
+      grid.className = '';
+      statusLine.textContent = tip;
+      action.textContent = next;
+      action.onclick = go;
+      get('h1').focus();
+    }
+    function tile(label, text, colour, click) {
+      const button = document.createElement('button');
+      const caption = document.createElement('small');
+      caption.textContent = label;
+      button.append(caption, text);
+      button.style.background = colour;
+      button.onclick = click;
+      grid.append(button);
+      return button;
+    }
+    function home() {
+      finalRound = false;
+      screen(
+        'Roll & move',
+        'Where did you land?',
+        'Rainbow? Pick any colour. Grey? Roll again. At a hub, answer correctly to take its ring. With all six, try the final.',
+        'Final →',
+        () => {
+          finalRound = true;
+          wins = attempts = 0;
+          const order = shuffle([...decks]);
+          function next() {
+            ask(order.pop(), next);
+          }
+          next();
+        }
+      );
+      grid.className = 'pick';
+      decks.forEach(d => tile(d.colour, d.name, d.tint, () => ask(d, home)));
+    }
+    function ask(deck, next) {
+      if (!deck.pile.length) {
+        const previous = deck.last;
+        deck.pile = shuffle([...deck.cards]);
+        if (deck.pile.at(-1) === previous) deck.pile.unshift(deck.pile.pop());
+      }
+      deck.last = deck.pile.pop();
+      const [question, ...answers] = deck.last.split('|');
+      const right = answers[0];
+      screen(
+        finalRound ? 'Final · ' + wins + '/3' : deck.name,
+        question,
+        finalRound
+          ? 'Get three right out of five.'
+          : 'Choose an answer together with your team.',
+        'Back',
+        home
+      );
+      let solution;
+      shuffle(answers).forEach((answer, i) => {
+        const choice = tile('ABCD'[i], answer, '', () => {
+          const correct = answer === right;
+          for (const b of grid.children) {
+            b.disabled = true;
+            if (b === solution) {
+              b.style.background = '#79e5b3';
+              b.style.color = '#101124';
+              b.firstChild.textContent += ' ✓';
+            } else if (b === choice) {
+              b.style.background = '#a32847';
+              b.firstChild.textContent += ' ×';
+            } else b.style.opacity = '.55';
+          }
+          statusLine.textContent = correct
+            ? 'Correct! Take a ring if at a hub. Roll again.'
+            : 'The answer is ' + right + '. Pass the die.';
+          action.textContent = 'Next →';
+          action.onclick = next;
+          if (finalRound) {
+            attempts++;
+            if (correct) wins++;
+            const done = wins === 3 || attempts - wins === 3;
+            statusLine.textContent =
+              (correct ? 'Correct! ' : 'Miss! ') +
+              wins +
+              ' of ' +
+              attempts +
+              ' correct. ';
+            if (done) {
+              statusLine.textContent +=
+                wins === 3 ? 'You win!' : 'Pass the die. Try again next turn.';
+              action.textContent = 'Finish';
+              action.onclick = home;
+            }
+          }
+        });
+        if (answer === right) solution = choice;
+      });
+    }
+    home();
+  </script>
+</html>
