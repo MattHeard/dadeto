@@ -1,24 +1,28 @@
-export function showOffers(offers, result) {
-  if (!result.packages.length) {
-    offers.textContent = 'Credit purchases are currently unavailable.';
+export function showOffers(root, status, offers, purchase) {
+  root.replaceChildren();
+  if (!offers.length) {
+    status.textContent = 'Credit purchases are currently unavailable.';
     return;
   }
-  for (const offer of result.packages) {
+  for (const offer of offers) {
     const row = document.createElement('p');
-    row.textContent =
-      offer.credits.toLocaleString('en-US') +
-      ' credits · US$' +
-      (offer.amountUsdMinor / 100).toFixed(2) +
-      ' before tax';
-    offers.append(row);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'buy';
+    button.textContent = 'Buy ' + offer.credits.toLocaleString('en-US') +
+      ' credits · US$' + (offer.amountUsdMinor / 100).toFixed(2) + ' before tax';
+    button.addEventListener('click', async () => {
+      const buttons = root.querySelectorAll('button');
+      buttons.forEach(item => { item.disabled = true; });
+      status.textContent = 'Opening Stripe Checkout…';
+      try {
+        await purchase(offer.packageId);
+      } catch {
+        status.textContent = 'Unable to open checkout. Check your sign-in and try again.';
+        buttons.forEach(item => { item.disabled = false; });
+      }
+    });
+    row.append(button);
+    root.append(row);
   }
-  const link = document.createElement('a');
-  link.href = 'https://www.dendritestories.co.nz/billing/?beta&from=mattheard';
-  link.className = 'buy';
-  link.textContent = 'Buy credits on Dendrite';
-  offers.append(link);
-  const note = document.createElement('p');
-  note.textContent =
-    'Use the same Google account on both sites. Opening Dendrite loads another package view.';
-  offers.append(note);
 }
