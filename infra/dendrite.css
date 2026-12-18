@@ -101,6 +101,17 @@ body {
 
 /* Desktop: show inline nav, hide burger */
 @media (min-width: 768px) {
+  .site-header:has([data-beta-billing]) {
+    gap: 12px;
+    max-width: 84ch;
+  }
+
+  .nav-inline:has([data-beta-billing]) {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    white-space: nowrap;
+  }
+
   .nav-inline {
     display: flex;
   }
