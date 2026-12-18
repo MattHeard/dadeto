@@ -6,6 +6,7 @@ const html = readFileSync('src/content/pages/quiz-circuit/index.html', 'utf8');
 test('each colour deals 60 distinct questions with four choices and locks the reveal', () => {
   const { window } = new JSDOM(html, { runScripts: 'dangerously' });
   const doc = window.document;
+  expect(doc.querySelector('#fullscreen').hidden).toBe(true);
   const cards = new Set();
   for (let i = 0; i < 6; i++) {
     for (let n = 0; n < 60; n++) {
@@ -46,5 +47,41 @@ test.each([
   expect(doc.querySelector('div').textContent).toContain(message);
   next.click();
   expect(doc.querySelectorAll('section button')).toHaveLength(6);
+  window.close();
+});
+
+test('fullscreen follows browser changes and preserves the current question', async () => {
+  const { window } = new JSDOM(html, {
+    runScripts: 'dangerously',
+    beforeParse(browser) {
+      browser.document.fullscreenEnabled = true;
+      browser.Element.prototype.requestFullscreen = function () {
+        browser.document.fullscreenElement = this;
+        browser.document.dispatchEvent(new browser.Event('fullscreenchange'));
+      };
+    },
+  });
+  const doc = window.document;
+  const toggle = doc.querySelector('#fullscreen');
+  expect(toggle.hidden).toBe(false);
+  doc.querySelector('section button').click();
+  const choice = doc.querySelector('section button');
+  doc.exitFullscreen = () => {
+    doc.fullscreenElement = null;
+    doc.dispatchEvent(new window.Event('fullscreenchange'));
+  };
+  toggle.click();
+  expect(doc.fullscreenElement).toBe(doc.documentElement);
+  expect(toggle.textContent).toBe('Exit fullscreen');
+  doc.exitFullscreen();
+  expect(toggle.textContent).toBe('Fullscreen');
+  toggle.click();
+  toggle.click();
+  expect(doc.fullscreenElement).toBeNull();
+  doc.documentElement.requestFullscreen = () =>
+    Promise.reject(new Error('Denied'));
+  await toggle.onclick();
+  expect(doc.querySelector('#notice').textContent).toContain('Try again');
+  expect(doc.querySelector('section button')).toBe(choice);
   window.close();
 });
