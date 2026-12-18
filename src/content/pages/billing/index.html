@@ -27,12 +27,17 @@
         text-underline-offset: 0.2em;
       }
       .buy {
+        border: 0;
+        font: inherit;
+        cursor: pointer;
         display: inline-block;
         padding: 0.65rem 1rem;
         background: #186038;
         color: white;
         border-radius: 0.25rem;
       }
+      .buy:disabled { opacity: 0.6; cursor: wait; }
+      #offers { scroll-margin-top: 1rem; }
     </style>
   </head>
   <body>
@@ -42,7 +47,12 @@
       <p id="status" role="status">Loading your billing information…</p>
       <div id="signinButton"></div>
       <section class="billing-overview" aria-label="Dendrite account"></section>
-      <section id="offers"></section>
+      <section id="offers" aria-labelledby="buy-title">
+        <h2 id="buy-title">Buy credits</h2>
+        <p>These credits are shared with Dendrite when you use the same Google account. Stripe shows the total including any tax before you pay.</p>
+        <div id="packages"></div>
+        <p id="checkout-status" role="status"></p>
+      </section>
     </main>
     <script src="https://accounts.google.com/gsi/client" defer></script>
     <script type="module" src="./account.js"></script>

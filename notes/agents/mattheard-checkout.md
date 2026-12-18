@@ -1,0 +1,1 @@
+The overview already fetches a billable catalog. Pass that response to the shared purchase controller to avoid a second view. Use only a fixed production return origin selected from the browser Origin and verify both checkout retries and rejected redirect hosts.

@@ -14,7 +14,7 @@ export function createNavbar() {
         <button type="button" class="filter-button" data-filter="blog">blog</button>
         <button type="button" class="filter-button" data-filter="toys">toys</button>
         <a class="release-beta" data-beta-billing style="display:none" href="/billing/?beta">Balance and prices</a>
-        <a class="release-beta" data-beta-billing style="display:none" href="https://www.dendritestories.co.nz/billing/?beta&amp;from=mattheard">Buy credits</a>
+        <a class="release-beta" data-beta-billing style="display:none" href="/billing/?beta#offers">Buy credits</a>
       </p>
     </div>`;
 }

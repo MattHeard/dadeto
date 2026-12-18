@@ -1,3 +1,4 @@
+import { checkoutOrigin } from './checkout-origin.js';
 import { provisionCheckoutAccount } from './checkout-account.js';
 import { randomUUID } from 'node:crypto';
 import { createBetaPurchaseWriter } from '../../core/cloud/billing/beta-purchase-budget.js';
@@ -38,6 +39,8 @@ const dependencies = createCheckoutSessionDependencies({
 const checkout = createEffectHttpBoundary((allowEffects, request, response) => {
   const checkoutHandle = createCheckoutSessionExpressHandle({
     ...dependencies,
+    publicBillingOrigin: checkoutOrigin(process.env.DENDRITE_ENVIRONMENT,
+      request.headers?.origin, dependencies.publicBillingOrigin),
     resolveApiKeyUuidForUid: uid =>
       provisionCheckoutAccount(allowEffects, db, uid, randomUUID),
   });

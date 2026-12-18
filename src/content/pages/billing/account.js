@@ -1,12 +1,11 @@
-import { showOffers } from './offers.js';
+import { createBillingController } from '/core/browser/billing/billing-core.js';
+import { bindEffectBoundary } from '/browser/allow-effects.js';
+import { startCheckout } from './checkout.js';
 import { showOverview, billingError } from './overview.js';
 
 const status = document.querySelector('#status');
-
 async function load() {
-  const { getBillingToken, initGoogleSignIn } = await import(
-    '/browser/googleAuth.js'
-  );
+  const { getBillingToken, initGoogleSignIn } = await import('/browser/googleAuth.js');
   const token = await getBillingToken();
   if (!token) {
     status.textContent =
@@ -37,7 +36,7 @@ async function load() {
     result.summary,
     true
   );
-  showOffers(document.querySelector('#offers'), result);
+  await startCheckout(result, getBillingToken, { createBillingController, bindEffectBoundary });
 }
 
 if (!new URLSearchParams(location.search).has('beta')) location.replace('/');
