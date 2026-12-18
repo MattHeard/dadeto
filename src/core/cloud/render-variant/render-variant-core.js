@@ -779,23 +779,8 @@ function buildRewriteLink(pageNumber) {
  * @returns {string} Report link HTML snippet.
  */
 function buildReportHtml(pageNumber, variantName) {
-  const reportScript = `<script>
-const handleReportClick = async e => {
-  e.preventDefault();
-  try {
-    await fetch('https://europe-west1-irien-465710.cloudfunctions.net/prod-report-for-moderation', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ variant: '${pageNumber}${variantName}' }),
-    });
-    alert('Thanks for your report.');
-  } catch (e) {
-    alert('Sorry, something went wrong.');
-  }
-};
-document.getElementById('reportLink').onclick = handleReportClick;
-</script>`;
-  return `<p><a id="reportLink" href="#">⚑ Report</a></p>${reportScript}`;
+  const variant = escapeHtml(`${pageNumber}${variantName}`);
+  return `<p><a id="reportLink" href="#" data-variant="${variant}">⚑ Report</a></p>`;
 }
 
 /**

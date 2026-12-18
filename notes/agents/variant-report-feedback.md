@@ -1,0 +1,1 @@
+Published variants retain inline report handlers that treat every resolved request as success. Replace onclick in the shared variant script so old pages get the same response checks. The endpoint requires a reporter identity, so preserve anonymous reporting with a tab-scoped ID. Test a published page with a mocked 402 and assert one POST.

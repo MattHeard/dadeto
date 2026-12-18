@@ -237,12 +237,10 @@ describe('buildHtml author and navigation output', () => {
     );
   });
 
-  test('includes report link and script', () => {
+  test('identifies the variant for the shared report handler', () => {
     const html = buildHtml(makeInput({ content: 'content' }));
-    expect(html).toContain('<a id="reportLink" href="#">⚑ Report</a>');
-    const normalizedHtml = html.replace(/\s+/g, ' ');
-    expect(normalizedHtml).toContain("JSON.stringify({ variant: '1a' })");
-    expect(html).toContain('prod-report-for-moderation');
+    expect(html).toContain('id="reportLink" href="#" data-variant="1a"');
+    expect(html).not.toContain('handleReportClick');
   });
 
   test('renders each line in separate paragraph', () => {
