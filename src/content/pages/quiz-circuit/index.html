@@ -16,6 +16,7 @@
       min-height: 100dvh;
       display: grid;
       place-items: center;
+      grid-template-columns: minmax(0, 1fr);
     }
     main {
       width: min(92%, 54em);
@@ -155,18 +156,342 @@
         font-size: 0.87em;
       }
     }
+    #next:disabled {
+      opacity: 0.55;
+    }
+    #scores {
+      display: flex;
+      gap: 0.35em;
+      overflow: auto;
+      margin-top: 0.3em;
+    }
+    #scores:empty {
+      display: none;
+    }
+    #scores button,
+    dialog button,
+    #players,
+    #claim {
+      font-size: 0.92em;
+      padding: 0.45em 0.65em;
+      white-space: nowrap;
+    }
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 0.45em;
+    }
+    .active {
+      box-shadow: inset 0 0 0 2px #7df5ce;
+      background: #204447;
+    }
+    .figure {
+      position: relative;
+      width: 2em;
+      height: 2.55em;
+      display: inline-block;
+      flex: none;
+    }
+    .figure:before {
+      content: '';
+      position: absolute;
+      inset: 54% 17% 0;
+      background: var(--shirt);
+      border-radius: 50% 50% 20% 20%;
+      box-shadow: inset 0 -0.3em #191933;
+    }
+    .figure b {
+      position: absolute;
+      inset: 0 0 auto;
+      aspect-ratio: 1;
+      border: 2px solid white;
+      display: grid;
+      place-items: center;
+      background: var(--shirt) center/cover;
+      color: #151629;
+      border-radius: 50%;
+      transform-origin: 50% 95%;
+    }
+    .active b {
+      animation: bob 1.8s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%,
+      100% {
+        transform: rotate(-7deg);
+      }
+      50% {
+        transform: rotate(7deg) translateY(-5%);
+      }
+    }
+    @keyframes pop {
+      from {
+        opacity: 0.5;
+        transform: translateY(0.35em) scale(0.96);
+      }
+    }
+    @keyframes cheer {
+      50% {
+        transform: translateY(-15%) rotate(9deg);
+      }
+    }
+    section button,
+    #scene {
+      animation: pop 0.25s ease-out;
+    }
+    .reward,
+    .earned .figure {
+      animation: cheer 0.36s ease-in-out 2;
+    }
+    .dots {
+      display: flex;
+      gap: 0.2em;
+      margin-top: 0.25em;
+    }
+    .dots i {
+      height: 0.65em;
+      width: 0.65em;
+      border-radius: 50%;
+      border: 0.17em solid var(--ring);
+    }
+    dialog {
+      color: white;
+      background: #20213d;
+      border: 1px solid #575882;
+      border-radius: 1em;
+      width: min(95vw, 38em);
+      max-height: 92dvh;
+      padding: 1em;
+    }
+    dialog::backdrop {
+      background: #08091dcc;
+    }
+    dialog h2 {
+      margin-top: 0;
+    }
+    dialog a {
+      color: #7df5ce;
+    }
+    dialog p {
+      font-size: 0.88em;
+      color: #d4d4ed;
+    }
+    .done {
+      float: right;
+    }
+    input,
+    select {
+      font: inherit;
+      max-width: 100%;
+      border-radius: 0.5em;
+      padding: 0.5em;
+      border: 0;
+    }
+    input[type='range'] {
+      width: 100%;
+      display: block;
+      accent-color: #7df5ce;
+    }
+    #signup,
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4em;
+      margin: 0.75em 0;
+    }
+    #nickname {
+      width: 11em;
+      flex-grow: 1;
+    }
+    .row {
+      border-bottom: 1px solid #56577d;
+      padding-bottom: 0.7em;
+    }
+    .rings {
+      display: flex;
+      gap: 0.25em;
+      width: 100%;
+    }
+    .rings button {
+      flex: 1;
+      padding: 0.55em 0;
+      text-align: center;
+      border: 2px solid var(--ring);
+      color: var(--ring);
+      font-size: 0.8em;
+    }
+    .rings [aria-pressed='true'] {
+      background: var(--ring);
+      color: #14152b;
+    }
+    canvas {
+      display: block;
+      width: min(48vw, 35dvh);
+      border-radius: 50%;
+      margin: auto;
+    }
+    fieldset {
+      border: 0;
+      min-width: 0;
+    }
+    #scene {
+      width: clamp(72px, 19vmin, 240px);
+      border-radius: 0.6em;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      flex: none;
+    }
+    .prompt {
+      display: flex;
+      gap: 0.8em;
+      align-items: center;
+      margin: 0.6em 0;
+    }
+    .prompt h1 {
+      margin: 0;
+      flex: 1;
+    }
+    #claim {
+      background: #7df5ce;
+      color: #111126;
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      .prompt {
+        margin: 0.3em 0;
+      }
+      #scene {
+        width: clamp(64px, 18dvh, 90px);
+      }
+      #scores button {
+        padding: 0.1em 0.45em;
+      }
+      #scores {
+        font-size: 0.87em;
+      }
+      footer {
+        gap: 0.4em;
+      }
+    }
+    @media (max-width: 500px) {
+      footer {
+        flex-wrap: wrap;
+        gap: 0.45em;
+      }
+      header span {
+        display: none;
+      }
+      header strong {
+        font-size: 0.8em;
+      }
+      .prompt h1 {
+        font-size: 1.28em;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+      }
+    }
   </style>
   <main>
     <header>
       <strong>Quiz Circuit</strong><span></span>
+      <button id="players">Players</button>
       <button id="fullscreen" hidden>Fullscreen</button>
     </header>
     <aside id="notice" role="status"></aside>
-    <h1 tabindex="-1"></h1>
+    <nav id="scores" aria-label="Ring scores"></nav>
+    <dialog id="setup" aria-labelledby="setupTitle">
+      <form method="dialog"><button class="done">Done</button></form>
+      <h2 id="setupTitle">Players</h2>
+      <label
+        >Rings to reach the final · <output id="target">6</output>
+        <input id="goal" type="range" min="1" max="6" value="6" />
+      </label>
+      <p>
+        Pick a player to take the turn. Tap coloured rings to correct a score.
+      </p>
+      <article id="roster"></article>
+      <form id="signup">
+        <input
+          id="nickname"
+          aria-label="Player name"
+          maxlength="18"
+          placeholder="Player name"
+          required
+        />
+        <label
+          >Question level <output id="newLevel">3</output
+          ><input
+            type="range"
+            min="1"
+            max="5"
+            step="1"
+            value="3"
+            id="level"
+            list="steps" /></label
+        ><datalist id="steps">
+          <option value="1"></option>
+          <option value="2"></option>
+          <option value="3"></option>
+          <option value="4"></option>
+          <option value="5"></option>
+        </datalist>
+        <button>Add player</button>
+      </form>
+      <p>
+        Each notch selects a different question pool, from 1 (simplest) to 5
+        (toughest).
+      </p>
+      <p>
+        Scores and photos stay on this page until you reload. End mirroring
+        before taking a private photo.
+      </p>
+      <a href="photos/sources.txt" target="_blank" rel="noopener"
+        >CC0 photo credits</a
+      >
+    </dialog>
+    <dialog id="portrait" aria-label="Make a bobblehead">
+      <form method="dialog"><button class="done">Cancel</button></form>
+      <h2>Fit the face</h2>
+      <input
+        type="file"
+        id="camera"
+        accept="image/*"
+        capture="user"
+        aria-label="Take a photo"
+      />
+      <p id="photoStatus" role="status"></p>
+      <fieldset hidden>
+        <canvas width="256" height="256"></canvas>
+        <label
+          >Zoom<input
+            id="zoom"
+            type="range"
+            min="1"
+            max="6"
+            step=".05"
+            value="1"
+        /></label>
+        <label
+          >Left / right<input id="panX" type="range" min="0" max="100"
+        /></label>
+        <label
+          >Up / down<input id="panY" type="range" min="0" max="100"
+        /></label>
+        <button id="saveFace">Use photo</button>
+      </fieldset>
+      <button id="clearFace">Remove photo</button>
+    </dialog>
+    <article class="prompt">
+      <h1 tabindex="-1"></h1>
+      <img id="scene" alt="" hidden />
+    </article>
     <section></section>
     <footer>
       <div role="status"></div>
-      <button></button>
+      <button id="next"></button><button id="claim" hidden></button>
     </footer>
   </main>
   <script>
@@ -272,7 +597,6 @@ What is the third month of the year?|March|May|April|June`,
       name,
       tint,
       cards: data.trim().split('\n'),
-      pile: [],
     }));
 
     // Each group supplies plausible alternatives from the same subject.
@@ -771,7 +1095,7 @@ What is the third month of the year?|March|May|April|June`,
 
     const get = selector => document.querySelector(selector);
     const grid = get('section'),
-      action = get('footer button'),
+      action = get('#next'),
       statusLine = get('footer div');
     const toggle = get('#fullscreen');
     if (
@@ -798,6 +1122,237 @@ What is the third month of the year?|March|May|April|June`,
         }
       };
     }
+    // One rating per card in deck order, grouped by question topic.
+    const ratings = [
+      '333212111122334445551112351542152312353334342452454335544234',
+      '112232111223354343541344454532324355445511312231531224311123',
+      '221235311233345112244334354231125351125135311142554155244114',
+      '312424543311111412232243143111252551243214213232152323552155',
+      '112131342211221243421233444554334445434423455555551122112233',
+      '232323242111453132522232445454223233145112321114121112345554',
+    ];
+    decks.forEach((deck, i) => {
+      deck.levels = ratings[i];
+      deck.pools = {};
+    });
+    const players = [];
+    let active = null,
+      shirt = 0;
+    const goal = get('#goal'),
+      setup = get('#setup'),
+      portrait = get('#portrait');
+    const scores = get('#scores'),
+      roster = get('#roster'),
+      claim = get('#claim');
+    function element(tag, parent, text = '') {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    function control(parent, text, handler) {
+      const button = element('button', parent, text);
+      button.onclick = handler;
+      return button;
+    }
+    function selectPlayer(player) {
+      active = player;
+      if (setup.open) setup.close();
+      home();
+    }
+    function badge(parent, player) {
+      const button = control(parent, '', () => selectPlayer(player));
+      button.className = 'player' + (active === player ? ' active' : '');
+      button.setAttribute('aria-pressed', String(active === player));
+      const figure = element('i', button);
+      figure.className = 'figure';
+      figure.setAttribute('aria-hidden', 'true');
+      figure.style.setProperty('--shirt', player.tint);
+      const head = element(
+        'b',
+        figure,
+        player.photo ? '' : player.name[0].toUpperCase()
+      );
+      if (player.photo)
+        head.style.backgroundImage = 'url(' + player.photo + ')';
+      const label = element(
+        'span',
+        button,
+        player.name + ' · ' + player.rings.size + '/' + goal.value
+      );
+      const dots = element('span', label);
+      dots.className = 'dots';
+      for (const deck of decks)
+        element('i', dots).style.setProperty(
+          '--ring',
+          player.rings.has(deck) ? deck.tint : '#787a9b'
+        );
+      return button;
+    }
+    function standings() {
+      scores.replaceChildren();
+      for (const player of players) {
+        const button = badge(scores, player);
+        button.disabled = !grid.classList.contains('pick');
+      }
+      const selected = scores.querySelector('.active');
+      if (selected) scores.scrollLeft = selected.offsetLeft - scores.offsetLeft;
+      if (grid.classList.contains('pick'))
+        action.disabled = !!active && active.rings.size < Number(goal.value);
+    }
+    function settings() {
+      standings();
+      roster.replaceChildren();
+      for (const player of players) {
+        const row = element('article', roster);
+        row.className = 'row';
+        badge(row, player);
+        const label = element('label', row, 'Level ');
+        const value = element('output', label, player.level);
+        const level = get('#level').cloneNode();
+        level.removeAttribute('id');
+        level.value = player.level;
+        level.oninput = () => {
+          player.level = Number(level.value);
+          value.textContent = level.value;
+        };
+        label.append(level);
+        control(row, 'Photo', () => takePhoto(player));
+        control(row, 'Remove', () => {
+          players.splice(players.indexOf(player), 1);
+          if (active === player) active = players[0] || null;
+          settings();
+        });
+        const rings = element('article', row);
+        rings.className = 'rings';
+        decks.forEach(deck => {
+          const has = player.rings.has(deck);
+          const ring = control(rings, (has ? '✓ ' : '') + deck.colour, () => {
+            if (has) player.rings.delete(deck);
+            else player.rings.add(deck);
+            settings();
+          });
+          ring.setAttribute('aria-pressed', String(has));
+          ring.style.setProperty('--ring', deck.tint);
+        });
+      }
+    }
+    get('#players').onclick = () => {
+      settings();
+      setup.showModal();
+    };
+    setup.onclose = () => {
+      if (grid.classList.contains('pick')) home();
+    };
+    goal.oninput = () => {
+      get('#target').textContent = goal.value;
+      settings();
+    };
+    get('#level').oninput = () =>
+      (get('#newLevel').textContent = get('#level').value);
+    get('#signup').onsubmit = event => {
+      event.preventDefault();
+      const nickname = get('#nickname');
+      const name = nickname.value.trim();
+      if (!name) return;
+      const player = {
+        name,
+        level: Number(get('#level').value),
+        rings: new Set(),
+        tint: decks[shirt++ % 6].tint,
+      };
+      players.push(player);
+      active ??= player;
+      nickname.value = '';
+      settings();
+    };
+    function takePhoto(player) {
+      const camera = get('#camera'),
+        preview = get('canvas'),
+        fields = get('fieldset');
+      const status = get('#photoStatus');
+      const zoom = get('#zoom'),
+        x = get('#panX'),
+        y = get('#panY');
+      let image;
+      function draw() {
+        const side = Math.min(image.width, image.height) / zoom.value;
+        preview
+          .getContext('2d')
+          .drawImage(
+            image,
+            ((image.width - side) * x.value) / 100,
+            ((image.height - side) * y.value) / 100,
+            side,
+            side,
+            0,
+            0,
+            256,
+            256
+          );
+      }
+      fields.oninput = draw;
+      camera.value = '';
+      fields.hidden = true;
+      status.textContent = '';
+      camera.onchange = async () => {
+        const file = camera.files[0];
+        if (!file) return;
+        fields.hidden = true;
+        status.textContent = 'Loading…';
+        try {
+          const decoded = await createImageBitmap(file);
+          if (!portrait.open || camera.files[0] !== file) {
+            decoded.close();
+            return;
+          }
+          image?.close();
+          image = decoded;
+          zoom.value = 1;
+          x.value = y.value = 50;
+          draw();
+          fields.hidden = false;
+          status.textContent = '';
+        } catch {
+          status.textContent = 'Try a different photo.';
+        }
+      };
+      get('#saveFace').onclick = () => {
+        player.photo = preview.toDataURL('image/jpeg', 0.85);
+        portrait.close();
+      };
+      get('#clearFace').hidden = !player.photo;
+      get('#clearFace').onclick = () => {
+        delete player.photo;
+        portrait.close();
+      };
+      portrait.onclose = () => {
+        image?.close();
+        camera.value = '';
+        preview.width = 256;
+        settings();
+      };
+      portrait.showModal();
+    }
+    function pass() {
+      if (active)
+        active = players[(players.indexOf(active) + 1) % players.length];
+      home();
+    }
+    function drawCard(deck) {
+      const level = active?.level || 0;
+      const pool = (deck.pools[level] ??= { pile: [] });
+      if (!pool.pile.length) {
+        pool.pile = shuffle(
+          deck.cards.filter(
+            (card, index) => !level || Number(deck.levels[index]) === level
+          )
+        );
+        if (pool.pile.at(-1) === pool.last) pool.pile.unshift(pool.pile.pop());
+      }
+      pool.last = pool.pile.pop();
+      return pool.last;
+    }
     let finalRound, wins, attempts;
     function shuffle(list) {
       for (let i = list.length - 1; i > 0; i--) {
@@ -807,14 +1362,18 @@ What is the third month of the year?|March|May|April|June`,
       return list;
     }
     function screen(label, title, tip, next, go) {
-      get('span').textContent = label;
+      get('header span').textContent = label;
+      get('#players').hidden = true;
+      get('#scene').hidden = true;
+      claim.hidden = true;
+      action.disabled = false;
       get('h1').textContent = title;
       grid.replaceChildren();
       grid.className = '';
       statusLine.textContent = tip;
       action.textContent = next;
       action.onclick = go;
-      get('h1').focus();
+      get('h1').focus({ preventScroll: true });
     }
     function tile(label, text, colour, click) {
       const button = document.createElement('button');
@@ -831,7 +1390,9 @@ What is the third month of the year?|March|May|April|June`,
       screen(
         'Roll & move',
         'Where did you land?',
-        'Rainbow? Pick any colour. Grey? Roll again. At a hub, answer correctly to take its ring. With all six, try the final.',
+        'Rainbow? Pick any colour. Grey? Roll again. At a hub, answer correctly to take its ring. Earn ' +
+          goal.value +
+          ' to try the final.',
         'Final →',
         () => {
           finalRound = true;
@@ -844,26 +1405,32 @@ What is the third month of the year?|March|May|April|June`,
         }
       );
       grid.className = 'pick';
+      get('#players').hidden = false;
+      standings();
       decks.forEach(d => tile(d.colour, d.name, d.tint, () => ask(d, home)));
     }
     function ask(deck, next) {
-      if (!deck.pile.length) {
-        const previous = deck.last;
-        deck.pile = shuffle([...deck.cards]);
-        if (deck.pile.at(-1) === previous) deck.pile.unshift(deck.pile.pop());
-      }
-      deck.last = deck.pile.pop();
-      const [question, ...answers] = deck.last.split('|');
+      const card = drawCard(deck);
+      const [question, ...answers] = card.split('|');
       const right = answers[0];
       screen(
         finalRound ? 'Final · ' + wins + '/3' : deck.name,
         question,
         finalRound
           ? 'Get three right out of five.'
-          : 'Choose an answer together with your team.',
+          : active
+            ? active.name + ' · Level ' + active.level
+            : 'Choose an answer together with your team.',
         'Back',
         home
       );
+      standings();
+      const scene = get('#scene');
+      scene.src =
+        'photos/' +
+        (decks.indexOf(deck) * 6 + Math.floor(deck.cards.indexOf(card) / 10)) +
+        '.webp';
+      scene.hidden = false;
       let solution;
       shuffle(answers).forEach((answer, i) => {
         const choice = tile('ABCD'[i], answer, '', () => {
@@ -874,6 +1441,7 @@ What is the third month of the year?|March|May|April|June`,
               b.style.background = '#79e5b3';
               b.style.color = '#101124';
               b.firstChild.textContent += ' ✓';
+              b.classList.add('reward');
             } else if (b === choice) {
               b.style.background = '#a32847';
               b.firstChild.textContent += ' ×';
@@ -883,7 +1451,20 @@ What is the third month of the year?|March|May|April|June`,
             ? 'Correct! Take a ring if at a hub. Roll again.'
             : 'The answer is ' + right + '. Pass the die.';
           action.textContent = 'Next →';
-          action.onclick = next;
+          action.onclick = correct || finalRound ? next : pass;
+          if (active && correct && !finalRound && !active.rings.has(deck)) {
+            claim.textContent = 'Claim ' + deck.colour;
+            claim.hidden = false;
+            claim.onclick = () => {
+              active.rings.add(deck);
+              standings();
+              scores.querySelector('.active').classList.add('earned');
+              statusLine.textContent =
+                deck.colour + ' ring earned! Roll again.';
+              claim.hidden = true;
+            };
+            statusLine.textContent = 'Correct! At a hub? Claim your ring.';
+          }
           if (finalRound) {
             attempts++;
             if (correct) wins++;
@@ -898,7 +1479,7 @@ What is the third month of the year?|March|May|April|June`,
               statusLine.textContent +=
                 wins === 3 ? 'You win!' : 'Pass the die. Try again next turn.';
               action.textContent = 'Finish';
-              action.onclick = home;
+              action.onclick = wins === 3 ? home : pass;
             }
           }
         });

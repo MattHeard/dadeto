@@ -85,3 +85,146 @@ test('fullscreen follows browser changes and preserves the current question', as
   expect(doc.querySelector('section button')).toBe(choice);
   window.close();
 });
+
+/**
+ * @returns {object} A fresh game and interaction helpers.
+ */
+function game() {
+  const { window } = new JSDOM(
+    html.replace('</script>', 'window.decks=decks</script>'),
+    { runScripts: 'dangerously' }
+  );
+  const find = s => window.document.querySelector(s);
+  /**
+   *
+   * @param {string} name Display name.
+   * @param {number} level Selected notch.
+   */
+  function add(name, level) {
+    find('#nickname').value = name;
+    find('#level').value = level;
+    find('#signup button').click();
+    find('#setup').onclose();
+  }
+  /**
+   *
+   * @param {boolean} correct Select the right answer.
+   * @returns {string} Rating of the displayed question.
+   */
+  function answer(correct) {
+    const deck = window.decks.find(d =>
+      d.cards.some(card => card.split('|')[0] === find('h1').textContent)
+    );
+    const i = deck.cards.findIndex(
+      card => card.split('|')[0] === find('h1').textContent
+    );
+    const right = deck.cards[i].split('|')[1];
+    [...find('section').children]
+      .find(b => (b.lastChild.textContent === right) === correct)
+      .click();
+    return deck.levels[i];
+  }
+  return { window, find, add, answer };
+}
+
+test('ring target, corrections, turns, removal and final respect individual levels', () => {
+  const { window, find, add, answer } = game();
+  add('Blue', 1);
+  add('Gold', 5);
+  find('#goal').value = 1;
+  find('#goal').oninput();
+  expect(find('#next').disabled).toBe(true);
+  find('section button').click();
+  expect(answer(true)).toBe('1');
+  expect(find('#claim').hidden).toBe(false);
+  find('#claim').click();
+  find('#next').click();
+  expect(find('#next').disabled).toBe(false);
+  find('#next').click();
+  for (let n = 0; n < 3; n++) {
+    expect(answer(false)).toBe('1');
+    find('#next').click();
+  }
+  expect(find('#scores .active').textContent).toContain('Gold · 0/1');
+  find('section button').click();
+  expect(answer(false)).toBe('5');
+  find('#next').click();
+  expect(find('#scores .active').textContent).toContain('Blue · 1/1');
+  find('#goal').oninput();
+  find('.rings button').click();
+  expect(find('#next').disabled).toBe(true);
+  find('.row > button:last-of-type').click();
+  expect(find('#scores').children).toHaveLength(1);
+  expect(find('#scores .active').textContent).toContain('Gold');
+  window.close();
+});
+
+test('each notch draws only its own cards without repeats and every topic has a credited photo', () => {
+  const { window, find, add } = game();
+  add('Guest', 1);
+  const sources = readFileSync(
+    'src/content/pages/quiz-circuit/photos/sources.txt',
+    'utf8'
+  );
+  for (const [index, deck] of window.decks.entries()) {
+    expect(deck.levels).toMatch(/^[1-5]{60}$/);
+    for (let n = 0; n < 6; n++) {
+      const id = index * 6 + n;
+      expect(sources).toContain(
+        `\n${id} https://commons.wikimedia.org/wiki/File:`
+      );
+      expect(
+        readFileSync(
+          `src/content/pages/quiz-circuit/photos/${id}.webp`
+        ).toString('ascii', 8, 12)
+      ).toBe('WEBP');
+    }
+    for (const level of '12345') {
+      const slider = find('.row input');
+      slider.value = level;
+      slider.oninput();
+      const pool = deck.cards.filter((card, i) => deck.levels[i] === level);
+      expect(pool.length).toBeGreaterThanOrEqual(6);
+      const dealt = new Set(pool.map(() => window.drawCard(deck)));
+      expect([...dealt].sort()).toEqual([...pool].sort());
+    }
+  }
+  window.close();
+});
+
+test('camera crop follows zoom and pan and saves only the small portrait', async () => {
+  const { window, find, add } = game();
+  add('Guest', 3);
+  const dialog = find('#portrait');
+  dialog.showModal = () => {
+    dialog.open = true;
+  };
+  dialog.close = () => {
+    dialog.open = false;
+    dialog.onclose();
+  };
+  const image = { width: 800, height: 600, close: () => {} };
+  window.createImageBitmap = async () => image;
+  const canvas = find('canvas');
+  let crop;
+  canvas.getContext = () => ({
+    drawImage: (...args) => {
+      crop = args;
+    },
+  });
+  canvas.toDataURL = () => 'data:image/jpeg;base64,YQ==';
+  find('.row > button:nth-of-type(2)').click();
+  const camera = find('#camera');
+  Object.defineProperty(camera, 'files', { value: [{}] });
+  await camera.onchange();
+  find('#zoom').value = 2;
+  find('#panX').value = 100;
+  find('fieldset').oninput();
+  expect(crop).toEqual([image, 500, 150, 300, 300, 0, 0, 256, 256]);
+  find('#saveFace').click();
+  expect(find('#scores b').style.backgroundImage).toContain('data:image/jpeg');
+  find('.row > button:nth-of-type(2)').click();
+  find('#clearFace').click();
+  expect(find('#scores b').textContent).toBe('G');
+  window.close();
+});

@@ -33,3 +33,11 @@ A correct answer at the blue hub earns the blue ring and another roll.
 Roll again after a correct answer. Pass the die after a miss. With all six rings, choose Final. Three correct answers win. Three misses end the attempt. Keep the rings and try again next turn. Each colour has 60 questions before a reshuffle. Refreshing resets the decks.
 
 Tap Fullscreen to hide browser controls on supported devices. Tap Exit fullscreen to return without losing your turn.
+
+## Playing with a group
+
+Open Players to set the ring target from one to six and add names. Pick a level from 1 to 5 for each person. Each notch filters all six colours and the final to its own question pool. Questions reshuffle after that pool runs out. Without players the game draws from all levels.
+
+Tap Photo beside a player to take a picture. Zoom and position the face in the circle and choose Use photo. The camera view may be visible on a mirrored TV. Photos and scores stay in memory and disappear on reload.
+
+Tap a player on the board screen to give them the turn. Correct answers keep the turn. At a hub, tap Claim after answering correctly. Players can correct rings in Players. Only distinct rings count. Misses pass play to the next player. Reach the target to unlock Final and get three right to win.
