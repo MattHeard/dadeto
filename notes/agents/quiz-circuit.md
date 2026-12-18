@@ -9,3 +9,7 @@ Android Chrome toolbars crowded out the footer in landscape. Use document fullsc
 ## Player sessions
 
 Random answer order precludes filtering by button position. Ratings follow the unshuffled cards in groups of ten. Keep topic photos and levels aligned when adding cards. Each level draws without replacement across players until exhausted. Check the local photo credit list and test actual camera capture on Android separately from the mocked crop.
+
+## Circular camera guide
+
+A square preview covers the shorter video dimension, so a 10% inset on each edge leaves 80% for the crop. Mirror both preview and output for selfies. The first Jest run checked media state before the mock promise crossed the JSDOM boundary. Waiting for the next event loop turn verified late stream cleanup. Test real camera rotation separately.
