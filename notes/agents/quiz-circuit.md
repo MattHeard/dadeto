@@ -13,3 +13,7 @@ Random answer order precludes filtering by button position. Ratings follow the u
 ## Circular camera guide
 
 A square preview covers the shorter video dimension, so a 10% inset on each edge leaves 80% for the crop. Mirror both preview and output for selfies. The first Jest run checked media state before the mock promise crossed the JSDOM boundary. Waiting for the next event loop turn verified late stream cleanup. Test real camera rotation separately.
+
+## Landscape question photos
+
+The phone rule limited images to 90px wide. Give the image a column spanning the question and answers, and collapse it when the picker hides the image. A static Chromium fixture with the Arts photo at 820 × 394 measured 251px wide with the footer ending at 337px. Include the actual image in sizing checks because missing intrinsic dimensions can change grid measurements.
