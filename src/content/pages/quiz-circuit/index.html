@@ -494,6 +494,56 @@
       text-transform: lowercase;
       font-size: 0.75em;
     }
+    #options label {
+      display: block;
+      padding: 0.6em 0;
+      border-bottom: 1px solid #494b70;
+    }
+    #options input {
+      accent-color: #7df5ce;
+    }
+    #options input[type='checkbox'] {
+      width: 1.25em;
+      height: 1.25em;
+      vertical-align: middle;
+    }
+    #options select {
+      margin-left: 0.5em;
+    }
+    #report textarea {
+      width: 100%;
+      min-height: 6em;
+      margin: 0.6em 0;
+      font: inherit;
+    }
+    #report a {
+      color: #7df5ce;
+    }
+    .paused .prompt,
+    .paused footer {
+      visibility: hidden;
+    }
+    .still * {
+      animation: none !important;
+    }
+    #settings,
+    #pause,
+    #flag {
+      font-size: 0.92em;
+      padding: 0.6em;
+    }
+    @media (max-width: 600px) {
+      header strong {
+        display: none;
+      }
+      header {
+        justify-content: flex-end;
+        gap: 0.45em;
+      }
+      header:before {
+        margin-right: auto;
+      }
+    }
   </style>
   <main>
     <header>
@@ -504,14 +554,17 @@
         aria-label="Seconds remaining"
         hidden
       ></output>
-      <button id="players">Players</button>
+      <button id="settings">Settings</button
+      ><button id="pause" hidden>Pause</button
+      ><button id="flag" hidden>Report</button
+      ><button id="players">Players</button>
       <button id="fullscreen" hidden>Fullscreen</button>
     </header>
     <aside id="notice" role="status"></aside>
     <nav id="scores" aria-label="Ring scores"></nav>
-    <dialog id="setup" aria-labelledby="setupTitle">
+    <dialog id="options" aria-label="Game settings">
       <form method="dialog"><button class="done">Done</button></form>
-      <h2 id="setupTitle">Players</h2>
+      <h2>Settings</h2>
       <label
         >Rings to reach the final · <output id="target">6</output>
         <input id="goal" type="range" min="1" max="6" value="6" />
@@ -526,6 +579,62 @@
           <option value="60">60 seconds</option>
         </select>
       </label>
+      <label
+        >Final
+        <select id="needed">
+          <option value="1">Sudden death</option>
+          <option value="2">Best of 3</option>
+          <option value="3" selected>Best of 5</option>
+        </select></label
+      >
+      <label
+        ><input type="checkbox" id="extra" checked /> Roll again after a correct
+        answer</label
+      >
+      <label><input type="checkbox" id="sound" checked /> Sound effects</label>
+      <label
+        ><input type="checkbox" id="pictures" checked /> Question photos</label
+      >
+      <label><input type="checkbox" id="motion" checked /> Animations</label>
+      <label
+        ><input type="checkbox" id="autoPause" checked /> Pause when leaving the
+        tab</label
+      >
+      <label
+        ><input type="checkbox" id="recover" checked /> Save game on this
+        device</label
+      >
+      <p>
+        Names and scores can be recovered here. Portraits disappear on reload.
+        Turn saving off to erase the saved game.
+      </p>
+      <button id="defaults">Restore defaults</button>
+      <button id="fresh">New game</button>
+    </dialog>
+    <dialog id="report" aria-label="Report a question">
+      <form method="dialog"><button class="done">Close</button></form>
+      <h2>Report a question</h2>
+      <p id="reportQuestion"></p>
+      <textarea
+        id="problem"
+        placeholder="What needs correcting?"
+        aria-label="What needs correcting?"
+        maxlength="500"
+      ></textarea>
+      <button id="prepare">Prepare report</button>
+      <textarea
+        id="reportText"
+        readonly
+        hidden
+        aria-label="Copy report"
+      ></textarea>
+      <a id="issue" hidden target="_blank" rel="noopener noreferrer"
+        >Review on GitHub before posting publicly</a
+      >
+    </dialog>
+    <dialog id="setup" aria-labelledby="setupTitle">
+      <form method="dialog"><button class="done">Done</button></form>
+      <h2 id="setupTitle">Players</h2>
       <p>
         Pick a player to take the turn. Tap coloured rings to correct a score.
       </p>
@@ -562,8 +671,8 @@
         (toughest).
       </p>
       <p>
-        Scores and photos stay on this page until you reload. End mirroring
-        before taking a private photo.
+        Photos disappear on reload. Manage saved scores in Settings. End
+        mirroring before taking a private photo.
       </p>
       <a href="photos/sources.txt" target="_blank" rel="noopener"
         >CC0 photo credits</a
@@ -1334,6 +1443,7 @@ What is the third month of the year?|March|May|April|June`,
     }
     function settings() {
       standings();
+      storeGame();
       roster.replaceChildren();
       for (const player of players) {
         const row = element('article', roster);
@@ -1347,6 +1457,7 @@ What is the third month of the year?|March|May|April|June`,
         level.oninput = () => {
           player.level = Number(level.value);
           value.textContent = level.value;
+          storeGame();
         };
         label.append(level);
         control(row, 'Photo', () => takePhoto(player));
@@ -1636,6 +1747,241 @@ What is the third month of the year?|March|May|April|June`,
       return pool.last;
     }
     let finalRound, wins, attempts;
+    const options = get('#options'),
+      pause = get('#pause'),
+      flag = get('#flag');
+    const storageKey = 'quiz-circuit-v2';
+    let round = null,
+      order = [],
+      audio,
+      restoring = false;
+    const ids = [
+      'duration',
+      'goal',
+      'needed',
+      'extra',
+      'sound',
+      'pictures',
+      'motion',
+      'recover',
+      'autoPause',
+    ];
+    const enabled = id => get('#' + id).checked;
+    let storage;
+    try {
+      storage = window.localStorage;
+    } catch {}
+    function storeGame() {
+      if (restoring || !storage) return;
+      try {
+        const config = Object.fromEntries(
+          ids.map(id => {
+            const input = get('#' + id);
+            return [
+              id,
+              input.type === 'checkbox' ? input.checked : input.value,
+            ];
+          })
+        );
+        const game = config.recover
+          ? {
+              people: players.map(({ name, tint, level, rings }) => ({
+                name,
+                tint,
+                level,
+                rings: [...rings].map(d => decks.indexOf(d)),
+              })),
+              turn: players.indexOf(active),
+              shirt,
+              round,
+              pools: decks.map(d =>
+                Object.fromEntries(
+                  Object.entries(d.pools).map(([level, p]) => [
+                    level,
+                    {
+                      pile: p.pile.map(c => d.cards.indexOf(c)),
+                      last: d.cards.indexOf(p.last),
+                    },
+                  ])
+                )
+              ),
+            }
+          : null;
+        storage.setItem(storageKey, JSON.stringify({ config, game }));
+      } catch {
+        get('#notice').textContent =
+          'Could not save this game. Check browser storage.';
+      }
+    }
+    function applyOptions() {
+      get('#target').textContent = goal.value;
+      document.body.classList.toggle('still', !enabled('motion'));
+      standings();
+      storeGame();
+    }
+    function restore() {
+      if (!storage) return false;
+      restoring = true;
+      try {
+        const saved = JSON.parse(storage.getItem(storageKey));
+        if (!saved) return false;
+        for (const id of ids) {
+          const input = get('#' + id),
+            value = saved.config[id];
+          if (input.type === 'checkbox') {
+            if (typeof value === 'boolean') input.checked = value;
+          } else if (
+            id === 'goal' ||
+            [...input.options].some(o => o.value === value)
+          )
+            input.value = value;
+        }
+        applyOptions();
+        const state = saved.game;
+        if (!state || !enabled('recover')) return false;
+        for (const p of state.people) {
+          if (
+            typeof p.name !== 'string' ||
+            !Number.isInteger(p.level) ||
+            p.level < 1 ||
+            p.level > 5
+          )
+            throw Error();
+          players.push({
+            name: p.name,
+            level: p.level,
+            tint: p.tint,
+            rings: new Set(p.rings.map(i => decks[i]).filter(Boolean)),
+          });
+        }
+        active = players[state.turn] || null;
+        shirt = state.shirt;
+        state.pools.forEach((levels, i) => {
+          const d = decks[i];
+          for (const [level, p] of Object.entries(levels)) {
+            d.pools[level] = {
+              last: d.cards[p.last],
+              pile: p.pile.map(j => d.cards[j]).filter(Boolean),
+            };
+          }
+        });
+        const r = state.round;
+        if (!r) return false;
+        const deck = decks[r.deck];
+        if (!deck || deck.cards[r.index]?.split('|')[0] !== r.question)
+          return false;
+        finalRound = r.finalRound;
+        wins = r.wins;
+        attempts = r.attempts;
+        order = r.order.map(i => decks[i]);
+        ask(deck, finalRound ? nextFinal : home, r);
+        return true;
+      } catch {
+        players.length = 0;
+        active = null;
+        shirt = 0;
+        decks.forEach(d => (d.pools = {}));
+        get('#notice').textContent = 'Saved game could not be opened.';
+        return false;
+      } finally {
+        restoring = false;
+      }
+    }
+    function nextFinal() {
+      ask(order.pop(), nextFinal);
+    }
+    function armAudio() {
+      if (!enabled('sound') || !window.AudioContext) return;
+      try {
+        audio ??= new AudioContext();
+        if (audio.state === 'suspended') audio.resume().catch(() => {});
+      } catch {}
+    }
+    function chime(notes) {
+      if (!audio || !enabled('sound') || restoring) return;
+      try {
+        notes.forEach((hz, i) => {
+          const osc = audio.createOscillator(),
+            gain = audio.createGain(),
+            t = audio.currentTime + i * 0.12;
+          osc.frequency.value = hz;
+          gain.gain.setValueAtTime(0.055, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain).connect(audio.destination);
+          osc.start(t);
+          osc.stop(t + 0.23);
+        });
+      } catch {}
+    }
+    document.addEventListener('click', armAudio, true);
+    get('#settings').onclick = () => options.showModal();
+    options.oninput = applyOptions;
+    options.onclose = home;
+    get('#fresh').onclick = () => {
+      if (!confirm('Clear players, scores and question history?')) return;
+      players.length = 0;
+      active = null;
+      shirt = 0;
+      round = null;
+      decks.forEach(d => (d.pools = {}));
+      storeGame();
+      roster.replaceChildren();
+      options.close();
+      home();
+    };
+    get('#defaults').onclick = () => {
+      ids.forEach(id => {
+        const el = get('#' + id);
+        if (el.type === 'checkbox') el.checked = el.defaultChecked;
+        else if (el.options)
+          el.value = [...el.options].find(o => o.defaultSelected).value;
+        else el.value = el.defaultValue;
+      });
+      applyOptions();
+    };
+    function hideQuestion() {
+      if (
+        round &&
+        round.choice === undefined &&
+        !document.body.classList.contains('paused')
+      )
+        pause.click();
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && enabled('autoPause')) hideQuestion();
+    });
+    window.addEventListener('pagehide', () => {
+      hideQuestion();
+      storeGame();
+    });
+    const report = get('#report');
+    flag.onclick = () => {
+      get('#problem').value = '';
+      get('#reportQuestion').textContent = round.question;
+      report.showModal();
+    };
+    get('#problem').oninput = () => {
+      get('#issue').hidden = get('#reportText').hidden = true;
+    };
+    get('#prepare').onclick = () => {
+      const body = [
+        round.question,
+        'Choices: ' + round.answers.join(', '),
+        'Marked correct: ' + round.right,
+        get('#problem').value,
+      ].join('\n');
+      get('#issue').href =
+        'https://github.com/MattHeard/dadeto/issues/new?title=' +
+        encodeURIComponent('Quiz Circuit: ' + round.question) +
+        '&body=' +
+        encodeURIComponent(body);
+      get('#issue').hidden = false;
+      get('#reportText').value = body;
+      get('#reportText').hidden = false;
+    };
+    report.onclose = () => {
+      get('#issue').hidden = get('#reportText').hidden = true;
+    };
     function shuffle(list) {
       for (let i = list.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1651,6 +1997,8 @@ What is the third month of the year?|March|May|April|June`,
     }
     function screen(label, title, tip, next, go) {
       stopClock();
+      document.body.classList.remove('paused');
+      pause.hidden = flag.hidden = get('#settings').hidden = true;
       get('header span').textContent = label;
       get('#players').hidden = true;
       get('#scene').hidden = true;
@@ -1675,6 +2023,7 @@ What is the third month of the year?|March|May|April|June`,
       return button;
     }
     function home() {
+      round = null;
       finalRound = false;
       screen(
         'Roll & move',
@@ -1686,27 +2035,27 @@ What is the third month of the year?|March|May|April|June`,
         () => {
           finalRound = true;
           wins = attempts = 0;
-          const order = shuffle([...decks]);
-          function next() {
-            ask(order.pop(), next);
-          }
-          next();
+          order = shuffle([...decks]);
+          nextFinal();
         }
       );
       grid.className = 'pick';
-      get('#players').hidden = false;
+      get('#players').hidden = get('#settings').hidden = false;
+      storeGame();
       standings();
       decks.forEach(d => tile(d.colour, d.name, d.tint, () => ask(d, home)));
     }
-    function ask(deck, next) {
-      const card = drawCard(deck);
+    function ask(deck, next, saved) {
+      const card = saved ? deck.cards[saved.index] : drawCard(deck);
+      const needed = Number(get('#needed').value);
+      const extra = enabled('extra');
       const [question, ...answers] = card.split('|');
       const right = answers[0];
       screen(
-        finalRound ? 'Final · ' + wins + '/3' : deck.name,
+        finalRound ? 'Final · ' + wins + '/' + needed : deck.name,
         question,
         finalRound
-          ? 'Get three right out of five.'
+          ? 'Get ' + needed + ' right out of ' + (needed * 2 - 1) + '.'
           : active
             ? active.name + ' · Level ' + active.level
             : 'Choose an answer together with your team.',
@@ -1719,24 +2068,69 @@ What is the third month of the year?|March|May|April|June`,
         'photos/' +
         (decks.indexOf(deck) * 6 + Math.floor(deck.cards.indexOf(card) / 10)) +
         '.webp';
-      scene.hidden = false;
+      scene.hidden = !enabled('pictures');
       let solution;
       const seconds = Number(get('#duration').value);
-      const deadline = seconds ? performance.now() + seconds * 1000 : Infinity;
+      round = saved || {
+        deck: decks.indexOf(deck),
+        index: deck.cards.indexOf(card),
+        question,
+        right,
+        answers: shuffle(answers),
+        finalRound,
+        wins,
+        attempts,
+        order: order.map(d => decks.indexOf(d)),
+        remaining: seconds * 1000,
+      };
+      let deadline = Infinity,
+        paused = false;
+      pause.hidden = false;
+      pause.textContent = 'Pause';
+      function run() {
+        if (!seconds) return;
+        deadline = performance.now() + round.remaining;
+        clock.hidden = false;
+        ticker = setInterval(tick, 200);
+        tick();
+      }
+      pause.onclick = () => {
+        if (!paused && seconds) {
+          round.remaining = Math.max(0, deadline - performance.now());
+          if (!round.remaining) {
+            resolveAnswer(null);
+            return;
+          }
+        }
+        paused = !paused;
+        document.body.classList.toggle('paused', paused);
+        pause.textContent = paused ? 'Resume' : 'Pause';
+        if (paused) stopClock();
+        else run();
+        storeGame();
+      };
       function tick() {
         const left = Math.ceil((deadline - performance.now()) / 1000);
         if (left <= 0) {
           resolveAnswer(null);
           return;
         }
-        if (clock.textContent !== String(left)) clock.textContent = left;
+        if (clock.textContent !== String(left)) {
+          clock.textContent = left;
+          round.remaining = deadline - performance.now();
+          storeGame();
+        }
         clock.classList.toggle('urgent', left <= 5);
       }
       function resolveAnswer(choice) {
-        if (solution.disabled || !grid.contains(solution)) return;
+        if (paused || solution.disabled || !grid.contains(solution)) return;
         stopClock();
         if (performance.now() >= deadline) choice = null;
+        pause.hidden = true;
+        flag.hidden = false;
+        round.choice = [...grid.children].indexOf(choice);
         const correct = choice === solution;
+        const direction = extra ? 'Roll again.' : 'Pass the die.';
         const timeout = choice ? '' : 'Time’s up! ';
         for (const b of grid.children) {
           b.disabled = true;
@@ -1751,10 +2145,10 @@ What is the third month of the year?|March|May|April|June`,
           } else b.style.opacity = '.55';
         }
         statusLine.textContent = correct
-          ? 'Correct! Take a ring if at a hub. Roll again.'
+          ? 'Correct! Take a ring if at a hub. ' + direction
           : timeout + 'The answer is ' + right + '. Pass the die.';
         action.textContent = 'Next →';
-        action.onclick = correct || finalRound ? next : pass;
+        action.onclick = (correct && extra) || finalRound ? next : pass;
         if (active && correct && !finalRound && !active.rings.has(deck)) {
           claim.textContent = 'Claim ' + deck.colour;
           claim.hidden = false;
@@ -1762,15 +2156,16 @@ What is the third month of the year?|March|May|April|June`,
             active.rings.add(deck);
             standings();
             scores.querySelector('.active').classList.add('earned');
-            statusLine.textContent = deck.colour + ' ring earned! Roll again.';
+            statusLine.textContent = deck.colour + ' ring earned! ' + direction;
             claim.hidden = true;
+            storeGame();
           };
           statusLine.textContent = 'Correct! At a hub? Claim your ring.';
         }
         if (finalRound) {
           attempts++;
           if (correct) wins++;
-          const done = wins === 3 || attempts - wins === 3;
+          const done = wins === needed || attempts - wins === needed;
           statusLine.textContent =
             (correct ? 'Correct! ' : timeout || 'Miss! ') +
             wins +
@@ -1779,22 +2174,37 @@ What is the third month of the year?|March|May|April|June`,
             ' correct. ';
           if (done) {
             statusLine.textContent +=
-              wins === 3 ? 'You win!' : 'Pass the die. Try again next turn.';
+              wins === needed
+                ? 'You win!'
+                : 'Pass the die. Try again next turn.';
             action.textContent = 'Finish';
-            action.onclick = wins === 3 ? home : pass;
+            action.onclick = wins === needed ? home : pass;
           }
         }
+        storeGame();
+        chime(
+          finalRound && wins === needed
+            ? [523, 659, 784, 1047]
+            : correct
+              ? [523, 784]
+              : choice
+                ? [247, 196]
+                : [330, 247, 165]
+        );
       }
-      shuffle(answers).forEach((answer, i) => {
+      round.answers.forEach((answer, i) => {
         const choice = tile('ABCD'[i], answer, '', () => resolveAnswer(choice));
-        if (answer === right) solution = choice;
+        if (answer === round.right) solution = choice;
       });
-      if (seconds) {
-        clock.hidden = false;
-        ticker = setInterval(tick, 200);
-        tick();
-      }
+      if (saved && saved.choice !== undefined)
+        resolveAnswer(grid.children[saved.choice] || null);
+      else if (saved) {
+        paused = true;
+        document.body.classList.add('paused');
+        pause.textContent = 'Resume';
+      } else run();
+      storeGame();
     }
-    home();
+    if (!restore()) home();
   </script>
 </html>

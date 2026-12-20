@@ -30,18 +30,26 @@ A correct answer at the blue hub earns the blue ring and another roll.
 
 ## Behavior
 
-Roll again after a correct answer. Pass the die after a miss. With all six rings, choose Final. Three correct answers win. Three misses end the attempt. Keep the rings and try again next turn. Each colour has 60 questions before a reshuffle. Refreshing resets the decks.
+Roll again after a correct answer. Pass the die after a miss. With all six rings, choose Final. Three correct answers win. Three misses end the attempt. Keep the rings and try again next turn. Each colour has 60 questions before a reshuffle. Use Settings → New game to clear players and reshuffle.
 
 Tap Fullscreen to hide browser controls on supported devices. Tap Exit fullscreen to return without losing your turn.
 
 ## Playing with a group
 
-Open Players to set the ring target from one to six and add names. Pick a level from 1 to 5 for each person. Each notch filters all six colours and the final to its own question pool. Questions reshuffle after that pool runs out. Without players the game draws from all levels.
+Open Settings to set the ring target from one to six. Open Players to add names. Pick a level from 1 to 5 for each person. Each notch filters all six colours and the final to its own question pool. Questions reshuffle after that pool runs out. Without players the game draws from all levels.
 
-Pause screen mirroring first if you want to keep the camera view private. Tap Photo beside a player and allow camera access. Use Switch camera to change sides on supported devices. Centre the face inside the circle and tap Capture. The game crops the circle automatically. Check the bobblehead, then choose Retake or Use photo. You can also choose a picture and adjust the crop with the sliders. Photos and scores stay in memory and disappear on reload.
+Pause screen mirroring first if you want to keep the camera view private. Tap Photo beside a player and allow camera access. Use Switch camera to change sides on supported devices. Centre the face inside the circle and tap Capture. The game crops the circle automatically. Check the bobblehead, then choose Retake or Use photo. You can also choose a picture and adjust the crop with the sliders. Photos disappear on reload.
 
 Tap a player on the board screen to give them the turn. Correct answers keep the turn. At a hub, tap Claim after answering correctly. Players can correct rings in Players. Only distinct rings count. Misses pass play to the next player. Reach the target to unlock Final and get three right to win.
 
 ## Answer timer
 
-Open Players and choose Time per question. Everyone gets 30 seconds by default. Choose 15, 30, 45 or 60 seconds, or Untimed. The countdown starts when a question appears, including each question in the final. Orange means five seconds remain. At zero the game shows the answer and counts one miss. Tap Next when ready.
+Open Settings and choose Time per question. Everyone gets 30 seconds by default. Choose 15, 30, 45 or 60 seconds, or Untimed. The countdown starts when a question appears, including each question in the final. Orange means five seconds remain. At zero the game shows the answer and counts one miss. Tap Next when ready.
+
+## Settings and interruptions
+
+Settings lets you change the final to sudden death, best of three or best of five. Turn off extra rolls to rotate after every question. You can mute sounds, hide photos or disable animations. The device reduced-motion preference always wins.
+
+Pause hides the question and freezes the clock. Resume continues with the remaining time. Leaving the tab pauses by default. Local recovery saves names, scores, deck order and the current question in this browser when storage is available. Reloaded open questions start paused. Disable saving in Settings to clear saved progress. Restore defaults resets preferences.
+
+After an answer, use Report to describe a problem. Prepare report creates text to copy or review in a public GitHub issue. You decide whether to submit it. Leave private details out.
