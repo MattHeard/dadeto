@@ -413,3 +413,86 @@ test('each final question gets the chosen duration and expires only once', () =>
   expect(find('#next').textContent).toBe('Finish');
   window.close();
 });
+
+/**
+ * @param {string} [save] Browser snapshot.
+ * @returns {object} A game with working origin storage.
+ */
+function savedGame(save) {
+  const { window } = new JSDOM(html, {
+    url: 'https://example.test/quiz-circuit/',
+    runScripts: 'dangerously',
+    beforeParse(browser) {
+      if (save) browser.localStorage.setItem('quiz-circuit-v2', save);
+    },
+  });
+  const get = selector => window.document.querySelector(selector);
+  return {
+    window,
+    get,
+    snapshot: () => window.localStorage.getItem('quiz-circuit-v2'),
+  };
+}
+
+test('pause and reload retain the turn, exact choices, time, final score and rings', () => {
+  const first = savedGame();
+  const { get } = first;
+  let time = 0;
+  first.window.performance.now = () => time;
+  get('#nickname').value = 'Ada';
+  get('#signup button').click();
+  get('#goal').value = 1;
+  get('#goal').oninput();
+  get('.rings button').click();
+  get('#next').click();
+  get('section button').click();
+  const result = get('footer div').textContent;
+  get('#next').click();
+  const text = get('section').textContent;
+  time = 8000;
+  get('#pause').click();
+  time = 60000;
+  get('section button').click();
+  expect(get('#pause').textContent).toBe('Resume');
+  const second = savedGame(first.snapshot());
+  first.window.close();
+  expect(second.get('section').textContent).toBe(text);
+  expect(second.get('#scores').textContent).toContain('Ada · 1/1');
+  expect(second.get('#pause').textContent).toBe('Resume');
+  second.get('#pause').click();
+  expect(second.get('#clock').textContent).toBe('22');
+  second.get('section button').click();
+  expect(second.get('footer div').textContent).toContain('of 2 correct');
+  expect(result).toContain('of 1 correct');
+  const third = savedGame(second.snapshot());
+  expect(third.get('footer div').textContent).toBe(
+    second.get('footer div').textContent
+  );
+  third.get('#next').click();
+  expect(third.get('#pause').hidden).toBe(false);
+  second.window.close();
+  third.window.close();
+});
+
+test('settings disable persistence and change final, sound, photos and reporting', () => {
+  const { window, get, snapshot } = savedGame();
+  get('#needed').value = '1';
+  get('#pictures').checked = false;
+  get('#motion').checked = false;
+  get('#sound').checked = false;
+  get('#recover').checked = false;
+  get('#options').oninput();
+  get('#next').click();
+  expect(get('#scene').hidden).toBe(true);
+  expect(window.document.body.classList.contains('still')).toBe(true);
+  get('section button').click();
+  expect(get('#next').textContent).toBe('Finish');
+  expect(get('#flag').hidden).toBe(false);
+  get('#problem').value = 'Check this & that';
+  get('#prepare').click();
+  const link = new URL(get('#issue').href);
+  expect(link.searchParams.get('body')).toContain('Check this & that');
+  expect(link.searchParams.get('body')).toContain(get('h1').textContent);
+  expect(JSON.parse(snapshot()).game).toBeNull();
+  window.close();
+});

@@ -25,3 +25,7 @@ Both the active portrait and the shared reward animation rotated. Pulse the acti
 ## Answer timer
 
 A delayed timer callback could let a late tap earn a ring. Check the same monotonic deadline when an answer is selected and when the countdown updates. The quiz tests simulate a tap at the deadline and repeated expiration callbacks in a final.
+
+## Interrupted games
+
+Generated distractors change on reload. Save the exact four choices and the final counters from before the answer. Replaying a reveal once reconstructs the result without awarding another point. Test a reload before and after the second final answer with an origin-backed JSDOM. Keep portraits out of the save.
