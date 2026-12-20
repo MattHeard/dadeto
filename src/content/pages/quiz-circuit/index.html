@@ -210,18 +210,14 @@
       background: var(--shirt) center/cover;
       color: #151629;
       border-radius: 50%;
-      transform-origin: 50% 95%;
     }
-    .active b {
-      animation: bob 1.8s ease-in-out infinite;
+    .active .figure b {
+      animation: turn-pulse 2.4s ease-in-out infinite;
     }
-    @keyframes bob {
-      0%,
-      100% {
-        transform: rotate(-7deg);
-      }
+    @keyframes turn-pulse {
       50% {
-        transform: rotate(7deg) translateY(-5%);
+        border-color: #7df5ce;
+        box-shadow: 0 0 0 0.15em #7df5ce66, 0 0 0.5em #7df5ce88;
       }
     }
     @keyframes pop {
@@ -232,7 +228,7 @@
     }
     @keyframes cheer {
       50% {
-        transform: translateY(-15%) rotate(9deg);
+        transform: translateY(-0.2em);
       }
     }
     section button,

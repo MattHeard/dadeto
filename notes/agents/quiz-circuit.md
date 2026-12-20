@@ -17,3 +17,7 @@ A square preview covers the shorter video dimension, so a 10% inset on each edge
 ## Landscape question photos
 
 The phone rule limited images to 90px wide. Give the image a column spanning the question and answers, and collapse it when the picker hides the image. A static Chromium fixture with the Arts photo at 820 × 394 measured 251px wide with the footer ending at 337px. Include the actual image in sizing checks because missing intrinsic dimensions can change grid measurements.
+
+## Upright player cues
+
+Both the active portrait and the shared reward animation rotated. Pulse the active portrait border and glow, and move rewards vertically. Check an active player, a correct answer and a ring claim with reduced motion both on and off.
