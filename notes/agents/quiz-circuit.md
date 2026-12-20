@@ -21,3 +21,7 @@ The phone rule limited images to 90px wide. Give the image a column spanning the
 ## Upright player cues
 
 Both the active portrait and the shared reward animation rotated. Pulse the active portrait border and glow, and move rewards vertically. Check an active player, a correct answer and a ring claim with reduced motion both on and off.
+
+## Answer timer
+
+A delayed timer callback could let a late tap earn a ring. Check the same monotonic deadline when an answer is selected and when the countdown updates. The quiz tests simulate a tap at the deadline and repeated expiration callbacks in a final.

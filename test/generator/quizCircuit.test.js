@@ -351,3 +351,65 @@ test('closing a pending camera request stops a late stream and denial leaves fil
   dialog.close();
   window.close();
 });
+
+test('the question deadline locks late answers, reveals the solution and passes the turn', () => {
+  const { window, find, add, answer } = game();
+  let time = 0;
+  let tick;
+  window.performance.now = () => time;
+  window.setInterval = callback => {
+    tick = callback;
+    return 7;
+  };
+  window.clearInterval = id => {
+    if (id === 7) tick = null;
+  };
+  add('Ada', 2);
+  add('Lin', 3);
+  find('section button').click();
+  expect(find('#clock').textContent).toBe('30');
+  time = 25000;
+  tick();
+  expect(find('#clock').classList.contains('urgent')).toBe(true);
+  time = 30000;
+  answer(true);
+  expect(find('footer div').textContent).toContain('Time’s up!');
+  expect(find('#claim').hidden).toBe(true);
+  expect(find('section').textContent).toContain('✓');
+  expect(find('section button').disabled).toBe(true);
+  expect(tick).toBeNull();
+  find('#next').click();
+  expect(find('#scores .active').textContent).toContain('Lin');
+  find('section button').click();
+  expect(find('#clock').textContent).toBe('30');
+  find('#next').click();
+  expect(tick).toBeNull();
+  find('#duration').value = '0';
+  find('section button').click();
+  expect(find('#clock').hidden).toBe(true);
+  expect(tick).toBeNull();
+  window.close();
+});
+
+test('each final question gets the chosen duration and expires only once', () => {
+  const { window, find } = game();
+  let time = 0;
+  let tick;
+  window.performance.now = () => time;
+  window.setInterval = callback => {
+    tick = callback;
+    return 8;
+  };
+  find('#duration').value = '15';
+  find('#next').click();
+  for (let n = 1; n <= 3; n++) {
+    expect(find('#clock').textContent).toBe('15');
+    time += 15100;
+    tick();
+    tick();
+    expect(find('footer div').textContent).toContain(`0 of ${n} correct`);
+    if (n < 3) find('#next').click();
+  }
+  expect(find('#next').textContent).toBe('Finish');
+  window.close();
+});

@@ -41,3 +41,7 @@ Open Players to set the ring target from one to six and add names. Pick a level 
 Pause screen mirroring first if you want to keep the camera view private. Tap Photo beside a player and allow camera access. Use Switch camera to change sides on supported devices. Centre the face inside the circle and tap Capture. The game crops the circle automatically. Check the bobblehead, then choose Retake or Use photo. You can also choose a picture and adjust the crop with the sliders. Photos and scores stay in memory and disappear on reload.
 
 Tap a player on the board screen to give them the turn. Correct answers keep the turn. At a hub, tap Claim after answering correctly. Players can correct rings in Players. Only distinct rings count. Misses pass play to the next player. Reach the target to unlock Final and get three right to win.
+
+## Answer timer
+
+Open Players and choose Time per question. Everyone gets 30 seconds by default. Choose 15, 30, 45 or 60 seconds, or Untimed. The countdown starts when a question appears, including each question in the final. Orange means five seconds remain. At zero the game shows the answer and counts one miss. Tap Next when ready.
