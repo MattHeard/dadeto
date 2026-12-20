@@ -29,3 +29,7 @@ A delayed timer callback could let a late tap earn a ring. Check the same monoto
 ## Interrupted games
 
 Generated distractors change on reload. Save the exact four choices and the final counters from before the answer. Replaying a reveal once reconstructs the result without awarding another point. Test a reload before and after the second final answer with an origin-backed JSDOM. Keep portraits out of the save.
+
+## Catalogue and Cast
+
+New topics pair facts in both directions. Preserve the first 60 cards in each colour so earlier saves retain their indexes. The first audit found two duplicate prompts, which were replaced. Check all 1,800 texts, levels, choices and photo indexes. The optional sender observes only visible game controls so a delivery error cannot trigger a retry loop by updating its own status. Register and test the receiver separately.

@@ -30,7 +30,7 @@ A correct answer at the blue hub earns the blue ring and another roll.
 
 ## Behavior
 
-Roll again after a correct answer. Pass the die after a miss. With all six rings, choose Final. Three correct answers win. Three misses end the attempt. Keep the rings and try again next turn. Each colour has 60 questions before a reshuffle. Use Settings → New game to clear players and reshuffle.
+Under the default rules, roll again after a correct answer. Pass the die after a miss. With all six rings, choose Final. Three correct answers win. Three misses end the attempt. Keep the rings and try again next turn. Each colour has 300 questions, 60 at each of five levels. Some facts appear in both directions. Use Settings → New game to clear players and reshuffle.
 
 Tap Fullscreen to hide browser controls on supported devices. Tap Exit fullscreen to return without losing your turn.
 
@@ -53,3 +53,9 @@ Settings lets you change the final to sudden death, best of three or best of fiv
 Pause hides the question and freezes the clock. Resume continues with the remaining time. Leaving the tab pauses by default. Local recovery saves names, scores, deck order and the current question in this browser when storage is available. Reloaded open questions start paused. Disable saving in Settings to clear saved progress. Restore defaults resets preferences.
 
 After an answer, use Report to describe a problem. Prepare report creates text to copy or review in a public GitHub issue. You decide whether to submit it. Leave private details out.
+
+## TV display
+
+Screen mirroring works independently of the optional Google Cast setup. A [registered Google Cast receiver](https://developers.google.com/cast/docs/registration) is required for the separate display. The sender loads the Google SDK only when you choose Enable Cast.
+
+In Settings → Google Cast, enter the registered app ID for this game, choose Enable Cast, then Cast to TV. The TV displays player names, scores, the timer, the question photo and choices. Portraits and reports stay on the controller. Pause conceals the question. Use Settings → Google Cast → Disconnect to finish. Reconnect after reloading.
