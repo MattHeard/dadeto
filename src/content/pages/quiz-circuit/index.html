@@ -217,7 +217,9 @@
     @keyframes turn-pulse {
       50% {
         border-color: #7df5ce;
-        box-shadow: 0 0 0 0.15em #7df5ce66, 0 0 0.5em #7df5ce88;
+        box-shadow:
+          0 0 0 0.15em #7df5ce66,
+          0 0 0.5em #7df5ce88;
       }
     }
     @keyframes pop {
@@ -474,10 +476,34 @@
         animation: none !important;
       }
     }
+    #clock {
+      color: #7df5ce;
+      font-size: 1.4em;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: normal;
+      padding: 0.12em 0.45em;
+      border: 2px solid;
+      border-radius: 0.55em;
+      white-space: nowrap;
+    }
+    #clock.urgent {
+      color: #ffaf72;
+    }
+    #clock:after {
+      content: 's';
+      text-transform: lowercase;
+      font-size: 0.75em;
+    }
   </style>
   <main>
     <header>
       <strong>Quiz Circuit</strong><span></span>
+      <output
+        id="clock"
+        role="timer"
+        aria-label="Seconds remaining"
+        hidden
+      ></output>
       <button id="players">Players</button>
       <button id="fullscreen" hidden>Fullscreen</button>
     </header>
@@ -489,6 +515,16 @@
       <label
         >Rings to reach the final · <output id="target">6</output>
         <input id="goal" type="range" min="1" max="6" value="6" />
+      </label>
+      <label
+        >Time per question
+        <select id="duration">
+          <option value="0">Untimed</option>
+          <option value="15">15 seconds</option>
+          <option value="30" selected>30 seconds</option>
+          <option value="45">45 seconds</option>
+          <option value="60">60 seconds</option>
+        </select>
       </label>
       <p>
         Pick a player to take the turn. Tap coloured rings to correct a score.
@@ -1607,7 +1643,14 @@ What is the third month of the year?|March|May|April|June`,
       }
       return list;
     }
+    const clock = get('#clock');
+    let ticker;
+    function stopClock() {
+      clearInterval(ticker);
+      clock.hidden = true;
+    }
     function screen(label, title, tip, next, go) {
+      stopClock();
       get('header span').textContent = label;
       get('#players').hidden = true;
       get('#scene').hidden = true;
@@ -1678,59 +1721,79 @@ What is the third month of the year?|March|May|April|June`,
         '.webp';
       scene.hidden = false;
       let solution;
+      const seconds = Number(get('#duration').value);
+      const deadline = seconds ? performance.now() + seconds * 1000 : Infinity;
+      function tick() {
+        const left = Math.ceil((deadline - performance.now()) / 1000);
+        if (left <= 0) {
+          resolveAnswer(null);
+          return;
+        }
+        if (clock.textContent !== String(left)) clock.textContent = left;
+        clock.classList.toggle('urgent', left <= 5);
+      }
+      function resolveAnswer(choice) {
+        if (solution.disabled || !grid.contains(solution)) return;
+        stopClock();
+        if (performance.now() >= deadline) choice = null;
+        const correct = choice === solution;
+        const timeout = choice ? '' : 'Time’s up! ';
+        for (const b of grid.children) {
+          b.disabled = true;
+          if (b === solution) {
+            b.style.background = '#79e5b3';
+            b.style.color = '#101124';
+            b.firstChild.textContent += ' ✓';
+            b.classList.add('reward');
+          } else if (b === choice) {
+            b.style.background = '#a32847';
+            b.firstChild.textContent += ' ×';
+          } else b.style.opacity = '.55';
+        }
+        statusLine.textContent = correct
+          ? 'Correct! Take a ring if at a hub. Roll again.'
+          : timeout + 'The answer is ' + right + '. Pass the die.';
+        action.textContent = 'Next →';
+        action.onclick = correct || finalRound ? next : pass;
+        if (active && correct && !finalRound && !active.rings.has(deck)) {
+          claim.textContent = 'Claim ' + deck.colour;
+          claim.hidden = false;
+          claim.onclick = () => {
+            active.rings.add(deck);
+            standings();
+            scores.querySelector('.active').classList.add('earned');
+            statusLine.textContent = deck.colour + ' ring earned! Roll again.';
+            claim.hidden = true;
+          };
+          statusLine.textContent = 'Correct! At a hub? Claim your ring.';
+        }
+        if (finalRound) {
+          attempts++;
+          if (correct) wins++;
+          const done = wins === 3 || attempts - wins === 3;
+          statusLine.textContent =
+            (correct ? 'Correct! ' : timeout || 'Miss! ') +
+            wins +
+            ' of ' +
+            attempts +
+            ' correct. ';
+          if (done) {
+            statusLine.textContent +=
+              wins === 3 ? 'You win!' : 'Pass the die. Try again next turn.';
+            action.textContent = 'Finish';
+            action.onclick = wins === 3 ? home : pass;
+          }
+        }
+      }
       shuffle(answers).forEach((answer, i) => {
-        const choice = tile('ABCD'[i], answer, '', () => {
-          const correct = answer === right;
-          for (const b of grid.children) {
-            b.disabled = true;
-            if (b === solution) {
-              b.style.background = '#79e5b3';
-              b.style.color = '#101124';
-              b.firstChild.textContent += ' ✓';
-              b.classList.add('reward');
-            } else if (b === choice) {
-              b.style.background = '#a32847';
-              b.firstChild.textContent += ' ×';
-            } else b.style.opacity = '.55';
-          }
-          statusLine.textContent = correct
-            ? 'Correct! Take a ring if at a hub. Roll again.'
-            : 'The answer is ' + right + '. Pass the die.';
-          action.textContent = 'Next →';
-          action.onclick = correct || finalRound ? next : pass;
-          if (active && correct && !finalRound && !active.rings.has(deck)) {
-            claim.textContent = 'Claim ' + deck.colour;
-            claim.hidden = false;
-            claim.onclick = () => {
-              active.rings.add(deck);
-              standings();
-              scores.querySelector('.active').classList.add('earned');
-              statusLine.textContent =
-                deck.colour + ' ring earned! Roll again.';
-              claim.hidden = true;
-            };
-            statusLine.textContent = 'Correct! At a hub? Claim your ring.';
-          }
-          if (finalRound) {
-            attempts++;
-            if (correct) wins++;
-            const done = wins === 3 || attempts - wins === 3;
-            statusLine.textContent =
-              (correct ? 'Correct! ' : 'Miss! ') +
-              wins +
-              ' of ' +
-              attempts +
-              ' correct. ';
-            if (done) {
-              statusLine.textContent +=
-                wins === 3 ? 'You win!' : 'Pass the die. Try again next turn.';
-              action.textContent = 'Finish';
-              action.onclick = wins === 3 ? home : pass;
-            }
-          }
-        });
+        const choice = tile('ABCD'[i], answer, '', () => resolveAnswer(choice));
         if (answer === right) solution = choice;
       });
+      if (seconds) {
+        clock.hidden = false;
+        ticker = setInterval(tick, 200);
+        tick();
+      }
     }
     home();
   </script>
