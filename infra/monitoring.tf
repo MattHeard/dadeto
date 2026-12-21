@@ -2,6 +2,23 @@ locals {
   production_alerting_enabled = var.environment == "prod" && trimspace(var.production_alert_email) != ""
 }
 
+# Keep policy editing available while replacing the broad project grant.
+moved {
+  from = google_project_iam_member.terraform_service_account_roles["monitoring_editor"]
+  to   = google_project_iam_member.terraform_alert_policy_editor[0]
+}
+
+resource "google_project_iam_member" "terraform_alert_policy_editor" {
+  count   = local.manage_project_level_resources ? 1 : 0
+  project = var.project_id
+  role    = "roles/monitoring.alertPolicyEditor"
+  member  = local.terraform_service_account_member
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
 resource "google_project_service" "monitoring" {
   count              = local.manage_project_level_resources && local.production_alerting_enabled ? 1 : 0
   project            = var.project_id
@@ -25,6 +42,7 @@ resource "google_monitoring_notification_channel" "production_email" {
 
   depends_on = [
     google_project_service.monitoring,
+    google_project_iam_member.terraform_service_account_roles["monitoring_channel_editor"],
   ]
 }
 
@@ -65,6 +83,7 @@ EOT
 
   depends_on = [
     google_project_service.monitoring,
+    google_project_iam_member.terraform_alert_policy_editor,
   ]
 }
 
@@ -96,4 +115,6 @@ resource "google_monitoring_alert_policy" "billing_audit_missing" {
   }
 
   notification_channels = [google_monitoring_notification_channel.production_email[0].name]
+
+  depends_on = [google_project_iam_member.terraform_alert_policy_editor]
 }

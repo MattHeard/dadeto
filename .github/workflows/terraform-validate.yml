@@ -69,5 +69,12 @@ jobs:
         working-directory: infra
         run: terraform validate -no-color
 
+      - name: Validate the log notification role without remote state
+        working-directory: infra/bootstrap/monitoring-notifications
+        run: |
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform validate -no-color
+          terraform test -no-color
+
       - name: Test production billing routes without cloud access
         run: bash scripts/test-billing-rollout.sh
