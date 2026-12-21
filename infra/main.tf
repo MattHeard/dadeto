@@ -92,7 +92,6 @@ locals {
     terraform_cloudscheduler_admin   = "roles/cloudscheduler.admin"
     monitoring_editor                = "roles/monitoring.editor"
     monitoring_channel_editor        = "roles/monitoring.notificationChannelEditor"
-    logging_config_writer            = "roles/logging.configWriter"
     ci_firebaserules_admin           = "roles/firebaserules.admin"
     terraform_loadbalancer_admin     = "roles/compute.loadBalancerAdmin"
     terraform_compute_instance_admin = "roles/compute.instanceAdmin.v1"
