@@ -3,7 +3,7 @@ import { JSDOM } from 'jsdom';
 
 const html = readFileSync('src/content/pages/quiz-circuit/index.html', 'utf8');
 
-test('each colour deals 60 distinct questions with four choices and locks the reveal', () => {
+test('a sample of 60 cards per colour has distinct questions with four choices and locks the reveal', () => {
   const { window } = new JSDOM(html, { runScripts: 'dangerously' });
   const doc = window.document;
   expect(doc.querySelector('#fullscreen').hidden).toBe(true);
@@ -167,7 +167,7 @@ test('each notch draws only its own cards without repeats and every topic has a 
     'utf8'
   );
   for (const [index, deck] of window.decks.entries()) {
-    expect(deck.levels).toMatch(/^[1-5]{60}$/);
+    expect(deck.levels).toMatch(/^[1-5]{300}$/);
     for (let n = 0; n < 6; n++) {
       const id = index * 6 + n;
       expect(sources).toContain(
@@ -184,7 +184,7 @@ test('each notch draws only its own cards without repeats and every topic has a 
       slider.value = level;
       slider.oninput();
       const pool = deck.cards.filter((card, i) => deck.levels[i] === level);
-      expect(pool.length).toBeGreaterThanOrEqual(6);
+      expect(pool.length).toBe(60);
       const dealt = new Set(pool.map(() => window.drawCard(deck)));
       expect([...dealt].sort()).toEqual([...pool].sort());
     }
@@ -494,5 +494,94 @@ test('settings disable persistence and change final, sound, photos and reporting
   expect(link.searchParams.get('body')).toContain('Check this & that');
   expect(link.searchParams.get('body')).toContain(get('h1').textContent);
   expect(JSON.parse(snapshot()).game).toBeNull();
+  window.close();
+});
+
+test('all 1800 prompts have four distinct answers, balanced levels and local photos', () => {
+  const { window } = game();
+  const prompts = new Set();
+  const invalid = [];
+  for (const deck of window.decks) {
+    expect(deck.cards).toHaveLength(300);
+    for (const [index, card] of deck.cards.entries()) {
+      const [q, ...answers] = card.split('|');
+      if (
+        prompts.has(q) ||
+        !q ||
+        q.includes('#') ||
+        answers.length !== 4 ||
+        answers.some(a => !a) ||
+        new Set(answers).size !== 4 ||
+        !(deck.photos[index] >= 0 && deck.photos[index] < 36)
+      )
+        invalid.push(card);
+      prompts.add(q);
+    }
+  }
+  expect(invalid).toEqual([]);
+  expect(prompts.size).toBe(1800);
+  window.close();
+});
+
+test('Cast setup is opt-in and shares visible questions without exposing the answer or camera', async () => {
+  const { window, find, add, answer } = game();
+  const frames = [];
+  const session = {
+    sendMessage: async (channel, data) => frames.push([channel, data]),
+  };
+  const context = {
+    setOptions: opts => {
+      context.options = opts;
+    },
+    addEventListener: () => {},
+    getCurrentSession: () => context.session,
+    requestSession: async () => {
+      context.session = session;
+    },
+  };
+  expect(find('script[src]')).toBeNull();
+  find('#loadCast').click();
+  expect(find('script[src]')).toBeNull();
+  window.cast = {
+    framework: {
+      CastContext: { getInstance: () => context },
+      CastContextEventType: { SESSION_STATE_CHANGED: 'change' },
+    },
+  };
+  window.chrome = { cast: { AutoJoinPolicy: { PAGE_SCOPED: 'page' } } };
+  find('#castId').value = '1234abcd';
+  find('#loadCast').click();
+  window.__onGCastApiAvailable(true);
+  expect(context.options.receiverApplicationId).toBe('1234ABCD');
+  await find('#castNow').onclick();
+  add('Guest', 3);
+  find('section button').click();
+  await Promise.resolve();
+  const [channel, state] = frames.at(-1);
+  expect(channel).toBe('urn:x-cast:net.mattheard.quiz');
+  expect(state.choices).toHaveLength(4);
+  expect(state.choices.every(c => c.mark === '')).toBe(true);
+  expect(state.scores[0].text).toBe('Guest · 0/6');
+  expect(state).not.toHaveProperty('right');
+  const tv = new JSDOM(
+    readFileSync('src/content/pages/quiz-circuit/receiver.html', 'utf8'),
+    { runScripts: 'dangerously' }
+  );
+  tv.window.display(state);
+  expect(tv.window.document.querySelector('h1').textContent).toBe(
+    find('h1').textContent
+  );
+  find('#pause').click();
+  await Promise.resolve();
+  const paused = frames.at(-1)[1];
+  expect(paused.choices).toHaveLength(0);
+  expect(paused.photo).toBeNull();
+  expect(paused.title).toBe('Paused');
+  find('#pause').click();
+  answer(true);
+  await Promise.resolve();
+  tv.window.display(frames.at(-1)[1]);
+  expect(tv.window.document.querySelectorAll('.right')).toHaveLength(1);
+  tv.window.close();
   window.close();
 });

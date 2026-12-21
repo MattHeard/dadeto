@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Quiz Circuit · TV</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        align-content: center;
+        gap: 2vh;
+        padding: 5vh 6vw;
+        background: radial-gradient(ellipse at top, #252348, #101124);
+        color: white;
+        font: 600 3.2vh system-ui;
+      }
+      header {
+        color: #7df5ce;
+        display: flex;
+        justify-content: space-between;
+      }
+      h1 {
+        font-size: 4.7vh;
+        line-height: 1.13;
+        margin: 0;
+      }
+      article {
+        display: flex;
+        align-items: center;
+        gap: 3vw;
+      }
+      main {
+        flex: 1;
+      }
+      img {
+        width: 28vw;
+        border-radius: 1vw;
+      }
+      section {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1vh;
+        margin-top: 3vh;
+      }
+      section p {
+        padding: 1.5vh;
+        background: #34365a;
+        border-radius: 1vh;
+        margin: 0;
+      }
+      .right {
+        background: #7df5ce;
+        color: #101124;
+      }
+      .wrong {
+        background: #a32847;
+      }
+      footer {
+        color: #cbc6ff;
+      }
+      nav {
+        display: flex;
+        gap: 1em;
+        font-size: 2.6vh;
+        flex-wrap: wrap;
+      }
+      nav strong {
+        color: #7df5ce;
+      }
+    </style>
+    <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  </head>
+  <body>
+    <header>QUIZ CIRCUIT <output></output></header>
+    <nav></nav>
+    <article>
+      <main>
+        <h1>Waiting for the game…</h1>
+        <section></section>
+      </main>
+      <img alt="" hidden />
+    </article>
+    <footer></footer>
+    <script>
+      const get = s => document.querySelector(s);
+      function display(state) {
+        if (
+          !state ||
+          state.version !== 1 ||
+          !Array.isArray(state.choices) ||
+          !Array.isArray(state.scores)
+        )
+          return;
+        get('output').textContent = state.label;
+        get('h1').textContent = state.title;
+        get('footer').textContent = state.tip;
+        get('section').replaceChildren();
+        get('nav').replaceChildren();
+        for (const player of state.scores.slice(0, 12)) {
+          const score = document.createElement(
+            player.active ? 'strong' : 'span'
+          );
+          score.textContent = player.text;
+          get('nav').append(score);
+        }
+        state.choices.slice(0, 6).forEach(item => {
+          const p = document.createElement('p');
+          p.textContent = item.text;
+          if (item.mark === 'right' || item.mark === 'wrong')
+            p.className = item.mark;
+          get('section').append(p);
+        });
+        const photo = get('img');
+        photo.hidden =
+          !Number.isInteger(state.photo) ||
+          state.photo < 0 ||
+          state.photo >= 36;
+        if (
+          !photo.hidden &&
+          photo.getAttribute('src') !== 'photos/' + state.photo + '.webp'
+        )
+          photo.src = 'photos/' + state.photo + '.webp';
+      }
+      if (window.cast?.framework) {
+        const context = cast.framework.CastReceiverContext.getInstance();
+        const channel = 'urn:x-cast:net.mattheard.quiz';
+        context.addCustomMessageListener(channel, event => display(event.data));
+        context.start({
+          disableIdleTimeout: true,
+          customNamespaces: {
+            [channel]: cast.framework.system.MessageType.JSON,
+          },
+        });
+      }
+    </script>
+  </body>
+</html>

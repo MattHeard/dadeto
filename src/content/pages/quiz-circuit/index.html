@@ -565,6 +565,20 @@
     <dialog id="options" aria-label="Game settings">
       <form method="dialog"><button class="done">Done</button></form>
       <h2>Settings</h2>
+      <details>
+        <summary>Google Cast · registration required</summary>
+        <p>
+          Use the ID for the registered Quiz Circuit receiver. Enabling Cast
+          loads Google's SDK. Player names and scores appear on the TV. Camera
+          images stay here.
+        </p>
+        <label
+          >Receiver app ID <input id="castId" maxlength="8" autocomplete="off"
+        /></label>
+        <button id="loadCast">Enable Cast</button>
+        <button id="castNow" hidden>Cast to TV</button>
+        <p role="status" id="castStatus"></p>
+      </details>
       <label
         >Rings to reach the final · <output id="target">6</output>
         <input id="goal" type="range" min="1" max="6" value="6" />
@@ -1376,6 +1390,126 @@ What is the third month of the year?|March|May|April|June`,
       deck.levels = ratings[i];
       deck.pools = {};
     });
+    // Each line is a two-way topic. Clues progress from familiar to specialist.
+    const topics = [
+      `Which country is associated with #?|Which landmark is in #?|the Eiffel Tower=France|the Great Wall at Badaling=China|the Sphinx of Giza=Egypt|the Athenian Acropolis=Greece|the Statue of Liberty=USA|the Colosseum in Rome=Italy|the Tower of London=England|Chichén Itzá=Mexico|the Alhambra=Spain|the rock city of Petra=Jordan
+Who is remembered for #?|What is # known for?|painting the Mona Lisa=Leonardo da Vinci|discovering penicillin=Alexander Fleming|developing relativity=Albert Einstein|introducing smallpox vaccination in 1796=Edward Jenner|investigating gravity after seeing an apple fall=Isaac Newton|proposing continental drift=Alfred Wegener|developing a movable-type press in Europe=Johannes Gutenberg|pioneering nursing in the Crimean War=Florence Nightingale|inventing dynamite=Alfred Nobel|developing the first successful polio vaccine=Jonas Salk
+Which ancient society is linked to #?|Which achievement or tradition is linked to the #?|mummifying pharaohs=ancient Egyptians|building the Colosseum=ancient Romans|holding games at Olympia=ancient Greeks|ruling from Tenochtitlan=Aztecs|building a road network through the Andes=Incas|using longships to reach North America=Norse explorers|building the city of Tikal=ancient Maya|carving the moai of Easter Island=Rapa Nui people|developing cuneiform in southern Mesopotamia=Sumerians|building the temple of Angkor Wat=Khmer people
+Which traveller is associated with #?|Which journey is linked to #?|the 1492 Atlantic crossing from Spain=Christopher Columbus|the first human spaceflight=Yuri Gagarin|the first solo nonstop Atlantic flight=Charles Lindbergh|a 13th-century journey from Venice to China=Marco Polo|the first expedition to reach the South Pole=Roald Amundsen|the first solo nonstop Atlantic flight by a woman=Amelia Earhart|a voyage around Africa to India in 1497–98=Vasco da Gama|the first successful solo sail around the world=Joshua Slocum|the voyage of the Kon-Tiki=Thor Heyerdahl|the first human spacewalk=Alexei Leonov
+Which empire was ruled by #?|Which ruler governed the #?|Augustus=Roman Empire|Napoleon I=First French Empire|Genghis Khan=Mongol Empire|Suleiman the Magnificent=Ottoman Empire|Peter the Great=Russian Empire|Justinian I=Byzantine Empire|Darius I=Achaemenid Empire|Mansa Musa=Mali Empire|Akbar the Great=Mughal Empire|Ashoka=Maurya Empire
+Which modern country contains #?|Which historical site lies in #?|Pompeii=Italy|Stonehenge=United Kingdom|Teotihuacan=Mexico|Machu Picchu=Peru|the Terracotta Army=China|Luxor Temple=Egypt|Knossos=Greece|Carthage=Tunisia|Babylon=Iraq|Great Zimbabwe=Zimbabwe
+Which city hosted the Summer Olympics in #?|In which of these years did # host the Summer Olympics?|2016=Rio de Janeiro|2012=London|2008=Beijing|2000=Sydney|1992=Barcelona|1988=Seoul|1980=Moscow|1976=Montreal|1972=Munich|1964=Tokyo
+Who led #?|Which movement or mission did # lead?|the first crewed Moon landing=Neil Armstrong|the Indian independence movement through nonviolent civil disobedience=Mahatma Gandhi|the Free French during World War II=Charles de Gaulle|the first circumnavigation expedition when it left Spain=Ferdinand Magellan|the Continental Army in the American Revolution=George Washington|the Haitian Revolution before his capture in 1802=Toussaint Louverture|the expedition aboard Endurance=Ernest Shackleton|the Zulu kingdom in the 1820s=Shaka|the revolt of enslaved people against Rome in 73 BCE=Spartacus|the Red Shirts in the Expedition of the Thousand=Giuseppe Garibaldi
+Which city was historically called #?|Which earlier name belongs to #?|New Amsterdam=New York City|Constantinople=Istanbul|Bombay=Mumbai|Peking=Beijing|Leningrad=Saint Petersburg|Edo=Tokyo|Saigon=Ho Chi Minh City|Madras=Chennai|Christiania=Oslo|Batavia=Jakarta
+In which year did this happen? #|Which event belongs to the year #?|US declaration of independence=1776|Fall of the Bastille=1789|Columbus reaches the Caribbean=1492|Battle of Waterloo=1815|Spanish Armada sails against England=1588|King John seals Magna Carta=1215|Ottoman capture of Constantinople=1453|First publication of Newton’s Principia=1687|Peace of Westphalia=1648|Battle of Agincourt=1415
+Which year saw #?|Which milestone happened in #?|the first iPhone launch=2007|the end of World War I=1918|the founding of the United Nations=1945|the Chernobyl disaster=1986|the launch of Sputnik 1=1957|the Wall Street crash that began the Great Depression=1929|Nelson Mandela’s inauguration as president of South Africa=1994|the opening of the Panama Canal=1914|the discovery of Tutankhamun’s tomb=1922|the first Eurovision Song Contest=1956
+Which document is connected with #?|Which subject is central to #?|the United States breaking away from Britain=the Declaration of Independence|the end of war between Germany and the Allies after WWI=the Treaty of Versailles|dividing overseas claims between Spain and Portugal in 1494=the Treaty of Tordesillas|the purchase of French territory by the US in 1803=the Louisiana Purchase Treaty|limiting royal power in England in 1215=Magna Carta|the creation of the European Union=the Maastricht Treaty|freedom of the press in the US Bill of Rights=the First Amendment|ending the War of 1812=the Treaty of Ghent|the purchase of Alaska by the US=the Treaty of Cession of Alaska|the founding of NATO=the North Atlantic Treaty`,
+      `Who created the character #?|Which character was created by #?|Sherlock Holmes=Arthur Conan Doyle|Peter Rabbit=Beatrix Potter|Winnie-the-Pooh=A. A. Milne|Peter Pan=J. M. Barrie|Pippi Longstocking=Astrid Lindgren|Paddington Bear=Michael Bond|Mary Poppins=P. L. Travers|Dr Jekyll=Robert Louis Stevenson|Hercule Poirot=Agatha Christie|Artemis Fowl=Eoin Colfer
+Who wrote the book #?|Which book is by #?|Matilda=Roald Dahl|The Wonderful Wizard of Oz=L. Frank Baum|Charlotte’s Web=E. B. White|The Lion, the Witch and the Wardrobe=C. S. Lewis|Anne of Green Gables=L. M. Montgomery|The Little Prince=Antoine de Saint-Exupéry|Heidi=Johanna Spyri|Black Beauty=Anna Sewell|The Secret Garden=Frances Hodgson Burnett|The Wind in the Willows=Kenneth Grahame
+Which story features #?|Who appears in #?|a girl who loses a glass slipper=Cinderella|a princess who bites a poisoned apple=Snow White|a boy who trades a cow for beans=Jack and the Beanstalk|a girl who tests three beds=Goldilocks and the Three Bears|a puppet whose nose grows=Pinocchio|a girl with very long hair in a tower=Rapunzel|two children who find an edible house=Hansel and Gretel|a prince looking for a guest who felt a pea=The Princess and the Pea|a musician who lures away rats=The Pied Piper of Hamelin|a miller’s daughter who must spin straw into gold=Rumpelstiltskin
+Which instrument is strongly associated with #?|Which place is closely associated with the #?|Australian Aboriginal wind music=didgeridoo|Scottish Highland pipe bands=Great Highland bagpipe|Spanish flamenco strumming=flamenco guitar|Hawaiian strumming=ukulele|Indian classical plucked strings=sitar|Caribbean steelbands in Trinidad=steelpan|Japanese court zither music=koto|West African griot harp music=kora|Andean music with rows of pipes=siku|Russian folk music on a triangular body=balalaika
+Who directed the film #?|Which film was directed by #?|Jaws=Steven Spielberg|Titanic (1997)=James Cameron|Star Wars (1977)=George Lucas|Spirited Away=Hayao Miyazaki|The Dark Knight=Christopher Nolan|Psycho (1960)=Alfred Hitchcock|Barbie (2023)=Greta Gerwig|The Grand Budapest Hotel=Wes Anderson|The Godfather=Francis Ford Coppola|Seven Samurai=Akira Kurosawa
+Which artist created #?|Which work is by #?|the ceiling frescoes in the Sistine Chapel=Michelangelo|the Last Supper mural in Milan=Leonardo da Vinci|The Night Café=Vincent van Gogh|the Campbell’s Soup Cans series=Andy Warhol|The Great Wave off Kanagawa=Hokusai|American Gothic=Grant Wood|The Two Fridas=Frida Kahlo|The Son of Man with a floating apple=René Magritte|Nighthawks=Edward Hopper|Las Meninas=Diego Velázquez
+Which musical term means #?|What does # mean in music?|getting louder=crescendo|very quiet=pianissimo|very loud=fortissimo|smoothly connected=legato|short and detached=staccato|gradually slowing down=ritardando|gradually speeding up=accelerando|brisk and lively=allegro|at a walking pace=andante|returning to the original speed=a tempo
+Who composed the music for #?|Which score was written by #?|The Nutcracker=Tchaikovsky|The Marriage of Figaro=Mozart|The Moonlight Sonata=Beethoven|The Ride of the Valkyries=Wagner|The Planets suite=Holst|The New World Symphony=Dvořák|Clair de lune from Suite bergamasque=Debussy|The Carnival of the Animals=Saint-Saëns|The Peer Gynt suites=Grieg|The William Tell Overture=Rossini
+Which city contains #?|Which attraction is in #?|La Scala=Milan|the Louvre Museum=Paris|the Tate Modern=London|the Prado Museum=Madrid|the Uffizi Gallery=Florence|the Rijksmuseum=Amsterdam|the Metropolitan Museum of Art=New York City|the Kunsthistorisches Museum=Vienna|the Pergamon Museum=Berlin|the State Hermitage Museum=Saint Petersburg
+Who wrote the novel #?|Which novel did # write?|1984=George Orwell|The Great Gatsby=F. Scott Fitzgerald|Jane Eyre=Charlotte Brontë|Wuthering Heights=Emily Brontë|Moby-Dick=Herman Melville|War and Peace=Leo Tolstoy|Don Quixote=Miguel de Cervantes|The Count of Monte Cristo=Alexandre Dumas|Crime and Punishment=Fyodor Dostoevsky|One Hundred Years of Solitude=Gabriel García Márquez
+Which Shakespeare play features #?|Which character appears in Shakespeare’s #?|Juliet=Romeo and Juliet|the ghost of the Prince of Denmark’s father=Hamlet|Lady Macbeth=Macbeth|Puck=A Midsummer Night’s Dream|Prospero=The Tempest|Desdemona=Othello|Shylock=The Merchant of Venice|Cordelia=King Lear|Malvolio=Twelfth Night|Beatrice and Benedick=Much Ado About Nothing
+Which craft involves #?|What is the main technique in #?|folding paper into figures=origami|forming loops with one hooked tool=crochet|weaving decorative cloth pictures=tapestry|decorating fabric with needle and thread=embroidery|tying decorative knots=macramé|making pictures with tiny tiles=mosaic|making decorative shapes from rolled paper strips=quilling|using wax to resist fabric dye=batik|inlaying thin pieces of wood veneer=marquetry|cutting designs into a linoleum block for printing=linocut`,
+      `Which of these polygons has #?|Which description fits a regular #?|three sides=triangle|four equal sides and four right angles=square|five sides=pentagon|six sides=hexagon|eight sides=octagon|seven sides=heptagon|nine sides=nonagon|ten sides=decagon|twelve sides=dodecagon|twenty sides=icosagon
+Which simple device uses #?|What is a feature of a #?|two pans to compare masses=balance scale|a magnetic needle to indicate north=compass|a wheel and rope to lift a bucket=pulley|a rigid bar pivoting on a fulcrum=lever|a spiral thread to fasten wood=screw|a rolling cylinder to flatten dough=rolling pin|a small convex lens for a larger view=magnifying glass|a narrow opening to project an upside-down image=pinhole camera|two mirrors to see over obstacles=periscope|a vibrating fork to give a musical pitch=tuning fork
+Which object in the Solar System #?|Which description fits #?|is the star we orbit=the Sun|is our planet’s natural satellite=the Moon|is famous for the Great Red Spot=Jupiter|is called the Red Planet=Mars|is the planet with the most conspicuous rings=Saturn|is the hottest planet on average=Venus|is the smallest of the eight planets=Mercury|is the planet farthest from the Sun=Neptune|is the dwarf planet with a moon called Charon=Pluto|is the largest moon of Saturn=Titan
+Which scientific field studies #?|What is studied in #?|weather=meteorology|rocks and the history of Earth=geology|the stars and galaxies=astronomy|insects=entomology|birds=ornithology|fossils=palaeontology|earthquakes=seismology|fungi=mycology|the spread of disease in populations=epidemiology|the motion of fluids=fluid dynamics
+Which SI prefix stands for #?|What factor does the prefix # represent?|one thousand=kilo|one million=mega|one billion=giga|one hundredth=centi|one thousandth=milli|one millionth=micro|one billionth=nano|one trillion=tera|one trillionth=pico|one hundred=hecto
+Which element is represented by #?|What is the chemical symbol for #?|H=hydrogen|Ca=calcium|Al=aluminium|Zn=zinc|Ne=neon|Cl=chlorine|Pb=lead|Hg=mercury|Sn=tin|W=tungsten
+Which material or molecule has the formula #?|Which formula represents #?|H₂O=water|CO₂=carbon dioxide|O₂=molecular oxygen|NaCl=sodium chloride|O₃=ozone|CH₄=methane|NH₃=ammonia|H₂O₂=hydrogen peroxide|CaCO₃=calcium carbonate|NaHCO₃=sodium bicarbonate
+Which part of a computer #?|Which task is associated with #?|displays the picture=a monitor|moves a pointer as it slides on a desk=a mouse|records sound=a microphone|prints text on paper=a printer|enters typed letters=a keyboard|stores files on spinning magnetic platters=a hard disk drive|temporarily holds working data for the processor=RAM|links the main internal components=a motherboard|executes general program instructions=a CPU|specialises in parallel graphics calculations=a GPU
+Which optical effect or phenomenon causes #?|Which example illustrates #?|a reversed image in a flat mirror=reflection|a pencil looking bent in water=refraction|the separation of white light into colours in a prism=dispersion|the blue daytime sky=Rayleigh scattering|colours shimmering on a thin soap film=thin-film interference|a shadow behind an opaque object=blocking of light|a glow that continues long after the light source is removed=phosphorescence|a star seeming to twinkle through turbulent air=atmospheric scintillation|light spreading around a very narrow slit=diffraction|a glow produced by fireflies=bioluminescence
+Which particle #?|What describes a single #?|is a negative component of an atom=electron|determines the atomic number when counted in a nucleus=proton|is neutral and found with protons in most nuclei=neutron|is a quantum of light=photon|is the electron’s antimatter partner=positron|consists of two protons and two neutrons=alpha particle|is a heavier cousin of the electron with a lifetime of about two microseconds=muon|carries the strong force between quarks=gluon|is a quark with charge +2/3 in ordinary protons=up quark|is a quark with charge −1/3 in ordinary neutrons=down quark
+Which numeral system uses base #?|What is the base of the # system?|2=binary|10=decimal|16=hexadecimal|8=octal|3=ternary|4=quaternary|5=quinary|12=duodecimal|20=vigesimal|60=sexagesimal
+Which 3D shape has #?|Which description fits a #?|six identical square faces=cube|four triangular faces=tetrahedron|eight triangular faces with four meeting at each vertex=regular octahedron|twelve pentagonal faces=regular dodecahedron|twenty triangular faces=regular icosahedron|one circular base and a pointed tip=cone|two parallel circular ends joined by a curved surface=cylinder|all surface points equally distant from its centre=sphere|two triangular ends and three rectangular faces=right triangular prism|one square base and four triangular sides=square pyramid`,
+      `Which animal makes a sound usually called a #?|Which sound is associated with this animal? #|moo=cow|neigh=horse|meow=cat|quack=duck|oink=pig|bleat=sheep|bray=donkey|hoot=owl|croak=frog|trumpet=elephant
+Which animal is associated with this home — #?|Which home is associated with this animal — #?|kennel=dog|hive=honeybee|web=spider|lodge made of branches=beaver|mound made of soil and saliva=termite|sett=badger|drey=squirrel|holt=otter|rookery of stick nests=rook|eyrie high on a cliff=eagle
+Which animal has #?|Which feature belongs to the #?|a trunk used to spray water=elephant|a huge striped orange body and retractable claws=tiger|a shell and a slow walk on land=giant tortoise|one horn and armour-like folds of skin=Indian rhinoceros|a long neck and paired ossicones=giraffe|a tall sail on its back and a spear-like bill=sailfish|a long coiled feeding tube and scaled wings=butterfly|a skin flap between its wrists and ankles for gliding=flying squirrel|a hammer-shaped head and gills=hammerhead shark|a pink star of tentacles around its nose=star-nosed mole
+Which bird is known for #?|What is the # famous for?|a fan of colourful eyespots=peacock|a long curved neck and white plumage on many lakes=mute swan|a throat pouch for scooping fish=pelican|drumming on tree trunks=woodpecker|orange feet and a colourful bill on North Atlantic cliffs=Atlantic puffin|a hooked bill and mimicking human speech=African grey parrot|a huge brightly coloured bill in South American forests=toco toucan|a pink body and filter-feeding upside down=greater flamingo|hovering before diving into water to catch fish with a long straight beak=pied kingfisher|flying between the Arctic and Antarctic each year=Arctic tern
+Which tree or plant produces #?|Which product comes from #?|olives=olive tree|pine nuts=stone pine|maple syrup=sugar maple|dates=date palm|coconuts=coconut palm|the bark used to make cinnamon=Ceylon cinnamon tree|vanilla pods=vanilla orchid|peppercorns=black pepper vine|the dried flower buds called cloves=clove tree|both nutmeg and mace=Myristica fragrans
+Which crop is the main source of #?|Which food is usually made from #?|popcorn kernels=maize|traditional tofu=soybeans|traditional French fries=potatoes|raisins=grapes|prunes=plums|traditional tahini=sesame seeds|rolled porridge flakes in oatmeal=oats|sago from the trunk of a palm=sago palm|tapioca=cassava|buckwheat flour in traditional soba=buckwheat
+Which habitat is characterised by #?|Which description fits a #?|very little rainfall=desert|salt water and coral colonies=coral reef|a frozen treeless plain with permafrost=Arctic tundra|dense evergreen forest and heavy equatorial rainfall=tropical rainforest|tropical grassland with scattered trees=savanna|salt-tolerant trees with roots in tidal mud=mangrove swamp|large underwater stands of brown algae=kelp forest|extensive conifer forests across northern Eurasia=taiga|a deep dark ocean trench below 6000 metres=hadal zone|a river meeting the sea in brackish water=estuary
+Which animal group includes the #?|Which creature belongs to the group called #?|dolphin=mammals|crocodile=reptiles|salamander=amphibians|penguin=birds|dragonfly=insects|scorpion=arachnids|lobster=crustaceans|snail=molluscs|sea cucumber=echinoderms|jellyfish=cnidarians
+Which region is native habitat for the #?|Which animal is native to #?|giant panda=central China|koala=eastern Australia|ring-tailed lemur=Madagascar|Galápagos giant tortoise=Galápagos Islands|polar bear=the Arctic|wild yak=Tibetan Plateau|Komodo dragon=parts of Indonesia|mountain gorilla=the Albertine Rift in Africa|kākāpō=New Zealand|vicuña=the high Andes
+Which part of a flowering plant #?|What does a plant’s # do?|anchors it and absorbs water=root|typically holds leaves above the ground=stem|often attracts pollinators with bright colours=petal|produces pollen=anther|receives pollen on a receptive surface=stigma|develops into a seed after fertilisation=ovule|often protects the unopened bud=sepal|transports water in woody plants=xylem|carries sugars from leaves to growing tissues=phloem|controls a leaf pore by changing shape=guard cell
+Which term describes #?|What does # describe in biology?|a seasonal journey by animals=migration|the transformation of a caterpillar into an adult butterfly=metamorphosis|an animal blending into the background=camouflage|transfer of pollen to a stigma=pollination|the first sprouting of a seed=germination|a dormant winter state in some mammals=hibernation|a close relationship benefiting both species=mutualism|one organism feeding at the expense of its host=parasitism|the shedding of an outer skeleton=ecdysis|the directional growth of a plant in response to light=phototropism
+Which animals are associated with the collective term #?|Which traditional collective noun goes with a group of #?|pride=lions|pack=wolves|pod=dolphins|swarm=bees|gaggle=geese on land|murder=crows|parliament=owls|crash=rhinoceroses|tower=giraffes|kaleidoscope=butterflies`,
+      `Which country contains the city of #?|Which of these cities is in #?|London=United Kingdom|Barcelona=Spain|Venice=Italy|Munich=Germany|Lyon=France|Porto=Portugal|Salzburg=Austria|Gdańsk=Poland|Thessaloniki=Greece|Gothenburg=Sweden
+Which country has # as its capital?|Which city serves as the capital of #?|Stockholm=Sweden|Copenhagen=Denmark|Oslo=Norway|Helsinki=Finland|Brussels=Belgium|Amsterdam=Netherlands|Reykjavík=Iceland|Prague=Czechia|Bucharest=Romania|Bratislava=Slovakia
+Which European capital belongs to #?|Which country is governed from #?|Ukraine=Kyiv|Croatia=Zagreb|Serbia=Belgrade|Estonia=Tallinn|Latvia=Riga|Lithuania=Vilnius|Bulgaria=Sofia|Slovenia=Ljubljana|Albania=Tirana|Montenegro=Podgorica
+Which Asian country has its capital at #?|Which capital is in #?|Ankara=Turkey|Riyadh=Saudi Arabia|Abu Dhabi=United Arab Emirates|Doha=Qatar|Baghdad=Iraq|Tehran=Iran|Phnom Penh=Cambodia|Dhaka=Bangladesh|Vientiane=Laos|Thimphu=Bhutan
+Which African country has its capital at #?|Which city is the capital of #?|Tunis=Tunisia|Algiers=Algeria|Freetown=Sierra Leone|Harare=Zimbabwe|Windhoek=Namibia|Maputo=Mozambique|Luanda=Angola|Gaborone=Botswana|Bamako=Mali|Antananarivo=Madagascar
+Which river flows through #?|Which city stands on the #?|Paris=Seine|Cologne=Rhine|Rome=Tiber|Berlin=Spree|Cairo=Nile|Budapest=Danube|Prague=Vltava|Warsaw=Vistula|Lisbon=Tagus|Dublin=Liffey
+Which country is home to #?|Which landmark would you see in #?|the Great Wall near Beijing=China|the Sydney Harbour Bridge=Australia|the Christ the Redeemer statue in Rio=Brazil|Table Mountain near Cape Town=South Africa|the CN Tower=Canada|the Trevi Fountain=Italy|the Golden Gate Bridge=USA|the Palace of Versailles=France|Neuschwanstein Castle=Germany|the Burj Khalifa=United Arab Emirates
+Which currency is used in #?|Which country uses the #?|Japan=yen|India=Indian rupee|United Kingdom=pound sterling|Mexico=Mexican peso|China=renminbi|Brazil=real|South Korea=South Korean won|Poland=złoty|Thailand=baht|Vietnam=đồng
+Which mountain range contains #?|Which peak is part of the #?|Everest=Himalayas|Mont Blanc=Alps|Aconcagua=Andes|Denali=Alaska Range|K2=Karakoram|Elbrus=Caucasus|Mount Mitchell=Appalachians|Aneto=Pyrenees|Mount Toubkal=Atlas Mountains|Gerlachovský štít=Carpathians
+Which country includes the island of #?|Which island belongs to #?|Sicily=Italy|Crete=Greece|Hokkaido=Japan|Bali=Indonesia|Tasmania=Australia|Mallorca=Spain|Corsica=France|Maui=United States|Vancouver Island=Canada|Unguja=Tanzania
+Which country has a flag featuring #?|Which feature appears on the flag of #?|a single red maple leaf=Canada|a red disc on a plain white field=Japan|a white cross on a red square=Switzerland|a green cedar between two red bands=Lebanon|a large yellow diamond on green=Brazil|a red dragon over green and white=Wales|a golden lion holding a sword=Sri Lanka|a grey crowned crane in a white disc=Uganda|a white crescent and five stars above a white stripe=Singapore|a temple with three towers=Cambodia
+Which country in the Americas has its capital at #?|Which capital city belongs to #?|Washington, D.C.=United States|Mexico City=Mexico|Panama City=Panama|San José=Costa Rica|Nassau=Bahamas|Santo Domingo=Dominican Republic|Quito=Ecuador|Asunción=Paraguay|Belmopan=Belize|Paramaribo=Suriname`,
+      `Which sport is associated with #?|Which item or term is used in #?|a shuttlecock=badminton|a puck on ice=ice hockey|a pommel horse=gymnastics|a nine-iron=golf|a scrum=rugby union|a wicket=cricket|a clay court at Roland-Garros=tennis|an épée=fencing|a yellow jersey in the Tour de France=cycling|a coxswain in an eight=rowing
+Which game features #?|Which feature is part of #?|kings and queens on 64 squares=chess|black and white stones placed on intersections=Go|jumping over pieces to crown kings=checkers|a doubling cube and 24 points=backgammon|drawing numbered balls to complete a card=bingo|matching the pips on rectangular tiles=dominoes|climbing ladders and sliding down reptiles=snakes and ladders|pegs jumping across a six-pointed star=Chinese checkers|building a row of four discs in a vertical grid=four in a row|a triangular rack of fifteen numbered balls=eight-ball pool
+Which country is associated with the dish #?|Which speciality is associated with #?|pizza Margherita=Italy|sushi=Japan|tacos al pastor=Mexico|paella=Spain|quiche Lorraine=France|pad Thai=Thailand|moussaka with a béchamel topping=Greece|pho=Vietnam|kimchi=South Korea|feijoada as a South American national dish=Brazil
+What colour is normally produced by #?|Which option typically produces #?|red and green light=yellow|green and blue light=cyan|red and blue light=magenta|red, green and blue light=white|no light at all=black|red and yellow paint=orange|blue and yellow paint=green|red and white paint=pink|black and white paint=grey|red and blue paint=purple
+What number is written as # in Roman numerals?|How would the Romans conventionally write #?|I=1|V=5|VIII=8|XI=11|XV=15|XIX=19|XXV=25|XLII=42|CX=110|CM=900
+Which tool is used for #?|What is a typical use of a #?|driving nails=claw hammer|cutting paper with pivoting blades=pair of scissors|sweeping a floor=broom|measuring angles in degrees=protractor|drawing a perfect circle with a pencil point=drawing compass|turning a Phillips screw=crosshead screwdriver|smoothing wood with a thin adjustable blade=wood plane|holding a workpiece firmly on a bench=bench vice|measuring the outside diameter of a wire precisely=micrometer|checking if a shelf is horizontal=spirit level
+What is the English meaning of the Spanish word #?|What is the Spanish word for #?|hola=hello|agua=water|gato=cat|perro=dog|casa=house|libro=book|manzana=apple|zapato=shoe|ventana=window|mariposa=butterfly
+What is the English meaning of the German word #?|What is the German word for #?|Milch=milk|Brot=bread|Hund=dog|Katze=cat|Schule=school|Blume=flower|Schlüssel=key|Flugzeug=aeroplane|Schildkröte=turtle|Regenschirm=umbrella
+Which everyday object typically has #?|Which feature would you expect on a #?|bristles for cleaning teeth=toothbrush|a rubber end for removing pencil marks=pencil with an eraser|a dial showing hours and minutes=analogue clock|a magnetic needle that points north=compass|a toothed blade for cutting wood=handsaw|a perforated bowl for draining pasta=colander|a spiral for opening wine bottles=corkscrew|a notched wheel for opening tins=can opener|a sliding jaw to grip different nuts=adjustable spanner|two pivoting legs for measuring distances on charts=pair of dividers
+Which Greek god or goddess is associated with #?|What is the Greek deity # known for?|thunder and lightning=Zeus|the sea and a trident=Poseidon|ruling the underworld=Hades|wisdom and the owl=Athena|love and beauty=Aphrodite|winged sandals and carrying messages=Hermes|the forge and metalworking=Hephaestus|the hunt and wild animals=Artemis|agriculture and the grain harvest=Demeter|the hearth and home=Hestia
+Which time unit is equivalent to #?|What is the equivalent of one #?|60 seconds=minute|60 minutes=hour|24 hours=day|7 days=week|14 days=fortnight|12 months=year|10 years=decade|100 years=century|1000 years=millennium|3 months=quarter of a year
+What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|7 × 8=56|9 × 9=81|12 × 12=144|15 × 11=165|13 × 14=182|17 × 16=272|19 × 18=342`,
+    ];
+    const photoTopics = [
+      [2, 3, 2, 4, 0, 2, 4, 3, 4, 1, 5, 0],
+      [7, 7, 7, 10, 9, 8, 9, 9, 6, 7, 7, 11],
+      [14, 12, 12, 17, 14, 13, 13, 12, 16, 17, 14, 14],
+      [19, 18, 22, 23, 21, 21, 18, 20, 19, 21, 23, 20],
+      [25, 24, 29, 26, 28, 25, 24, 29, 27, 26, 24, 27],
+      [31, 30, 33, 35, 32, 34, 35, 35, 33, 35, 32, 34],
+    ];
+    decks.forEach((deck, colour) => {
+      const additions = [];
+      topics[colour].split('\n').forEach((row, topic) => {
+        const [forward, reverse, ...entries] = row.split('|');
+        const pairs = entries.map(pair => pair.split('='));
+        pairs.forEach((pair, rank) => {
+          [forward, reverse].forEach((template, side) => {
+            const query = template.replace('#', pair[side]);
+            const choices = pairs
+              .filter(other => other !== pair)
+              .map(other => other[1 - side]);
+            additions.push({
+              card: [
+                query,
+                pair[1 - side],
+                ...shuffle(choices).slice(0, 3),
+              ].join('|'),
+              photo: photoTopics[colour][topic],
+              rank: rank + side * 0.8,
+            });
+          });
+        });
+      });
+      // Keep old indices stable for in-progress games and fill each level to 60.
+      deck.photos = deck.cards.map((_, i) => colour * 6 + Math.floor(i / 10));
+      additions.sort((a, b) => a.rank - b.rank);
+      for (const level of '12345') {
+        const count = 60 - [...deck.levels].filter(r => r === level).length;
+        for (const entry of additions.splice(0, count)) {
+          deck.cards.push(entry.card);
+          deck.photos.push(entry.photo);
+          deck.levels += level;
+        }
+      }
+      deck.indices = new Map(deck.cards.map((card, index) => [card, index]));
+    });
+
     const players = [];
     let active = null,
       shirt = 0;
@@ -1799,8 +1933,8 @@ What is the third month of the year?|March|May|April|June`,
                   Object.entries(d.pools).map(([level, p]) => [
                     level,
                     {
-                      pile: p.pile.map(c => d.cards.indexOf(c)),
-                      last: d.cards.indexOf(p.last),
+                      pile: p.pile.map(c => d.indices.get(c)),
+                      last: d.indices.get(p.last),
                     },
                   ])
                 )
@@ -2064,16 +2198,13 @@ What is the third month of the year?|March|May|April|June`,
       );
       standings();
       const scene = get('#scene');
-      scene.src =
-        'photos/' +
-        (decks.indexOf(deck) * 6 + Math.floor(deck.cards.indexOf(card) / 10)) +
-        '.webp';
+      scene.src = 'photos/' + deck.photos[deck.indices.get(card)] + '.webp';
       scene.hidden = !enabled('pictures');
       let solution;
       const seconds = Number(get('#duration').value);
       round = saved || {
         deck: decks.indexOf(deck),
-        index: deck.cards.indexOf(card),
+        index: deck.indices.get(card),
         question,
         right,
         answers: shuffle(answers),
@@ -2205,6 +2336,132 @@ What is the third month of the year?|March|May|April|June`,
       } else run();
       storeGame();
     }
+    // Only public game state goes to the TV. No camera, answer key or report data.
+    function tvFrame() {
+      const paused = document.body.classList.contains('paused');
+      const scene = get('#scene');
+      return {
+        version: 1,
+        title: paused ? 'Paused' : get('h1').textContent,
+        label: paused
+          ? ''
+          : get('header span').textContent +
+            (clock.hidden ? '' : ' · ' + clock.textContent + 's'),
+        scores: players.map(p => ({
+          text: p.name + ' · ' + p.rings.size + '/' + goal.value,
+          active: p === active,
+        })),
+        choices: paused
+          ? []
+          : [...grid.children].map(b => {
+              const caption = b.firstChild.textContent;
+              return {
+                text: caption + '  ' + b.lastChild.textContent,
+                mark: caption.endsWith('✓')
+                  ? 'right'
+                  : caption.endsWith('×')
+                    ? 'wrong'
+                    : '',
+              };
+            }),
+        photo:
+          paused || scene.hidden
+            ? null
+            : Number(scene.getAttribute('src').split('/').pop().split('.')[0]),
+        tip: paused ? 'Resume on your phone' : statusLine.textContent,
+      };
+    }
+    const castStatus = get('#castStatus'),
+      castButton = get('#castNow'),
+      castId = get('#castId');
+    const channel = 'urn:x-cast:net.mattheard.quiz';
+    let castContext, session, previousFrame;
+    function publish() {
+      if (!session || !document?.body) return;
+      const frame = tvFrame(),
+        key = JSON.stringify(frame);
+      if (previousFrame === key) return;
+      previousFrame = key;
+      session.sendMessage(channel, frame).catch(() => {
+        previousFrame = null;
+        castStatus.textContent = 'TV update failed. Reconnect to retry.';
+      });
+    }
+    function syncCast() {
+      session = castContext.getCurrentSession();
+      previousFrame = null;
+      castButton.textContent = session ? 'Disconnect' : 'Cast to TV';
+      castStatus.textContent = session
+        ? 'Connected. Your TV shows player names and rings.'
+        : 'Choose Cast to TV to connect.';
+      publish();
+    }
+    function castFailure() {
+      get('#loadCast').disabled = false;
+      castStatus.textContent =
+        'Cast unavailable. Try a supported Chrome browser or screen mirroring.';
+    }
+    get('#loadCast').onclick = () => {
+      const appId = castId.value.trim().toUpperCase();
+      if (!/^[A-F0-9]{8}$/.test(appId)) {
+        castStatus.textContent =
+          'Enter the 8-character application ID from Google.';
+        return;
+      }
+      get('#loadCast').disabled = true;
+      castStatus.textContent = 'Loading Google Cast…';
+      window.__onGCastApiAvailable = available => {
+        if (!available || !window.cast?.framework) {
+          castFailure();
+          return;
+        }
+        try {
+          castContext = cast.framework.CastContext.getInstance();
+          castContext.setOptions({
+            receiverApplicationId: appId,
+            autoJoinPolicy: chrome.cast.AutoJoinPolicy.PAGE_SCOPED,
+          });
+          castContext.addEventListener(
+            cast.framework.CastContextEventType.SESSION_STATE_CHANGED,
+            syncCast
+          );
+          castId.disabled = true;
+          castButton.hidden = false;
+          syncCast();
+          const observer = new MutationObserver(publish);
+          for (const selector of ['header', '#scores', '.prompt', 'footer']) {
+            observer.observe(get(selector), {
+              subtree: true,
+              childList: true,
+              attributes: true,
+              characterData: true,
+            });
+          }
+          observer.observe(document.body, { attributeFilter: ['class'] });
+        } catch {
+          castFailure();
+        }
+      };
+      const sdk = document.createElement('script');
+      sdk.src =
+        'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
+      sdk.onerror = castFailure;
+      document.head.append(sdk);
+    };
+    castButton.onclick = async () => {
+      try {
+        if (session) {
+          castContext.endCurrentSession(true);
+          return;
+        }
+        await castContext.requestSession();
+        syncCast();
+      } catch {
+        castStatus.textContent =
+          'No connection. Check registration and Wi-Fi, then retry.';
+      }
+    };
+
     if (!restore()) home();
   </script>
 </html>
