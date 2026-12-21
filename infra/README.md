@@ -51,12 +51,40 @@ letting other environments create their own per-env assets without fighting
 over project-level state. The Terraform `environment` input is required and
 must be set explicitly to either `prod` or `t-*`.
 
-Production-only error alerting is configured through Cloud Monitoring when
-`environment` is `prod` and `production_alert_email` is set. Terraform creates
-a log-based metric that matches `cloud_function` error logs from `prod-*`
-functions, a Google Cloud Monitoring email notification channel, and an alert
-policy that pages on the first matching error. Supply the alert recipient from
-the GitHub Actions secret `PRODUCTION_ALERT_EMAIL` via the prod workflow.
+## Production monitoring permissions
+
+The deployment account manages alert policies and notification channels. A
+log-based policy also needs [Cloud Logging notification rule permissions](https://docs.cloud.google.com/logging/docs/alerting/log-based-alerts).
+An administrator manages that custom role and its single binding separately
+so the deployer needs no custom role administration.
+
+Before the first production rollout, use an administrator session with the
+repository-pinned Terraform version. Set `PROJECT_ID` to the production project
+and `ADMIN_STATE_BUCKET` to an administrator-controlled GCS state bucket.
+The bootstrap has its own state prefix. Keep the saved plan private.
+
+```sh
+cd infra/bootstrap/monitoring-notifications
+terraform init -lockfile=readonly -backend-config="bucket=${ADMIN_STATE_BUCKET:?}"
+terraform plan -var="project_id=${PROJECT_ID:?}" -out=notification.tfplan
+terraform show notification.tfplan
+```
+
+Check for just the five notification rule permissions and one grant to the
+project's Terraform account. Apply the reviewed plan with
+`terraform apply notification.tfplan`. Reuse the same bucket for future changes.
+The standard production workflow does not run this bootstrap.
+
+In the production plan, check that AlertPolicy Editor replaces Monitoring
+Editor with creation first, and Notification Channel Editor stays in place.
+Verify both policies and the email channel after apply. To roll back, restore
+the previous project grant before removing the narrower grant. Keep the
+notification rule permissions while the log-based policy is managed.
+
+With `environment` set to `prod` and `production_alert_email` configured,
+Terraform manages alerts for production function and Cloud Run error logs
+and missing successful billing audits. The production workflow supplies
+the recipient from `PRODUCTION_ALERT_EMAIL`.
 
 The `object-minute-rental-search` Cloud Function is a read-only adapter around
 the object-minute rental search core. It accepts search text plus a possession
