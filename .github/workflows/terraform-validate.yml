@@ -76,5 +76,12 @@ jobs:
           terraform validate -no-color
           terraform test -no-color
 
+      - name: Validate secret management without remote state
+        working-directory: infra/bootstrap/secret-management
+        run: |
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform validate -no-color
+          terraform test -no-color
+
       - name: Test production billing routes without cloud access
         run: bash scripts/test-billing-rollout.sh
