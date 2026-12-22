@@ -1,0 +1,1 @@
+The dependency audit required parse5 8.1.1. Jest loading jsdom with that ESM dependency needs Node 24.9+ for the VM module API. Use the Node 24 release line in .nvmrc for tests. Production functions retain their own runtime settings.
