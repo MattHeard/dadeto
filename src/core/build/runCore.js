@@ -1,4 +1,5 @@
 import { createCopyCore } from './blog.js';
+export { readingGrid } from './styles.js';
 export { renderObjectMinuteRentalSearchEndpoint } from './object-minute-rental-search-endpoint.js';
 
 /**

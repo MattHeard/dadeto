@@ -85,10 +85,11 @@ export const readingGrid = String.raw`
     background: transparent;
     overflow: clip;
   }
-
 `;
 
-const STYLES = readingGrid + String.raw`
+const STYLES =
+  readingGrid +
+  String.raw`
   /* Only expand beyond the reading measure for multi-column layouts. */
   #container:has(.layout-column + .layout-column) {
     width: 100%;
