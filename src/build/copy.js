@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderObjectMinuteRentalSearchEndpoint, runCore } from '../core/build/runCore.js';
+import { readingGrid, renderObjectMinuteRentalSearchEndpoint, runCore } from '../core/build/runCore.js';
 import {
   createPathAdapters,
   getCurrentDirectory,
@@ -23,6 +23,7 @@ const environmentDependencies = {
 };
 
 runCore(environmentDependencies);
+fs.writeFileSync(path.join(publicDir, 'reading-grid.css'), readingGrid, 'utf8');
 
 const rentalSearchPagePath = path.join(
   publicDir,
