@@ -1,0 +1,58 @@
+name: Switch blog traffic
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Production destination
+        type: choice
+        options: [green, blue]
+        required: true
+      apply:
+        description: Change production DNS (unchecked previews only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+# Serialize with deployments so the release cannot change under verification.
+concurrency:
+  group: blog-prod
+  cancel-in-progress: false
+
+jobs:
+  switch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: blog-production-dns
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require the latest verified release for green
+        if: inputs.target == 'green'
+        env:
+          EDGE_IP: ${{ vars.BLOG_EDGE_IP }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/blog-prod.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0]')
+          echo "$run" | jq -e '.conclusion == "success" and .head_branch == "main"' >/dev/null
+          id=$(echo "$run" | jq -r .id)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" |
+            jq -e 'any(.jobs[]; .name == "verify" and .conclusion == "success")' >/dev/null
+          gh run download "$id" --name blog-verified --dir "$RUNNER_TEMP/verified"
+          proof="$RUNNER_TEMP/verified/verified.json"
+          jq -e --arg ip "$EDGE_IP" '.edge == $ip and (.home | test("^[a-f0-9]{64}$"))' "$proof" >/dev/null
+          echo "VERIFIED_HOME=$(jq -r .home "$proof")" >> "$GITHUB_ENV"
+          echo "Verified release $id" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check destination and reconcile web addresses
+        env:
+          BLOG_EDGE_IP: ${{ vars.BLOG_EDGE_IP }}
+          BLOG_BLUE_DNS: ${{ vars.BLOG_BLUE_DNS }}
+          NETLIFY_ZONE_ID: ${{ vars.NETLIFY_ZONE_ID }}
+          NETLIFY_DNS_TOKEN: ${{ secrets.NETLIFY_DNS_TOKEN }}
+          TARGET: ${{ inputs.target }}
+          APPLY: ${{ inputs.apply }}
+        run: python3 .github/scripts/blog_dns.py

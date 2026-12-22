@@ -322,3 +322,23 @@ describe('composeFunctionEndpointLineageReport', () => {
     ).rejects.toThrow('FUNCTION_ENDPOINT_REGISTRY_URL');
   });
 });
+
+it('binds optional storage evidence to the same blog build', () => {
+  const input = makeInputs();
+  const observation = JSON.parse(input.netlifyObservationJson);
+  const storageDeployment = {
+    bucket: 'mattheard.net',
+    sourceCommitSha: netlifySha,
+    manifestSha256: 'c'.repeat(64),
+  };
+  const report = () =>
+    composeFunctionEndpointLineageReport({
+      ...input,
+      storageObservations: [
+        JSON.stringify({ ...observation, storageDeployment }),
+      ],
+    });
+  expect(report().storage).toEqual([storageDeployment]);
+  storageDeployment.sourceCommitSha = gcpSha;
+  expect(report).toThrow('Storage evidence');
+});

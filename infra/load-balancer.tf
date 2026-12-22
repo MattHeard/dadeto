@@ -57,6 +57,57 @@ resource "google_compute_url_map" "dendrite" {
   # mandatory fallback for any request that dodges all matchers
   default_service = google_compute_backend_bucket.dendrite_static[count.index].id
 
+  dynamic "host_rule" {
+    for_each = local.blog_edge ? local.blog_hosts : {}
+    content {
+      hosts        = [host_rule.value]
+      path_matcher = "blog-${host_rule.key}"
+    }
+  }
+
+  dynamic "path_matcher" {
+    for_each = local.blog_edge ? { www = true } : {}
+    content {
+      name = "blog-www"
+      default_url_redirect {
+        host_redirect          = "mattheard.net"
+        strip_query            = false
+        redirect_response_code = "MOVED_PERMANENTLY_DEFAULT"
+      }
+    }
+  }
+
+  dynamic "path_matcher" {
+    for_each = local.blog_edge ? local.blog_sites : {}
+    content {
+      name            = "blog-${path_matcher.key}"
+      default_service = google_compute_backend_bucket.blog[path_matcher.key].id
+      dynamic "path_rule" {
+        for_each = toset(local.blog_dirs)
+        content {
+          paths   = ["${path_rule.value}/"]
+          service = google_compute_backend_bucket.blog[path_matcher.key].id
+          route_action {
+            url_rewrite {
+              path_prefix_rewrite = "${path_rule.value}/index.html"
+            }
+          }
+        }
+      }
+      dynamic "path_rule" {
+        for_each = toset(compact(local.blog_dirs))
+        content {
+          paths = [path_rule.value]
+          url_redirect {
+            path_redirect          = "${path_rule.value}/"
+            strip_query            = false
+            redirect_response_code = "MOVED_PERMANENTLY_DEFAULT"
+          }
+        }
+      }
+    }
+  }
+
   # --- 1️⃣  Apex host goes through its own matcher -------------
   host_rule {
     hosts        = ["dendritestories.co.nz"]
@@ -129,8 +180,16 @@ resource "google_compute_target_https_proxy" "dendrite" {
   name             = "${local.lb_resource_prefix}-https-proxy"
   url_map          = google_compute_url_map.dendrite[count.index].id
   ssl_certificates = [google_compute_managed_ssl_certificate.dendrite[count.index].id]
+  certificate_map  = local.blog_edge ? "//certificatemanager.googleapis.com/${google_certificate_manager_certificate_map.blog[0].id}" : null
+  lifecycle {
+    prevent_destroy = true
+    precondition {
+      condition     = !local.blog_edge || alltrue([for cert in google_certificate_manager_certificate.blog : cert.managed[0].state == "ACTIVE"])
+      error_message = "Keep prepare mode until every shared hostname certificate is ACTIVE."
+    }
+  }
 
-  depends_on = [google_project_service.compute]
+  depends_on = [google_project_service.compute, google_certificate_manager_certificate_map_entry.blog]
 }
 
 resource "google_compute_global_address" "dendrite" {

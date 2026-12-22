@@ -1,0 +1,161 @@
+name: Deploy blog (prod)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'src/**'
+
+  workflow_dispatch:
+
+concurrency:
+  group: blog-prod
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4 # pick the node version your build needs
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Configure production rental search endpoint from registry
+        env:
+          FUNCTION_ENDPOINT_REGISTRY_URL: https://storage.googleapis.com/irien-465710-function-endpoints/function-endpoints.json
+          FUNCTION_ENDPOINT_REGISTRY_EVIDENCE_PATH: ${{ runner.temp }}/function-endpoint-registry-observation.json
+        run: node .github/scripts/fetch-function-endpoint-registry.js
+
+      - run: npm run build:browser
+
+      - name: Verify production rental search endpoint
+        run: |
+          PAGE="public/object-minute-rental-search/index.html"
+          if ! grep -Eq 'data-search-endpoint="https://[^"]+"' "$PAGE"; then
+            echo "::error::Production rental search page must embed an HTTPS endpoint."
+            exit 1
+          fi
+
+      - name: Package one release
+        run: |
+          python3 .github/scripts/blog.py manifest
+          cp "$RUNNER_TEMP/function-endpoint-registry-observation.json" observation.json
+          tar cf release.tar public manifest.json observation.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: blog-release
+          path: release.tar
+          retention-days: 30
+          if-no-files-found: error
+
+  netlify:
+    needs: build
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v5
+        with:
+          name: blog-release
+      - run: |
+          tar xf release.tar
+          cp observation.json "$RUNNER_TEMP/function-endpoint-registry-observation.json"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g netlify-cli@17 # pin CLI version
+
+      - name: Deploy to Netlify production
+        run: |
+          echo "🟢 Starting production deploy…"
+          netlify deploy --prod --dir=public --message "GitHub ${{ github.sha }}" --json > "$RUNNER_TEMP/netlify-deployment.json"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
+      - name: Attach Netlify deployment identity to registry observation
+        run: node .github/scripts/attach-netlify-deployment-evidence.js "$RUNNER_TEMP/netlify-deployment.json" "$RUNNER_TEMP/function-endpoint-registry-observation.json"
+
+      - name: Upload function endpoint registry observation
+        uses: actions/upload-artifact@v6
+        with:
+          name: function-endpoint-registry-observation
+          path: ${{ runner.temp }}/function-endpoint-registry-observation.json
+          if-no-files-found: error
+          retention-days: 90
+
+  storage:
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.BLOG_WIF_PROVIDER != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        bucket: [mattheard.net, staging.mattheard.net]
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v5
+        with:
+          name: blog-release
+      - run: |
+          tar xf release.tar
+          cp observation.json "$RUNNER_TEMP/function-endpoint-registry-observation.json"
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.BLOG_WIF_PROVIDER }}
+          service_account: ${{ vars.BLOG_PUBLISHER }}
+      - run: python3 -B -m unittest discover -s .github/scripts -p 'test_blog*.py'
+      - run: pip install google-cloud-storage==3.5.0
+      - run: python3 .github/scripts/blog.py publish ${{ matrix.bucket }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: blog-evidence-${{ matrix.bucket }}
+          path: deployment.json
+          if-no-files-found: error
+          retention-days: 90
+
+  verify:
+    needs: [storage, netlify]
+    if: vars.BLOG_EDGE_IP != ''
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v5
+        with:
+          name: blog-release
+      - run: |
+          tar xf release.tar
+          cp observation.json "$RUNNER_TEMP/function-endpoint-registry-observation.json"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node .github/scripts/blog-smoke.mjs
+      - name: Allow the HTML cache to expire
+        run: sleep 305
+      - run: python3 .github/scripts/blog.py verify
+        env:
+          BLOG_EDGE_IP: ${{ vars.BLOG_EDGE_IP }}
+          BLOG_BLUE_DNS: ${{ vars.BLOG_BLUE_DNS }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: blog-verified
+          path: verified.json
+          if-no-files-found: error
+          retention-days: 30

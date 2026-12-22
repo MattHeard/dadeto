@@ -120,6 +120,8 @@ jobs:
       ENVIRONMENT: prod
       TF_VAR_gcp_release_commit: ${{ needs.release_gate.outputs.sha }}
       TF_VAR_environment: prod
+      TF_VAR_blog_phase: ${{ vars.BLOG_PHASE || 'off' }}
+      TF_VAR_blog_billing_account: ${{ secrets.BLOG_BILLING_ACCOUNT }}
       TF_VAR_project_level_environment: prod
       TF_VAR_database_id: production-restore-2026-07-01-08-59
       TF_VAR_dendrite_usage_charging_enabled: ${{ vars.PROD_DENDRITE_USAGE_ENABLED || 'false' }}
@@ -257,6 +259,16 @@ jobs:
       - name: Terraform Plan
         if: steps.advance.outputs.apply == 'true'
         run: terraform plan -lock-timeout=5m -input=false -out=tfplan
+
+      - name: Protect shared frontend during blog rollout
+        if: steps.advance.outputs.apply == 'true' && env.TF_VAR_blog_phase != 'off'
+        run: |
+          terraform show -json tfplan | jq -e '
+            all(.resource_changes[] |
+              select(.type | test("^google_compute_(target_https_proxy|target_http_proxy|global_address|global_forwarding_rule|url_map|backend_bucket|managed_ssl_certificate)$")) |
+              select(.name != "blog");
+              (.change.actions == ["no-op"] or .change.actions == ["update"]))
+          '
 
       - name: Terraform Apply
         if: steps.advance.outputs.apply == 'true'
