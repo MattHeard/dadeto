@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { readingGrid } from '../core/build/styles.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderObjectMinuteRentalSearchEndpoint, runCore } from '../core/build/runCore.js';
@@ -23,6 +24,7 @@ const environmentDependencies = {
 };
 
 runCore(environmentDependencies);
+fs.writeFileSync(path.join(publicDir, 'reading-grid.css'), readingGrid, 'utf8');
 
 const rentalSearchPagePath = path.join(
   publicDir,

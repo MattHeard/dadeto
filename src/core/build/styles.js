@@ -6,7 +6,8 @@ export function styles() {
   return STYLES;
 }
 
-const STYLES = String.raw`
+/** Shared terminal typography and single-column reading grid. */
+export const readingGrid = String.raw`
   @font-face {
     font-family: "DADETO Sarasa";
     src: url("/fonts/sarasa-gothic/v1.0.40/sarasa-fixed-sc-regular.woff2") format("woff2");
@@ -85,6 +86,9 @@ const STYLES = String.raw`
     overflow: clip;
   }
 
+`;
+
+const STYLES = readingGrid + String.raw`
   /* Only expand beyond the reading measure for multi-column layouts. */
   #container:has(.layout-column + .layout-column) {
     width: 100%;

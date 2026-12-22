@@ -5,45 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Billing and credits | Matt Heard</title>
-    <link rel="stylesheet" href="./overview.css" />
-    <style>
-      :root {
-        color-scheme: light dark;
-        font:
-          1rem/1.6 ui-monospace,
-          monospace;
-      }
-      main {
-        max-width: 46rem;
-        margin: 3rem auto;
-        padding: 0 1rem;
-      }
-      h1 {
-        line-height: 1.2;
-        margin-block: 1.5rem;
-      }
-      a {
-        color: inherit;
-        text-underline-offset: 0.2em;
-      }
-      .buy {
-        border: 0;
-        font: inherit;
-        cursor: pointer;
-        display: inline-block;
-        padding: 0.65rem 1rem;
-        background: #186038;
-        color: white;
-        border-radius: 0.25rem;
-      }
-      .buy:disabled { opacity: 0.6; cursor: wait; }
-      #offers { scroll-margin-top: 1rem; }
-    </style>
+    <link rel="stylesheet" href="/reading-grid.css" />
+    <link rel="stylesheet" href="./storefront.css" />
   </head>
   <body>
-    <main hidden>
-      <a href="/?beta">← mattheard.net</a>
-      <h1>Billing and credits</h1>
+    <main hidden id="container">
+      <nav><a href="/?beta">← mattheard.net</a></nav>
+      <h1><span>Billing and credits</span></h1>
       <p id="status" role="status">Loading your billing information…</p>
       <div id="signinButton"></div>
       <section class="billing-overview" aria-label="Dendrite account"></section>

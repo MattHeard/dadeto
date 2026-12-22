@@ -1,0 +1,48 @@
+#container {
+  display: grid;
+  grid-template-columns: 5ch minmax(0, 1fr);
+  column-gap: 1ch;
+}
+#container[hidden] { display: none; }
+#container > * { grid-column: 2; }
+nav, h1, .billing-overview:not(:empty), #status:not(:empty) {
+  margin: 0 0 var(--cell-h);
+}
+h1, h2, small, strong, button { font: inherit; }
+h1, h2, strong, summary { font-weight: bold; }
+h1 span, .buy:hover:enabled {
+  background: var(--terminal-accent);
+  color: var(--bg);
+}
+a, .buy { color: var(--terminal-accent); }
+a:hover, summary:hover { color: var(--terminal-hover); }
+h2, p { margin: 0; }
+h2, summary { color: var(--terminal-heading); }
+.balance-card, #packages:not(:empty) { margin-block: var(--cell-h); }
+.balance-card { margin-top: 0; }
+.balance-card strong {
+  color: var(--terminal-success);
+  margin-left: 1ch;
+}
+summary, .buy {
+  background: var(--terminal-panel);
+  padding-inline: 1ch;
+  cursor: pointer;
+}
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 0; text-align: left; }
+tr:nth-child(even) { background: var(--terminal-panel); }
+:is(th, td):last-child { text-align: right; padding-left: 1ch; }
+.buy {
+  border: 0;
+  padding-block: 0;
+  min-height: calc(2 * var(--cell-h));
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.buy:disabled { opacity: 0.6; cursor: wait; }
+#signinButton { overflow-x: auto; }
+@media (max-width: 400px) {
+  #container { grid-template-columns: minmax(0, 1fr); }
+  #container > * { grid-column: 1; }
+}
