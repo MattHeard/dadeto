@@ -7,7 +7,7 @@ import { parseFunctionEndpointLineage } from '../../src/core/build/function-endp
 
 /**
  * Compose GCP apply and Netlify deployment artifacts into validated lineage.
- * @param {{ gcpArtifactJson: string, netlifyObservationJson: string, gcpWorkflowRunJson: string, netlifyWorkflowRunJson: string, expectedRegistryUrl: string }} input Serialized artifacts and GitHub run metadata.
+ * @param {{ gcpArtifactJson: string, netlifyObservationJson: string, gcpWorkflowRunJson: string, netlifyWorkflowRunJson: string, expectedRegistryUrl: string, storageObservations?: string[] }} input Serialized artifacts and GitHub run metadata.
  * @returns {Record<string, unknown>} Validated lineage report with separated status claims.
  */
 export function composeFunctionEndpointLineageReport({
@@ -16,6 +16,7 @@ export function composeFunctionEndpointLineageReport({
   gcpWorkflowRunJson,
   netlifyWorkflowRunJson,
   expectedRegistryUrl,
+  storageObservations = [],
 }) {
   const gcpArtifact = parseObjectJson(
     gcpArtifactJson,
@@ -68,7 +69,10 @@ export function composeFunctionEndpointLineageReport({
     'Netlify registry observation must be an object.'
   );
   requireRegistryDigest(gcpRegistry, 'GCP');
-  const netlifyRegistrySha256 = requireRegistryDigest(netlifyRegistry, 'Netlify');
+  const netlifyRegistrySha256 = requireRegistryDigest(
+    netlifyRegistry,
+    'Netlify'
+  );
 
   const lineage = {
     schemaVersion: 1,
@@ -96,7 +100,35 @@ export function composeFunctionEndpointLineageReport({
     { expectedRegistryUrl },
     sha256Utf8
   );
+  const storage = storageObservations.map(serialized => {
+    const observation = parseObjectJson(
+      serialized,
+      'Invalid storage evidence.'
+    );
+    const deployment = observation.storageDeployment;
+    if (
+      !['mattheard.net', 'staging.mattheard.net'].includes(
+        deployment?.bucket
+      ) ||
+      deployment.sourceCommitSha !== netlifyBuild.sourceCommitSha ||
+      observation.build?.runId !== netlifyBuild.runId ||
+      observation.registryObject?.url !== expectedRegistryUrl ||
+      requireRegistryDigest(observation.registryObject, 'Storage') !==
+        netlifyRegistrySha256 ||
+      !/^[a-f0-9]{64}$/.test(deployment.manifestSha256)
+    ) {
+      throw new Error('Storage evidence does not match the blog build.');
+    }
+    return deployment;
+  });
+  if (
+    new Set(storage.map(item => item.bucket)).size !== storage.length ||
+    new Set(storage.map(item => item.manifestSha256)).size > 1
+  ) {
+    throw new Error('Inconsistent storage deployments.');
+  }
   return {
+    ...(storage.length ? { storage } : {}),
     schemaVersion: 1,
     status: {
       registryPublication: 'verified',
@@ -124,30 +156,39 @@ export async function main({
       'Compose GCP and Netlify workflow artifacts into validated endpoint lineage.'
     );
     writeLine(
-      'Usage: node .github/scripts/compose-function-endpoint-lineage-report.js GCP_ARTIFACT NETLIFY_ARTIFACT GCP_RUN_JSON NETLIFY_RUN_JSON OUTPUT_JSON'
+      'Usage: node .github/scripts/compose-function-endpoint-lineage-report.js GCP_ARTIFACT NETLIFY_ARTIFACT GCP_RUN_JSON NETLIFY_RUN_JSON OUTPUT_JSON [STORAGE_EVIDENCE...]'
     );
     return 0;
   }
-  if (argv.length !== 5) {
-    throw new Error('Expected four evidence inputs and one report output path.');
+  if (argv.length < 5) {
+    throw new Error(
+      'Expected four evidence inputs and one report output path.'
+    );
   }
   const expectedRegistryUrl = requireEnvironmentValue(
     environment.FUNCTION_ENDPOINT_REGISTRY_URL,
     'FUNCTION_ENDPOINT_REGISTRY_URL'
   );
   const [gcpPath, netlifyPath, gcpRunPath, netlifyRunPath, outputPath] = argv;
-  const [gcpArtifactJson, netlifyObservationJson, gcpWorkflowRunJson, netlifyWorkflowRunJson] =
-    await Promise.all([
-      readFileFn(gcpPath, 'utf8'),
-      readFileFn(netlifyPath, 'utf8'),
-      readFileFn(gcpRunPath, 'utf8'),
-      readFileFn(netlifyRunPath, 'utf8'),
-    ]);
+  const [
+    gcpArtifactJson,
+    netlifyObservationJson,
+    gcpWorkflowRunJson,
+    netlifyWorkflowRunJson,
+  ] = await Promise.all([
+    readFileFn(gcpPath, 'utf8'),
+    readFileFn(netlifyPath, 'utf8'),
+    readFileFn(gcpRunPath, 'utf8'),
+    readFileFn(netlifyRunPath, 'utf8'),
+  ]);
   const report = composeFunctionEndpointLineageReport({
     gcpArtifactJson,
     netlifyObservationJson,
     gcpWorkflowRunJson,
     netlifyWorkflowRunJson,
+    storageObservations: await Promise.all(
+      argv.slice(5).map(path => readFileFn(path, 'utf8'))
+    ),
     expectedRegistryUrl,
   });
   await writeFileFn(outputPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');

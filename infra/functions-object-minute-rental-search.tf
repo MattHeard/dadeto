@@ -62,7 +62,7 @@ resource "google_cloudfunctions2_function" "object_minute_rental_search" {
       SEARCH_SCHEDULE_BUCKET               = google_storage_bucket.object_minute_rental_schedule.name
       SEARCH_SCHEDULE_OBJECT               = google_storage_bucket_object.object_minute_rental_schedule.name
       SEARCH_SUPPLIER_TIME_ZONE            = "Europe/Berlin"
-      SEARCH_ALLOWED_ORIGINS               = "https://mattheard.net"
+      SEARCH_ALLOWED_ORIGINS               = local.blog_edge ? "https://mattheard.net,https://staging.mattheard.net" : "https://mattheard.net"
       FUNCTION_REGION                      = var.region
       RUNNER_COMMITMENT_PROJECTION_ENABLED = tostring(var.enable_runner_commitment_projection)
     })

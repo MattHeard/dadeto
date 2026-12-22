@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 describe('Netlify production deployment workflow', () => {
-  const source = readFileSync('.github/workflows/netlify-prod.yml', 'utf8');
+  const source = readFileSync('.github/workflows/blog-prod.yml', 'utf8');
   const resolver = readFileSync(
     '.github/scripts/fetch-function-endpoint-registry.js',
     'utf8'
@@ -70,4 +70,15 @@ describe('Netlify production deployment workflow', () => {
     expect(source).not.toContain('endpoint.txt');
     expect(source).not.toContain('vars.OBJECT_MINUTE_RENTAL_SEARCH_URL');
   });
+});
+
+it('publishes the same release independently to Netlify and both mirrors', () => {
+  const workflow = readFileSync('.github/workflows/blog-prod.yml', 'utf8');
+  expect(workflow).toContain('netlify:\n    needs: build');
+  expect(workflow).toContain('storage:\n    needs: build');
+  expect(workflow).toContain('bucket: [mattheard.net, staging.mattheard.net]');
+  expect(workflow).toContain('fail-fast: false');
+  expect(workflow).toContain('id-token: write');
+  expect(workflow).toContain('python3 .github/scripts/blog.py verify');
+  expect(workflow).not.toContain('GOOGLE_CREDENTIALS');
 });

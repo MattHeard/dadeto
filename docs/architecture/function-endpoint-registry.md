@@ -10,9 +10,9 @@ Terraform owns the dedicated bucket, anonymous object-reader binding, and JSON o
 
 The JSON contract has `schemaVersion: 1`, `environment: "prod"`, and a `functions` object. The initial required keys are `objectMinuteRentalSearch` and `getAuthorUuidV2`. The object is served as `application/json` with `Cache-Control: no-store`. It contains public routing information only; it is not a health check.
 
-## Netlify build behavior
+## Blog build behavior
 
-`.github/workflows/netlify-prod.yml` fetches the registry anonymously before `npm run build:browser`. `.github/scripts/fetch-function-endpoint-registry.js` checks the stable GCS URL, HTTP status, response headers, and the shared schema validator. It writes `DADETO_BUILD_TARGET=production` and the validated `OBJECT_MINUTE_RENTAL_SEARCH_URL` to `GITHUB_ENV`. The browser page embeds that endpoint at build time; it does not fetch the registry at runtime.
+`.github/workflows/blog-prod.yml` fetches the registry anonymously before `npm run build:browser`. `.github/scripts/fetch-function-endpoint-registry.js` checks the stable GCS URL, HTTP status, response headers, and the shared schema validator. It writes `DADETO_BUILD_TARGET=production` and the validated `OBJECT_MINUTE_RENTAL_SEARCH_URL` to `GITHUB_ENV`. The browser page embeds that endpoint at build time; it does not fetch the registry at runtime.
 
 The workflow's main-branch path filters and manual dispatch use the same registry URL. The consumer does not inspect GitHub Actions run history, download endpoint artifacts, read a repository endpoint variable, or receive GCS credentials. Local and simulator builds continue to use their existing simulator endpoint and do not fetch GCS.
 
@@ -38,3 +38,13 @@ The validator reuses `parseFunctionEndpointRegistry` for the schema, environment
 - **Missing `no-store` or JSON content type:** correct the Terraform object metadata and publish it before relying on the response.
 
 For an explicit read-only smoke after a production apply, run `scripts/smoke-function-endpoint-registry.js` with `FUNCTION_ENDPOINT_REGISTRY_URL` set and `--execute`. It reports status, required keys, endpoint hosts, and cache policy without printing endpoint paths.
+
+
+## Blog mirror evidence
+
+The storage jobs receive short-lived credentials after the shared build.
+Each emits a separate `deployment.json` in `blog-evidence-<hostname>`.
+Append one or both downloaded evidence paths after the output argument to
+`compose-function-endpoint-lineage-report.js`. The report checks build identity,
+registry digest and matching manifest hashes before listing storage deployments.
+The original four evidence inputs and output path still work alone.

@@ -12,7 +12,7 @@
 - Current Node pins live in:
   - [`.github/workflows/gcp-test.yml`](/home/matt/dadeto/.github/workflows/gcp-test.yml)
   - [`.github/workflows/gcp-prod.yml`](/home/matt/dadeto/.github/workflows/gcp-prod.yml)
-  - [`.github/workflows/netlify-prod.yml`](/home/matt/dadeto/.github/workflows/netlify-prod.yml)
+  - [`.github/workflows/blog-prod.yml`](/home/matt/dadeto/.github/workflows/blog-prod.yml)
   - [`infra/variables.tf`](/home/matt/dadeto/infra/variables.tf)
   - [`infra/functions-v2.tf`](/home/matt/dadeto/infra/functions-v2.tf)
 - Node 26 is a follow-up target for CI/build tooling, not the immediate deployed GCP runtime target.
