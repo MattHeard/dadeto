@@ -1,0 +1,1 @@
+Google rejected the confirmation button with HTTP 400 when no referrer was sent. Use strict-origin to let Google validate mattheard.net without exposing the checkout query. Verify the live button and account prompt with a dummy session ID in a signed-out browser.
