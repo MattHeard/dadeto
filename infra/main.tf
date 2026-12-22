@@ -545,8 +545,10 @@ resource "google_secret_manager_secret_iam_member" "runtime_accessor" {
 resource "google_secret_manager_secret_version" "test_runtime" {
   for_each = local.playwright_enabled ? local.test_runtime_secret_names : {}
 
-  secret      = google_secret_manager_secret.runtime[each.key].id
-  secret_data = "dadeto-gcp-test-placeholder"
+  secret = google_secret_manager_secret.runtime[each.key].id
+  # Skip payload access during refresh. Bump the revision if the placeholder changes.
+  secret_data_wo         = "dadeto-gcp-test-placeholder"
+  secret_data_wo_version = 1
 
   depends_on = [google_secret_manager_secret.runtime]
 }
