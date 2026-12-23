@@ -34,10 +34,7 @@ test('groups Credits and Layout below the view filters', () => {
 });
 
 test('skips other pages and empty feeds', () => {
-  for (const html of [
-    '',
-    createNavbar(),
-  ]) {
+  for (const html of ['', createNavbar()]) {
     const { document } = new JSDOM(html).window;
     initializeHomeLayout(document);
     expect(document.querySelector('.layout-action')).toBeNull();
