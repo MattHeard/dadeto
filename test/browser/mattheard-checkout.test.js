@@ -3,12 +3,12 @@ import { jest } from '@jest/globals';
 import { showOffers } from '../../src/content/pages/billing/offers.js';
 import { createNavbar } from '../../src/core/build/navbar.js';
 
-it('keeps both beta destinations local', () => {
+it('links to billing once in beta', () => {
   document.body.innerHTML = createNavbar();
   const links = document.querySelectorAll('[data-beta-billing]');
-  expect(Array.from(links, link => link.getAttribute('href'))).toEqual([
-    '/billing/?beta', '/billing/?beta#offers',
-  ]);
+  expect(links).toHaveLength(1);
+  expect(links[0].getAttribute('href')).toBe('/billing/?beta');
+  expect(links[0].style.display).toBe('none');
 });
 
 it('shows server quotes and locks all buttons until checkout can be retried', async () => {

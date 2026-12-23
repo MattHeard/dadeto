@@ -1,0 +1,1 @@
+Layout used to attach to the filter parent. Keep data-account-actions on the acc value and gate only Credits so Layout remains available without beta. Exercise both modes and update the exact HTML fixture alongside the navbar.
