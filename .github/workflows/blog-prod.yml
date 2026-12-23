@@ -97,10 +97,6 @@ jobs:
   storage:
     needs: build
     if: github.ref == 'refs/heads/main' && vars.BLOG_WIF_PROVIDER != ''
-    strategy:
-      fail-fast: false
-      matrix:
-        bucket: [mattheard.net, staging.mattheard.net]
     permissions:
       contents: read
       id-token: write
@@ -119,10 +115,10 @@ jobs:
           service_account: ${{ vars.BLOG_PUBLISHER }}
       - run: python3 -B -m unittest discover -s .github/scripts -p 'test_blog*.py'
       - run: pip install google-cloud-storage==3.5.0
-      - run: python3 .github/scripts/blog.py publish ${{ matrix.bucket }}
+      - run: python3 .github/scripts/blog.py publish mattheard.net
       - uses: actions/upload-artifact@v6
         with:
-          name: blog-evidence-${{ matrix.bucket }}
+          name: blog-evidence-mattheard.net
           path: deployment.json
           if-no-files-found: error
           retention-days: 90

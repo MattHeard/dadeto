@@ -81,15 +81,18 @@ resource "google_compute_url_map" "dendrite" {
     for_each = local.blog_edge ? local.blog_sites : {}
     content {
       name            = "blog-${path_matcher.key}"
-      default_service = google_compute_backend_bucket.blog[path_matcher.key].id
+      default_service = google_compute_backend_bucket.blog["production"].id
       dynamic "path_rule" {
-        for_each = toset(local.blog_dirs)
+        # The classic frontend cannot set a host-specific robots header.
+        for_each = path_matcher.key == "staging" ? merge(
+          local.blog_indexes, { for page in local.blog_pages : page => page }
+        ) : tomap(local.blog_indexes)
         content {
-          paths   = ["${path_rule.value}/"]
-          service = google_compute_backend_bucket.blog[path_matcher.key].id
+          paths   = [path_rule.key]
+          service = google_compute_backend_bucket.blog["production"].id
           route_action {
             url_rewrite {
-              path_prefix_rewrite = "${path_rule.value}/index.html"
+              path_prefix_rewrite = path_matcher.key == "staging" ? "/_staging${path_rule.value}" : path_rule.value
             }
           }
         }

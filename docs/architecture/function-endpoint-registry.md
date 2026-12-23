@@ -42,9 +42,9 @@ For an explicit read-only smoke after a production apply, run `scripts/smoke-fun
 
 ## Blog mirror evidence
 
-The storage jobs receive short-lived credentials after the shared build.
-Each emits a separate `deployment.json` in `blog-evidence-<hostname>`.
-Append one or both downloaded evidence paths after the output argument to
+The storage job receives short-lived credentials after the shared build.
+It emits `deployment.json` in `blog-evidence-mattheard.net`.
+Append the downloaded evidence path after the output argument to
 `compose-function-endpoint-lineage-report.js`. The report checks build identity,
 registry digest and matching manifest hashes before listing storage deployments.
 The original four evidence inputs and output path still work alone.

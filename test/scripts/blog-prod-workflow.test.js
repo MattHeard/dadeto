@@ -72,12 +72,12 @@ describe('Netlify production deployment workflow', () => {
   });
 });
 
-it('publishes the same release independently to Netlify and both mirrors', () => {
+it('publishes the same release independently to Netlify and one Google bucket', () => {
   const workflow = readFileSync('.github/workflows/blog-prod.yml', 'utf8');
   expect(workflow).toContain('netlify:\n    needs: build');
   expect(workflow).toContain('storage:\n    needs: build');
-  expect(workflow).toContain('bucket: [mattheard.net, staging.mattheard.net]');
-  expect(workflow).toContain('fail-fast: false');
+  expect(workflow).toContain('blog.py publish mattheard.net');
+  expect(workflow).not.toContain('staging.mattheard.net');
   expect(workflow).toContain('id-token: write');
   expect(workflow).toContain('python3 .github/scripts/blog.py verify');
   expect(workflow).not.toContain('GOOGLE_CREDENTIALS');

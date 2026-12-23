@@ -126,7 +126,7 @@ The bucket name can be set with
 `<project-id>-function-endpoints`. Terraform exposes the stable public URL as
 `function_endpoint_registry_url` for production and returns `null` in `t-*`
 environments. The shared build in `blog-prod.yml` reads this registry before
-publishing to Netlify and the enabled Cloud Storage mirrors. Local builds
+publishing to Netlify and the shared Cloud Storage mirror. Local builds
 continue to use the simulator. See the [blog rollout and recovery guide](blog.md).
 
 ## Remote State

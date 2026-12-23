@@ -32,7 +32,7 @@ class BlogTest(unittest.TestCase):
         self.assertEqual(blog.cache("app.js"), "public,max-age=3600")
         (blog.ROOT / "index.html").write_text("changed")
         with self.assertRaises(ValueError):
-            blog.publish(blog.STAGE, self.release, Mock())
+            blog.publish(blog.APEX, self.release, Mock())
 
     def test_publish_and_restore(self):
         from base64 import b64encode
@@ -59,16 +59,24 @@ class BlogTest(unittest.TestCase):
         for contents in ("home", "new", "home"):
             (blog.ROOT / "index.html").write_text(contents)
             Path("manifest.json").write_text(json.dumps(blog.manifest()))
-            blog.publish(blog.STAGE, blog.manifest(), bucket)
-        self.assertEqual(uploaded, ["app.js", "index.html", "index.html", "index.html"])
+            blog.publish(blog.APEX, blog.manifest(), bucket)
+        self.assertEqual(uploaded[0], "app.js")
+        self.assertCountEqual(uploaded[1:], ["index.html", "_staging/index.html"] * 3)
         self.assertEqual(blog.manifest(), self.release)
-        self.assertEqual(json.loads(Path("deployment.json").read_text())["storageDeployment"]["objects"], 2)
+        self.assertEqual(json.loads(Path("deployment.json").read_text())["storageDeployment"]["objects"], 3)
+
+    def test_only_staging_html_gets_noindex(self):
+        for start in (b"<html><head>", b"<html lang='en'>"):
+            page = start + b"<title>Blog</title>"
+            self.assertEqual(blog.staging_html(page), start + blog.NOINDEX + b"<title>Blog</title>")
+        with self.assertRaises(ValueError):
+            blog.publish(blog.STAGE, self.release, Mock())
 
     def test_bad_upload_blocks_html(self):
         bucket = Mock()
         bucket.list_blobs.return_value = []
         with self.assertRaises(ValueError):
-            blog.publish(blog.STAGE, self.release, bucket)
+            blog.publish(blog.APEX, self.release, bucket)
         bucket.blob.assert_called_once_with("app.js")
         self.assertFalse(Path("deployment.json").exists())
 

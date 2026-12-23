@@ -5,6 +5,8 @@ import hashlib
 import json
 import mimetypes
 import os
+import re
+import tempfile
 import subprocess
 import sys
 import time
@@ -42,8 +44,18 @@ def manifest():
     return dict(commit=os.environ["GITHUB_SHA"], files=files)
 
 
+NOINDEX = b'<meta name="robots" content="noindex,nofollow">'
+
+
+def staging_html(data):
+    # Some documents omit the optional head tag.
+    start = re.search(rb"<head(?:\s[^>]*)?>", data, re.I) or re.search(rb"<html(?:\s[^>]*)?>", data, re.I)
+    pos = start.end() if start else 0
+    return data[:pos] + NOINDEX + data[pos:]
+
+
 def publish(host, release, bucket=None):
-    if host not in (APEX, STAGE) or manifest() != release:
+    if host != APEX or manifest() != release:
         raise ValueError("Unexpected bucket or altered release")
     if bucket is None:
         from google.cloud import storage
@@ -51,8 +63,12 @@ def publish(host, release, bucket=None):
     now = datetime.now(timezone.utc)
     existing = {blob.name: blob for blob in bucket.list_blobs()}
 
+    files = {key: ROOT / key for key in release["files"]}
+    if any(key.startswith("_staging/") for key in files):
+        raise ValueError("Reserved staging prefix")
+
     def upload(key):
-        path = ROOT / key
+        path = files[key]
         old = existing.get(key)
         digest = base64.b64encode(hashlib.md5(path.read_bytes()).digest()).decode()
         mime = mimetypes.guess_type(key)[0] or "application/octet-stream"
@@ -66,11 +82,17 @@ def publish(host, release, bucket=None):
         if obj.md5_hash != digest:
             raise ValueError("Upload verification failed: " + key)
 
-    with ThreadPoolExecutor(8) as pool:
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(8) as pool:
+        for key in release["files"]:
+            if key.endswith(".html"):
+                variant = Path(tmp) / key
+                variant.parent.mkdir(parents=True, exist_ok=True)
+                variant.write_bytes(staging_html(files[key].read_bytes()))
+                files["_staging/" + key] = variant
         for html in (False, True):
-            list(pool.map(upload, [k for k in release["files"] if k.endswith(".html") == html]))
+            list(pool.map(upload, [k for k in files if k.endswith(".html") == html]))
     # Versioning retains overwritten and deleted objects for rollback.
-    for key in existing.keys() - release["files"].keys():
+    for key in existing.keys() - files.keys():
         blob = existing[key]
         metadata = blob.metadata or {}
         retired = metadata.get("retired")
@@ -81,7 +103,7 @@ def publish(host, release, bucket=None):
             blob.patch(if_generation_match=blob.generation, if_metageneration_match=blob.metageneration)
     evidence = json.loads(Path("observation.json").read_text())
     evidence["storageDeployment"] = dict(
-        bucket=host, sourceCommitSha=release["commit"], objects=len(release["files"]),
+        bucket=host, sourceCommitSha=release["commit"], objects=len(files),
         manifestSha256=hashlib.sha256(Path("manifest.json").read_bytes()).hexdigest())
     Path("deployment.json").write_text(json.dumps(evidence, indent=2))
 
@@ -122,9 +144,9 @@ def verify(release):
         address = next((v for v in values if ":" not in v), None)
         return request(host, path, address=address)
 
-    directories = sorted("/" + k[:-11] for k in release["files"] if k.endswith("/index.html"))
-    if directories != Path("infra/blog-directories.txt").read_text().splitlines()[1:]:
-        raise ValueError("Regenerate the blog directory routing list")
+    pages = sorted("/" + k for k in release["files"] if k.endswith(".html"))
+    if pages != Path("infra/blog-pages.txt").read_text().splitlines():
+        raise ValueError("Regenerate the blog page routing list")
     links = set()
     for key in release["files"]:
         if key.endswith(".html"):
@@ -144,13 +166,17 @@ def verify(release):
             raise ValueError("Expected a real 404")
         if status != expected or status >= 500 or (path in links and status >= 400) or (path in paths and path != "/missing-blog-validation-404" and status >= 400):
             raise ValueError((path, status, expected))
-        if status == 200 and body != baseline:
+        if status == 200 and "text/html" in original.get("content-type", ""):
+            if body != staging_html(baseline):
+                raise ValueError("Staging HTML or noindex mismatch " + path)
+            code, fields, production = request(APEX, path, True)
+            if code != 200 or production != baseline or "noindex" in fields.get("x-robots-tag", ""):
+                raise ValueError("Production HTML or indexing mismatch " + path)
+        elif status == 200 and body != baseline:
             raise ValueError("Content mismatch " + path)
         if status in (301, 302, 307, 308):
             if urljoin("https://" + APEX + path, headers["location"].replace(STAGE, APEX)) != urljoin("https://" + APEX + path, original["location"]):
                 raise ValueError("Redirect mismatch " + path)
-        if status == 200 and "noindex" not in headers.get("x-robots-tag", ""):
-            raise ValueError("Indexable staging URL " + path)
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(check, sorted(paths | links)))
     for host in (APEX, "www." + APEX, "dendritestories.co.nz", "www.dendritestories.co.nz"):
