@@ -1,9 +1,10 @@
+import { createNavbar } from '../../src/core/build/navbar.js';
 import { JSDOM } from 'jsdom';
 import { initializeHomeLayout } from '../../src/core/browser/homeLayout.js';
 
 const setup = () => {
   const { document } = new JSDOM(`<div id="container">
-    <nav><button class="filter-button">everything</button></nav>
+    ${createNavbar()}
     <article class="entry release-beta" id="hidden"></article>
     <article class="entry" id="a"><h2>Alpha</h2><input></article>
     <article class="entry" id="b"><h2>Beta</h2></article>
@@ -23,11 +24,17 @@ const setup = () => {
   return { all, click, pick };
 };
 
+test('groups Credits and Layout below the view filters', () => {
+  const { all } = setup();
+  const [actions] = all('[data-account-actions]');
+  expect(actions.previousElementSibling.textContent).toBe('acc');
+  expect(actions.querySelector('a').textContent).toBe('Credits');
+  expect(actions.querySelector('button').textContent).toBe('Layout');
+  expect(actions.querySelector('.filter-button')).toBeNull();
+});
+
 test('skips other pages and empty feeds', () => {
-  for (const html of [
-    '',
-    '<nav><button class="filter-button"></button></nav>',
-  ]) {
+  for (const html of ['', createNavbar()]) {
     const { document } = new JSDOM(html).window;
     initializeHomeLayout(document);
     expect(document.querySelector('.layout-action')).toBeNull();

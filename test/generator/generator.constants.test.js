@@ -33,16 +33,14 @@ describe('generator constants usage', () => {
     expect(html.includes('<div class="value"><div class="value')).toBe(false);
   });
 
-  test('header key divs are empty except for view and links', () => {
+  test('header lists links, view and acc in order', () => {
     const html = generateBlogOuter({ posts: [] });
     const keyDivs = [...html.matchAll(/<div class="key">([^<]*)<\/div>/g)];
-    expect(keyDivs.length).toBeGreaterThan(0);
-    keyDivs.forEach(([, content]) => {
-      // view and links keys contain text, others are empty
-      if (content !== 'view' && content !== 'links') {
-        expect(content).toBe('');
-      }
-    });
+    expect(keyDivs.map(([, content]) => content).filter(Boolean)).toEqual([
+      'links',
+      'view',
+      'acc',
+    ]);
   });
 
   test('blog output uses the key class for labels', () => {

@@ -13,8 +13,10 @@ export function createNavbar() {
         <button type="button" class="filter-button active" data-filter="all">everything</button>
         <button type="button" class="filter-button" data-filter="blog">blog</button>
         <button type="button" class="filter-button" data-filter="toys">toys</button>
-        <a class="release-beta" data-beta-billing style="display:none" href="/billing/?beta">Balance and prices</a>
-        <a class="release-beta" data-beta-billing style="display:none" href="/billing/?beta#offers">Buy credits</a>
+      </p>
+      <div class="key">acc</div>
+      <p class="value metadata" data-account-actions>
+        <a class="release-beta" data-beta-billing style="display:none" href="/billing/?beta">Credits</a>
       </p>
     </div>`;
 }

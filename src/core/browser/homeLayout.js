@@ -11,7 +11,7 @@ export function initializeHomeLayout(doc) {
   const posts = articles.filter(
     article => !article.classList.contains('release-beta')
   );
-  const nav = doc.querySelector('.filter-button')?.parentElement;
+  const nav = doc.querySelector('[data-account-actions]');
   if (!nav || !posts.length) return;
 
   /**
