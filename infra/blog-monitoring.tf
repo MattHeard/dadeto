@@ -63,7 +63,7 @@ resource "google_monitoring_alert_policy" "blog" {
   conditions {
     display_name = "Blog backend 5xx responses"
     condition_threshold {
-      filter          = "resource.type=\"https_lb_rule\" AND resource.labels.backend_target_name=monitoring.regex.full_match(\"blog-(production|staging)\") AND metric.type=\"loadbalancing.googleapis.com/https/request_count\" AND metric.labels.response_code_class=\"500\""
+      filter          = "resource.type=\"https_lb_rule\" AND resource.labels.backend_target_name=\"blog-production\" AND metric.type=\"loadbalancing.googleapis.com/https/request_count\" AND metric.labels.response_code_class=\"500\""
       comparison      = "COMPARISON_GT"
       threshold_value = 0
       duration        = "0s"

@@ -13,7 +13,9 @@ locals {
   blog_sites        = local.blog_enabled ? { production = "mattheard.net", staging = "staging.mattheard.net" } : {}
   blog_hosts        = local.blog_enabled ? merge(local.blog_sites, { www = "www.mattheard.net" }) : {}
   certificate_hosts = local.blog_enabled ? toset(concat(values(local.blog_hosts), var.lb_cert_domains)) : toset([])
-  blog_dirs         = split("\n", chomp(file("${path.module}/blog-directories.txt")))
+  blog_pages        = split("\n", chomp(file("${path.module}/blog-pages.txt")))
+  blog_dirs         = [for page in local.blog_pages : trimsuffix(page, "/index.html") if endswith(page, "/index.html")]
+  blog_indexes      = { for dir in local.blog_dirs : "${dir}/" => "${dir}/index.html" }
 }
 
 resource "google_storage_bucket" "blog" {
@@ -50,11 +52,10 @@ resource "google_storage_bucket_iam_member" "blog_public" {
 }
 
 resource "google_compute_backend_bucket" "blog" {
-  for_each                = google_storage_bucket.blog
-  name                    = "blog-${each.key}"
-  bucket_name             = each.value.name
-  enable_cdn              = true
-  custom_response_headers = each.key == "staging" ? ["X-Robots-Tag: noindex, nofollow"] : []
+  for_each    = local.blog_enabled ? { production = google_storage_bucket.blog["production"] } : {}
+  name        = "blog-${each.key}"
+  bucket_name = each.value.name
+  enable_cdn  = true
   cdn_policy {
     cache_mode       = "USE_ORIGIN_HEADERS"
     negative_caching = false

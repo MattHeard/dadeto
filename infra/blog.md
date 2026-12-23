@@ -1,8 +1,8 @@
 # Stage mattheard.net while Netlify serves production
 
-The blog workflow builds once. Netlify and both Cloud Storage jobs consume
-the same 30-day release archive. Only the storage jobs can request Google
-credentials. The default Terraform phase is `off` and the storage jobs stay
+The blog workflow builds once. Netlify and the Cloud Storage job consume
+the same 30-day release archive. Only the storage job can request Google
+credentials. The default Terraform phase is `off` and the storage job stays
 disabled until GitHub has the provider variable.
 
 ## Prepare the mirrors
@@ -27,7 +27,7 @@ disabled until GitHub has the provider variable.
    Verify each certificate and map entry is ACTIVE in Certificate Manager.
 4. Copy BLOG_PUBLISHER and then BLOG_WIF_PROVIDER from the output to GitHub
    repository variables. Dispatch `blog-prod.yml` on main. Check Netlify and
-   both mirror evidence artifacts before attaching the shared frontend.
+   the blog-evidence-mattheard.net artifact before attaching the shared frontend.
 
 ## Enable staging
 
@@ -45,9 +45,9 @@ disabled until GitHub has the provider variable.
    CDN age and tests both sites against the shared IP with TLS validation.
    Check the staging uptime and backend 5xx alerts. Use a test account to
    confirm the authenticated billing view without initiating a purchase.
-4. For new directory indexes regenerate the route list from a clean build
-   with `find public -name index.html | sed 's@^public@@;s@/index.html$@@' | LC_ALL=C sort > infra/blog-directories.txt`.
-   The first blank line represents the root. Review the Terraform plan.
+4. For new or removed HTML pages regenerate the route list from a clean build
+   with `find public -type f -name '*.html' | sed 's@^public@@' | LC_ALL=C sort > infra/blog-pages.txt`.
+   Review the Terraform plan.
 
 ## Recover
 
@@ -61,9 +61,9 @@ To restore a release, pause publishing, extract a known good blog-release
 archive in a clean checkout, and use an authorized operator identity with
 bucket object access. Set GITHUB_SHA to the original commit recorded in the
 release, verify the manifest against the archived evidence, then run
-`python3 .github/scripts/blog.py publish staging.mattheard.net`.
-Save deployment.json separately. Check staging after cache expiry before
-repeating for mattheard.net. The publisher checks local hashes, uploads
+`python3 .github/scripts/blog.py publish mattheard.net`.
+Save deployment.json separately. This restores both Google hostnames at once.
+Check both after cache expiry. The publisher checks local hashes, uploads
 assets before HTML and uses generation checks. Obsolete assets remain for
 30 days and archived generations are retained for 30 days. Revert the bad
 source change before resuming automation.
@@ -73,7 +73,11 @@ Production traffic changes require a separate manual dispatch. Retirement remain
 ## Blue-green traffic switch
 
 Blue is Netlify. Green is the Google frontend serving the production bucket.
-The staging bucket never receives production traffic. Both providers continue
+Both Google hostnames share the blog-production backend. The staging
+hostname serves HTML under `_staging/` with a noindex meta tag. Assets are
+shared and lack the former staging-only robots header. The separate staging
+storage bucket is retained with its contents and receives no further uploads.
+Both providers continue
 receiving builds regardless of the active DNS destination. A traffic rollback
 cannot undo a faulty build already deployed to both providers.
 
