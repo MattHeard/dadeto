@@ -33,3 +33,9 @@ Generated distractors change on reload. Save the exact four choices and the fina
 ## Catalogue and Cast
 
 New topics pair facts in both directions. Preserve the first 60 cards in each colour so earlier saves retain their indexes. The first audit found two duplicate prompts, which were replaced. Check all 1,800 texts, levels, choices and photo indexes. The optional sender observes only visible game controls so a delivery error cannot trigger a retry loop by updating its own status. Register and test the receiver separately.
+
+## Family play (dadeto-41o0)
+
+Cast registration failed, so the browser pairing lobby reuses the public receiver frame. Keep the Cast SDK out of the QR path. The Jest suite simulates two peers and rejects incorrect secrets. A jsQR round trip verified the locally generated code. Test actual Wi-Fi and TV browser support separately.
+
+Repeated clues came from reversed pairs across difficulty levels. Keep a shared recent-facts list and test mixed decks. Historical spot checks included the [Hubble launch](https://science.nasa.gov/mission/hubble/overview/hubble-timeline/hubble-history-timeline-full-text/), [UN declaration](https://www.un.org/en/about-us/universal-declaration-of-human-rights/), [Gagarin flight](https://science.nasa.gov/image-article/apod-2001-april-14-man-enters-space/) and [Civil Rights Act](https://www.archives.gov/milestone-documents/civil-rights-act).

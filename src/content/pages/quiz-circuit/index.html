@@ -3,6 +3,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Quiz Circuit</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#20213d" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     * {
       box-sizing: border-box;
@@ -544,6 +547,90 @@
         margin-right: auto;
       }
     }
+    #options summary {
+      cursor: pointer;
+      padding: 0.6em 0;
+      color: #7df5ce;
+    }
+    #options a {
+      color: #7df5ce;
+      overflow-wrap: anywhere;
+    }
+    #undo {
+      font-size: 0.92em;
+      padding: 0.6em;
+    }
+    #celebration {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      overflow: auto;
+      background: radial-gradient(ellipse at top, #393362, #101124 80%);
+      padding: 5dvh 6vw;
+      text-align: center;
+    }
+    #celebration h2 {
+      color: #7df5ce;
+      font-size: clamp(2rem, 7vmin, 5rem);
+      margin: 0.3em;
+    }
+    #celebration button {
+      margin: 0.4em;
+      font-size: 1em;
+    }
+    #results {
+      max-width: 36em;
+      margin: auto;
+    }
+    #results article {
+      display: flex;
+      align-items: center;
+      gap: 0.8em;
+      padding: 0.5em;
+      border-bottom: 1px solid #ffffff33;
+      text-align: left;
+    }
+    #results strong {
+      margin-right: auto;
+      overflow-wrap: anywhere;
+    }
+    #results .figure {
+      animation: hop 0.65s ease-in-out 4;
+    }
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #confetti i {
+      position: absolute;
+      top: -2em;
+      width: 0.6em;
+      height: 1.1em;
+      animation: fall 3s ease-in both;
+    }
+    @keyframes hop {
+      50% {
+        transform: translateY(-0.45em);
+      }
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(110dvh) rotate(540deg);
+      }
+    }
+    @media (max-height: 460px) {
+      #celebration {
+        padding: 1dvh 3vw;
+      }
+      #celebration h2 {
+        margin: 0.1em;
+      }
+      #celebration p {
+        margin: 0.3em;
+      }
+    }
   </style>
   <main>
     <header>
@@ -554,7 +641,8 @@
         aria-label="Seconds remaining"
         hidden
       ></output>
-      <button id="settings">Settings</button
+      <button id="undo" hidden>Undo</button
+      ><button id="settings">Settings</button
       ><button id="pause" hidden>Pause</button
       ><button id="flag" hidden>Report</button
       ><button id="players">Players</button>
@@ -565,6 +653,24 @@
     <dialog id="options" aria-label="Game settings">
       <form method="dialog"><button class="done">Done</button></form>
       <h2>Settings</h2>
+      <p id="offlineStatus" role="status">
+        Offline play needs a supported browser and a first visit online.
+      </p>
+      <button id="install" hidden>Install Quiz Circuit</button>
+      <details id="tvSettings">
+        <summary>TV browser · pair by QR</summary>
+        <p>
+          On the TV, open
+          <a href="./tv.html" target="_blank" rel="noopener"
+            >mattheard.net/quiz-circuit/tv.html</a
+          >. Scan its code with your phone. Pairing uses PeerJS Cloud and Google
+          STUN. Only pair with a TV you trust. It will show names and scores,
+          never portraits.
+        </p>
+        <p id="tvStatus" role="status"></p>
+        <button id="pair" hidden>Connect to TV</button
+        ><button id="unpair" hidden>Disconnect TV</button>
+      </details>
       <details>
         <summary>Google Cast · registration required</summary>
         <p>
@@ -749,6 +855,20 @@
       <button id="next"></button><button id="claim" hidden></button>
     </footer>
   </main>
+  <aside
+    id="celebration"
+    hidden
+    aria-labelledby="winner"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div id="confetti" aria-hidden="true"></div>
+    <h2 id="winner" tabindex="-1"></h2>
+    <p id="finalScore"></p>
+    <article id="results"></article>
+    <button id="rematch">Play again</button
+    ><button id="dismiss">Return to board</button>
+  </aside>
   <script>
     const decks = [
       [
@@ -758,9 +878,9 @@
         `
 Which civilisation built Machu Picchu?|Inca|Roman|Aztec|Viking
 Who was the first human in orbit?|Yuri Gagarin|Neil Armstrong|Buzz Aldrin|John Glenn
-Which came first?|Printing press in Europe|Steam train|Telescope|Photography
+Which of these inventions dates to the 1400s?|Gutenberg’s printing press|Steam train|Telescope|Photography
 Which city did Vesuvius bury in AD 79?|Pompeii|Athens|Venice|Rome
-Which ancient people used runes in Scandinavia?|Vikings|Spartans|Maya|Persians
+Which seafarers used runes in medieval Scandinavia?|Vikings|Spartans|Maya|Persians
 Which country gave the Statue of Liberty to the US?|France|Spain|Italy|Canada
 Which Egyptian queen allied with Mark Antony?|Cleopatra|Elizabeth I|Joan of Arc|Boudica
 What did the Wright brothers first fly in 1903 under engine power?|An aeroplane|A balloon|A rocket|A helicopter
@@ -780,7 +900,7 @@ Which instrument has a slide instead of valves in its most common form?|Trombone
 Who wrote Romeo and Juliet?|Shakespeare|Dickens|Austen|Homer
 What does a sculptor use to chip away marble?|Chisel|Whisk|Compass|Needle
 Which dance is performed en pointe?|Ballet|Tango|Tap|Salsa
-Which city is home to the Louvre?|Paris|Madrid|London|Vienna
+In which city can you see the Mona Lisa at the Musée du Louvre?|Paris|Madrid|London|Vienna
 How many strings does a standard violin have?|4|5|6|8`,
       ],
       [
@@ -804,7 +924,7 @@ Which part of an atom has a negative charge?|Electron|Proton|Neutron|Nucleus`,
         'Nature',
         '#79e5b3',
         `
-Which animal has three hearts?|Octopus|Dolphin|Shark|Penguin
+Which of these animals has three hearts?|Octopus|Dolphin|Shark|Penguin
 Which mammal can fly under its own power?|Bat|Flying squirrel|Koala|Lemur
 What is a baby goat called?|Kid|Calf|Cub|Foal
 Where does a butterfly taste with special sensors?|Feet|Wings only|Eyes|Tail
@@ -840,7 +960,7 @@ How many knights start a chess game in total?|4|2|6|8
 What is the main ingredient in hummus?|Chickpeas|Potatoes|Rice|Peas
 What is the only even prime number?|2|4|6|8
 What does a baker’s dozen mean?|13|11|12|14
-Which sport uses a shuttlecock?|Badminton|Tennis|Cricket|Squash
+Which sport has two serves per point and a score called deuce at 40–40?|Tennis|Cricket|Squash|Golf
 What does the Roman numeral L mean?|50|10|100|500
 Which fruit is dried to make a prune?|Plum|Grape|Apricot|Fig
 How many dots are on a standard six-sided die in total?|21|18|24|36
@@ -858,7 +978,7 @@ What is the third month of the year?|March|May|April|June`,
     const groups = [
       [
         ['In what year did the Titanic sink?', '1912'],
-        ['In what year did the first Moon landing happen?', '1969'],
+        ['When did humans first land on the Moon?', '1969'],
         ['In what year did World War I begin?', '1914'],
         ['In what year did World War II end?', '1945'],
         ['In what year did the French Revolution begin?', '1789'],
@@ -901,7 +1021,7 @@ What is the third month of the year?|March|May|April|June`,
         ['Which city was buried by volcanic ash in AD 79?', 'Pompeii'],
         ['Which city hosted the 1936 Summer Olympics?', 'Berlin'],
         ['Which city was once called New Amsterdam?', 'New York'],
-        ['Which city was once called Edo?', 'Tokyo'],
+        ['Which city hosted the 1998 Winter Olympics?', 'Nagano'],
         ['Which city was the Inca capital?', 'Cusco'],
         [
           'Which city hosted the 1889 World’s Fair and a new iron tower?',
@@ -914,19 +1034,22 @@ What is the third month of the year?|March|May|April|June`,
         ],
       ],
       [
+        ['When did the Hubble Space Telescope launch?', '1990'],
         [
-          'In which year did this happen? First powered aeroplane flight',
-          '1903',
+          'When did the UN adopt the Universal Declaration of Human Rights?',
+          '1948',
         ],
-        ['In which year did this happen? Titanic sinks', '1912'],
-        ['In which year did this happen? World War I begins', '1914'],
-        ['In which year did this happen? First Winter Olympics', '1924'],
-        ['In which year did this happen? First football World Cup', '1930'],
-        ['In which year did this happen? United Nations founded', '1945'],
-        ['In which year did this happen? Sputnik 1 launches', '1957'],
-        ['In which year did this happen? First Moon landing', '1969'],
-        ['In which year did this happen? Berlin Wall falls', '1989'],
-        ['In which year did this happen? Euro banknotes appear', '2002'],
+        ['When did Yuri Gagarin orbit Earth?', '1961'],
+        ['When did Chamonix host the first Winter Olympics?', '1924'],
+        ['When did Uruguay host the first men’s FIFA World Cup?', '1930'],
+        ['When did the UN Charter enter into force?', '1945'],
+        ['When did Sputnik 1 launch?', '1957'],
+        [
+          'When did Lyndon Johnson sign the Civil Rights Act banning segregation in public accommodations?',
+          '1964',
+        ],
+        ['When did the Berlin Wall fall?', '1989'],
+        ['When did euro cash enter circulation?', '2002'],
       ],
       [
         ['Who wrote The Hobbit?', 'J.R.R. Tolkien'],
@@ -1294,7 +1417,7 @@ What is the third month of the year?|March|May|April|June`,
           'Porridge',
         ],
         [
-          'Which food is traditionally made with fermented spicy cabbage in Korea?',
+          'Which Korean side dish is often made by fermenting seasoned napa cabbage?',
           'Kimchi',
         ],
         [
@@ -1437,7 +1560,7 @@ Which crop is the main source of #?|Which food is usually made from #?|popcorn k
 Which habitat is characterised by #?|Which description fits a #?|very little rainfall=desert|salt water and coral colonies=coral reef|a frozen treeless plain with permafrost=Arctic tundra|dense evergreen forest and heavy equatorial rainfall=tropical rainforest|tropical grassland with scattered trees=savanna|salt-tolerant trees with roots in tidal mud=mangrove swamp|large underwater stands of brown algae=kelp forest|extensive conifer forests across northern Eurasia=taiga|a deep dark ocean trench below 6000 metres=hadal zone|a river meeting the sea in brackish water=estuary
 Which animal group includes the #?|Which creature belongs to the group called #?|dolphin=mammals|crocodile=reptiles|salamander=amphibians|penguin=birds|dragonfly=insects|scorpion=arachnids|lobster=crustaceans|snail=molluscs|sea cucumber=echinoderms|jellyfish=cnidarians
 Which region is native habitat for the #?|Which animal is native to #?|giant panda=central China|koala=eastern Australia|ring-tailed lemur=Madagascar|Galápagos giant tortoise=Galápagos Islands|polar bear=the Arctic|wild yak=Tibetan Plateau|Komodo dragon=parts of Indonesia|mountain gorilla=the Albertine Rift in Africa|kākāpō=New Zealand|vicuña=the high Andes
-Which part of a flowering plant #?|What does a plant’s # do?|anchors it and absorbs water=root|typically holds leaves above the ground=stem|often attracts pollinators with bright colours=petal|produces pollen=anther|receives pollen on a receptive surface=stigma|develops into a seed after fertilisation=ovule|often protects the unopened bud=sepal|transports water in woody plants=xylem|carries sugars from leaves to growing tissues=phloem|controls a leaf pore by changing shape=guard cell
+Which part of a flowering plant #?|Which function belongs to this part of a plant? #|anchors it and absorbs water=root|typically holds leaves above the ground=stem|often attracts pollinators with bright colours=petal|produces pollen=anther|receives pollen on a receptive surface=stigma|develops into a seed after fertilisation=ovule|often protects the unopened bud=sepal|transports water in woody plants=xylem|carries sugars from leaves to growing tissues=phloem|controls a leaf pore by changing shape=guard cell
 Which term describes #?|What does # describe in biology?|a seasonal journey by animals=migration|the transformation of a caterpillar into an adult butterfly=metamorphosis|an animal blending into the background=camouflage|transfer of pollen to a stigma=pollination|the first sprouting of a seed=germination|a dormant winter state in some mammals=hibernation|a close relationship benefiting both species=mutualism|one organism feeding at the expense of its host=parasitism|the shedding of an outer skeleton=ecdysis|the directional growth of a plant in response to light=phototropism
 Which animals are associated with the collective term #?|Which traditional collective noun goes with a group of #?|pride=lions|pack=wolves|pod=dolphins|swarm=bees|gaggle=geese on land|murder=crows|parliament=owls|crash=rhinoceroses|tower=giraffes|kaleidoscope=butterflies`,
       `Which country contains the city of #?|Which of these cities is in #?|London=United Kingdom|Barcelona=Spain|Venice=Italy|Munich=Germany|Lyon=France|Porto=Portugal|Salzburg=Austria|Gdańsk=Poland|Thessaloniki=Greece|Gothenburg=Sweden
@@ -1462,7 +1585,7 @@ What is the English meaning of the Spanish word #?|What is the Spanish word for 
 What is the English meaning of the German word #?|What is the German word for #?|Milch=milk|Brot=bread|Hund=dog|Katze=cat|Schule=school|Blume=flower|Schlüssel=key|Flugzeug=aeroplane|Schildkröte=turtle|Regenschirm=umbrella
 Which everyday object typically has #?|Which feature would you expect on a #?|bristles for cleaning teeth=toothbrush|a rubber end for removing pencil marks=pencil with an eraser|a dial showing hours and minutes=analogue clock|a magnetic needle that points north=compass|a toothed blade for cutting wood=handsaw|a perforated bowl for draining pasta=colander|a spiral for opening wine bottles=corkscrew|a notched wheel for opening tins=can opener|a sliding jaw to grip different nuts=adjustable spanner|two pivoting legs for measuring distances on charts=pair of dividers
 Which Greek god or goddess is associated with #?|What is the Greek deity # known for?|thunder and lightning=Zeus|the sea and a trident=Poseidon|ruling the underworld=Hades|wisdom and the owl=Athena|love and beauty=Aphrodite|winged sandals and carrying messages=Hermes|the forge and metalworking=Hephaestus|the hunt and wild animals=Artemis|agriculture and the grain harvest=Demeter|the hearth and home=Hestia
-Which time unit is equivalent to #?|What is the equivalent of one #?|60 seconds=minute|60 minutes=hour|24 hours=day|7 days=week|14 days=fortnight|12 months=year|10 years=decade|100 years=century|1000 years=millennium|3 months=quarter of a year
+Which unit of time equals #?|What is the equivalent of one #?|60 seconds=minute|60 minutes=hour|24 hours=day|7 days=week|14 days=fortnight|12 months=year|10 years=decade|100 years=century|1000 years=millennium|3 months=quarter of a year
 What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|7 × 8=56|9 × 9=81|12 × 12=144|15 × 11=165|13 × 14=182|17 × 16=272|19 × 18=342`,
     ];
     const photoTopics = [
@@ -1472,6 +1595,15 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
       [19, 18, 22, 23, 21, 21, 18, 20, 19, 21, 23, 20],
       [25, 24, 29, 26, 28, 25, 24, 29, 27, 26, 24, 27],
       [31, 30, 33, 35, 32, 34, 35, 35, 33, 35, 32, 34],
+    ];
+    // Shift specialist topics up and everyday ones down before balancing.
+    const topicBias = [
+      [-2, 0, 0, 1, 1, -1, 1, 0, 0, 1, 0, 2],
+      [-1, -1, -2, 1, 0, 0, 2, 2, 0, 1, 1, 0],
+      [-2, -1, -1, 0, 1, 1, 1, -1, 1, 3, 2, 0],
+      [-2, -1, -2, 0, 0, -1, 0, 0, 1, 2, 1, 1],
+      [-2, -1, 1, 1, 2, 0, -1, 0, 2, 0, -1, 1],
+      [-1, -1, -1, -1, 0, 0, 0, 0, -1, 1, -1, 0],
     ];
     decks.forEach((deck, colour) => {
       const additions = [];
@@ -1492,6 +1624,8 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
               ].join('|'),
               photo: photoTopics[colour][topic],
               rank: rank + side * 0.8,
+              fact: topic * 10 + rank,
+              difficulty: rank + topicBias[colour][topic] + side * 2.8,
             });
           });
         });
@@ -1499,14 +1633,21 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
       // Keep old indices stable for in-progress games and fill each level to 60.
       deck.photos = deck.cards.map((_, i) => colour * 6 + Math.floor(i / 10));
       additions.sort((a, b) => a.rank - b.rank);
+      deck.facts = deck.cards.map((_, i) => 120 + i);
+      const levels = [...deck.levels];
+      for (const entry of additions) {
+        entry.index = deck.cards.length;
+        deck.cards.push(entry.card);
+        deck.photos.push(entry.photo);
+        deck.facts.push(entry.fact);
+      }
+      additions.sort((a, b) => a.difficulty - b.difficulty);
       for (const level of '12345') {
         const count = 60 - [...deck.levels].filter(r => r === level).length;
-        for (const entry of additions.splice(0, count)) {
-          deck.cards.push(entry.card);
-          deck.photos.push(entry.photo);
-          deck.levels += level;
-        }
+        for (const entry of additions.splice(0, count))
+          levels[entry.index] = level;
       }
+      deck.levels = levels.join('');
       deck.indices = new Map(deck.cards.map((card, index) => [card, index]));
     });
 
@@ -1539,17 +1680,7 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
       const button = control(parent, '', () => selectPlayer(player));
       button.className = 'player' + (active === player ? ' active' : '');
       button.setAttribute('aria-pressed', String(active === player));
-      const figure = element('i', button);
-      figure.className = 'figure';
-      figure.setAttribute('aria-hidden', 'true');
-      figure.style.setProperty('--shirt', player.tint);
-      const head = element(
-        'b',
-        figure,
-        player.photo ? '' : player.name[0].toUpperCase()
-      );
-      if (player.photo)
-        head.style.backgroundImage = 'url(' + player.photo + ')';
+      addFigure(button, player);
       const label = element(
         'span',
         button,
@@ -1564,6 +1695,105 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
         );
       return button;
     }
+    function addFigure(button, player) {
+      const figure = element('i', button);
+      figure.className = 'figure';
+      figure.setAttribute('aria-hidden', 'true');
+      figure.style.setProperty('--shirt', player.tint);
+      const head = element(
+        'b',
+        figure,
+        player.photo ? '' : player.name[0].toUpperCase()
+      );
+      if (player.photo)
+        head.style.backgroundImage = 'url(' + player.photo + ')';
+    }
+    const celebration = get('#celebration'),
+      undo = get('#undo');
+    const guest = { name: 'Household', tint: '#7df5ce', rings: new Set() };
+    const stats = p => (p.stats ??= { answered: 0, correct: 0, timeouts: 0 });
+    let previous;
+    function clearUndo() {
+      previous = null;
+      undo.hidden = true;
+    }
+    function remember() {
+      const player = active || guest;
+      previous = {
+        player,
+        stats: { ...stats(player) },
+        rings: new Set(player.rings),
+        question: { ...round },
+      };
+      undo.hidden = false;
+    }
+    undo.onclick = () => {
+      if (!previous) return;
+      const { player, stats: before, rings, question } = previous;
+      clearUndo();
+      active = player === guest ? null : player;
+      player.stats = before;
+      player.rings = rings;
+      finalRound = question.finalRound;
+      wins = question.wins;
+      attempts = question.attempts;
+      order = question.order.map(i => decks[i]);
+      question.remaining = Number(get('#duration').value) * 1000;
+      ask(decks[question.deck], finalRound ? nextFinal : home, question);
+    };
+    function celebrate() {
+      const title = active ? active.name + ' wins!' : 'You win!';
+      const summary = 'Final · ' + wins + ' of ' + attempts + ' correct';
+      home();
+      get('#winner').textContent = title;
+      get('#finalScore').textContent = summary;
+      const results = get('#results');
+      results.replaceChildren();
+      for (const player of players.length ? players : [guest]) {
+        const row = element('article', results);
+        addFigure(row, player);
+        element('strong', row, player.name);
+        const record = stats(player);
+        element(
+          'span',
+          row,
+          (active ? player.rings.size + ' rings · ' : '') +
+            record.correct +
+            '/' +
+            record.answered +
+            ' correct · ' +
+            record.timeouts +
+            ' timed out'
+        );
+      }
+      const confetti = get('#confetti');
+      confetti.replaceChildren();
+      if (enabled('motion'))
+        for (let i = 0; i < 52; i++) {
+          const chip = element('i', confetti);
+          chip.style.left = Math.random() * 100 + '%';
+          chip.style.background = decks[i % 6].tint;
+          chip.style.animationDelay = Math.random() * 1.1 + 's';
+        }
+      celebration.hidden = false;
+      get('main').inert = true;
+      get('#winner').focus();
+    }
+    get('#dismiss').onclick = () => {
+      celebration.hidden = true;
+      get('main').inert = false;
+      get('h1').focus();
+    };
+    get('#rematch').onclick = () => {
+      for (const p of [...players, guest]) {
+        p.rings.clear();
+        delete p.stats;
+      }
+      clearUndo();
+      active = players[0] || null;
+      get('#dismiss').click();
+      home();
+    };
     function standings() {
       scores.replaceChildren();
       for (const player of players) {
@@ -1576,6 +1806,7 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
         action.disabled = !!active && active.rings.size < Number(goal.value);
     }
     function settings() {
+      clearUndo();
       standings();
       storeGame();
       roster.replaceChildren();
@@ -1877,7 +2108,15 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
         );
         if (pool.pile.at(-1) === pool.last) pool.pile.unshift(pool.pile.pop());
       }
-      pool.last = pool.pile.pop();
+      // Space reverse prompts apart, even when two levels alternate.
+      const recent = (deck.recent ??= []);
+      const fact = card => deck.facts[deck.indices.get(card)];
+      const index = pool.pile.findLastIndex(
+        card => !recent.includes(fact(card))
+      );
+      pool.last = pool.pile.splice(index, 1)[0];
+      recent.push(fact(pool.last));
+      if (recent.length > 16) recent.shift();
       return pool.last;
     }
     let finalRound, wins, attempts;
@@ -1919,7 +2158,11 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
         );
         const game = config.recover
           ? {
-              people: players.map(({ name, tint, level, rings }) => ({
+              catalogue: 2,
+              recent: decks.map(d => d.recent || []),
+              guestStats: guest.stats,
+              people: players.map(({ name, tint, level, rings, stats }) => ({
+                stats,
                 name,
                 tint,
                 level,
@@ -1948,6 +2191,7 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
       }
     }
     function applyOptions() {
+      clearUndo();
       get('#target').textContent = goal.value;
       document.body.classList.toggle('still', !enabled('motion'));
       standings();
@@ -1982,23 +2226,27 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
           )
             throw Error();
           players.push({
+            stats: p.stats,
             name: p.name,
             level: p.level,
             tint: p.tint,
             rings: new Set(p.rings.map(i => decks[i]).filter(Boolean)),
           });
         }
+        guest.stats = state.guestStats;
         active = players[state.turn] || null;
         shirt = state.shirt;
-        state.pools.forEach((levels, i) => {
-          const d = decks[i];
-          for (const [level, p] of Object.entries(levels)) {
-            d.pools[level] = {
-              last: d.cards[p.last],
-              pile: p.pile.map(j => d.cards[j]).filter(Boolean),
-            };
-          }
-        });
+        if (state.catalogue === 2)
+          state.pools.forEach((levels, i) => {
+            const d = decks[i];
+            d.recent = state.recent[i];
+            for (const [level, p] of Object.entries(levels)) {
+              d.pools[level] = {
+                last: d.cards[p.last],
+                pile: p.pile.map(j => d.cards[j]).filter(Boolean),
+              };
+            }
+          });
         const r = state.round;
         if (!r) return false;
         const deck = decks[r.deck];
@@ -2050,10 +2298,14 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
     document.addEventListener('click', armAudio, true);
     get('#settings').onclick = () => options.showModal();
     options.oninput = applyOptions;
-    options.onclose = home;
+    options.onclose = () => {
+      if (!round) home();
+    };
     get('#fresh').onclick = () => {
       if (!confirm('Clear players, scores and question history?')) return;
       players.length = 0;
+      delete guest.stats;
+      clearUndo();
       active = null;
       shirt = 0;
       round = null;
@@ -2180,6 +2432,7 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
       decks.forEach(d => tile(d.colour, d.name, d.tint, () => ask(d, home)));
     }
     function ask(deck, next, saved) {
+      clearUndo();
       const card = saved ? deck.cards[saved.index] : drawCard(deck);
       const needed = Number(get('#needed').value);
       const extra = enabled('extra');
@@ -2259,8 +2512,15 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
         if (performance.now() >= deadline) choice = null;
         pause.hidden = true;
         flag.hidden = false;
+        if (!restoring) remember();
         round.choice = [...grid.children].indexOf(choice);
         const correct = choice === solution;
+        if (!restoring) {
+          const record = stats(active || guest);
+          record.answered++;
+          if (correct) record.correct++;
+          if (!choice) record.timeouts++;
+        }
         const direction = extra ? 'Roll again.' : 'Pass the die.';
         const timeout = choice ? '' : 'Time’s up! ';
         for (const b of grid.children) {
@@ -2309,7 +2569,7 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
                 ? 'You win!'
                 : 'Pass the die. Try again next turn.';
             action.textContent = 'Finish';
-            action.onclick = wins === needed ? home : pass;
+            action.onclick = wins === needed ? celebrate : pass;
           }
         }
         storeGame();
@@ -2338,6 +2598,22 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
     }
     // Only public game state goes to the TV. No camera, answer key or report data.
     function tvFrame() {
+      if (!celebration.hidden)
+        return {
+          version: 1,
+          title: get('#winner').textContent,
+          tip: get('#finalScore').textContent,
+          label: 'Winner',
+          scores: [],
+          choices: [...get('#results').children].map(row => ({
+            text:
+              row.querySelector('strong').textContent +
+              ' · ' +
+              row.querySelector('span').textContent,
+          })),
+          photo: null,
+          victory: true,
+        };
       const paused = document.body.classList.contains('paused');
       const scene = get('#scene');
       return {
@@ -2428,16 +2704,7 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
           castId.disabled = true;
           castButton.hidden = false;
           syncCast();
-          const observer = new MutationObserver(publish);
-          for (const selector of ['header', '#scores', '.prompt', 'footer']) {
-            observer.observe(get(selector), {
-              subtree: true,
-              childList: true,
-              attributes: true,
-              characterData: true,
-            });
-          }
-          observer.observe(document.body, { attributeFilter: ['class'] });
+          watchBoard(publish);
         } catch {
           castFailure();
         }
@@ -2462,6 +2729,143 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
       }
     };
 
+    function watchBoard(send) {
+      const observer = new MutationObserver(send);
+      for (const selector of ['header', '#scores', '.prompt', 'footer'])
+        observer.observe(get(selector), {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          characterData: true,
+        });
+      observer.observe(celebration, { attributes: true });
+      observer.observe(document.body, { attributeFilter: ['class'] });
+      return observer;
+    }
+    let installation;
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installation = event;
+      get('#install').hidden = false;
+    });
+    get('#install').onclick = async () => {
+      if (!installation) return;
+      get('#install').hidden = true;
+      await installation.prompt();
+      installation = null;
+    };
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker
+        .register('./offline.js', { scope: './' })
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => {
+          get('#offlineStatus').textContent =
+            'Ready offline · play on this device. TV pairing and sending reports need internet.';
+        })
+        .catch(() => {
+          get('#offlineStatus').textContent =
+            'Offline setup failed. Reopen online to try again.';
+        });
+    }
+    let stopPairing;
+    function pairFromLink() {
+      const match = /^#tv=([a-f0-9]{32})\.([a-f0-9]{32})$/.exec(location.hash);
+      if (!match) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      stopPairing?.();
+      const [, id, secret] = match;
+      const button = get('#pair'),
+        disconnect = get('#unpair'),
+        message = get('#tvStatus');
+      get('#tvSettings').open = true;
+      if (!options.open) options.showModal();
+      button.hidden = false;
+      message.textContent = 'Confirm to share your game with this TV.';
+      let host, link, observer, timeout, script;
+      function finish(reason) {
+        clearTimeout(timeout);
+        observer?.disconnect();
+        if (script) script.onload = script.onerror = null;
+        const old = host;
+        host = link = null;
+        old?.destroy();
+        message.textContent = reason;
+        button.disabled = false;
+        button.hidden = false;
+        disconnect.hidden = true;
+      }
+      disconnect.onclick = () =>
+        finish('Disconnected. Scan a new code to reconnect.');
+      function start() {
+        if (!window.Peer) {
+          finish('Could not load TV pairing. Try online.');
+          return;
+        }
+        try {
+          const peer = new Peer({
+            config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] },
+          });
+          host = peer;
+          const fail = () => {
+            if (host === peer)
+              finish('TV unavailable. Check Wi-Fi and scan the current code.');
+          };
+          timeout = setTimeout(fail, 20000);
+          peer.on('error', fail);
+          peer.on('open', () => {
+            if (host !== peer || link) return;
+            link = peer.connect('quiz-' + id, {
+              reliable: true,
+              serialization: 'json',
+            });
+            link.on('error', fail);
+            link.on('close', fail);
+            link.on('open', () => {
+              if (host === peer) link.send({ secret });
+            });
+            link.on('data', data => {
+              if (host !== peer || data !== 'ready' || button.hidden) return;
+              clearTimeout(timeout);
+              message.textContent = 'TV connected. Close Settings to play.';
+              button.hidden = true;
+              disconnect.hidden = false;
+              let previous = '';
+              function send() {
+                if (!link?.open) return;
+                const frame = tvFrame(),
+                  key = JSON.stringify(frame);
+                if (key === previous) return;
+                previous = key;
+                link.send(frame);
+              }
+              observer = watchBoard(send);
+              send();
+            });
+          });
+        } catch {
+          finish('This browser does not support TV pairing.');
+        }
+      }
+      button.onclick = () => {
+        button.disabled = true;
+        message.textContent = 'Connecting…';
+        if (window.Peer) {
+          start();
+          return;
+        }
+        script = element('script', document.head);
+        script.onload = start;
+        script.onerror = () => finish('Could not load TV pairing. Try online.');
+        script.src = 'vendor/peer.min.js';
+      };
+      stopPairing = () => {
+        window.removeEventListener('pagehide', stopPairing);
+        finish('Disconnected. Scan a fresh code.');
+      };
+      window.addEventListener('pagehide', stopPairing);
+    }
+    window.addEventListener('hashchange', pairFromLink);
     if (!restore()) home();
+    pairFromLink();
   </script>
 </html>
