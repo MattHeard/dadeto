@@ -1,5 +1,5 @@
 const cacheName = 'quiz-circuit-v1';
-const base = self.registration.scope;
+const { scope: base } = self.registration;
 const assets = [
   './',
   'manifest.webmanifest',
@@ -25,8 +25,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(base)) return;
-  const url = new URL(request.url);
-  url.search = '';
+  const url = new URL(request.url.split('?')[0]);
   const page = url.href === base || url.href === base + 'index.html';
   if (!page && !assets.includes(url.href)) return;
   event.respondWith(
