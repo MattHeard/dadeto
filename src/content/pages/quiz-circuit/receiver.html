@@ -71,8 +71,42 @@
       nav strong {
         color: #7df5ce;
       }
+      #join {
+        text-align: center;
+      }
+      #join img {
+        width: min(60vh, 58vw);
+        border-radius: 0;
+        image-rendering: pixelated;
+      }
+      #join button {
+        font: inherit;
+        padding: 0.45em 1em;
+        color: #101124;
+        background: #7df5ce;
+        border-radius: 0.5em;
+      }
+      #join p {
+        margin: 1vh;
+      }
+      .won h1 {
+        color: #7df5ce;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .won h1 {
+          animation: win 0.7s ease-out;
+        }
+        @keyframes win {
+          from {
+            transform: translateY(0.4em);
+            opacity: 0.2;
+          }
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
     </style>
-    <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
   </head>
   <body>
     <header>QUIZ CIRCUIT <output></output></header>
@@ -85,6 +119,14 @@
       <img alt="" hidden />
     </article>
     <footer></footer>
+    <aside id="join" hidden>
+      <h1>Pair your phone</h1>
+      <p id="message">
+        Use the same Wi-Fi. Pairing uses PeerJS Cloud and Google STUN.
+      </p>
+      <div id="qr"></div>
+      <button id="begin">Show QR code</button>
+    </aside>
     <script>
       const get = s => document.querySelector(s);
       function display(state) {
@@ -95,6 +137,7 @@
           !Array.isArray(state.scores)
         )
           return;
+        document.body.classList.toggle('won', !!state.victory);
         get('output').textContent = state.label;
         get('h1').textContent = state.title;
         get('footer').textContent = state.tip;
@@ -114,7 +157,7 @@
             p.className = item.mark;
           get('section').append(p);
         });
-        const photo = get('img');
+        const photo = get('article img');
         photo.hidden =
           !Number.isInteger(state.photo) ||
           state.photo < 0 ||
@@ -125,7 +168,8 @@
         )
           photo.src = 'photos/' + state.photo + '.webp';
       }
-      if (window.cast?.framework) {
+      function castReceiver() {
+        if (!window.cast?.framework) return;
         const context = cast.framework.CastReceiverContext.getInstance();
         const channel = 'urn:x-cast:net.mattheard.quiz';
         context.addCustomMessageListener(channel, event => display(event.data));
@@ -135,6 +179,114 @@
             [channel]: cast.framework.system.MessageType.JSON,
           },
         });
+      }
+
+      function load(path) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.onload = resolve;
+          script.onerror = reject;
+          script.src = path;
+          document.head.append(script);
+        });
+      }
+      if (location.hash !== '#tv')
+        load(
+          'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js'
+        )
+          .then(castReceiver)
+          .catch(() => {
+            get('h1').textContent = 'Cast unavailable.';
+          });
+      else {
+        function lobby(on) {
+          for (const el of document.querySelectorAll(
+            'header,nav,article,footer'
+          ))
+            el.hidden = on;
+          get('#join').hidden = !on;
+        }
+        lobby(true);
+        const begin = get('#begin'),
+          message = get('#message'),
+          qr = get('#qr');
+        function randomId() {
+          return [...crypto.getRandomValues(new Uint8Array(16))]
+            .map(n => n.toString(16).padStart(2, '0'))
+            .join('');
+        }
+        begin.onclick = async () => {
+          begin.hidden = true;
+          message.textContent = 'Preparing a private code…';
+          let peer,
+            active,
+            expiry,
+            ended = false;
+          function reset() {
+            if (ended) return;
+            ended = true;
+            clearTimeout(expiry);
+            peer?.destroy();
+            lobby(true);
+            qr.replaceChildren();
+            begin.hidden = false;
+            message.textContent =
+              'Session ended or unavailable. Check Wi-Fi and request a new code.';
+          }
+          try {
+            if (!window.Peer) await load('vendor/peer.min.js');
+            if (!window.qrcode) await load('vendor/qr.min.js');
+            const id = randomId(),
+              secret = randomId();
+            peer = new Peer('quiz-' + id, {
+              config: {
+                iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+              },
+            });
+            expiry = setTimeout(reset, 180000);
+            peer.on('error', reset);
+            peer.on('open', () => {
+              if (active || ended) return;
+              const code = qrcode(0, 'M');
+              code.addData(
+                new URL('./#tv=' + id + '.' + secret, location.href).href
+              );
+              code.make();
+              qr.innerHTML = code.createImgTag(8, 32, 'Scan to pair');
+              message.textContent =
+                'Scan with your phone, then choose Connect to TV. Code expires in 3 minutes.';
+            });
+            peer.on('connection', conn => {
+              if (active || ended) {
+                conn.close();
+                return;
+              }
+              conn.on('data', data => {
+                if (active === conn) {
+                  display(data);
+                  return;
+                }
+                if (active || ended || data?.secret !== secret) {
+                  conn.close();
+                  return;
+                }
+                active = conn;
+                clearTimeout(expiry);
+                qr.replaceChildren();
+                lobby(false);
+                conn.send('ready');
+              });
+              conn.on('close', () => {
+                if (active === conn) reset();
+              });
+              conn.on('error', () => {
+                if (active === conn) reset();
+              });
+            });
+          } catch {
+            reset();
+          }
+        };
       }
     </script>
   </body>

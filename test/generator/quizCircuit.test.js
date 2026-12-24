@@ -585,3 +585,192 @@ test('Cast setup is opt-in and shares visible questions without exposing the ans
   tv.window.close();
   window.close();
 });
+
+test('undo restores the exact card, current turn, ring and score before a rematch', () => {
+  const { window, find, add, answer } = game();
+  add('Ada', 1);
+  add('Lin', 2);
+  find('#goal').value = '1';
+  find('#goal').oninput();
+  find('#needed').value = '1';
+  find('section button').click();
+  const question = find('h1').textContent;
+  const choices = find('section').textContent;
+  answer(false);
+  find('#next').click();
+  expect(find('#scores .active').textContent).toContain('Lin');
+  find('#undo').click();
+  expect(find('#scores .active').textContent).toContain('Ada');
+  expect(find('h1').textContent).toBe(question);
+  expect(find('section').textContent).toBe(choices);
+  find('#pause').click();
+  answer(true);
+  find('#claim').click();
+  find('#undo').click();
+  expect(find('#scores .active').textContent).toContain('0/1');
+  find('#pause').click();
+  answer(true);
+  find('#claim').click();
+  find('#next').click();
+  find('#next').click();
+  answer(true);
+  find('#next').click();
+  expect(find('#winner').textContent).toBe('Ada wins!');
+  expect(find('#results').textContent).toContain('2/2 correct');
+  expect(find('#confetti').children.length).toBeGreaterThan(0);
+  expect(window.tvFrame().victory).toBe(true);
+  find('#rematch').click();
+  expect(find('#celebration').hidden).toBe(true);
+  expect(find('#scores .active').textContent).toContain('Ada · 0/1');
+  expect(find('#undo').hidden).toBe(true);
+  window.close();
+});
+
+test('reverse prompts are separated even across alternating difficulty levels', () => {
+  const { window } = game();
+  for (const deck of window.decks) {
+    const recent = [];
+    for (let i = 0; i < 200; i++) {
+      const card = window.drawCard(deck);
+      const fact = deck.facts[deck.indices.get(card)];
+      expect(recent).not.toContain(fact);
+      recent.push(fact);
+      if (recent.length > 16) recent.shift();
+    }
+  }
+  window.close();
+});
+
+test('TV QR handshake pairs two browser contexts and transmits only public game state', async () => {
+  const source = readFileSync(
+    'src/content/pages/quiz-circuit/receiver.html',
+    'utf8'
+  );
+  const tv = new JSDOM(source, {
+    url: 'https://example.test/quiz-circuit/receiver.html#tv',
+    runScripts: 'dangerously',
+  }).window;
+  let url;
+  tv.qrcode = () => ({
+    addData: s => {
+      url = s;
+    },
+    make: () => {},
+    createImgTag: () => '<img alt="pair">',
+  });
+  const endpoints = [];
+  class PeerStub {
+    constructor() {
+      this.handlers = {};
+      endpoints.push(this);
+    }
+    on(event, fn) {
+      this.handlers[event] = fn;
+    }
+    destroy() {}
+  }
+  tv.Peer = PeerStub;
+  await tv.document.querySelector('#begin').onclick();
+  endpoints[0].handlers.open();
+  expect(url).toMatch(/#tv=[0-9a-f]{32}\.[0-9a-f]{32}$/);
+  const phone = new JSDOM(html, {
+    url,
+    runScripts: 'dangerously',
+    beforeParse(w) {
+      w.Peer = PeerStub;
+      w.HTMLDialogElement.prototype.showModal = function () {
+        this.open = true;
+      };
+    },
+  }).window;
+  const link = () => ({
+    open: true,
+    handlers: {},
+    on(event, fn) {
+      this.handlers[event] = fn;
+    },
+    close() {
+      this.open = false;
+    },
+  });
+  const wrong = link();
+  endpoints[0].handlers.connection(wrong);
+  wrong.handlers.data({ secret: 'bad' });
+  expect(wrong.open).toBe(false);
+  const sender = link(),
+    receiver = link();
+  sender.send = data => receiver.handlers.data(data);
+  receiver.send = data => sender.handlers.data(data);
+  endpoints[0].handlers.connection(receiver);
+  phone.document.querySelector('#pair').click();
+  endpoints[1].connect = () => sender;
+  endpoints[1].handlers.open();
+  sender.handlers.open();
+  expect(phone.location.hash).toBe('');
+  expect(tv.document.querySelector('#join').hidden).toBe(true);
+  phone.document.querySelector('section button').click();
+  await Promise.resolve();
+  expect(tv.document.querySelector('h1').textContent).toBe(
+    phone.document.querySelector('h1').textContent
+  );
+  expect(tv.document.querySelectorAll('section p')).toHaveLength(4);
+  expect(tv.document.querySelectorAll('.right')).toHaveLength(0);
+  phone.document.querySelector('#unpair').click();
+  phone.close();
+  tv.close();
+});
+
+test('offline install caches all local questions and photos and excludes other Dadeto pages', async () => {
+  const listeners = {},
+    scope = 'https://example.test/quiz-circuit/';
+  const files = new Map();
+  const worker = new JSDOM('', { url: scope, runScripts: 'outside-only' })
+    .window;
+  worker.registration = { scope };
+  worker.caches = {
+    open: async () => ({
+      addAll: urls => {
+        for (const url of urls) {
+          const name = url.slice(scope.length) || 'index.html';
+          files.set(
+            url,
+            readFileSync(`src/content/pages/quiz-circuit/${name}`)
+          );
+        }
+      },
+      match: url => files.get(url),
+    }),
+  };
+  worker.fetch = async () => {
+    throw Error('offline');
+  };
+  worker.addEventListener = (key, fn) => {
+    listeners[key] = fn;
+  };
+  worker.eval(
+    readFileSync('src/content/pages/quiz-circuit/offline.js', 'utf8')
+  );
+  let ready;
+  listeners.install({
+    waitUntil: p => {
+      ready = p;
+    },
+  });
+  await ready;
+  expect(files.size).toBe(41);
+  let response;
+  const request = url =>
+    listeners.fetch({
+      request: { method: 'GET', url },
+      respondWith: p => {
+        response = p;
+      },
+    });
+  request('https://example.test/other/');
+  expect(response).toBeUndefined();
+  request(scope);
+  expect(String(await response)).toContain('Quiz Circuit');
+  request(`${scope}photos/35.webp`);
+  expect((await response).toString('ascii', 8, 12)).toBe('WEBP');
+  worker.close();
+});
