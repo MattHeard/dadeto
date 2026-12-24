@@ -66,9 +66,7 @@ describe('content renderers mapping', () => {
     const html = generateBlog({ blog, header, footer }, wrapHtml);
     expect(html).toContain('<div class="key">man</div>');
     expect(html).toContain('class="manual"');
-    expect(html).toContain(
-      'User manual <span class="manual-toggle-menu"><button'
-    );
+    expect(html).toContain('User manual <span class="manual-toggle-menu"><button');
     expect(html).toContain('class="manual-body"');
     expect(html).toContain('hidden');
     expect(html).toContain('data-manual-toggle');

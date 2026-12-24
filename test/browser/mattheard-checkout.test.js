@@ -18,9 +18,7 @@ it('shows server quotes and locks all buttons until checkout can be retried', as
   const pack = { packageId: 'usd-10', credits: 12345, amountUsdMinor: 1000 };
   showOffers(root, status, [pack, { ...pack, packageId: 'other' }], buy);
   const buttons = root.querySelectorAll('button');
-  expect(buttons[0].textContent).toBe(
-    'Buy 12,345 credits · US$10.00 before tax'
-  );
+  expect(buttons[0].textContent).toBe('Buy 12,345 credits · US$10.00 before tax');
   buttons[0].click();
   buttons[1].click();
   expect(buy).toHaveBeenCalledTimes(1);
@@ -36,41 +34,17 @@ it('shows server quotes and locks all buttons until checkout can be retried', as
 });
 
 it('retries the same server package and key and only navigates to Stripe', async () => {
-  const { startCheckout } = await import(
-    '../../src/content/pages/billing/checkout.js'
-  );
-  const { createBillingController } = await import(
-    '../../src/core/browser/billing/billing-core.js'
-  );
-  document.body.innerHTML =
-    '<div id="packages"></div><p id="checkout-status"></p>';
+  const { startCheckout } = await import('../../src/content/pages/billing/checkout.js');
+  const { createBillingController } = await import('../../src/core/browser/billing/billing-core.js');
+  document.body.innerHTML = '<div id="packages"></div><p id="checkout-status"></p>';
   const page = { assign: jest.fn() };
-  const request = jest
-    .fn()
-    .mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ url: 'https://checkout.stripe.com.example/' }),
-    })
-    .mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ url: 'https://checkout.stripe.com/pay' }),
-    });
-  const result = {
-    packages: [
-      {
-        packageId: 'selected',
-        currency: 'usd',
-        amountUsdMinor: 1234,
-        credits: 54321,
-      },
-    ],
-  };
+  const request = jest.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ url: 'https://checkout.stripe.com.example/' }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ url: 'https://checkout.stripe.com/pay' }) });
+  const result = { packages: [{ packageId: 'selected', currency: 'usd', amountUsdMinor: 1234, credits: 54321 }] };
   const token = jest.fn(async () => 'fresh');
   await startCheckout(result, token, {
-    createBillingController,
-    page,
-    request,
-    bindEffectBoundary: fn => fn({}),
+    createBillingController, page, request, bindEffectBoundary: fn => fn({}),
   });
   const button = document.querySelector('#packages button');
   button.click();

@@ -533,7 +533,7 @@ it('limits aggregate subsidy to ten million credits and renews on the next UTC d
 it('uses the last paid credit to qualify only the current reservation', async () => {
   const { db, paid, ledger, readPaid } = fixture();
   await paid.set({ credit: 1 });
-  const pool = db.doc(`marketing-fund-days/${input.day}`);
+  const pool = db.doc('marketing-fund-days/' + input.day);
   await pool.set({ anonymous: 0, registered: 0, paymentMethod: 60 });
   const reserve = (id, tier) =>
     ledger.reserve(id, { ...input, tier }, readPaid, () => {});
