@@ -2767,10 +2767,12 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
             'Offline setup failed. Reopen online to try again.';
         });
     }
+    let stopPairing;
     function pairFromLink() {
       const match = /^#tv=([a-f0-9]{32})\.([a-f0-9]{32})$/.exec(location.hash);
       if (!match) return;
       history.replaceState(null, '', location.pathname + location.search);
+      stopPairing?.();
       const [, id, secret] = match;
       const button = get('#pair'),
         disconnect = get('#unpair'),
@@ -2778,10 +2780,12 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
       get('#tvSettings').open = true;
       if (!options.open) options.showModal();
       button.hidden = false;
-      let host, link, observer, timeout;
+      message.textContent = 'Confirm to share your game with this TV.';
+      let host, link, observer, timeout, script;
       function finish(reason) {
         clearTimeout(timeout);
         observer?.disconnect();
+        if (script) script.onload = script.onerror = null;
         const old = host;
         host = link = null;
         old?.destroy();
@@ -2849,14 +2853,16 @@ What is the value of #?|Which calculation gives #?|2 × 4=8|3 × 5=15|6 × 6=36|
           start();
           return;
         }
-        const script = element('script', document.head);
+        script = element('script', document.head);
         script.onload = start;
         script.onerror = () => finish('Could not load TV pairing. Try online.');
         script.src = 'vendor/peer.min.js';
       };
-      window.addEventListener('pagehide', () =>
-        finish('Disconnected. Scan a fresh code.')
-      );
+      stopPairing = () => {
+        window.removeEventListener('pagehide', stopPairing);
+        finish('Disconnected. Scan a fresh code.');
+      };
+      window.addEventListener('pagehide', stopPairing);
     }
     window.addEventListener('hashchange', pairFromLink);
     if (!restore()) home();

@@ -667,7 +667,9 @@ test('TV QR handshake pairs two browser contexts and transmits only public game 
     on(event, fn) {
       this.handlers[event] = fn;
     }
-    destroy() {}
+    destroy() {
+      this.destroyed = true;
+    }
   }
   tv.Peer = PeerStub;
   await tv.document.querySelector('#begin').onclick();
@@ -715,7 +717,12 @@ test('TV QR handshake pairs two browser contexts and transmits only public game 
   );
   expect(tv.document.querySelectorAll('section p')).toHaveLength(4);
   expect(tv.document.querySelectorAll('.right')).toHaveLength(0);
+  phone.history.replaceState(null, '', url);
+  phone.dispatchEvent(new phone.HashChangeEvent('hashchange'));
+  expect(endpoints[1].destroyed).toBe(true);
+  phone.document.querySelector('#pair').click();
   phone.document.querySelector('#unpair').click();
+  expect(endpoints[2].destroyed).toBe(true);
   phone.close();
   tv.close();
 });
