@@ -317,10 +317,8 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   ).toHaveAttribute('href', 'https://mattheard.net/?beta');
   const paid = await status();
   expect(paid.creditsIssued).toBe(10_000_000);
-  // Confirmation and polling each reserve 14 credits once paid.
-  expect(paid.credit).toBeGreaterThan(0);
-  expect(paid.credit).toBeLessThan(paid.creditsIssued);
-  expect((paid.creditsIssued - paid.credit) % 14).toBe(0);
+  // The positive-balance pool covers polling without consuming the purchase.
+  expect(paid.credit).toBe(paid.creditsIssued);
 
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret) throw new Error('Missing isolated sandbox webhook secret.');
@@ -349,7 +347,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   expect(duplicate.status()).toBe(200);
   await expect(duplicate.json()).resolves.toMatchObject({ duplicate: true });
   const afterDuplicate = await status();
-  expect(afterDuplicate.credit).toBe(paid.credit - 14);
+  expect(afterDuplicate.credit).toBe(paid.credit);
 
   const lookup = await request.get(process.env.GET_AUTHOR_UUID_V2_URL!, {
     headers: { ...headers, 'Idempotency-Key': 'stripe-funded-paid-profile' },
@@ -357,7 +355,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   expect(lookup.status()).toBe(200);
   expect((await lookup.json()).uuid).toEqual(expect.any(String));
   const afterProfile = await status();
-  expect(afterProfile.credit).toBe(afterDuplicate.credit - 46 - 14);
+  expect(afterProfile.credit).toBe(afterDuplicate.credit);
 
   const submission = {
     submissionKey: 'aa70b70f-dcce-4a14-9f4d-ee62f9a43c45',
@@ -376,7 +374,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   const repeated = await submit();
   expect(repeated.status()).toBe(201);
   expect((await repeated.json()).id).toBe(firstId);
-  expect((await status()).credit).toBe(afterProfile.credit - 400 - 14);
+  expect((await status()).credit).toBe(afterProfile.credit);
 
   const rejected = await request.post(process.env.DADETO_BILLING_URL!);
   expect(rejected.status()).toBe(405);
@@ -388,7 +386,7 @@ test('Stripe Checkout credits the Dadeto purchase and a refund reverses it', asy
   // The pending lot must survive billable status checks before webhook arrival.
   await expect
     .poll(async () => (await status()).status, { timeout: 75_000 })
-    .toBe('partially_refunded');
+    .toBe('refunded');
   const balance = await request.get(testBalanceUrl());
   expect(balance.status()).toBe(200);
   await expect(balance.json()).resolves.toEqual({ credit: 0 });
