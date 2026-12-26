@@ -25,7 +25,7 @@ export function showOverview(root, summary, signedIn) {
     card,
     'p',
     enabled
-      ? 'Per-use charging is on. We use paid credits first, then eligible shared credits.'
+      ? 'Per-use charging is on. With a positive balance, you use the positive-balance pool first, then your own credits. The signed-in and guest pools cover any remaining cost.'
       : 'Per-use charging is off. The listed prices are for reference.'
   );
   showPools(root, pools);

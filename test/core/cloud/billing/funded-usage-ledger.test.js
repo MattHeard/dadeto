@@ -63,6 +63,11 @@ function fixture() {
 
 it('reserves and enqueues once, then restores the same paid and marketing amounts', async () => {
   const { db, paid, ledger, enqueue, stageWork, readPaid } = fixture();
+  await db.doc('marketing-fund-days/2026-12-10').set({
+    paymentMethod: 10,
+    registered: 0,
+    anonymous: 0,
+  });
   await paid.set({ credit: 10 });
   const result = await ledger.reserve(attemptId, input, readPaid, stageWork);
   expect(result.allocation).toEqual({
@@ -72,7 +77,7 @@ it('reserves and enqueues once, then restores the same paid and marketing amount
   expect((await paid.get()).data().credit).toBe(0);
   expect(
     (await db.doc('marketing-fund-days/2026-12-10').get()).data().paymentMethod
-  ).toBe(2_999_990);
+  ).toBe(0);
   expect(
     await ledger.reserve(
       attemptId,
@@ -93,7 +98,7 @@ it('reserves and enqueues once, then restores the same paid and marketing amount
   expect((await paid.get()).data().credit).toBe(10);
   expect(
     (await db.doc('marketing-fund-days/2026-12-10').get()).data().paymentMethod
-  ).toBe(3_000_000);
+  ).toBe(10);
   expect((await db.doc('marketing-fund-days/2026-12-11').get()).exists).toBe(
     false
   );
@@ -124,13 +129,18 @@ it('settles without crediting back reserved funds', async () => {
     expect.anything(),
     'settled'
   );
-  expect((await paid.get()).data().credit).toBe(0);
+  expect((await paid.get()).data().credit).toBe(20);
 });
 
 it.each(['settled', 'released'])(
   'atomically resolves real paid lots as %s',
   async outcome => {
     const { db, ledger } = fixture();
+    await db.doc('marketing-fund-days/' + input.day).set({
+      paymentMethod: 10,
+      registered: 0,
+      anonymous: 0,
+    });
     const billingIdentity = {
       uuid: 'buyer',
       eventId: 'mixed-page-reserve',
@@ -239,6 +249,11 @@ it.each([
 
 it('restores a funded page debit after the worker records a definitive failure', async () => {
   const { db, adapter } = fixture();
+  await db.doc('marketing-fund-days/' + input.day).set({
+    paymentMethod: 0,
+    registered: 0,
+    anonymous: 0,
+  });
   const balance = db.doc('api-key-credit/buyer');
   await balance.set({ credit: 20 });
   const funding = createDendriteUsageFunding(adapter);
@@ -451,6 +466,11 @@ it('rejects invalid paid allocations and unknown reservations', async () => {
 
 it('settles the paid lot through the Dendrite funding service', async () => {
   const { db, adapter } = fixture();
+  await db.doc('marketing-fund-days/' + input.day).set({
+    paymentMethod: 0,
+    registered: 0,
+    anonymous: 0,
+  });
   const ref = db.doc('api-key-credit/paid');
   await ref.set({ credit: 20 });
   await ref.collection('lots').doc('lot').set({
@@ -523,20 +543,26 @@ it('limits aggregate subsidy to ten million credits and renews on the next UTC d
   expect((await reserve('next', { ...all, day: '2026-12-11' })).status).toBe(
     'reserved'
   );
-  const pool = db.doc(`marketing-fund-days/${input.day}`);
+  const pool = db.doc('marketing-fund-days/' + input.day);
   await pool.set({ anonymous: 1, registered: 0, paymentMethod: 0 });
   await expect(ledger.resolve('full', 'released', jest.fn())).rejects.toThrow(
     'Invalid marketing fund balance'
   );
 });
 
-it('uses the last paid credit to qualify only the current reservation', async () => {
+it('preserves eligibility until the pool and last paid credit run out', async () => {
   const { db, paid, ledger, readPaid } = fixture();
   await paid.set({ credit: 1 });
   const pool = db.doc('marketing-fund-days/' + input.day);
-  await pool.set({ anonymous: 0, registered: 0, paymentMethod: 60 });
+  await pool.set({ anonymous: 0, registered: 0, paymentMethod: 39 });
   const reserve = (id, tier) =>
     ledger.reserve(id, { ...input, tier }, readPaid, () => {});
+  const covered = await reserve('covered', 'registered');
+  expect(covered.allocation).toEqual({
+    paidCredits: 0,
+    subsidies: { paymentMethod: 20 },
+  });
+  expect((await paid.get()).data().credit).toBe(1);
   const first = await reserve('first', 'registered');
   expect(first.allocation).toEqual({
     paidCredits: 1,
@@ -548,5 +574,5 @@ it('uses the last paid credit to qualify only the current reservation', async ()
     status: 'insufficient',
   });
   expect(await reserve('first', 'registered')).toEqual(first);
-  expect((await pool.get()).data().paymentMethod).toBe(41);
+  expect((await pool.get()).data().paymentMethod).toBe(0);
 });
