@@ -543,7 +543,7 @@ it('limits aggregate subsidy to ten million credits and renews on the next UTC d
   expect((await reserve('next', { ...all, day: '2026-12-11' })).status).toBe(
     'reserved'
   );
-  const pool = db.doc('marketing-fund-days/' + input.day);
+  const pool = db.doc(`marketing-fund-days/${input.day}`);
   await pool.set({ anonymous: 1, registered: 0, paymentMethod: 0 });
   await expect(ledger.resolve('full', 'released', jest.fn())).rejects.toThrow(
     'Invalid marketing fund balance'
