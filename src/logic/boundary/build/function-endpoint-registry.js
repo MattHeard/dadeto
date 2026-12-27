@@ -10,7 +10,7 @@ const ALLOWED_REGISTRY_KEYS = new Set([
  * @param {string} registryJson Serialized registry JSON.
  * @returns {{schemaVersion: 1, environment: 'prod', functions: Record<string, string>}} Valid registry data.
  */
-export function parseFunctionEndpointRegistry(registryJson) {
+function readRegistry(registryJson) {
   let manifest;
   try {
     manifest = JSON.parse(registryJson);
@@ -18,7 +18,7 @@ export function parseFunctionEndpointRegistry(registryJson) {
     throw new Error('Registry GET returned invalid JSON.');
   }
 
-  if (!isRecord(manifest)) {
+  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
     throw new Error('Registry JSON must be an object.');
   }
   for (const key of Object.keys(manifest)) {
@@ -32,7 +32,11 @@ export function parseFunctionEndpointRegistry(registryJson) {
   if (manifest.environment !== 'prod') {
     throw new Error('Registry environment must be prod.');
   }
-  if (!isRecord(manifest.functions)) {
+  if (
+    !manifest.functions ||
+    typeof manifest.functions !== 'object' ||
+    Array.isArray(manifest.functions)
+  ) {
     throw new Error('Registry functions must be an object.');
   }
 
@@ -78,10 +82,14 @@ export function parseFunctionEndpointRegistry(registryJson) {
 }
 
 /**
- * Check whether a parsed value is a non-array object.
- * @param {unknown} value Candidate value.
- * @returns {boolean} Whether the value is a record.
+ * Decode the production registry while retaining the original diagnostic.
+ * @param {string} registryJson Serialized registry.
+ * @returns {{ok:true,value:ReturnType<typeof readRegistry>}|{ok:false,error:unknown}} Parse outcome.
  */
-function isRecord(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
+export function parseFunctionEndpointRegistry(registryJson) {
+  try {
+    return { ok: true, value: readRegistry(registryJson) };
+  } catch (error) {
+    return { ok: false, error };
+  }
 }

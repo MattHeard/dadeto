@@ -20,14 +20,12 @@ const TIMESTAMP_PATTERN =
  * @param {(body: string) => string} sha256Utf8 Injected SHA-256 UTF-8 digest operation.
  * @returns {FunctionEndpointLineage} Validated, normalized lineage evidence.
  */
-export function parseFunctionEndpointLineage(
-  lineageJson,
-  { expectedRegistryUrl } = {},
-  sha256Utf8
-) {
-  const lineage = parseLineageJson(lineageJson);
-  requireRecord(lineage, 'Lineage JSON must be an object.');
-  requireVersion(lineage.schemaVersion);
+function readLineage(lineageJson, { expectedRegistryUrl } = {}, sha256Utf8) {
+  const { record: lineage } = requireRecord(
+    parseLineageJson(lineageJson),
+    'Lineage JSON must be an object.'
+  );
+  const schemaVersion = requireVersion(lineage.schemaVersion);
   const stableRegistryUrl = requireStableRegistryUrl(expectedRegistryUrl);
 
   const gcpProd = parseGcpProductionEvidence(lineage.gcpProd);
@@ -39,7 +37,7 @@ export function parseFunctionEndpointLineage(
   );
   const netlify = parseNetlifyEvidence(lineage.netlify, gcpProd, registry);
 
-  return { schemaVersion: 1, gcpProd, registry, netlify };
+  return { schemaVersion, gcpProd, registry, netlify };
 }
 
 /**
@@ -58,12 +56,13 @@ function parseLineageJson(lineageJson) {
 /**
  * Require the supported lineage schema version.
  * @param {unknown} version Candidate version.
- * @returns {void} Nothing when supported.
+ * @returns {1} Supported schema version.
  */
 function requireVersion(version) {
   if (version !== 1) {
     throw new Error('Lineage schemaVersion must be 1.');
   }
+  return 1;
 }
 
 /**
@@ -75,25 +74,28 @@ function requireStableRegistryUrl(registryUrl) {
   const validatedUrl = requireNonEmptyString(
     registryUrl,
     'Expected registry URL is required.'
-  );
+  ).value;
   const parsedUrl = parseHttpsUrl(validatedUrl, 'Expected registry URL');
   if (
-    parsedUrl.host !== 'storage.googleapis.com' ||
-    parsedUrl.search !== '' ||
-    parsedUrl.hash !== ''
+    parsedUrl.url.host !== 'storage.googleapis.com' ||
+    parsedUrl.url.search !== '' ||
+    parsedUrl.url.hash !== ''
   ) {
     throw new Error('Expected registry URL must be a stable public GCS URL.');
   }
-  return validatedUrl;
+  return parsedUrl.source;
 }
 
 /**
  * Validate successful GCP production apply evidence.
- * @param {unknown} value Candidate GCP evidence.
+ * @param {unknown} input Candidate GCP evidence.
  * @returns {GcpProductionEvidence} Validated GCP evidence.
  */
-function parseGcpProductionEvidence(value) {
-  requireRecord(value, 'GCP production evidence must be an object.');
+function parseGcpProductionEvidence(input) {
+  const { record: value } = requireRecord(
+    input,
+    'GCP production evidence must be an object.'
+  );
   const runId = requireRunId(value.runId, 'GCP production run ID');
   if (value.conclusion !== 'success' || value.terraformApply !== 'success') {
     throw new Error(
@@ -114,15 +116,18 @@ function parseGcpProductionEvidence(value) {
 
 /**
  * Validate the published registry object and its source relationship.
- * @param {unknown} value Candidate registry evidence.
+ * @param {unknown} input Candidate registry evidence.
  * @param {GcpProductionEvidence} gcpProd Validated GCP evidence.
  * @param {string} expectedRegistryUrl Configured stable URL.
  * @param {(body: string) => string} sha256Utf8 Injected digest operation.
  * @returns {RegistryObjectEvidence} Validated registry evidence.
  */
-function parseRegistryObject(value, gcpProd, expectedRegistryUrl, sha256Utf8) {
-  requireRecord(value, 'Registry object evidence must be an object.');
-  const url = requireNonEmptyString(value.url, 'Registry object URL');
+function parseRegistryObject(input, gcpProd, expectedRegistryUrl, sha256Utf8) {
+  const { record: value } = requireRecord(
+    input,
+    'Registry object evidence must be an object.'
+  );
+  const url = requireNonEmptyString(value.url, 'Registry object URL').value;
   if (url !== expectedRegistryUrl) {
     throw new Error(
       'Registry object URL does not match the stable registry URL.'
@@ -143,11 +148,13 @@ function parseRegistryObject(value, gcpProd, expectedRegistryUrl, sha256Utf8) {
     );
   }
 
-  const generation = parseOptionalGeneration(value.generation);
-  const etag = parseOptionalEtag(value.etag);
-  const body = requireNonEmptyString(value.body, 'Registry object body');
+  const generation = parseOptionalGeneration(value.generation).value;
+  const etag = parseOptionalEtag(value.etag).value;
+  const body = requireNonEmptyString(value.body, 'Registry object body').value;
   const contentSha256 = sha256Utf8(body);
-  const document = parseFunctionEndpointRegistry(body);
+  const parsed = parseFunctionEndpointRegistry(body);
+  if (!parsed.ok) throw parsed.error;
+  const document = parsed.value;
   if (!sameStringMap(document.functions, gcpProd.functionUrls)) {
     throw new Error('Registry function URLs do not match the GCP deployment.');
   }
@@ -167,22 +174,25 @@ function parseRegistryObject(value, gcpProd, expectedRegistryUrl, sha256Utf8) {
 
 /**
  * Validate a later Netlify deployment's registry association.
- * @param {unknown} value Candidate Netlify evidence.
+ * @param {unknown} input Candidate Netlify evidence.
  * @param {GcpProductionEvidence} gcpProd Validated GCP evidence.
  * @param {RegistryObjectEvidence} registry Validated registry evidence.
  * @returns {NetlifyDeploymentEvidence} Validated Netlify evidence.
  */
-function parseNetlifyEvidence(value, gcpProd, registry) {
-  requireRecord(value, 'Netlify deployment evidence must be an object.');
+function parseNetlifyEvidence(input, gcpProd, registry) {
+  const { record: value } = requireRecord(
+    input,
+    'Netlify deployment evidence must be an object.'
+  );
   const buildRunId = requireRunId(value.buildRunId, 'Netlify build run ID');
   const deploymentId = requireNonEmptyString(
     value.deploymentId,
     'Netlify deployment ID'
-  );
+  ).value;
   const deploymentUrl = requireNonEmptyString(
     value.deploymentUrl,
     'Netlify deployment URL'
-  );
+  ).value;
   parseHttpsUrl(deploymentUrl, 'Netlify deployment URL');
   if (value.conclusion !== 'success') {
     throw new Error('Netlify build and deployment must succeed.');
@@ -198,7 +208,7 @@ function parseNetlifyEvidence(value, gcpProd, registry) {
   const registryUrl = requireNonEmptyString(
     value.registryUrl,
     'Netlify registry URL'
-  );
+  ).value;
   if (registryUrl !== registry.url) {
     throw new Error('Netlify build did not use the published registry URL.');
   }
@@ -207,14 +217,16 @@ function parseNetlifyEvidence(value, gcpProd, registry) {
   if (registrySha256 !== registry.sha256) {
     throw new Error('Netlify build consumed a different registry object.');
   }
-  const registryGeneration = parseOptionalGeneration(value.registryGeneration);
+  const registryGeneration = parseOptionalGeneration(
+    value.registryGeneration
+  ).value;
   if (
     registryGeneration !== undefined &&
     registryGeneration !== registry.generation
   ) {
     throw new Error('Netlify build pinned an obsolete registry generation.');
   }
-  const registryEtag = parseOptionalEtag(value.registryEtag);
+  const registryEtag = parseOptionalEtag(value.registryEtag).value;
   if (registryEtag !== undefined && registryEtag !== registry.etag) {
     throw new Error('Netlify build consumed a different registry ETag.');
   }
@@ -234,18 +246,21 @@ function parseNetlifyEvidence(value, gcpProd, registry) {
 
 /**
  * Validate the deployed function URL map.
- * @param {unknown} value Candidate URL map.
+ * @param {unknown} input Candidate URL map.
  * @returns {Record<string, string>} Validated URLs.
  */
-function parseFunctionUrls(value) {
-  requireRecord(value, 'GCP function URL evidence must be an object.');
+function parseFunctionUrls(input) {
+  const { record: value } = requireRecord(
+    input,
+    'GCP function URL evidence must be an object.'
+  );
   /** @type {Record<string, string>} */
   const functionUrls = {};
   for (const [name, url] of Object.entries(value)) {
     const validatedUrl = requireNonEmptyString(
       url,
       `GCP function URL for ${name}`
-    );
+    ).value;
     parseHttpsUrl(validatedUrl, `GCP function URL for ${name}`);
     functionUrls[name] = validatedUrl;
   }
@@ -255,26 +270,26 @@ function parseFunctionUrls(value) {
 /**
  * Validate an optional GCS generation number.
  * @param {unknown} value Candidate generation.
- * @returns {string | undefined} Validated generation.
+ * @returns {{value:string|undefined}} Validated generation.
  */
 function parseOptionalGeneration(value) {
   if (value === undefined) {
-    return undefined;
+    return { value: undefined };
   }
   if (typeof value !== 'string' || !/^\d+$/.test(value)) {
     throw new Error('Registry generation must be a decimal string.');
   }
-  return value;
+  return { value };
 }
 
 /**
  * Validate an optional GCS ETag.
  * @param {unknown} value Candidate ETag.
- * @returns {string | undefined} Validated ETag.
+ * @returns {{value:string|undefined}} Validated ETag.
  */
 function parseOptionalEtag(value) {
   if (value === undefined) {
-    return undefined;
+    return { value: undefined };
   }
   return requireNonEmptyString(value, 'Registry ETag');
 }
@@ -289,7 +304,7 @@ function requireSha256(value) {
     value,
     REGISTRY_SHA256_PATTERN,
     'Registry SHA-256 must be a 64-character hex digest.'
-  ).toLowerCase();
+  ).value.toLowerCase();
 }
 
 /**
@@ -303,7 +318,7 @@ function requireCommitSha(value, label) {
     value,
     COMMIT_SHA_PATTERN,
     `${label} must be a 40-character hex SHA.`
-  ).toLowerCase();
+  ).value.toLowerCase();
 }
 
 /**
@@ -317,7 +332,7 @@ function requireRunId(value, label) {
     value,
     RUN_ID_PATTERN,
     `${label} must be a positive decimal string.`
-  );
+  ).value;
 }
 
 /**
@@ -343,27 +358,28 @@ function parseTimestampText(value) {
   if (typeof value !== 'string') {
     return null;
   }
-  return TIMESTAMP_PATTERN.exec(value);
+  if (!TIMESTAMP_PATTERN.test(value)) return null;
+  return { input: value };
 }
 
 /**
  * Require a non-empty string.
  * @param {unknown} value Candidate string.
  * @param {string} label Diagnostic label.
- * @returns {string} Validated string.
+ * @returns {{value:string}} Validated string.
  */
 function requireNonEmptyString(value, label) {
   if (typeof value !== 'string' || value.trim() === '') {
     throw new Error(`${label} must be a non-empty string.`);
   }
-  return value;
+  return { value };
 }
 
 /**
  * Require an HTTPS URL without embedded credentials.
  * @param {string} value Candidate URL.
  * @param {string} label Diagnostic label.
- * @returns {URL} Parsed URL.
+ * @returns {{url:URL,source:string}} Parsed URL and original spelling.
  */
 function parseHttpsUrl(value, label) {
   let parsedUrl;
@@ -379,19 +395,20 @@ function parseHttpsUrl(value, label) {
   ) {
     throw new Error(`${label} must be a valid HTTPS URL.`);
   }
-  return parsedUrl;
+  return { url: parsedUrl, source: value };
 }
 
 /**
  * Assert that a value is a plain JSON object.
  * @param {unknown} value Candidate object.
  * @param {string} message Error message.
- * @returns {asserts value is Record<string, unknown>} Nothing when valid.
+ * @returns {{record:Record<string,unknown>}} Accepted record.
  */
 function requireRecord(value, message) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(message);
   }
+  return { record: /** @type {Record<string,unknown>} */ (value) };
 }
 
 /**
@@ -414,14 +431,27 @@ function sameStringMap(left, right) {
  * @param {unknown} value Candidate string.
  * @param {RegExp} pattern Validation pattern.
  * @param {string} message Error message.
- * @returns {string} Validated string.
+ * @returns {{value:string}} Validated string.
  */
 function requirePattern(value, pattern, message) {
   if (typeof value !== 'string' || !pattern.test(value)) {
     throw new Error(message);
   }
-  return value;
+  return { value };
 }
 
 /** Focused access to the pure format stage used by lineage parsing. */
 export const functionEndpointLineageTestOnly = { parseTimestampText };
+
+/**
+ * Decode deployment evidence without discarding the cause of a failed read.
+ * @param {Parameters<typeof readLineage>} args Record, registry configuration and digest operation.
+ * @returns {{ok:true,value:FunctionEndpointLineage}|{ok:false,error:unknown}} Parse outcome.
+ */
+export function parseFunctionEndpointLineage(...args) {
+  try {
+    return { ok: true, value: readLineage(...args) };
+  } catch (error) {
+    return { ok: false, error };
+  }
+}

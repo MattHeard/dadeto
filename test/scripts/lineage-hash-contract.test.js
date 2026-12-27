@@ -3,9 +3,7 @@ import path from 'node:path';
 
 test('the lineage boundary requires a string-returning hash dependency', () => {
   const filename = path.resolve('test/lineage-hash-contract-fixture.ts');
-  const parserPath = path.resolve(
-    'src/core/build/function-endpoint-lineage.js'
-  );
+  const parserPath = path.resolve('src/adapters/functionEndpoints.js');
   const source = `import { parseFunctionEndpointLineage } from ${JSON.stringify(parserPath)};
 const parsed = parseFunctionEndpointLineage('{}', {}, () => 'digest');
 const digest: string = parsed.registry.sha256;
