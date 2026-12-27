@@ -1,5 +1,5 @@
-import { parseManualSource } from '../logic/boundary/build/manuals.js';
-import { manualCopyPaths } from '../logic/core/build/manuals.js';
+import { parseManualSource } from '../../logic/boundary/build/manuals.js';
+import { manualCopyPaths } from '../../logic/core/build/manuals.js';
 
 /**
  * Publish canonical manual sources in manifest order.

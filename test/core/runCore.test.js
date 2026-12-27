@@ -7,7 +7,7 @@ jest.unstable_mockModule('../../src/logic/core/build/blog.js', () => ({
   createCopyCore: createCopyCoreMock,
 }));
 
-const { createCopyCore } = await import('../../src/adapters/static-copy.js');
+const { createCopyCore } = await import('../../src/build/adapters/static-copy.js');
 
 test('adapts the site bindings without touching the filesystem at startup', () => {
   const deps = {

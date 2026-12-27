@@ -18,6 +18,7 @@ export default {
     '!src/core/**',
     '!src/logic/**',
     '!src/adapters/**',
+    '!src/build/adapters/**',
     '!src/browser/**',
     '!src/build/assets/wgs84/**',
     '!test/core/copy.test.js',

@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { publishManuals } from '../../../src/adapters/manuals.js';
+import { publishManuals } from '../../../src/build/adapters/manuals.js';
 
 test('publishes only referenced canonical Markdown assets', () => {
   const io = { mkdirSync: jest.fn(), copyFileSync: jest.fn() };

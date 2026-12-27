@@ -3,7 +3,7 @@ import { jest } from '@jest/globals';
 import {
   parseFunctionEndpointLineage,
   functionEndpointLineageTestOnly,
-} from '../../src/adapters/functionEndpoints.js';
+} from '../../src/build/adapters/functionEndpoints.js';
 
 const registryUrl =
   'https://storage.googleapis.com/example-function-endpoints/function-endpoints.json';

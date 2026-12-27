@@ -1,5 +1,8 @@
 import { describe, expect, jest, test } from '@jest/globals';
-import { readExemptions } from '../../../src/adapters/read-exemptions.js';
+import { parseExemptions } from '../../../src/logic/boundary/scripts/exemptions.js';
+import { readExemptionFile } from '../../../src/logic/core/scripts/read-exemptions.js';
+
+const readExemptions = readExemptionFile.bind(null, parseExemptions);
 
 const deps = readFileSync => ({
   readFileSync,

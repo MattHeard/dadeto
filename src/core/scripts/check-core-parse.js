@@ -1,7 +1,10 @@
 import { reportFailuresAndMaybeLogSuccess } from '../commonCore.js';
 import { useDefaultValue, walkJavaScriptFiles } from './gate-utils.js';
-import { readExemptions } from '../../adapters/read-exemptions.js';
+import { parseExemptions } from '../../logic/boundary/scripts/exemptions.js';
+import { readExemptionFile } from '../../logic/core/scripts/read-exemptions.js';
 import { LOGIC_SOURCE_ROOTS } from '../../logic/core/local/logic-source-paths.js';
+
+const readExemptions = readExemptionFile.bind(null, parseExemptions);
 
 /** @typedef {{label: string, kind: string}} ClassificationSignal */
 /** @typedef {{ name: string, labels: string[], signals?: ClassificationSignal[], hasValueReturn?: boolean }} ClassifiedFunction */

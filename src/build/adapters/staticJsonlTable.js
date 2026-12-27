@@ -1,5 +1,5 @@
-import * as input from '../logic/boundary/build/staticJsonlTable.js';
-import * as table from '../logic/core/build/staticJsonlTable.js';
+import * as input from '../../logic/boundary/build/staticJsonlTable.js';
+import * as table from '../../logic/core/build/staticJsonlTable.js';
 /** @typedef {{index:number, values:Record<string,string|number>}} StaticTableRow */
 /** @typedef {{source:string, columns:string[], collapsed?:boolean}} Definition */
 /** @typedef {{columns:string[], collapsed:boolean, rows:StaticTableRow[]}} Table */

@@ -2,7 +2,7 @@ import escomplex from 'typhonjs-escomplex';
 import {
   createComplexityProfileHandle,
   compareComplexityProfiles,
-} from '../../src/adapters/complexity-profile.js';
+} from '../../src/build/adapters/complexity-profile.js';
 
 const { buildComplexityProfile } = createComplexityProfileHandle({
   analyzer: escomplex,

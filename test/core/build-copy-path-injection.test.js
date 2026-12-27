@@ -1,4 +1,4 @@
-import { createCopyCore } from '../../src/adapters/static-copy.js';
+import { createCopyCore } from '../../src/build/adapters/static-copy.js';
 import { jest } from '@jest/globals';
 import { createSharedDirectoryEntries } from '../../src/logic/core/build/blog.js';
 

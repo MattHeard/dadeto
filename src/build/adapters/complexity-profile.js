@@ -1,12 +1,12 @@
 import {
   parseProfile,
   parseArgs,
-} from '../logic/boundary/build/complexity-profile.js';
+} from '../../logic/boundary/build/complexity-profile.js';
 import {
   profileSource,
   compareComplexityProfiles,
   createRunFromCli,
-} from '../logic/core/build/complexity-profile.js';
+} from '../../logic/core/build/complexity-profile.js';
 export { compareComplexityProfiles };
 /**
  * Build the complexity-profile adapter handle.
@@ -17,13 +17,13 @@ export { compareComplexityProfiles };
  *   argv: string[],
  * }} deps Runtime dependencies.
  * @returns {{
- *   buildComplexityProfile: import('../logic/core/build/complexity-profile.js').BuildComplexityProfile,
+ *   buildComplexityProfile: import('../../logic/core/build/complexity-profile.js').BuildComplexityProfile,
  *   compareComplexityProfiles: typeof compareComplexityProfiles,
  *   runFromCli: () => void,
  * }} Complexity-profile handle.
  */
 export function createComplexityProfileHandle(deps) {
-  /** @type {import('../logic/core/build/complexity-profile.js').BuildComplexityProfile} */
+  /** @type {import('../../logic/core/build/complexity-profile.js').BuildComplexityProfile} */
   const buildComplexityProfile = (source, options = {}) => {
     const input = parseProfile(source, options);
     if (!input.ok) throw input.error;

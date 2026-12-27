@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { parseFunctionEndpointLineage } from '../../src/adapters/functionEndpoints.js';
+import { parseFunctionEndpointLineage } from '../../src/build/adapters/functionEndpoints.js';
 
 /**
  * Compose GCP apply and Netlify deployment artifacts into validated lineage.

@@ -9,7 +9,7 @@ export default {
   ignorePatterns: [
     '**',
     '!src/core/**',
-    '!src/adapters/static-copy.js',
+    '!src/build/adapters/static-copy.js',
     '!src/logic/core/**',
     '!src/logic/boundary/**',
     '!test/core/copy.test.js',

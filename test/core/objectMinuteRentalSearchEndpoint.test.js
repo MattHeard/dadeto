@@ -1,7 +1,7 @@
 import {
   LOCAL_OBJECT_MINUTE_RENTAL_SEARCH_ENDPOINT,
   renderObjectMinuteRentalSearchEndpoint,
-} from '../../src/adapters/rentalSearchPage.js';
+} from '../../src/build/adapters/rentalSearchPage.js';
 
 const template =
   '<form data-search-endpoint="{{OBJECT_MINUTE_RENTAL_SEARCH_URL}}"></form>';

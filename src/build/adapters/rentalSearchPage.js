@@ -1,6 +1,6 @@
-import { parseSearchPage } from '../logic/boundary/build/object-minute-rental-search-endpoint.js';
-import { renderSearchPage } from '../logic/core/build/object-minute-rental-search-endpoint.js';
-export { LOCAL_OBJECT_MINUTE_RENTAL_SEARCH_ENDPOINT } from '../logic/boundary/build/object-minute-rental-search-endpoint.js';
+import { parseSearchPage } from '../../logic/boundary/build/object-minute-rental-search-endpoint.js';
+import { renderSearchPage } from '../../logic/core/build/object-minute-rental-search-endpoint.js';
+export { LOCAL_OBJECT_MINUTE_RENTAL_SEARCH_ENDPOINT } from '../../logic/boundary/build/object-minute-rental-search-endpoint.js';
 
 /**
  * Apply the deployment-selected endpoint to the rental search page.

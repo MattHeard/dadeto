@@ -1,6 +1,6 @@
 import { chromium as defaultChromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
-import { parseFunctionEndpointRegistry } from '../src/adapters/functionEndpoints.js';
+import { parseFunctionEndpointRegistry } from '../src/build/adapters/functionEndpoints.js';
 import { parseFunctionEndpointRegistryUrl } from './parse-function-endpoint-registry-url.js';
 
 const REQUEST_TIMEOUT_MS = 15_000;

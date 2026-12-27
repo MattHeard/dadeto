@@ -1,5 +1,5 @@
-import { parseCandidates } from '../logic/boundary/build/cyclomatic-factors.js';
-import { describeFactors } from '../logic/core/build/cyclomatic-factors.js';
+import { parseCandidates } from '../../logic/boundary/build/cyclomatic-factors.js';
+import { describeFactors } from '../../logic/core/build/cyclomatic-factors.js';
 /**
  * Build the cyclomatic factor adapter handle.
  * @param {{

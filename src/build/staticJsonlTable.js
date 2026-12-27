@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createStaticJsonlTable } from '../adapters/staticJsonlTable.js';
+import { createStaticJsonlTable } from './adapters/staticJsonlTable.js';
 
 const handle = createStaticJsonlTable({
   fileSystem: fs,

@@ -8,12 +8,12 @@ export default {
   mutate: [
     'src/logic/core/build/staticJsonlTable.js',
     'src/logic/boundary/build/staticJsonlTable.js',
-    'src/adapters/staticJsonlTable.js',
+    'src/build/adapters/staticJsonlTable.js',
   ],
   ignorePatterns: [
     '**',
     '!src/core/**',
-    '!src/adapters/staticJsonlTable.js',
+    '!src/build/adapters/staticJsonlTable.js',
     '!src/logic/core/**',
     '!src/logic/boundary/**',
     '!src/content/blog-data/**',

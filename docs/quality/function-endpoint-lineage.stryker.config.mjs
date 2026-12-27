@@ -11,7 +11,7 @@ export default {
     '**',
     '!src/logic/boundary/build/function-endpoint-lineage.js',
     '!src/logic/boundary/build/function-endpoint-registry.js',
-    '!src/adapters/functionEndpoints.js',
+    '!src/build/adapters/functionEndpoints.js',
     '!src/logic/core/local/logic-source-paths.js',
     '!test/core/functionEndpointLineage.test.js',
     '!jest.config.mjs',

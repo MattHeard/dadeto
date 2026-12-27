@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import escomplex from 'typhonjs-escomplex';
-import { createComplexityProfileHandle } from '../adapters/complexity-profile.js';
+import { createComplexityProfileHandle } from './adapters/complexity-profile.js';
 
 function readSource(filePath) {
   return fs.readFileSync(path.resolve(filePath), 'utf8');

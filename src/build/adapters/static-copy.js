@@ -1,4 +1,4 @@
-import { createCopyCore as createWorkflow } from '../logic/core/build/blog.js';
+import { createCopyCore as createWorkflow } from '../../logic/core/build/blog.js';
 
 /** @typedef {Parameters<typeof createWorkflow>[0]} CopyDependencies */
 

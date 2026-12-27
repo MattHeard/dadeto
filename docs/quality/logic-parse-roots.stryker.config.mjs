@@ -10,7 +10,6 @@ export default {
   ignorePatterns: [
     '**',
     '!src/core/**',
-    '!src/adapters/read-exemptions.js',
     '!src/logic/core/**',
     '!src/logic/boundary/**',
     '!classify-functions.js',

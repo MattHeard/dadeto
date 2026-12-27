@@ -1,5 +1,5 @@
 import escomplex from 'typhonjs-escomplex';
-import { createCyclomaticFactorsHandle } from '../../src/adapters/cyclomatic-factors.js';
+import { createCyclomaticFactorsHandle } from '../../src/build/adapters/cyclomatic-factors.js';
 import { PARSER_OPTIONS } from '../../src/logic/core/build/parser-options.js';
 
 const { describeCyclomaticFactors } = createCyclomaticFactorsHandle({

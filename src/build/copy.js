@@ -2,9 +2,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderObjectMinuteRentalSearchEndpoint } from '../adapters/rentalSearchPage.js';
+import { renderObjectMinuteRentalSearchEndpoint } from './adapters/rentalSearchPage.js';
 import { readingGrid } from '../logic/core/build/styles.js';
-import { createCopyCore } from '../adapters/static-copy.js';
+import { createCopyCore } from './adapters/static-copy.js';
 import {
   createPathAdapters,
   getCurrentDirectory,

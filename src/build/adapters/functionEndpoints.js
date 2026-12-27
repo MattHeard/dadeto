@@ -1,6 +1,6 @@
-import { parseFunctionEndpointLineage as decodeLineage } from '../logic/boundary/build/function-endpoint-lineage.js';
-import { parseFunctionEndpointRegistry as decodeRegistry } from '../logic/boundary/build/function-endpoint-registry.js';
-export { functionEndpointLineageTestOnly } from '../logic/boundary/build/function-endpoint-lineage.js';
+import { parseFunctionEndpointLineage as decodeLineage } from '../../logic/boundary/build/function-endpoint-lineage.js';
+import { parseFunctionEndpointRegistry as decodeRegistry } from '../../logic/boundary/build/function-endpoint-registry.js';
+export { functionEndpointLineageTestOnly } from '../../logic/boundary/build/function-endpoint-lineage.js';
 
 /**
  * Preserve the deployment scripts' exception-based failure contract.
