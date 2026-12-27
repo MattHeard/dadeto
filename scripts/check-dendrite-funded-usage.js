@@ -34,7 +34,12 @@ const profileId = hash([
   'stripe-funded-paid-profile',
 ]);
 const profile = await waitForAttempt(profileId, 'settled');
-assert.equal(profile.allocation.mapValue.fields.paidCredits.integerValue, '46');
+function assertPoolCharge(attempt, price) {
+  const allocation = attempt.allocation.mapValue.fields;
+  assert.equal(allocation.paidCredits.integerValue, '0');
+  assert.equal(allocation.subsidies.mapValue.fields.paymentMethod.integerValue, price);
+}
+assertPoolCharge(profile, '46');
 
 const pageId = hash([uid, 'aa70b70f-dcce-4a14-9f4d-ee62f9a43c45']);
 async function waitForAttempt(id, expectedStatus) {
@@ -51,10 +56,7 @@ async function waitForAttempt(id, expectedStatus) {
 
 const decision = await waitForAttempt(pageId, 'settled');
 assert.equal(decision.operationId.stringValue, 'write-story-page');
-assert.equal(
-  decision.allocation.mapValue.fields.paidCredits.integerValue,
-  '400'
-);
+assertPoolCharge(decision, '400');
 assert.equal(decision.quote.mapValue.fields.priceCredits.integerValue, '400');
 console.log(
   'Verified a settled 400-credit page charge and a 46-credit profile lookup.'
@@ -190,8 +192,9 @@ try {
     .where('operationId', '==', 'check-credit-purchase')
     .get();
   assert.ok(statusReads.docs.some(row =>
-    row.get('status') === 'settled' && row.get('allocation.paidCredits') === 14
-  ), 'Expected a paid purchase status read');
+    row.get('status') === 'settled' && row.get('allocation.paidCredits') === 0 &&
+    row.get('allocation.subsidies.paymentMethod') === 14
+  ), 'Expected a positive-balance pool purchase status read');
   await verifyFundingBoundaries(db, day);
   // Playwright approves the seeded contribution and obtains its replacement.
   for (const [operationId, expected] of [
@@ -224,6 +227,7 @@ try {
   const balance = db.doc(`api-key-credit/${accountId}`);
   const lot = balance.collection('lots').doc('fixture-purchase');
   const batch = db.batch();
+  batch.update(db.doc('marketing-fund-days/' + day), { paymentMethod: 0 });
   batch.create(balance, { credit: 400 });
   batch.create(lot, {
     purchaseId: 'fixture-purchase',

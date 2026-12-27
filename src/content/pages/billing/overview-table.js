@@ -31,7 +31,7 @@ export function showPools(root, pools) {
     add(
       funding,
       'p',
-      'These pools are shared across users and reset at midnight UTC. Signed-in users can also use the guest pool. If you start an action with a positive credit balance, all three pools can cover any shortfall. Eligibility is checked again for each action.'
+      'These pools are shared across users and reset at midnight UTC. Signed-in users can also use the guest pool. A positive balance unlocks the positive-balance pool before you spend your own credits. Eligibility is checked again for each action.'
     );
     table(funding, 'Pool', [
       ['Guest', amount(pools.anonymous)],

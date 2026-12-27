@@ -1,9 +1,9 @@
 /** @typedef {'paymentMethod'|'registered'|'anonymous'} SubsidyPool */
-/** @type {Readonly<Record<SubsidyPool, SubsidyPool[]>>} */
+/** @type {Readonly<Record<SubsidyPool, (SubsidyPool | "paid")[]>>} */
 const fundingOrder = Object.freeze({
   anonymous: ['anonymous'],
-  registered: ['registered', 'anonymous'],
-  paymentMethod: ['paymentMethod', 'registered', 'anonymous'],
+  registered: ['paid', 'registered', 'anonymous'],
+  paymentMethod: ['paymentMethod', 'paid', 'registered', 'anonymous'],
 });
 
 /**
@@ -17,16 +17,14 @@ const fundingOrder = Object.freeze({
  */
 export function planMarketingFunding(tier, balances, quote) {
   const sources = fundingOrder[tier];
-  const paidCredits =
-    tier === 'anonymous' ? 0 : Math.min(quote.priceCredits, balances.paid);
-  if (paidCredits === quote.priceCredits) return { paidCredits, subsidies: {} };
-
-  let remaining = quote.priceCredits - paidCredits;
+  let paidCredits = 0;
+  let remaining = quote.priceCredits;
   /** @type {Partial<Record<SubsidyPool, number>>} */
   const subsidies = {};
   for (const source of sources) {
     const credits = Math.min(remaining, balances[source]);
-    if (credits > 0) subsidies[source] = credits;
+    if (source === 'paid') paidCredits = credits;
+    else if (credits > 0) subsidies[source] = credits;
     remaining -= credits;
   }
   return remaining === 0 ? { paidCredits, subsidies } : null;

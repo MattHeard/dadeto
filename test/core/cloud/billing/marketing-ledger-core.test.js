@@ -40,6 +40,11 @@ function fixture(enqueue) {
 
 it('pins the quote, replays across midnight, and releases to the original day once', async () => {
   const { ledger, values } = fixture();
+  values.set('/marketing-shadow-days/2026-12-08', {
+    paymentMethod: 10,
+    registered: 100,
+    anonymous: 0,
+  });
   const reserved = await ledger.reserve(attemptId, account, quote, firstDay);
   expect(reserved).toMatchObject({
     status: 'reserved',
@@ -48,7 +53,7 @@ it('pins the quote, replays across midnight, and releases to the original day on
     allocation: { paidCredits: 10, subsidies: { paymentMethod: 10 } },
   });
   const pool = '/marketing-shadow-days/2026-12-08';
-  expect(values.get(pool).paymentMethod).toBe(2_999_990);
+  expect(values.get(pool).paymentMethod).toBe(0);
   expect(values.get(`${pool}/paid/account-1`).used).toBe(10);
   expect(await ledger.reserve(attemptId, account, quote, nextDay)).toEqual(
     reserved
@@ -57,13 +62,18 @@ it('pins the quote, replays across midnight, and releases to the original day on
     status: 'released',
   });
   await ledger.resolve(attemptId, 'released');
-  expect(values.get(pool).paymentMethod).toBe(3_000_000);
+  expect(values.get(pool).paymentMethod).toBe(10);
   expect(values.get(`${pool}/paid/account-1`).used).toBe(0);
   expect(values.has('/marketing-shadow-days/2026-12-09')).toBe(false);
 });
 
 it('settles once and accounts for earlier shadow paid draws', async () => {
   const { ledger, values } = fixture();
+  values.set('/marketing-shadow-days/2026-12-08', {
+    paymentMethod: 10,
+    registered: 100,
+    anonymous: 0,
+  });
   await ledger.reserve(attemptId, account, quote, firstDay);
   await ledger.resolve(attemptId, 'settled');
   await ledger.resolve(attemptId, 'released');
@@ -72,9 +82,7 @@ it('settles once and accounts for earlier shadow paid draws', async () => {
     paidCredits: 0,
     subsidies: { registered: 20 },
   });
-  expect(values.get('/marketing-shadow-days/2026-12-08').paymentMethod).toBe(
-    2_999_990
-  );
+  expect(values.get('/marketing-shadow-days/2026-12-08').paymentMethod).toBe(0);
 });
 
 it('persists insufficient funding without debiting any balance', async () => {

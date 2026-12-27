@@ -45,13 +45,13 @@ describe('marketing funding', () => {
     });
   });
 
-  it('uses paid credits alone when they cover the quote', () => {
+  it('uses the positive-balance pool before even a sufficient paid balance', () => {
     expect(
       planMarketingFunding('paymentMethod', balances, {
         priceCredits: 6,
         costCredits: 3,
       })
-    ).toEqual({ paidCredits: 6, subsidies: {} });
+    ).toEqual({ paidCredits: 5, subsidies: { paymentMethod: 1 } });
   });
 
   it('skips empty pools', () => {

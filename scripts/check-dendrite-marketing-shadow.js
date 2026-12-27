@@ -90,7 +90,7 @@ await writeFixture(`billing-customers/${ADMIN_UID}`, {
 await writeFixture(`api-key-credit/${balanceId}`, {
   credit: { integerValue: '200' },
 });
-await checkPage('paymentMethod', seed.idToken, 3_000_000, 200, 200);
+await checkPage('paymentMethod', seed.idToken, 3_000_000, 0, 400);
 assert.equal(
   (await getDocument(`api-key-credit/${balanceId}`)).credit.integerValue,
   '200'
