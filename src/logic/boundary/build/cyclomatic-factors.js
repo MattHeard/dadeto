@@ -1,5 +1,5 @@
 import { PARSER_OPTIONS } from '../../core/build/parser-options.js';
-import { isFunctionNodeType } from '../../../core/scripts/function-node-types.js';
+import { isFunctionNodeType } from '../../core/scripts/function-node-types.js';
 /**
  * @typedef {{ start?: { line?: number }, end?: { line?: number } }} SourceLocation
  * @typedef {{ type?: string, test?: unknown, operator?: string, name?: string, value?: unknown, object?: AstNode, property?: AstNode, computed?: boolean, id?: AstNode, key?: AstNode, left?: AstNode, right?: AstNode, loc?: SourceLocation, start?: number, end?: number, [key: string]: unknown }} AstNode

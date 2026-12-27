@@ -1,3 +1,13 @@
+const VALUE_EXPRESSIONS = new Set([
+  'StringLiteral',
+  'NumericLiteral',
+  'TemplateLiteral',
+  'ObjectExpression',
+  'ArrayExpression',
+  'MemberExpression',
+  'OptionalMemberExpression',
+]);
+
 /** @typedef {{label: string, kind: string, line: number, column: number, detail: string}} Signal */
 /** @typedef {{signals: Signal[], seenLabels: Set<string>, seenSignals: Set<string>}} SignalState */
 /** @typedef {{type: string, operator?: string}} Operand */
@@ -9,7 +19,7 @@
  * @returns {void}
  */
 export function recordClassificationSignal(signal, state) {
-  if (signal === null) return;
+  if (!signal) return;
   const key = `${signal.label}:${signal.kind}`;
   if (state.seenSignals.has(key)) return;
   state.seenSignals.add(key);
@@ -44,18 +54,7 @@ function isTypeofOperand(operand) {
  */
 export function isValueExpression(expression) {
   if (!expression) return false;
-  if (
-    [
-      'StringLiteral',
-      'NumericLiteral',
-      'TemplateLiteral',
-      'ObjectExpression',
-      'ArrayExpression',
-      'MemberExpression',
-      'OptionalMemberExpression',
-    ].includes(expression.type)
-  )
-    return true;
+  if (VALUE_EXPRESSIONS.has(expression.type)) return true;
   return (
     expression.type === 'CallExpression' &&
     isObjectEntryProjection(expression.callee)

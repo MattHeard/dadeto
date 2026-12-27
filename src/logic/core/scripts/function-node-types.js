@@ -1,3 +1,4 @@
+/** @type {ReadonlySet<string | undefined>} */
 const FUNCTION_NODE_TYPES = new Set([
   'FunctionDeclaration',
   'FunctionExpression',
@@ -13,5 +14,5 @@ const FUNCTION_NODE_TYPES = new Set([
  * @returns {boolean} Whether the type represents a function.
  */
 export function isFunctionNodeType(type) {
-  return Boolean(type && FUNCTION_NODE_TYPES.has(type));
+  return FUNCTION_NODE_TYPES.has(type);
 }

@@ -2,7 +2,7 @@ import {
   isTypeofComparison,
   isValueExpression,
   recordClassificationSignal,
-} from '../../src/core/scripts/classification-signals.js';
+} from '../../src/logic/core/scripts/classification-signals.js';
 
 test.each([
   'StringLiteral',

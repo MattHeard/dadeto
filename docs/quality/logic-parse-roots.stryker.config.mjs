@@ -5,7 +5,7 @@ export default {
   plugins: ['@stryker-mutator/jest-runner'],
   mutate: [
     'src/core/scripts/check-core-parse.js',
-    'src/core/scripts/classification-signals.js',
+    'src/logic/core/scripts/classification-signals.js',
   ],
   ignorePatterns: [
     '**',

@@ -2,7 +2,7 @@
 // validation gate; traversal and reporting plumbing are observable through the
 // complete gate contract rather than independently at each helper branch.
 import { readExemptions } from './read-exemptions.js';
-import { DEFAULT_STDOUT, DEFAULT_STDERR } from './gate-script-defaults.js';
+import { DEFAULT_STDOUT, DEFAULT_STDERR } from '../../logic/core/scripts/gate-script-defaults.js';
 import * as gateUtils from './gate-utils.js';
 
 const DEFAULT_ROOT_DIR = '.';
