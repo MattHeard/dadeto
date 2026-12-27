@@ -7,17 +7,20 @@ test('generator and its presentation helpers stay in checkJs discovery', () => {
   expect(configFile.error).toBeUndefined();
   const config = ts.parseJsonConfigFileContent(configFile.config, ts.sys, '.');
   const discovered = new Set(config.fileNames.map(file => path.resolve(file)));
+  expect(discovered.has(path.resolve('src/core/build/generator.js'))).toBe(
+    true
+  );
   for (const name of [
-    'generator',
+    'html',
     'full-width',
     'head',
     'navbar',
     'styles',
     'title',
   ]) {
-    expect(discovered.has(path.resolve(`src/core/build/${name}.js`))).toBe(
-      true
-    );
+    expect(
+      discovered.has(path.resolve(`src/logic/core/build/${name}.js`))
+    ).toBe(true);
   }
 });
 
