@@ -9,6 +9,7 @@ export default {
     'src/core/build/generator.js',
     'src/logic/core/build/pageLayout.js',
     'src/logic/core/build/toyControls.js',
+    'src/logic/core/build/relatedLinks.js',
   ],
   ignorePatterns: [
     '**',

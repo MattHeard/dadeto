@@ -1,3 +1,4 @@
+import { renderLinksEntry } from '../../logic/core/build/relatedLinks.js';
 import {
   hasToy,
   generateToyUISection,
@@ -382,7 +383,7 @@ function renderBodyEntry(entry, isFirstText, post, renderTable) {
   if (entry.type === 'links') {
     if (!isNonEmptyArray(entry.content))
       throw new TypeError('Links body entry must contain a non-empty array');
-    return renderLinksEntry(entry);
+    return renderLinksEntry(entry, escapeRelatedLinkFields);
   }
   if (entry.type === 'table') return renderTable(entry);
   throw new Error(
@@ -579,15 +580,9 @@ function isNonEmptyArray(value) {
 }
 
 /**
- * Format a related link to display in the list
- * @param {RelatedLink} link - The related link object
- * @returns {string} - Formatted HTML for a related link
- */
-const DEFAULT_RELATED_LINK_ATTRS = 'target="_blank" rel="noopener"';
-/**
  * Escape user provided link fields.
  * @param {RelatedLink} link - Raw link information.
- * @returns {{type?: string, url: string, title: string, author: string, source: string, quote: string}} Link object with escaped fields.
+ * @returns {import('../../logic/core/build/relatedLinks.js').EscapedLink} Link with escaped fields.
  */
 function escapeRelatedLinkFields(link) {
   return {
@@ -610,127 +605,6 @@ function escapeRelatedLinkField(link, field) {
   if (link[field]) return escapeHtml(link[field]);
   return '';
 }
-
-/**
- * Prepend a prefix if the value exists.
- * @param {string} prefix - Prefix text.
- * @param {string|undefined} value - Value text.
- * @returns {string|undefined} Prefixed string or undefined.
- */
-function prefixIfPresent(prefix, value) {
-  if (value) {
-    return `${prefix}${value}`;
-  }
-  return undefined;
-}
-
-/**
- * Format a link title depending on its type.
- * @param {string|undefined} type - Link type identifier.
- * @param {string} title - Link title.
- * @returns {string} Formatted title string.
- */
-function formatTitleByType(type, title) {
-  /** @type {Record<string, ((value: string) => string)|undefined>} */
-  const formatters = {
-    book: t => `<em>_${t}_</em>`,
-    microblog: t => `"${t}"`,
-    article: t => `"${t}"`,
-    report: t => `"${t}"`,
-  };
-  /** @type {(value: string) => string} */
-  let formatter;
-  if (type && formatters[type]) {
-    formatter = formatters[type];
-  } else {
-    formatter = t => t;
-  }
-  return formatter(title);
-}
-
-/**
- * Format the basic `<a>` element for a related link.
- * @param {string|undefined} type - Link type.
- * @param {string} url - URL for the link.
- * @param {string} title - Link title.
- * @returns {string} HTML anchor element.
- */
-function formatBaseLink(type, url, title) {
-  const formattedTitle = formatTitleByType(type, title);
-  return `<a href="${url}" ${DEFAULT_RELATED_LINK_ATTRS}>${formattedTitle}</a>`;
-}
-
-/**
- * Wrap a value with prefix and suffix when present.
- * @param {string} prefix - Prefix text.
- * @param {string|undefined} value - Value text.
- * @param {string} suffix - Suffix text.
- * @returns {string|undefined} Wrapped string or undefined.
- */
-function wrapIfPresent(prefix, value, suffix) {
-  if (value) {
-    return prefix + value + suffix;
-  }
-  return undefined;
-}
-
-/**
- * Build all parts of a related link list item.
- * @param {string} baseLink - Base anchor element.
- * @param {{author?:string, source?:string, quote?:string}} root0 - Link metadata.
- * @returns {Array<string|undefined>} Array of link parts.
- */
-function createLinkParts(baseLink, { author, source, quote }) {
-  return [
-    baseLink,
-    prefixIfPresent(' by ', author),
-    prefixIfPresent(', ', source),
-    wrapIfPresent(' ("', quote, '")'),
-  ];
-}
-
-/**
- * Combine link parts into an HTML list item.
- * @param {string} baseLink - Base anchor element.
- * @param {{author?: string, source?: string, quote?: string}} meta - Link metadata.
- * @returns {string} HTML list item string.
- */
-function composeLinkParts(baseLink, meta) {
-  const parts = createLinkParts(baseLink, meta);
-  return `<li>${parts.join('')}</li>`;
-}
-
-/**
- * Format a related link object into an HTML list item.
- * @param {RelatedLink} link - The related link data.
- * @returns {string} HTML list item string.
- */
-function formatRelatedLink(link) {
-  const { url, title, author, source, quote, type } =
-    escapeRelatedLinkFields(link);
-  const baseLink = formatBaseLink(type, url, title);
-  const linkProperties = { author, source, quote };
-  return composeLinkParts(baseLink, linkProperties);
-}
-
-/**
- * Generate the related links section for a blog post
- * @param {Post} post - The blog post
- * @returns {string} - HTML for the related links section
- */
-/**
- * Render one normalized related-links entry.
- * @param {LinksEntry} entry - Normalized links entry.
- * @returns {string} Rendered links section HTML.
- */
-function renderLinksEntry(entry) {
-  const linksList = entry.content.map(link => formatRelatedLink(link)).join('');
-  return createLabeledSection({
-    label: 'links',
-    valueHTML: `<ul class="related-links">${linksList}</ul>`,
-  });
-}
-
 /**
  * Get all sections for a blog post article.
  * @param {Post} post - The blog post.
