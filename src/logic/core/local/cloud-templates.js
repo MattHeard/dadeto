@@ -1,4 +1,4 @@
-/** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
+/** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 
 export const CLOUD_TEMPLATE_FILES = Object.freeze({
   author: 'src/core/cloud/render-author/author-page.html',
@@ -24,7 +24,7 @@ export function serializeCloudTemplates(templates) {
  *   readFile: (path: string) => string,
  *   writeFile: (permission: AllowEffects, path: string, content: string) => Promise<void>,
  *   formatSource: (source: string) => Promise<string>,
- *   bindEffectBoundary: import('../../../types/allow-effects').AllowEffectsBoundary,
+ *   bindEffectBoundary: import('../../../../types/allow-effects').AllowEffectsBoundary,
  * }} dependencies Source readers, formatter and permission-first writer.
  * @returns {(check?: boolean) => Promise<string>} Compiler command.
  */

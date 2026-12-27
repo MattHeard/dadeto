@@ -6,7 +6,7 @@ export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
   mutate: [
-    'src/core/local/cloud-templates.js',
+    'src/logic/core/local/cloud-templates.js',
     'src/core/cloud/html-template.js',
     'src/core/cloud/templates.js',
   ],
