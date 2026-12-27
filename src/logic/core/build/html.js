@@ -224,19 +224,6 @@ export function applyAllHtmlEscapeReplacements(text, replacements) {
 }
 
 /**
- * Escapes HTML special characters to prevent XSS attacks.
- * @param {string} text The text to escape.
- * @returns {string} HTML-escaped text.
- */
-export function escapeHtml(text) {
-  const safeText = text ?? '';
-  return applyAllHtmlEscapeReplacements(
-    String(safeText),
-    htmlEscapeReplacements()
-  );
-}
-
-/**
  * Create the HTML tag with language attribute.
  * @param {string} content The content to wrap in the HTML tag.
  * @returns {string} The HTML tag with content.
@@ -258,7 +245,31 @@ export function wrapHtml(content) {
 
 /**
  * Bundle the HTML helpers for the non-core adapter.
- * @returns {Record<string, (...args: never[]) => unknown>} HTML helper handle.
+ * @returns {{
+ *   doctype: typeof doctype,
+ *   language: typeof language,
+ *   htmlTagName: typeof htmlTagName,
+ *   attrName: typeof attrName,
+ *   htmlEscapeReplacements: typeof htmlEscapeReplacements,
+ *   join: typeof join,
+ *   tagOpen: typeof tagOpen,
+ *   tagClose: typeof tagClose,
+ *   space: typeof space,
+ *   slash: typeof slash,
+ *   equals: typeof equals,
+ *   quote: typeof quote,
+ *   getOpeningTagParts: typeof getOpeningTagParts,
+ *   createOpeningTag: typeof createOpeningTag,
+ *   getClosingTagParts: typeof getClosingTagParts,
+ *   createClosingTag: typeof createClosingTag,
+ *   createTag: typeof createTag,
+ *   getAttrPairParts: typeof getAttrPairParts,
+ *   createAttrPair: typeof createAttrPair,
+ *   applyHtmlEscapeReplacement: typeof applyHtmlEscapeReplacement,
+ *   applyAllHtmlEscapeReplacements: typeof applyAllHtmlEscapeReplacements,
+ *   createHtmlTag: typeof createHtmlTag,
+ *   wrapHtml: typeof wrapHtml,
+ * }} HTML helper handle.
  */
 export function createHtmlHandle() {
   return {
@@ -283,7 +294,6 @@ export function createHtmlHandle() {
     createAttrPair,
     applyHtmlEscapeReplacement,
     applyAllHtmlEscapeReplacements,
-    escapeHtml,
     createHtmlTag,
     wrapHtml,
   };

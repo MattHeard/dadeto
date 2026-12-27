@@ -157,7 +157,7 @@ function formatWordCountFeedback(count, direction, verb) {
     wordSuffix = '';
   }
 
-  return `${String(count)} word${wordSuffix} ${direction}. ${verb} ${count} word${wordSuffix}.`;
+  return `${count} word${wordSuffix} ${direction}. ${verb} ${count} word${wordSuffix}.`;
 }
 
 /**

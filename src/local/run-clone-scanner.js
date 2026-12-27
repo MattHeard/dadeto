@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { createCloneScanHandle } from '../core/local/clone-scanner.js';
-import { escapeHtml } from '../logic/core/build/html.js';
+import { escapeHtml } from '../logic/boundary/build/html.js';
 import { bindEffectBoundary } from './allow-effects.js';
 
 const require = createRequire(import.meta.url);

@@ -2,7 +2,7 @@ import { describe, expect, test, jest } from '@jest/globals';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { createCloneScanHandle } from '../../../src/core/local/clone-scanner.js';
-import { escapeHtml } from '../../../src/logic/core/build/html.js';
+import { escapeHtml } from '../../../src/logic/boundary/build/html.js';
 
 const require = createRequire(import.meta.url);
 const core = require('@jscpd/core');
