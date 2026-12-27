@@ -818,3 +818,21 @@ static-mutant relaxation. Mutation/current full CI/post-main evidence is pending
 in `dadeto-2jg7`; pure presenter summary/formatting work and the rest of the legacy
 tree remain outstanding. This section supersedes only the preparatory status in
 the preceding contract-foundation entry, not the historical baseline evidence.
+
+## Static site and cloud build migration
+
+The site and cloud copy entry points in `src/build` bind platform dependencies
+through `src/build/adapters`. Build-only adapters stay outside the browser asset
+tree. The copy workflows live in `src/logic/core/build/blog.js` and
+`src/logic/core/build/copy-cloud.js`.
+
+For HTML generation, use `src/build/generator.js` with the standard static table
+renderer. Callers that supply their own renderer can use `createGeneratorHandle`
+from `src/build/adapters/generator.js`. This adapter maps typed post failures to
+the existing exceptions. The post readers in `src/logic/boundary/build` handle
+legacy fields, ordered entries, and display defaults. The generator and its
+renderers in `src/logic/core/build` own article order, layout, and markup.
+
+The generator contract tests exercise both the injected renderer and the public
+entry point. Keep the module list in
+`docs/quality/generator-typing.stryker.config.mjs` aligned with these paths.

@@ -7,10 +7,11 @@ test('generator and its presentation helpers stay in checkJs discovery', () => {
   expect(configFile.error).toBeUndefined();
   const config = ts.parseJsonConfigFileContent(configFile.config, ts.sys, '.');
   const discovered = new Set(config.fileNames.map(file => path.resolve(file)));
-  expect(discovered.has(path.resolve('src/core/build/generator.js'))).toBe(
+  expect(discovered.has(path.resolve('src/build/adapters/generator.js'))).toBe(
     true
   );
   for (const name of [
+    'generator',
     'html',
     'full-width',
     'head',
@@ -26,7 +27,7 @@ test('generator and its presentation helpers stay in checkJs discovery', () => {
 
 test('generator contracts preserve payload types and reject malformed callers', () => {
   const filename = path.resolve('test/generator-contract-fixture.ts');
-  const generatorPath = path.resolve('src/core/build/generator.js');
+  const generatorPath = path.resolve('src/build/adapters/generator.js');
   const cases = [
     [
       `import { createGeneratorHandle, generateBlogOuter, getDefaultInputMethod, createIdAttributeIfNeeded } from ${JSON.stringify(generatorPath)};`,

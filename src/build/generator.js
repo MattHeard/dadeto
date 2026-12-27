@@ -1,4 +1,4 @@
-import { createGeneratorHandle } from '../core/build/generator.js';
+import { createGeneratorHandle } from './adapters/generator.js';
 
 import { renderStaticJsonlTable } from './staticJsonlTable.js';
 

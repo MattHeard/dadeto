@@ -1,4 +1,4 @@
-/** @typedef {import('../../../core/build/generator.js').Blog} Blog */
+/** @typedef {import('./postTypes.js').Blog} Blog */
 export {
   buildCopyLogMessage,
   createMappedTask,

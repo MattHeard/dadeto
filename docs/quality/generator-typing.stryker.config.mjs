@@ -6,7 +6,8 @@ export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
   mutate: [
-    'src/core/build/generator.js',
+    'src/build/adapters/generator.js',
+    'src/logic/core/build/generator.js',
     'src/logic/boundary/build/postBody.js',
     'src/logic/boundary/build/postText.js',
     'src/logic/core/build/postText.js',
