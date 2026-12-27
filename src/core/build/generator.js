@@ -1,3 +1,12 @@
+import {
+  hasToy,
+  generateToyUISection,
+  generateToyScriptSection,
+  getDefaultInputMethod,
+  getDefaultOutputMethod,
+  getSelectedMethod,
+} from '../../logic/core/build/toyControls.js';
+export { getDefaultInputMethod, getDefaultOutputMethod, getSelectedMethod };
 import { escapeHtml } from '../../logic/boundary/build/html.js';
 import { fullWidthElement } from '../../logic/core/build/full-width.js';
 import {
@@ -20,22 +29,21 @@ import {
 } from '../../logic/core/build/pageLayout.js';
 export { defaultKeyExtraClasses };
 /** @typedef {(entry: import('../../logic/core/build/staticJsonlTable.js').Definition, options?: {dataRoot?:string}) => string} TableRenderer */
-/** @typedef {string|number|boolean|null|undefined} TextValue */
-/** @typedef {{fileName?: string, fileType: string, altText: string}} Illustration */
-/** @typedef {{fileType: string}} Audio */
-/** @typedef {{id: string, timestamp?: number, title?: string}} Video */
-/** @typedef {{type?: string, url?: string, title?: string, author?: string, source?: string, quote?: string}} RelatedLink */
-/** @typedef {{type: 'manual', id?: string, title?: string, src?: string, markdown?: string, content?: string|string[]}} ManualEntry */
-/** @typedef {{type: 'text', content: TextValue}|{type: 'quote', content: string|string[]}|ManualEntry} TextEntry */
-/** @typedef {{type: 'illustration', content: Illustration}|{type: 'audio', content: Audio}|{type: 'video', content: Video}} MediaEntry */
-/** @typedef {{type: 'links', content: RelatedLink[]}} LinksEntry */
-/** @typedef {{type: 'table', source: string, columns: string[], collapsed?: boolean}} TableEntry */
-/** @typedef {TextEntry|MediaEntry|LinksEntry|TableEntry|{type: 'toy'}} BodyEntry */
-/** @typedef {BodyEntry|TextValue} ContentInput */
-/** @typedef {{modulePath?: string, functionName?: string, defaultInputMethod?: string, defaultOutputMethod?: string}} Toy */
-/** @typedef {{key: string, title: string, publicationDate: string, release?: string, tags?: string[], content?: ContentInput[], illustration?: Illustration, audio?: Audio, youtube?: Video, relatedLinks?: RelatedLink[], toy?: Toy}} Post */
-/** @typedef {{posts: Post[]}} Blog */
-
+/** @typedef {import('../../logic/core/build/postTypes.js').TextValue} TextValue */
+/** @typedef {import('../../logic/core/build/postTypes.js').Illustration} Illustration */
+/** @typedef {import('../../logic/core/build/postTypes.js').Audio} Audio */
+/** @typedef {import('../../logic/core/build/postTypes.js').Video} Video */
+/** @typedef {import('../../logic/core/build/postTypes.js').RelatedLink} RelatedLink */
+/** @typedef {import('../../logic/core/build/postTypes.js').ManualEntry} ManualEntry */
+/** @typedef {import('../../logic/core/build/postTypes.js').TextEntry} TextEntry */
+/** @typedef {import('../../logic/core/build/postTypes.js').MediaEntry} MediaEntry */
+/** @typedef {import('../../logic/core/build/postTypes.js').LinksEntry} LinksEntry */
+/** @typedef {import('../../logic/core/build/postTypes.js').TableEntry} TableEntry */
+/** @typedef {import('../../logic/core/build/postTypes.js').BodyEntry} BodyEntry */
+/** @typedef {import('../../logic/core/build/postTypes.js').ContentInput} ContentInput */
+/** @typedef {import('../../logic/core/build/postTypes.js').Toy} Toy */
+/** @typedef {import('../../logic/core/build/postTypes.js').Post} Post */
+/** @typedef {import('../../logic/core/build/postTypes.js').Blog} Blog */
 /**
  * Wrap a string or array of strings in paragraph tags.
  * @param {string|string[]} content - Text or an array of text paragraphs.
@@ -721,210 +729,6 @@ function renderLinksEntry(entry) {
     label: 'links',
     valueHTML: `<ul class="related-links">${linksList}</ul>`,
   });
-}
-
-/**
- * Check whether a post has a configured toy component.
- * @param {Post} post The blog post.
- * @returns {post is Post & {toy: Toy & {modulePath: string, functionName: string}}} True if a toy is configured.
- */
-function hasToy(post) {
-  return Boolean(
-    post && post.toy && post.toy.modulePath && post.toy.functionName
-  );
-}
-
-/**
- * Helper to generate a section with an empty key and a value.
- * @param {string} valueHTML - The HTML for the value div
- * @returns {string} - Section HTML with empty key and value
- */
-
-// Output types for toy dropdown
-/** @type {[string, string][]} */
-const TOY_OUTPUT_TYPES = [
-  ['text', 'Text'],
-  ['pre', 'Preformatted text'],
-  ['copy-to-clipboard', 'Copy to clipboard'],
-  ['canvas-2d', 'Canvas'],
-  ['paint', 'Paint'],
-  ['graph-2d', 'Graph'],
-  ['ledger-ingest', 'Ledger report'],
-  ['real-hourly-wage', 'Real hourly wage'],
-  ['joycon-mapping', 'Joy-Con mapping'],
-  ['realtime-voice', 'Realtime voice'],
-  ['tic-tac-toe', 'Tic-tac-toe'],
-  ['battleship-solitaire-fleet', 'Solitaire fleet'],
-  ['battleship-solitaire-clues-presenter', 'Solitaire clues'],
-];
-
-// Generic select builder for dropdowns
-/**
- * Build a `<select>` element from entries.
- * @param {string} selectClass - CSS class for the select element.
- * @param {Array<[string,string]>} entries - Value/label pairs.
- * @param {string|undefined} selectedValue - Selected option value.
- * @returns {string} HTML select element.
- */
-function buildSelect(selectClass, entries, selectedValue) {
-  const options = entries
-    .map(([value, label]) => {
-      let selected = '';
-      if (value === selectedValue) {
-        selected = ' selected';
-      }
-      return `<option value="${value}"${selected}>${label}</option>`;
-    })
-    .join('');
-  return `<span class="select-wrapper"><select class="${selectClass}" aria-label="Toy ${selectClass}">${options}</select></span>`;
-}
-
-/**
- * Build the toy output selection dropdown.
- * @param {string|undefined} selectedMethod - Default presenter key.
- * @returns {string} HTML select element.
- */
-function getToyOutputSelectDropdown(selectedMethod) {
-  return buildSelect('output', TOY_OUTPUT_TYPES, selectedMethod);
-}
-
-/**
- * Build the default toy output container markup.
- * @param {string|undefined} selectedMethod - Default presenter key.
- * @returns {string} HTML for the output container.
- */
-function getToyOutputValueContent(selectedMethod) {
-  const selectDropdown = getToyOutputSelectDropdown(selectedMethod);
-  const warningParagraph = '<p>This toy requires Javascript to run.</p>';
-  const outputDiv = createDiv('output warning', warningParagraph);
-  return selectDropdown + outputDiv;
-}
-
-/**
- * Generate script tag to add the component
- * @param {Post & {toy: Toy}} post - The blog post
- * @returns {string} - HTML script tag
- */
-function generateToyScript(post) {
-  const scriptContent = `window.addComponent('${post.key}', '${post.toy.modulePath}', '${post.toy.functionName}');`;
-  return `<script type="module">${scriptContent}</script>`;
-}
-
-// Unified toy UI section abstraction
-/** @type {[string, string][]} */
-const INPUT_METHODS = [
-  ['text', 'Text'],
-  ['textarea', 'Multiline text'],
-  ['life-seed', 'Life seed'],
-  ['file', 'CSV or text file'],
-  ['number', 'Number'],
-  ['real-hourly-wage', 'Real hourly wage'],
-  ['kv', 'Key and value pairs'],
-  ['blog-key', 'Blog key'],
-  ['dendrite-story', 'Dendrite story'],
-  ['dendrite-page', 'Dendrite page'],
-  ['moderator-ratings', 'Moderator ratings'],
-  ['keyboard-capture', 'Keyboard capture'],
-  ['mobile-controls', 'Touch controls'],
-  ['mosslight-keypad', 'Mosslight keypad'],
-  ['gamepad-capture', 'Gamepad capture'],
-  ['gamepad-button-mapper', 'Map gamepad buttons'],
-  ['object-minute-asset', 'Asset details'],
-  ['possession-request', 'Possession request'],
-];
-
-/**
- * Build the input dropdown for a toy
- * @param {string|undefined} defaultMethod - The configured default input method
- * @returns {string|undefined} - Selected non-text method
- */
-export function getSelectedMethod(defaultMethod) {
-  if (defaultMethod === 'text') {
-    return undefined;
-  }
-  return defaultMethod;
-}
-
-/**
- * Build the input dropdown for a toy.
- * @param {string|undefined} defaultMethod - Default input method.
- * @returns {string} HTML select + input element.
- */
-function buildToyInputDropdown(defaultMethod) {
-  const selectedMethod = getSelectedMethod(defaultMethod);
-  const dropdown = buildSelect('input', INPUT_METHODS, selectedMethod);
-  return `${dropdown}<input type="text" disabled aria-label="Input value">`;
-}
-
-/** @type {{label: string, content: (defaults: {input: string|undefined, output: string|undefined}) => string}[]} */
-const TOY_UI_SECTIONS_CONFIG = [
-  {
-    label: 'in',
-    content: defaultMethods => buildToyInputDropdown(defaultMethods.input),
-  },
-  {
-    label: '',
-    content: () =>
-      '<button type="button" class="toy-swap-toggle" aria-pressed="false">Swap input/output</button>' +
-      '<button type="button" class="toy-focus-toggle">Focus mode</button>' +
-      '<button type="submit" disabled>Submit</button>' +
-      '<label class="auto-submit-label">' +
-      '<input type="checkbox" class="auto-submit-checkbox" /> Auto' +
-      '</label>',
-  },
-  {
-    label: 'out',
-    content: defaultMethods => getToyOutputValueContent(defaultMethods.output),
-  },
-];
-
-/**
- * Retrieve the configured default input method for a post.
- * @param {Pick<Post, 'toy'>} post - The blog post.
- * @returns {string|undefined} Method name.
- */
-export function getDefaultInputMethod(post) {
-  const toy = post.toy ?? { defaultInputMethod: 'text' };
-  return toy.defaultInputMethod;
-}
-
-/**
- * Retrieve the configured default output method for a post.
- * @param {Pick<Post, 'toy'>} post - The blog post.
- * @returns {string | undefined} Presenter key.
- */
-export function getDefaultOutputMethod(post) {
-  const toy = post.toy ?? {};
-  return toy.defaultOutputMethod;
-}
-
-/**
- * Generate the toy UI components for a blog post.
- * @param {Post} post - The blog post.
- * @returns {string} HTML for the toy UI components.
- */
-function generateToyUISection(post) {
-  const defaultMethods = {
-    input: getDefaultInputMethod(post),
-    output: getDefaultOutputMethod(post),
-  };
-  const sections = TOY_UI_SECTIONS_CONFIG.map(section => {
-    const valueHTML = section.content(defaultMethods);
-    return createLabeledSection({ label: section.label, valueHTML });
-  });
-  return join(sections);
-}
-
-/**
- * Generate the script element to load a toy component.
- * @param {Post} post - The blog post.
- * @returns {string} HTML script tag or empty string.
- */
-function generateToyScriptSection(post) {
-  if (!hasToy(post)) {
-    return '';
-  }
-  return generateToyScript(post);
 }
 
 /**
