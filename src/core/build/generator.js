@@ -1,3 +1,7 @@
+import {
+  readTags,
+  escapeRelatedLinkFields,
+} from '../../logic/boundary/build/postMetadata.js';
 import { renderMediaEntry } from '../../logic/core/build/postMedia.js';
 import { parsePostText } from '../../logic/boundary/build/postText.js';
 import { createContentSectionItem } from '../../logic/core/build/postText.js';
@@ -130,10 +134,7 @@ export function createIdAttributeIfNeeded(post) {
  * @returns {string[]} Array of tag class names.
  */
 function getTagClassList(post) {
-  if (hasTags(post)) {
-    return post.tags.map(tag => `tag-${tag}`);
-  }
-  return [];
+  return readTags(post).map(tag => `tag-${tag}`);
 }
 
 /**
@@ -279,8 +280,9 @@ const HEADER_SECTIONS_CONFIG = [
  * @returns {string} Tag section or empty HTML.
  */
 function generateTagSection(post) {
-  if (!hasTags(post)) return '';
-  const tagLinks = post.tags
+  const tags = readTags(post);
+  if (!tags.length) return '';
+  const tagLinks = tags
     .map(tag => {
       const escapedTag = escapeHtml(tag);
       return `<a class="tag-${escapedTag}">${escapedTag}</a>`;
@@ -305,41 +307,6 @@ function generateHeaderSection(post) {
     .join('');
 }
 
-/**
- * Check if post has tags
- * @param {Post} post - The blog post
- * @returns {post is Post & {tags: string[]}} - True if post has tags
- */
-function hasTags(post) {
-  return Array.isArray(post.tags) && post.tags.length > 0;
-}
-
-/**
- * Escape user provided link fields.
- * @param {RelatedLink} link - Raw link information.
- * @returns {import('../../logic/core/build/relatedLinks.js').EscapedLink} Link with escaped fields.
- */
-function escapeRelatedLinkFields(link) {
-  return {
-    type: link.type,
-    url: escapeRelatedLinkField(link, 'url'),
-    title: escapeRelatedLinkField(link, 'title'),
-    author: escapeRelatedLinkField(link, 'author'),
-    source: escapeRelatedLinkField(link, 'source'),
-    quote: escapeRelatedLinkField(link, 'quote'),
-  };
-}
-
-/**
- * Preserve legacy falsy normalization and getter read semantics for one field.
- * @param {RelatedLink} link Raw link information.
- * @param {'url'|'title'|'author'|'source'|'quote'} field Metadata field.
- * @returns {string} Escaped metadata or the legacy empty default.
- */
-function escapeRelatedLinkField(link, field) {
-  if (link[field]) return escapeHtml(link[field]);
-  return '';
-}
 /**
  * Get all sections for a blog post article.
  * @param {Post} post - The blog post.
