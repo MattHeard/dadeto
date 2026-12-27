@@ -1,20 +1,21 @@
+/** @typedef {import('../../../core/build/generator.js').Blog} Blog */
 export {
   buildCopyLogMessage,
   createMappedTask,
   formatPathRelativeToProject,
   runEntriesInParallel,
   runMappedEntries,
-} from '../commonCore.js';
+} from '../../../core/commonCore.js';
 
-/** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
+/** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 
 /**
  * @typedef {object} WriteFormattedHtmlDeps
- * @property {(blog: unknown) => string} generateHtml Function producing HTML from the provided blog data.
+ * @property {(blog: Blog) => string} generateHtml Function producing HTML from the provided blog data.
  * @property {(configPath: string) => Promise<object | null>} resolveConfig Function resolving Prettier configuration.
  * @property {(html: string, options: object) => Promise<string>} formatHtml Function formatting HTML content.
  * @property {(permission: AllowEffects, outputPath: string, contents: string, encoding?: string) => void} writeFile Function persisting formatted output.
- * @property {import('../../../types/allow-effects').AllowEffectsBoundary} bindEffectBoundary Runtime permission boundary.
+ * @property {import('../../../../types/allow-effects').AllowEffectsBoundary} bindEffectBoundary Runtime permission boundary.
  * @property {(message: string) => void} logInfo Logger invoked for informational messages.
  * @property {(message: string, error: unknown) => void} logError Logger invoked for error messages.
  */
@@ -75,7 +76,7 @@ const DEFAULT_WRITE_OPTIONS = {
 /**
  * Factory for writing formatted HTML generated from blog data.
  * @param {WriteFormattedHtmlDeps} deps Dependency injection container for formatting helpers.
- * @returns {(args: { blog: unknown, configPath: string, outputPath: string, encoding?: string, parser?: string }) => Promise<void>} Async writer that persists formatted HTML with graceful fallback.
+ * @returns {(args: { blog: Blog, configPath: string, outputPath: string, encoding?: string, parser?: string }) => Promise<void>} Async writer that persists formatted HTML with graceful fallback.
  */
 export const createWriteFormattedHtml = deps => {
   return function writeFormattedHtml({
