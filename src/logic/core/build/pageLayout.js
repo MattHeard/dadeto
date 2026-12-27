@@ -67,7 +67,7 @@ function buildLabeledSectionPair(keyDiv, valueHTML, wrapValueDiv) {
  * @returns {LabeledSection} Args object with wrapValueDiv defaulted to true if undefined.
  */
 function defaultWrapValueDiv(args) {
-  if (args.wrapValueDiv === undefined) {
+  if (Object.is(args.wrapValueDiv, undefined)) {
     args.wrapValueDiv = true;
   }
   return args;
@@ -80,7 +80,7 @@ function defaultWrapValueDiv(args) {
  * @returns {T} Args object with keyExtraClasses defaulted to empty string.
  */
 export function defaultKeyExtraClasses(args) {
-  if (args.keyExtraClasses === undefined) {
+  if (Object.is(args.keyExtraClasses, undefined)) {
     args.keyExtraClasses = '';
   }
   return args;
