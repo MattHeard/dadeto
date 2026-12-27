@@ -9,6 +9,7 @@ export default {
   ignorePatterns: [
     '**',
     '!src/core/**',
+    '!src/adapters/read-exemptions.js',
     '!src/logic/core/**',
     '!src/logic/boundary/**',
     '!test/scripts/check-core-parse.test.js',

@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from '@jest/globals';
-import { readExemptions } from '../../../src/core/scripts/read-exemptions.js';
+import { readExemptions } from '../../../src/adapters/read-exemptions.js';
 
 const deps = readFileSync => ({
   readFileSync,
@@ -47,4 +47,11 @@ describe('readExemptions', () => {
       ),
     ]).toEqual([]);
   });
+});
+
+test('keeps array keys and ignores a null root', () => {
+  expect([...readExemptions(deps(() => '{"exemptions":["a"]}'))]).toEqual([
+    '0',
+  ]);
+  expect([...readExemptions(deps(() => 'null'))]).toEqual([]);
 });
