@@ -1,5 +1,8 @@
 import { jest } from '@jest/globals';
-import { getInput, runAnalyzePost } from '../../src/logic/core/build/analyzePost.js';
+import {
+  getInput,
+  runAnalyzePost,
+} from '../../src/logic/core/build/analyzePost.js';
 
 describe('analyzePost', () => {
   test('getInput returns argv text when provided', async () => {
