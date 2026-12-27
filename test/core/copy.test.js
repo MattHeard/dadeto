@@ -875,7 +875,8 @@ describe('createCopyCore copy workflows', () => {
         directoryExists: jest.fn(
           target =>
             target === directories.srcCoreDir ||
-            target === posix.join(directories.srcCoreDir, 'build') ||
+            target === posix.join(directories.srcDir, 'logic/core/build') ||
+            target === posix.join(directories.srcDir, 'logic/boundary/build') ||
             target === posix.join(directories.srcCoreDir, 'constants')
         ),
         createDirectory: jest.fn(),
@@ -905,8 +906,18 @@ describe('createCopyCore copy workflows', () => {
         posix.join(directories.publicCoreDir, 'root.js')
       );
       expect(io.copyFile).toHaveBeenCalledWith(
-        posix.join(directories.srcCoreDir, 'build/process-utils.js'),
-        posix.join(directories.publicCoreDir, 'build/process-utils.js')
+        posix.join(directories.srcDir, 'logic/core/build/process-utils.js'),
+        posix.join(directories.publicDir, 'logic/core/build/process-utils.js')
+      );
+      expect(io.copyFile).toHaveBeenCalledWith(
+        posix.join(
+          directories.srcDir,
+          'logic/boundary/build/process-inputs.js'
+        ),
+        posix.join(
+          directories.publicDir,
+          'logic/boundary/build/process-inputs.js'
+        )
       );
       expect(logger.info).toHaveBeenCalledWith(
         'Core root scripts copied successfully!'

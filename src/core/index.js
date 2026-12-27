@@ -1177,11 +1177,34 @@ function emitFailureEvent(writer, name, failure) {
   });
 }
 
+import {
+  createProcessTools,
+  settleChild,
+  runEntriesInParallel,
+  shouldIgnoreClosedChild,
+} from '../logic/core/build/process-utils.js';
+import { processReaders } from '../logic/boundary/build/process-inputs.js';
+
+const {
+  forwardStreamLines,
+  abortRemainingChildren,
+  buildSpawnFailure,
+  writeStableFileTimestamp,
+} = createProcessTools(processReaders);
+const handleChildClose = settleChild.bind(undefined, timer => {
+  if (timer !== null) clearTimeout(timer);
+});
+
 /**
- * Resolve a default writable stream when running in Node.
- * @param {'stdout' | 'stderr'} streamName Stream name to use when available.
- * @returns {{ write: (text: string) => void }} Writable stream-like object.
+ * Resolve a default writable output stream.
+ * @param {'stdout' | 'stderr'} streamName Stream name.
+ * @returns {{ write: (text: string) => void }} Writable stream.
  */
+export function getDefaultOutputStream(streamName) {
+  if (typeof process !== 'undefined' && process?.[streamName])
+    return process[streamName];
+  return { write: () => {} };
+}
 /**
  * Internal check-runner seams used to exercise lifecycle edge cases in tests.
  * @type {{ handleChildClose: (...args: never[]) => unknown, runEntriesInParallel: (...args: never[]) => unknown, shouldIgnoreClosedChild: (...args: never[]) => unknown, abortRemainingChildren: (...args: never[]) => unknown, forwardStreamLines: (...args: never[]) => unknown, writeStableFileTimestamp: (...args: never[]) => unknown }}
@@ -1223,17 +1246,6 @@ import {
   whenType,
   objectOrEmpty,
 } from './browser/validation.js';
-import {
-  abortRemainingChildren,
-  buildSpawnFailure,
-  forwardStreamLines,
-  getDefaultOutputStream,
-  handleChildClose,
-  runEntriesInParallel,
-  shouldIgnoreClosedChild,
-  writeStableFileTimestamp,
-} from './build/process-utils.js';
-
 export {
   arrayOrEmpty,
   assertFunction,
@@ -1264,11 +1276,10 @@ export {
   whenType,
 };
 export {
-  abortRemainingChildren,
-  buildSpawnFailure,
-  forwardStreamLines,
-  getDefaultOutputStream,
-  handleChildClose,
   runEntriesInParallel,
   shouldIgnoreClosedChild,
-} from './build/process-utils.js';
+  forwardStreamLines,
+  abortRemainingChildren,
+  buildSpawnFailure,
+  handleChildClose,
+};

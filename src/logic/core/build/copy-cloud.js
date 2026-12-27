@@ -90,7 +90,6 @@ import {
  *   srcCloudDir: string,
  *   infraFunctionsDir: string,
  *   srcCoreCloudDir: string,
- *   srcCoreBuildDir: string,
  *   srcCoreRealtimeDir: string,
  *   srcCoreObjectMinuteRentalSearchDir: string,
  *   srcCoreBrowserDir: string,
@@ -116,6 +115,7 @@ import {
  *   infraFunctionsDir: string,
  *   infraDir: string,
  *   functionDirectories: string[],
+ *   srcDir: string,
  * }} PathInputs
  */
 
@@ -1320,15 +1320,6 @@ function createCopyCloudDirectoryPlan(planValues) {
           'browser'
         ),
       },
-      {
-        source: planValues.srcCoreBuildDir,
-        target: planValues.join(
-          planValues.infraFunctionsDir,
-          name,
-          'core',
-          'build'
-        ),
-      },
     ]),
   ];
 
@@ -1882,16 +1873,16 @@ function createCopyCloudSourcePaths(planValues) {
       }))
   );
 
-  const functionCoreBuildCopies = planValues.functionDirectories.map(name => ({
-    source: planValues.join(planValues.srcCoreDir, 'build', 'process-utils.js'),
-    target: planValues.join(
-      planValues.infraFunctionsDir,
-      name,
-      'core',
-      'build',
-      'process-utils.js'
-    ),
-  }));
+  const processModules = [
+    'logic/core/build/process-utils.js',
+    'logic/boundary/build/process-inputs.js',
+  ];
+  const functionCoreBuildCopies = planValues.functionDirectories.flatMap(name =>
+    processModules.map(file => ({
+      source: planValues.join(planValues.srcDir, file),
+      target: planValues.join(planValues.infraFunctionsDir, name, file),
+    }))
+  );
 
   /**
    * Map the shared utility filename to its infra destination filename.
@@ -1975,7 +1966,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
   const infraFunctionsDir = resolve(infraDir, 'cloud-functions');
   const srcCoreDir = resolve(srcDir, 'core');
   const srcCoreCloudDir = resolve(srcCoreDir, 'cloud');
-  const srcCoreBuildDir = resolve(srcCoreDir, 'build');
   const srcCoreRealtimeDir = resolve(srcCoreDir, 'realtime');
   const srcCoreObjectMinuteRentalSearchDir = resolve(
     srcCoreDir,
@@ -2011,7 +2001,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     srcCloudDir,
     infraFunctionsDir,
     srcCoreCloudDir,
-    srcCoreBuildDir,
     srcCoreRealtimeDir,
     srcCoreObjectMinuteRentalSearchDir,
     srcCoreBrowserDir,
@@ -2081,6 +2070,7 @@ function createCopyCloudPlan(deps, moduleUrl) {
     preservedSharedUtilityCopies,
     functionCoreBuildCopies,
   } = createCopyCloudSourcePaths({
+    srcDir,
     join,
     srcCloudDir,
     srcCoreCloudDir,
