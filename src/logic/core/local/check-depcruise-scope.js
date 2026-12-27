@@ -16,12 +16,13 @@ export function createBrowserGlobalReferenceFinder(
   return function findBrowserGlobalReferences(source) {
     const ast = deps.parseSourceForScopeAnalysis(source ?? '');
     const scopeManager = deps.analyzeScope(ast);
+    const globals = new Set(coreGlobals);
     const references = new Set();
 
     scopeManager.scopes.forEach(scope => {
       scope.through.forEach(reference => {
-        const name = /** @type {string} */ (reference.identifier?.name);
-        if (coreGlobals.includes(name)) {
+        const name = reference.identifier?.name;
+        if (name !== undefined && globals.has(name)) {
           references.add(name);
         }
       });
