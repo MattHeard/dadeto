@@ -10,7 +10,7 @@ import {
   join,
   attrName,
 } from '../../logic/core/build/html.js';
-/** @typedef {ReturnType<typeof import('./staticJsonlTable.js').createStaticJsonlTable>['renderStaticJsonlTable']} TableRenderer */
+/** @typedef {ReturnType<typeof import('../../adapters/staticJsonlTable.js').createStaticJsonlTable>['renderStaticJsonlTable']} TableRenderer */
 /** @typedef {string|number|boolean|null|undefined} TextValue */
 /** @typedef {{fileName?: string, fileType: string, altText: string}} Illustration */
 /** @typedef {{fileType: string}} Audio */

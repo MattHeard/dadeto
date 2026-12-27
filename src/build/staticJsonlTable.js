@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createStaticJsonlTable } from '../core/build/staticJsonlTable.js';
+import { createStaticJsonlTable } from '../adapters/staticJsonlTable.js';
 
 const handle = createStaticJsonlTable({
   fileSystem: fs,
@@ -13,4 +13,4 @@ export const {
   renderStaticJsonlTable,
   validateDefinition,
 } = handle;
-export { compareValues, compareRows } from '../core/build/staticJsonlTable.js';
+export { compareValues, compareRows } from '../logic/core/build/staticJsonlTable.js';

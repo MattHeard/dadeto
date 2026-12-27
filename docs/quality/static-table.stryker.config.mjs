@@ -5,10 +5,15 @@ import path from 'node:path';
 export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
-  mutate: ['src/core/build/staticJsonlTable.js'],
+  mutate: [
+    'src/logic/core/build/staticJsonlTable.js',
+    'src/logic/boundary/build/staticJsonlTable.js',
+    'src/adapters/staticJsonlTable.js',
+  ],
   ignorePatterns: [
     '**',
     '!src/core/**',
+    '!src/adapters/staticJsonlTable.js',
     '!src/logic/core/**',
     '!src/logic/boundary/**',
     '!src/content/blog-data/**',

@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { createStaticJsonlTable } from '../../src/core/build/staticJsonlTable.js';
+import { createStaticJsonlTable } from '../../src/adapters/staticJsonlTable.js';
 import { createGeneratorHandle } from '../../src/core/build/generator.js';
 
 /** @returns {object} Portable table platform without a native filesystem. */

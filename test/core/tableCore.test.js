@@ -1,5 +1,5 @@
 import { compareTableValues } from '../../src/core/tableCore.js';
-import { compareValues } from '../../src/core/build/staticJsonlTable.js';
+import { compareValues } from '../../src/logic/core/build/staticJsonlTable.js';
 
 test('build compatibility export uses the same numeric and lexical policy', () => {
   expect(compareValues).toBe(compareTableValues);
