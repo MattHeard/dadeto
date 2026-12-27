@@ -1,4 +1,4 @@
-import { executeCopyDendriteWorkflow } from '../../src/core/build/dendrite.js';
+import { executeCopyDendriteWorkflow } from '../../src/logic/core/build/dendrite.js';
 
 describe('executeCopyDendriteWorkflow', () => {
   const makePath = resolveCalls => ({

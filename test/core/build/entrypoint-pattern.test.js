@@ -1,7 +1,7 @@
 import {
   createBuildEntrypointPatternHandle,
   getBuildEntrypointPatternFailures,
-} from '../../../src/core/build/entrypoint-pattern.js';
+} from '../../../src/logic/core/build/entrypoint-pattern.js';
 
 const VALID_SOURCE = [
   '#!/usr/bin/env node',

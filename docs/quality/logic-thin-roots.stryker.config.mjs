@@ -5,7 +5,7 @@ export default {
   plugins: ['@stryker-mutator/jest-runner'],
   mutate: [
     'src/core/local/non-core-thin/status.js',
-    'src/core/build/entrypoint-pattern.js',
+    'src/logic/core/build/entrypoint-pattern.js',
   ],
   ignorePatterns: [
     '**',

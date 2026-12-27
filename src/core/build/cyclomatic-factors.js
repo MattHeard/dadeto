@@ -1,4 +1,4 @@
-import * as parserPolicy from './parser-options.js';
+import * as parserPolicy from '../../logic/core/build/parser-options.js';
 import { isFunctionNodeType } from '../scripts/function-node-types.js';
 
 /**

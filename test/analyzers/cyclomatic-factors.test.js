@@ -1,6 +1,6 @@
 import escomplex from 'typhonjs-escomplex';
 import { createCyclomaticFactorsHandle } from '../../src/core/build/cyclomatic-factors.js';
-import { PARSER_OPTIONS } from '../../src/core/build/parser-options.js';
+import { PARSER_OPTIONS } from '../../src/logic/core/build/parser-options.js';
 
 const { describeCyclomaticFactors } = createCyclomaticFactorsHandle({
   parser: escomplex,

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createLegacyPolicyCases } from '../../../fixtures/logic-thin-legacy-cases.js';
 import { nonCoreThinStatusTestOnly } from '../../../../src/core/local/non-core-thin/status.js';
-import { getBuildEntrypointPatternFailures } from '../../../../src/core/build/entrypoint-pattern.js';
+import { getBuildEntrypointPatternFailures } from '../../../../src/logic/core/build/entrypoint-pattern.js';
 
 test('10,306 policy outcomes match the original main implementation', () => {
   const { wrappers, entrypoints } = createLegacyPolicyCases();

@@ -5,7 +5,7 @@ import {
   getNonCoreThinStatus,
   nonCoreThinStatusTestOnly,
 } from '../../../../src/core/local/non-core-thin/status.js';
-import { getBuildEntrypointPatternFailures } from '../../../../src/core/build/entrypoint-pattern.js';
+import { getBuildEntrypointPatternFailures } from '../../../../src/logic/core/build/entrypoint-pattern.js';
 
 const largeSource = Array.from(
   { length: 51 },

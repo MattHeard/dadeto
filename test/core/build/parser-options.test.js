@@ -1,4 +1,4 @@
-import { PARSER_OPTIONS } from '../../../src/core/build/parser-options.js';
+import { PARSER_OPTIONS } from '../../../src/logic/core/build/parser-options.js';
 
 describe('PARSER_OPTIONS', () => {
   it('enables the supported parser syntax and permissive source mode', () => {

@@ -1,4 +1,4 @@
-import { PARSER_OPTIONS } from './parser-options.js';
+import { PARSER_OPTIONS } from '../../logic/core/build/parser-options.js';
 
 /**
  * @typedef {{ name: string, lineStart: number, lineEnd: number, cyclomatic: number }} ComplexityMethod

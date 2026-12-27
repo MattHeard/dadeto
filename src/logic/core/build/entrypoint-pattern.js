@@ -1,4 +1,4 @@
-import { reportFailuresAndMaybeLogSuccess } from '../commonCore.js';
+import { reportFailuresAndMaybeLogSuccess } from '../../../core/commonCore.js';
 const LOGIC_IMPORT_MARKERS = [
   '../core/',
   '../logic/core/',

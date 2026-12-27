@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createBuildEntrypointPatternHandle } from '../core/build/entrypoint-pattern.js';
+import { createBuildEntrypointPatternHandle } from '../logic/core/build/entrypoint-pattern.js';
 
 const handle = createBuildEntrypointPatternHandle({
   readJson: filePath =>
