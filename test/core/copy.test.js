@@ -1,12 +1,12 @@
+import { createCopyCore } from '../../src/adapters/static-copy.js';
 import { jest } from '@jest/globals';
 import path from 'path';
 import {
   createConsoleMessageLogger,
-  createCopyCore,
   createCopyDirectories,
   createSharedDirectoryEntries,
   createStaticSiteCopyDirectories,
-} from '../../src/core/build/blog.js';
+} from '../../src/logic/core/build/blog.js';
 
 const posix = path.posix;
 

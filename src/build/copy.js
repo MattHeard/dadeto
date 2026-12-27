@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderObjectMinuteRentalSearchEndpoint } from '../adapters/rentalSearchPage.js';
-import { readingGrid, runCore } from '../logic/core/build/runCore.js';
+import { readingGrid } from '../logic/core/build/styles.js';
+import { createCopyCore } from '../adapters/static-copy.js';
 import {
   createPathAdapters,
   getCurrentDirectory,
@@ -23,7 +24,7 @@ const environmentDependencies = {
   srcDir,
 };
 
-runCore(environmentDependencies);
+createCopyCore(environmentDependencies).runCopyWorkflow();
 fs.writeFileSync(path.join(publicDir, 'reading-grid.css'), readingGrid, 'utf8');
 
 const rentalSearchPagePath = path.join(

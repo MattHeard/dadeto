@@ -1,15 +1,15 @@
-import { createHeatPumpAssetCopies } from '../../logic/core/build/heat-pump-assets.js';
-import { createWgs84AssetCopies } from '../../logic/core/build/wgs84-assets.js';
+import { createHeatPumpAssetCopies } from './heat-pump-assets.js';
+import { createWgs84AssetCopies } from './wgs84-assets.js';
 import {
   buildCopyLogMessage,
   formatPathRelativeToProject,
   forEachMappedEntries,
   runMappedEntries,
-} from '../commonCore.js';
+} from '../../../core/commonCore.js';
 export {
   selectReadablePath,
   formatPathRelativeToProject,
-} from '../commonCore.js';
+} from '../../../core/commonCore.js';
 
 export const sharedDirectoryPairs = [
   { key: 'Adapters', relativePath: 'adapters', publicRelativePath: 'adapters' },
@@ -244,15 +244,40 @@ function isCorrectJsFileEnding(entryName) {
  *   removeDirectory: (target: string) => void,
  *   copyFile: (source: string, destination: string) => void,
  *   readDirEntries: (dir: string) => import('fs').Dirent[],
- * }} [options.createFsAdapters] - Optional factory for filesystem adapters.
+ * }} options.createFsAdapters - Factory for filesystem adapters.
  * @param {() => Pick<typeof import('path'), 'join' | 'dirname' | 'relative'>} options.createPathAdapters
  *   - Path helper factory.
- * @param {{ log: (message: string) => void, warn: (message: string) => void }} [options.console]
- *   - Optional default console-compatible logger.
+ * @param {{ log: (message: string) => void, warn: (message: string) => void }} options.console
+ *   - Injected console-compatible logger.
  * @param {string} options.projectRoot - Project root directory.
  * @param {string} options.publicDir - Public output directory.
  * @param {string} options.srcDir - Source directory.
- * @returns {Record<string, (...args: never[]) => unknown>} Copy helper functions.
+ * @returns {{
+ *   runCopyWorkflow: typeof runCopyWorkflow,
+ *   copyBrowserTrees: typeof copyBrowserTrees,
+ *   copyCoreRootFiles: typeof copyCoreRootFiles,
+ *   copyCoreConstants: typeof copyCoreConstants,
+ *   copyStaticContentTrees: typeof copyStaticContentTrees,
+ *   copyBlogJson: typeof copyBlogJson,
+ *   copyPlannedDirectoryTrees: typeof copyPlannedDirectoryTrees,
+ *   copyDirectoryTreeIfExists: typeof copyDirectoryTreeIfExists,
+ *   copyDirRecursive: typeof copyDirRecursive,
+ *   processDirectoryEntries: typeof processDirectoryEntries,
+ *   handleDirectoryEntry: typeof handleDirectoryEntry,
+ *   copyFilePairs: typeof copyFilePairs,
+ *   copyEntries: typeof copyEntries,
+ *   copyFileWithDirectories: typeof copyFileWithDirectories,
+ *   ensureDirectoryExists: typeof ensureDirectoryExists,
+ *   createCopyPairs: typeof createCopyPairs,
+ *   findJsFiles: typeof findJsFiles,
+ *   accumulateJsFiles: typeof accumulateJsFiles,
+ *   getPossibleNewFiles: typeof getPossibleNewFiles,
+ *   getActualNewFiles: typeof getActualNewFiles,
+ *   shouldCheckEntry: typeof shouldCheckEntry,
+ *   isJsFile: typeof isJsFile,
+ *   isCorrectJsFileEnding: typeof isCorrectJsFileEnding,
+ *   formatPathForLog: typeof formatPathForLog,
+ * }} Copy helper functions with their individual signatures.
  */
 export function createCopyCore(options) {
   const pathDeps = options.createPathAdapters();
@@ -804,27 +829,13 @@ export function createCopyCore(options) {
   );
 
   /**
-   * Resolve the filesystem adapter bundle used by the copy workflow.
-   * @returns {{ directoryExists: (target: string) => boolean, createDirectory: (target: string) => void, removeDirectory: (target: string) => void, copyFile: (source: string, destination: string) => void, readDirEntries: (dir: string) => import('fs').Dirent[] }} Filesystem adapter bundle.
-   */
-  function resolveCopyWorkflowFsAdapters() {
-    if (typeof options.createFsAdapters !== 'function') {
-      throw new Error('Missing createFsAdapters dependency for copy workflow.');
-    }
-
-    return options.createFsAdapters();
-  }
-
-  /**
    * Execute the full copy workflow for the static site.
    * @returns {void}
    */
   function runCopyWorkflow() {
     const dirs = dirConfig;
-    const io = resolveCopyWorkflowFsAdapters();
-    const messageLogger = createConsoleMessageLogger(
-      options.console || console
-    );
+    const io = options.createFsAdapters();
+    const messageLogger = createConsoleMessageLogger(options.console);
     const copyFile =
       /** @type {(source: string, destination: string, message?: string) => void} */ (
         function copyFile(source, destination, message) {
@@ -865,34 +876,32 @@ export function createCopyCore(options) {
     });
   }
 
-  return /** @type {Record<string, (...args: never[]) => unknown>} */ (
-    Object.fromEntries([
-      ['runCopyWorkflow', runCopyWorkflow],
-      ['copyBrowserTrees', copyBrowserTrees],
-      ['copyCoreRootFiles', copyCoreRootFiles],
-      ['copyCoreConstants', copyCoreConstants],
-      ['copyStaticContentTrees', copyStaticContentTrees],
-      ['copyBlogJson', copyBlogJson],
-      ['copyPlannedDirectoryTrees', copyPlannedDirectoryTrees],
-      ['copyDirectoryTreeIfExists', copyDirectoryTreeIfExists],
-      ['copyDirRecursive', copyDirRecursive],
-      ['processDirectoryEntries', processDirectoryEntries],
-      ['handleDirectoryEntry', handleDirectoryEntry],
-      ['copyFilePairs', copyFilePairs],
-      ['copyEntries', copyEntries],
-      ['copyFileWithDirectories', copyFileWithDirectories],
-      ['ensureDirectoryExists', ensureDirectoryExists],
-      ['createCopyPairs', createCopyPairs],
-      ['findJsFiles', findJsFiles],
-      ['accumulateJsFiles', accumulateJsFiles],
-      ['getPossibleNewFiles', getPossibleNewFiles],
-      ['getActualNewFiles', getActualNewFiles],
-      ['shouldCheckEntry', shouldCheckEntry],
-      ['isJsFile', isJsFile],
-      ['isCorrectJsFileEnding', isCorrectJsFileEnding],
-      ['formatPathForLog', formatPathForLog],
-    ])
-  );
+  return {
+    runCopyWorkflow,
+    copyBrowserTrees,
+    copyCoreRootFiles,
+    copyCoreConstants,
+    copyStaticContentTrees,
+    copyBlogJson,
+    copyPlannedDirectoryTrees,
+    copyDirectoryTreeIfExists,
+    copyDirRecursive,
+    processDirectoryEntries,
+    handleDirectoryEntry,
+    copyFilePairs,
+    copyEntries,
+    copyFileWithDirectories,
+    ensureDirectoryExists,
+    createCopyPairs,
+    findJsFiles,
+    accumulateJsFiles,
+    getPossibleNewFiles,
+    getActualNewFiles,
+    shouldCheckEntry,
+    isJsFile,
+    isCorrectJsFileEnding,
+    formatPathForLog,
+  };
 }
 
 /**

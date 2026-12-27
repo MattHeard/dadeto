@@ -10,7 +10,7 @@ export default {
     'src/logic/boundary/wgs84/coordinates.js',
     'src/logic/core/build/wgs84-assets.js',
     'src/adapters/wgs84.js',
-    'src/core/build/blog.js',
+    'src/logic/core/build/blog.js',
     'src/core/build/copy-cloud.js',
   ],
   ignorePatterns: [

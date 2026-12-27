@@ -5,10 +5,11 @@ import path from 'node:path';
 export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
-  mutate: ['src/core/build/blog.js'],
+  mutate: ['src/logic/core/build/blog.js'],
   ignorePatterns: [
     '**',
     '!src/core/**',
+    '!src/adapters/static-copy.js',
     '!src/logic/core/**',
     '!src/logic/boundary/**',
     '!test/core/copy.test.js',
