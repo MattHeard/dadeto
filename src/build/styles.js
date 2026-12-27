@@ -1,4 +1,4 @@
-import { createStylesHandle } from '../core/build/styles.js';
+import { createStylesHandle } from '../logic/core/build/styles.js';
 
 const handle = createStylesHandle();
 

@@ -1,4 +1,4 @@
-import { createTitleHandle, headerBanner } from '../../src/core/build/title.js';
+import { createTitleHandle, headerBanner } from '../../src/logic/core/build/title.js';
 
 describe('title banner', () => {
   it('renders the complete accessible banner structure', () => {

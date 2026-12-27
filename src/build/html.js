@@ -1,4 +1,4 @@
-import { createHtmlHandle } from '../core/build/html.js';
+import { createHtmlHandle } from '../logic/core/build/html.js';
 
 const handle = createHtmlHandle();
 

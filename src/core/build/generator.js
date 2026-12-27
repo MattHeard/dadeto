@@ -1,7 +1,7 @@
-import { headElement } from './head.js';
-import { fullWidthElement } from './full-width.js';
-import { headerBanner } from './title.js';
-import { createNavbar, createLinksBar } from './navbar.js';
+import { headElement } from '../../logic/core/build/head.js';
+import { fullWidthElement } from '../../logic/core/build/full-width.js';
+import { headerBanner } from '../../logic/core/build/title.js';
+import { createNavbar, createLinksBar } from '../../logic/core/build/navbar.js';
 import {
   createTag,
   createAttrPair,
@@ -9,7 +9,7 @@ import {
   wrapHtml,
   join,
   attrName,
-} from './html.js';
+} from '../../logic/core/build/html.js';
 /** @typedef {ReturnType<typeof import('./staticJsonlTable.js').createStaticJsonlTable>['renderStaticJsonlTable']} TableRenderer */
 /** @typedef {string|number|boolean|null|undefined} TextValue */
 /** @typedef {{fileName?: string, fileType: string, altText: string}} Illustration */

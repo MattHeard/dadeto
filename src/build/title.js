@@ -1,4 +1,4 @@
-import { createTitleHandle } from '../core/build/title.js';
+import { createTitleHandle } from '../logic/core/build/title.js';
 
 const handle = createTitleHandle();
 

@@ -1,4 +1,4 @@
-import { createNavbar } from '../../src/core/build/navbar.js';
+import { createNavbar } from '../../src/logic/core/build/navbar.js';
 import { JSDOM } from 'jsdom';
 import { initializeHomeLayout } from '../../src/core/browser/homeLayout.js';
 

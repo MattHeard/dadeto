@@ -1,4 +1,4 @@
-import { createFullWidthHandle } from '../core/build/full-width.js';
+import { createFullWidthHandle } from '../logic/core/build/full-width.js';
 
 const handle = createFullWidthHandle();
 

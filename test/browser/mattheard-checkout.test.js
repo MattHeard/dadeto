@@ -1,7 +1,7 @@
 /* @jest-environment jsdom */
 import { jest } from '@jest/globals';
 import { showOffers } from '../../src/content/pages/billing/offers.js';
-import { createNavbar } from '../../src/core/build/navbar.js';
+import { createNavbar } from '../../src/logic/core/build/navbar.js';
 
 it('links to billing once in beta', () => {
   document.body.innerHTML = createNavbar();

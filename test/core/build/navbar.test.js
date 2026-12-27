@@ -3,7 +3,7 @@ import {
   createLinksBar,
   createNavbar,
   createNavbarHandle,
-} from '../../../src/core/build/navbar.js';
+} from '../../../src/logic/core/build/navbar.js';
 
 describe('build navbar', () => {
   it('generates the filter navbar and links bar', () => {
