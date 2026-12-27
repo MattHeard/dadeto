@@ -6,7 +6,7 @@ import {
   countWords,
   findLongestSentence,
   generateFeedback,
-} from '../../../src/core/build/textUtils.js';
+} from '../../../src/build/textUtils.js';
 
 describe('textUtils', () => {
   describe('countWords', () => {

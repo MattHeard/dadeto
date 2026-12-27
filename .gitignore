@@ -23,6 +23,7 @@ public/
 !src/build/
 !src/core/build/
 !src/logic/core/build/
+!src/logic/boundary/build/
 !test/logic/core/build/
 
 # Editor and IDE files

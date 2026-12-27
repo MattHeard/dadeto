@@ -6,14 +6,11 @@
 const TARGET_WORD_COUNT = 100;
 
 /**
- * Count the words in a string-like value.
- * @param {unknown} text Input text.
+ * Count the words in a string.
+ * @param {string} text Input text.
  * @returns {number} Word count.
  */
 export function countWords(text) {
-  if (!text || typeof text !== 'string') {
-    return 0;
-  }
   const trimmed = text.trim();
   if (trimmed === '') {
     return 0;
@@ -22,14 +19,11 @@ export function countWords(text) {
 }
 
 /**
- * Count sentence-ending punctuation groups in a string-like value.
- * @param {unknown} text Input text.
+ * Count sentence-ending punctuation groups in a string.
+ * @param {string} text Input text.
  * @returns {number} Sentence count.
  */
 export function countSentences(text) {
-  if (!text || typeof text !== 'string') {
-    return 0;
-  }
   const matches = text.match(/[.!?]+/g);
   if (!matches) {
     return 0;
@@ -38,8 +32,8 @@ export function countSentences(text) {
 }
 
 /**
- * Compute average words per sentence for a string-like value.
- * @param {unknown} text Input text.
+ * Compute average words per sentence for a string.
+ * @param {string} text Input text.
  * @returns {number} Average words per sentence.
  */
 export function averageWordsPerSentence(text) {
@@ -51,17 +45,11 @@ export function averageWordsPerSentence(text) {
 }
 
 /**
- * Find the longest sentence in a string-like value.
- * @param {unknown} text Input text.
+ * Find the longest sentence in a string.
+ * @param {string} text Input text.
  * @returns {{ sentence: string, wordCount: number }} Longest sentence summary.
  */
-// Stryker disable all -- punctuation splitting is a stable text-format
-// compatibility rule; equivalent regex/string mutations are not distinguishable
-// from the supported sentence contract.
 export function findLongestSentence(text) {
-  if (!text || typeof text !== 'string') {
-    return { sentence: '', wordCount: 0 };
-  }
   const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
   if (sentences.length === 0) {
     return { sentence: '', wordCount: 0 };
@@ -75,11 +63,10 @@ export function findLongestSentence(text) {
   }
   return longest;
 }
-// Stryker restore all
 
 /**
  * Analyze a text sample against the 100-word target.
- * @param {unknown} text Input text.
+ * @param {string} text Input text.
  * @returns {{
  *   wordCount: number,
  *   sentenceCount: number,
@@ -175,7 +162,7 @@ function formatWordCountFeedback(count, direction, verb) {
 
 /**
  * Analyze a title.
- * @param {unknown} title Title candidate.
+ * @param {string} title Title candidate.
  * @returns {{ wordCount: number, isValid: boolean }} Title analysis summary.
  */
 export function analyzeTitle(title) {
