@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, it } from '@jest/globals';
-import { createCopyCloudHandle } from '../../src/core/build/copy-cloud.js';
+import { createCopyCloudHandle } from '../../src/build/adapters/copy-cloud.js';
 import {
   observeCloudCopyEffects,
   summarizeCloudCopyEffects,
@@ -92,7 +92,7 @@ it('propagates a final-batch rewrite failure while continuing to ignore absent f
   });
   const run = error =>
     createCopyCloudHandle({
-      fileURLToPathFn: () => '/repo/src/core/build/copy-cloud.js',
+      fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
       dirnameFn: path.posix.dirname,
       pathModule: path.posix,
       fsPromisesModule: {

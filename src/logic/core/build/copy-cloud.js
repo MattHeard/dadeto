@@ -1,53 +1,124 @@
-import { parseCopyPlan } from '../../logic/boundary/build/copy-plan.js';
-import { createHeatPumpAssetCopies } from '../../logic/core/build/heat-pump-assets.js';
-import { createWgs84AssetCopies } from '../../logic/core/build/wgs84-assets.js';
-import { createCopyToInfraCore } from '../../logic/core/build/copy.js';
+import { createHeatPumpAssetCopies } from './heat-pump-assets.js';
+import { createWgs84AssetCopies } from './wgs84-assets.js';
+import { createCopyToInfraCore } from './copy.js';
 import {
   createAsyncFsAdapters,
   createPathAdapters,
   getCurrentDirectory,
-} from '../commonCore.js';
+} from '../../../core/commonCore.js';
 
 /**
- * Copy-plan record consumed by the declarative manifest projections below.
- * @typedef {{[key: string]: any}} CopyCloudPlanValues
+ * @typedef {{
+ *   fileURLToPathFn: (moduleUrl:string)=>string,
+ *   dirnameFn: (input:string)=>string,
+ *   pathModule: Parameters<typeof createPathAdapters>[0],
+ *   fsPromisesModule: Parameters<typeof createAsyncFsAdapters>[0],
+ *   logger?: {info:(message:string)=>void}
+ * }} CloudDependencies
  */
-/** @typedef {CopyCloudPlanValues & {functionDirectories: string[]}} CopyCloudDirectoryPlanValues */
+/** @typedef {{source:string,target:string}} AssetCopy */
+/**
+ * @typedef {{
+ *   join: CloudDependencies['pathModule']['join'],
+ *   infraDir: string,
+ *   srcCloudDir: string,
+ *   srcCoreDir: string,
+ *   infraFunctionsDir: string,
+ *   srcCoreBrowserDir: string,
+ *   srcCoreBrowserModerationDir: string,
+ *   browserDir: string,
+ *   generateStatsGcfSource: string,
+ *   commonGcfSource: string,
+ *   assignModerationJobGcfSource: string,
+ *   browserFileCopies: AssetCopy[],
+ *   corsConfigCopies: AssetCopy[],
+ *   firestoreCopies: AssetCopy[],
+ *   packageFileCopies: AssetCopy[],
+ *   assignModerationCoreSource: string,
+ *   cloudCoreSource: string,
+ *   commonCoreSource: string,
+ *   errorReportingSource: string,
+ *   expressAppSource: string,
+ *   functionCoreLocalCopies: AssetCopy[],
+ *   functionCoreBuildCopies: AssetCopy[],
+ *   commonCoreCopies: AssetCopy[],
+ *   preservedCommonCoreCopies: AssetCopy[],
+ *   paymentWebhookCoreCopy: AssetCopy,
+ *   generateStatsCoreSource: string,
+ *   generateStatsVerifyAdminSource: string,
+ *   submitNewPageCoreSource: string,
+ *   submitNewPageHelpersSource: string,
+ *   submitModerationRatingCoreSource: string,
+ *   submitNewStoryCoreSource: string,
+ *   getApiKeyCreditCoreSource: string,
+ *   getApiKeyCreditCreateDbSource: string,
+ *   getApiKeyCreditGcfSource: string,
+ *   getApiKeyCreditV2CoreSource: string,
+ *   getApiKeyCreditV2CreateDbSource: string,
+ *   getApiKeyCreditV2SnapshotSource: string,
+ *   getApiKeyCreditV2GcfSource: string,
+ *   hideVariantHtmlCoreSource: string,
+ *   hideVariantHtmlGcfSource: string,
+ *   markVariantDirtyCoreSource: string,
+ *   markVariantDirtyVerifyAdminSource: string,
+ *   processNewPageCoreSource: string,
+ *   processNewPageGcfSource: string,
+ *   processNewStoryCoreSource: string,
+ *   processNewStoryGcfSource: string,
+ *   updateVariantVisibilityCoreSource: string,
+ *   updateVariantVisibilityGcfSource: string,
+ *   getModerationVariantCorsSource: string,
+ *   getModerationVariantCoreSource: string,
+ *   getModerationVariantGcfSource: string,
+ *   renderContentsCoreSource: string,
+ *   renderContentsGcfSource: string,
+ *   renderVariantCoreSource: string,
+ *   renderVariantGcfSource: string,
+ *   reportForModerationCoreSource: string,
+ *   reportForModerationGcfSource: string,
+ *   firebaseFunctionsCopies: AssetCopy[],
+ *   functionSpecificCommonCoreCopies: AssetCopy[],
+ *   sharedUtilityCopies: AssetCopy[],
+ *   preservedSharedUtilityCopies: AssetCopy[],
+ * }} CopyCloudPlanValues
+ */
+/**
+ * @typedef {{
+ *   join: CloudDependencies['pathModule']['join'],
+ *   infraDir: string,
+ *   srcCoreDir: string,
+ *   srcCloudDir: string,
+ *   infraFunctionsDir: string,
+ *   srcCoreCloudDir: string,
+ *   srcCoreBuildDir: string,
+ *   srcCoreRealtimeDir: string,
+ *   srcCoreObjectMinuteRentalSearchDir: string,
+ *   srcCoreBrowserDir: string,
+ *   browserDir: string,
+ * }} DirectoryInputs
+ */
+/**
+ * @typedef {{
+ *   join: CloudDependencies['pathModule']['join'],
+ *   srcCloudDir: string,
+ *   infraFunctionsDir: string,
+ *   srcCoreCloudDir: string,
+ *   srcCoreDir: string,
+ *   functionDirectories: string[],
+ * }} SourceInputs
+ */
+/**
+ * @typedef {{
+ *   join: CloudDependencies['pathModule']['join'],
+ *   srcCloudDir: string,
+ *   srcCoreCloudDir: string,
+ *   srcCoreDir: string,
+ *   infraFunctionsDir: string,
+ *   infraDir: string,
+ *   functionDirectories: string[],
+ * }} PathInputs
+ */
 
-/**
- * Run the copy-cloud workflow with injected platform helpers.
- * @param {{
- *   fileURLToPathFn: (moduleUrl: string) => string,
- *   dirnameFn: (input: string) => string,
- *   pathModule: {
- *     join: (base: string, ...segments: string[]) => string,
- *     dirname: (input: string) => string,
- *     resolve: (base: string, ...segments: string[]) => string,
- *     relative: (from: string, to: string) => string,
- *     extname: (input: string) => string,
- *     sep: string,
- *   },
- *   fsPromisesModule: {
- *     readdir: (dir: string, options?: { withFileTypes?: boolean }) => Promise<unknown[]>,
- *     mkdir: (target: string, options?: { recursive?: boolean }) => Promise<unknown>,
- *     copyFile: (source: string, destination: string) => Promise<void>,
- *     readFile: (filePath: string, encoding: 'utf8') => Promise<string>,
- *     writeFile: (filePath: string, content: string) => Promise<void>,
- *   },
- *   logger?: { info: (message: string) => void },
- * }} deps Build dependencies.
- * @returns {Promise<void>} Copy workflow completion promise.
- */
-/**
- * Build the filesystem copy plan for the cloud infrastructure.
- * @param {Parameters<typeof createCopyCloudHandle>[0]} deps Build dependencies.
- * @returns {CopyCloudPlanValues} Copy plan consumed by the execution handle.
- */
-/**
- * Build the individual file copy entries for the cloud infrastructure.
- * @param {CopyCloudPlanValues} planValues Path and source values used by copy entries.
- * @returns {Array<{source: string, target: string}>} Copy entries.
- */
 /**
  * Build copy-entry chunk 1.
  * @param {CopyCloudPlanValues} planValues Copy plan values.
@@ -1151,14 +1222,17 @@ function createIndividualFileCopies(planValues) {
 }
 
 /**
- * Build the cloud copy plan from injected filesystem and path dependencies.
- * @param {object} deps Build dependencies.
- * @returns {CopyCloudPlanValues} Copy plan consumed by the execution handle.
- */
-/**
- * Build the directory and browser copy topology.
- * @param {CopyCloudPlanValues} planValues Path adapters and source directories.
- * @returns {CopyCloudPlanValues} Directory copy entries.
+ * Project directory and browser copies.
+ * @param {DirectoryInputs} planValues Source paths and capabilities.
+ * @returns {{
+ *   functionDirectories: typeof functionDirectories,
+ *   directoryCopies: typeof directoryCopies,
+ *   preservedCloudTreeCopies: typeof preservedCloudTreeCopies,
+ *   coreRealtimeCopies: typeof coreRealtimeCopies,
+ *   objectMinuteRentalSearchCoreCopy: typeof objectMinuteRentalSearchCoreCopy,
+ *   coreBrowserCopies: typeof coreBrowserCopies,
+ *   browserFileCopies: typeof browserFileCopies,
+ * }} Derived copy values.
  */
 function createCopyCloudDirectoryPlan(planValues) {
   const functionDirectories = [
@@ -1190,9 +1264,7 @@ function createCopyCloudDirectoryPlan(planValues) {
     'submit-new-story',
     'object-minute-rental-search',
   ];
-  const typedFunctionDirectories = /** @type {string[]} */ (
-    functionDirectories
-  );
+  const typedFunctionDirectories = functionDirectories;
 
   const directoryCopies = typedFunctionDirectories.map(name => ({
     source: planValues.join(planValues.srcCloudDir, name),
@@ -1337,19 +1409,42 @@ function createCopyCloudDirectoryPlan(planValues) {
 }
 
 /**
- * Build the cloud copy plan from injected filesystem and path dependencies.
- * @param {any} deps Build dependencies.
- * @returns {object} Copy plan consumed by the execution handle.
- */
-/**
- * Build common cloud source copy values.
- * @param {CopyCloudDirectoryPlanValues} planValues Path and source values.
- * @returns {CopyCloudPlanValues} Derived copy values.
+ * Project shared function files.
+ * @param {SourceInputs} planValues Source paths and capabilities.
+ * @returns {{
+ *   corsConfigSource: typeof corsConfigSource,
+ *   corsConfigCopies: typeof corsConfigCopies,
+ *   firestoreCopies: typeof firestoreCopies,
+ *   runtimeDepsDir: typeof runtimeDepsDir,
+ *   sharedPackageFiles: typeof sharedPackageFiles,
+ *   packageFileCopies: typeof packageFileCopies,
+ *   assignModerationCoreSource: typeof assignModerationCoreSource,
+ *   cloudCoreSource: typeof cloudCoreSource,
+ *   commonCoreSource: typeof commonCoreSource,
+ *   errorReportingSource: typeof errorReportingSource,
+ *   paymentWebhookCoreSource: typeof paymentWebhookCoreSource,
+ *   expressAppSource: typeof expressAppSource,
+ *   functionCoreLocalCopies: typeof functionCoreLocalCopies,
+ *   commonCoreCopies: typeof commonCoreCopies,
+ *   preservedCommonCoreCopies: typeof preservedCommonCoreCopies,
+ *   paymentWebhookCoreCopy: typeof paymentWebhookCoreCopy,
+ *   generateStatsCoreSource: typeof generateStatsCoreSource,
+ *   generateStatsVerifyAdminSource: typeof generateStatsVerifyAdminSource,
+ *   submitNewPageCoreSource: typeof submitNewPageCoreSource,
+ *   submitNewPageHelpersSource: typeof submitNewPageHelpersSource,
+ *   submitModerationRatingCoreSource: typeof submitModerationRatingCoreSource,
+ *   submitNewStoryCoreSource: typeof submitNewStoryCoreSource,
+ *   getApiKeyCreditCoreSource: typeof getApiKeyCreditCoreSource,
+ *   getApiKeyCreditCreateDbSource: typeof getApiKeyCreditCreateDbSource,
+ *   getApiKeyCreditGcfSource: typeof getApiKeyCreditGcfSource,
+ *   getApiKeyCreditV2CoreSource: typeof getApiKeyCreditV2CoreSource,
+ *   getApiKeyCreditV2CreateDbSource: typeof getApiKeyCreditV2CreateDbSource,
+ *   getApiKeyCreditV2SnapshotSource: typeof getApiKeyCreditV2SnapshotSource,
+ *   getApiKeyCreditV2GcfSource: typeof getApiKeyCreditV2GcfSource,
+ * }} Derived copy values.
  */
 function createCopyCloudSourceCopies(planValues) {
-  const typedFunctionDirectories = /** @type {string[]} */ (
-    planValues.functionDirectories
-  );
+  const typedFunctionDirectories = planValues.functionDirectories;
   const corsConfigSource = planValues.join(
     planValues.srcCloudDir,
     'cors-config.js'
@@ -1561,9 +1656,40 @@ function createCopyCloudSourceCopies(planValues) {
 }
 
 /**
- * Build the remaining cloud source and utility copy values.
- * @param {CopyCloudDirectoryPlanValues} planValues Path and source values.
- * @returns {CopyCloudPlanValues} Derived copy values.
+ * Project cloud entry points and utility dependencies.
+ * @param {PathInputs} planValues Source paths and capabilities.
+ * @returns {{
+ *   hideVariantHtmlCoreSource: typeof hideVariantHtmlCoreSource,
+ *   hideVariantHtmlGcfSource: typeof hideVariantHtmlGcfSource,
+ *   markVariantDirtyCoreSource: typeof markVariantDirtyCoreSource,
+ *   markVariantDirtyVerifyAdminSource: typeof markVariantDirtyVerifyAdminSource,
+ *   processNewPageCoreSource: typeof processNewPageCoreSource,
+ *   processNewPageGcfSource: typeof processNewPageGcfSource,
+ *   processNewStoryCoreSource: typeof processNewStoryCoreSource,
+ *   processNewStoryGcfSource: typeof processNewStoryGcfSource,
+ *   updateVariantVisibilityCoreSource: typeof updateVariantVisibilityCoreSource,
+ *   updateVariantVisibilityGcfSource: typeof updateVariantVisibilityGcfSource,
+ *   getModerationVariantCorsSource: typeof getModerationVariantCorsSource,
+ *   getModerationVariantCoreSource: typeof getModerationVariantCoreSource,
+ *   getModerationVariantGcfSource: typeof getModerationVariantGcfSource,
+ *   renderContentsCoreSource: typeof renderContentsCoreSource,
+ *   renderContentsGcfSource: typeof renderContentsGcfSource,
+ *   renderVariantCoreSource: typeof renderVariantCoreSource,
+ *   renderVariantGcfSource: typeof renderVariantGcfSource,
+ *   reportForModerationCoreSource: typeof reportForModerationCoreSource,
+ *   reportForModerationGcfSource: typeof reportForModerationGcfSource,
+ *   processNewStoryFunctionDir: typeof processNewStoryFunctionDir,
+ *   processNewStoryCoreFile: typeof processNewStoryCoreFile,
+ *   generateStatsFunctionDir: typeof generateStatsFunctionDir,
+ *   generateStatsVerifyAdminFile: typeof generateStatsVerifyAdminFile,
+ *   firebaseFunctionsCopies: typeof firebaseFunctionsCopies,
+ *   functionSpecificCommonCoreFiles: typeof functionSpecificCommonCoreFiles,
+ *   functionSpecificCommonCoreCopies: typeof functionSpecificCommonCoreCopies,
+ *   sharedUtilityFiles: typeof sharedUtilityFiles,
+ *   sharedUtilityCopies: typeof sharedUtilityCopies,
+ *   preservedSharedUtilityCopies: typeof preservedSharedUtilityCopies,
+ *   functionCoreBuildCopies: typeof functionCoreBuildCopies,
+ * }} Derived copy values.
  */
 function createCopyCloudSourcePaths(planValues) {
   const hideVariantHtmlCoreSource = planValues.join(
@@ -1810,21 +1936,35 @@ function createCopyCloudSourcePaths(planValues) {
 }
 
 /**
- * Build the cloud copy plan from injected filesystem and path dependencies.
- * @param {any} deps Build dependencies.
- * @returns {CopyCloudPlanValues} Copy plan consumed by the execution handle.
+ * Build the cloud file manifest without performing filesystem operations.
+ * @param {CloudDependencies} deps Source paths and capabilities.
+ * @param {string} moduleUrl URL of the build adapter.
+ * @returns {{
+ *   projectRoot: typeof projectRoot,
+ *   pathAdapters: typeof pathAdapters,
+ *   relative: typeof relative,
+ *   join: typeof join,
+ *   infraFunctionsDir: typeof infraFunctionsDir,
+ *   functionDirectories: typeof functionDirectories,
+ *   directoryCopies: typeof directoryCopies,
+ *   preservedCloudTreeCopies: typeof preservedCloudTreeCopies,
+ *   coreRealtimeCopies: typeof coreRealtimeCopies,
+ *   objectMinuteRentalSearchCoreCopy: typeof objectMinuteRentalSearchCoreCopy,
+ *   coreBrowserCopies: typeof coreBrowserCopies,
+ *   individualFileCopies: typeof individualFileCopies,
+ *   processNewStoryCoreFile: typeof processNewStoryCoreFile,
+ *   generateStatsVerifyAdminFile: typeof generateStatsVerifyAdminFile,
+ * }} Derived copy values.
  */
-function createCopyCloudPlan(deps) {
+function createCopyCloudPlan(deps, moduleUrl) {
   const __dirname = getCurrentDirectory(
-    import.meta.url,
+    moduleUrl,
     deps.fileURLToPathFn,
     deps.dirnameFn
   );
 
-  const pathAdapters = /** @type {typeof deps.pathModule} */ (
-    createPathAdapters(
-      /** @type {Parameters<typeof createPathAdapters>[0]} */ (deps.pathModule)
-    )
+  const pathAdapters = /** @type {CloudDependencies['pathModule']} */ (
+    createPathAdapters(deps.pathModule)
   );
   const { join, resolve, relative } = pathAdapters;
 
@@ -2013,9 +2153,7 @@ function createCopyCloudPlan(deps) {
     sharedUtilityCopies,
     preservedSharedUtilityCopies,
   });
-  const typedFunctionDirectories = /** @type {string[]} */ (
-    functionDirectories
-  );
+  const typedFunctionDirectories = functionDirectories;
   individualFileCopies.push(
     ...typedFunctionDirectories.map(functionDir => ({
       source: join(srcDir, 'adapters', 'allow-effects.js'),
@@ -2080,10 +2218,18 @@ function createCopyCloudPlan(deps) {
 
 /**
  * Execute the cloud infrastructure copy workflow.
- * @param {Parameters<typeof createCopyCloudPlan>[0]} deps Build dependencies.
+ * @param {CloudDependencies} deps Build dependencies.
+ * @param {string} moduleUrl URL of the platform adapter.
+ * @param {Parameters<typeof createCopyToInfraCore>[0]['parsePlan']} parsePlan File batch decoder.
+ * @param {(error: unknown) => void} handleOptionalFileError Platform failure policy.
  * @returns {Promise<void>} Copy workflow completion promise.
  */
-export async function createCopyCloudHandle(deps) {
+export async function runCloudCopy(
+  deps,
+  moduleUrl,
+  parsePlan,
+  handleOptionalFileError
+) {
   const {
     projectRoot,
     pathAdapters,
@@ -2099,17 +2245,15 @@ export async function createCopyCloudHandle(deps) {
     individualFileCopies,
     processNewStoryCoreFile,
     generateStatsVerifyAdminFile,
-  } = createCopyCloudPlan(deps);
-  const typedFunctionDirectories = /** @type {string[]} */ (
-    functionDirectories
-  );
+  } = createCopyCloudPlan(deps, moduleUrl);
+  const typedFunctionDirectories = functionDirectories;
 
   const io = createAsyncFsAdapters(deps.fsPromisesModule);
 
   const logger = deps.logger ?? { info() {} };
 
   const { runCopyToInfra } = createCopyToInfraCore({
-    parsePlan: parseCopyPlan,
+    parsePlan,
     projectRoot,
     path: /** @type {Parameters<typeof createCopyToInfraCore>[0]['path']} */ (
       pathAdapters
@@ -2136,21 +2280,15 @@ export async function createCopyCloudHandle(deps) {
     try {
       const original = await io.readFile(filePath, 'utf8');
 
-      if (!original.includes(from)) {
-        return;
-      }
-
       const updated = original.replaceAll(from, to);
+      if (updated === original) return;
 
       await io.writeFile(filePath, updated);
       logger.info(
         `Rewrote ${formatForLog(filePath)} import from "${from}" to "${to}"`
       );
     } catch (error) {
-      if (error.code !== 'ENOENT') {
-        throw error;
-      }
-      // File doesn't exist, skip silently
+      handleOptionalFileError(error);
     }
   }
 
@@ -2175,10 +2313,7 @@ export async function createCopyCloudHandle(deps) {
       await io.writeFile(filePath, updated);
       logger.info(`Rewrote ${formatForLog(filePath)} imports`);
     } catch (error) {
-      if (error.code !== 'ENOENT') {
-        throw error;
-      }
-      // File doesn't exist, skip silently
+      handleOptionalFileError(error);
     }
   }
 

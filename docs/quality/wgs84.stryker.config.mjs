@@ -11,7 +11,8 @@ export default {
     'src/logic/core/build/wgs84-assets.js',
     'src/adapters/wgs84.js',
     'src/logic/core/build/blog.js',
-    'src/core/build/copy-cloud.js',
+    'src/logic/core/build/copy-cloud.js',
+    'src/build/adapters/copy-cloud.js',
   ],
   ignorePatterns: [
     '**',

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { createCopyCloudHandle } from '../../src/core/build/copy-cloud.js';
+import { createCopyCloudHandle } from '../../src/build/adapters/copy-cloud.js';
 
 import { describe, expect, it } from '@jest/globals';
 
@@ -11,7 +11,7 @@ import { describe, expect, it } from '@jest/globals';
 async function observeCloudCopies() {
   const events = [];
   await createCopyCloudHandle({
-    fileURLToPathFn: () => '/project/src/core/build/copy-cloud.js',
+    fileURLToPathFn: () => '/project/src/build/adapters/copy-cloud.js',
     dirnameFn: path.dirname,
     pathModule: path,
     fsPromisesModule: {

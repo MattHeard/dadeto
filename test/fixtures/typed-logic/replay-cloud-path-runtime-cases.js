@@ -4,9 +4,10 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { setImmediate } from 'node:timers/promises';
 import { parse } from '@babel/parser';
+import { bindCloudCopy } from '../../../src/build/adapters/copy-cloud.js';
 
 const moduleUrl = new URL(
-  '../../../src/core/build/copy-cloud.js',
+  '../../../src/logic/core/build/copy-cloud.js',
   import.meta.url
 );
 const source = readFileSync(moduleUrl, 'utf8');
@@ -37,9 +38,10 @@ async function load(text) {
       JSON.stringify(new URL(specifier.value, moduleUrl).href) +
       text.slice(specifier.end);
   }
-  return import(
+  const { runCloudCopy } = await import(
     `data:text/javascript;base64,${Buffer.from(text).toString('base64')}`
   );
+  return { createCopyCloudHandle: bindCloudCopy(runCloudCopy) };
 }
 
 /**
@@ -57,7 +59,7 @@ async function outcome(copyCloud) {
   let error;
   try {
     await copyCloud({
-      fileURLToPathFn: () => '/repo/src/core/build/copy-cloud.js',
+      fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
       dirnameFn: path.posix.dirname,
       pathModule: path.posix,
       fsPromisesModule: {
