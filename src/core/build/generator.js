@@ -1,6 +1,9 @@
+import {
+  parsePostBody,
+  parseLinks,
+} from '../../logic/boundary/build/postBody.js';
 import { renderLinksEntry } from '../../logic/core/build/relatedLinks.js';
 import {
-  hasToy,
   generateToyUISection,
   generateToyScriptSection,
   getDefaultInputMethod,
@@ -210,78 +213,6 @@ function generateArticle(post, renderTable) {
 }
 
 /**
- * Get the content array from a post, defaulting to an empty array.
- * @param {Post} post - Blog post.
- * @returns {ContentInput[]} Content array.
- */
-function getContentArray(post) {
-  return post.content || [];
-}
-
-/**
- * Normalize a post's visible body into one ordered sequence.
- * @param {Post} post - Blog post.
- * @returns {BodyEntry[]} Ordered body entries.
- */
-function normalizePostBody(post) {
-  const content = getContentArray(post);
-  if (!Array.isArray(content)) {
-    throw new TypeError('Post content must be an array');
-  }
-
-  /** @type {BodyEntry[]} */
-  const legacyEntries = [];
-  if (post.illustration)
-    legacyEntries.push({ type: 'illustration', content: post.illustration });
-  if (post.audio) legacyEntries.push({ type: 'audio', content: post.audio });
-  if (post.youtube)
-    legacyEntries.push({ type: 'video', content: post.youtube });
-  const entries = content.map(item =>
-    typeof item === 'object' && item !== null
-      ? item
-      : normalizeContentItem(item)
-  );
-  const body = [...legacyEntries, ...entries];
-  if (isNonEmptyArray(post.relatedLinks)) {
-    const relatedLinks = post.relatedLinks;
-    if (isNonEmptyArray(relatedLinks)) {
-      body.push({ type: 'links', content: relatedLinks });
-    }
-  }
-
-  const toyMarkers = body.filter(entry => entry.type === 'toy');
-  if (toyMarkers.length > 1) {
-    throw new Error('A post may contain at most one toy marker');
-  }
-  if (toyMarkers.length > 0 && !hasToy(post)) {
-    throw new Error('A toy marker requires a configured post toy');
-  }
-  if (hasToy(post) && toyMarkers.length === 0) {
-    const linksIndex = body.findIndex(entry => entry.type === 'links');
-    body.splice(linksIndex === -1 ? body.length : linksIndex, 0, {
-      type: 'toy',
-    });
-  }
-  body.forEach(entry => {
-    if (typeof entry.type !== 'string') {
-      throw new TypeError(
-        'Every post body entry must have a type; renderer is not a function'
-      );
-    }
-  });
-  return body;
-}
-
-/**
- * Normalize primitive legacy text after object entries have been selected.
- * @param {TextValue} content Authored primitive content.
- * @returns {{type: 'text', content: TextValue}} Ordered text entry.
- */
-function normalizeContentItem(content) {
-  return { type: 'text', content };
-}
-
-/**
  * Render text-like entries using their declared payload contracts.
  * @param {TextEntry} normalizedContent Typed text, quotation or manual.
  * @returns {string} Rendered HTML.
@@ -381,8 +312,8 @@ function renderBodyEntry(entry, isFirstText, post, renderTable) {
     return renderMediaEntry(entry, post);
   }
   if (entry.type === 'links') {
-    if (!isNonEmptyArray(entry.content))
-      throw new TypeError('Links body entry must contain a non-empty array');
+    const links = parseLinks(entry.content);
+    if (!links.ok) throw new TypeError(links.error.message);
     return renderLinksEntry(entry, escapeRelatedLinkFields);
   }
   if (entry.type === 'table') return renderTable(entry);
@@ -399,7 +330,12 @@ function renderBodyEntry(entry, isFirstText, post, renderTable) {
  */
 function generateContentSections(post, renderTable) {
   let hasContent = false;
-  const contentItems = normalizePostBody(post).map(entry => {
+  const body = parsePostBody(post);
+  if (!body.ok) {
+    if (body.error.kind === 'type') throw new TypeError(body.error.message);
+    throw new Error(body.error.message);
+  }
+  const contentItems = body.value.map(entry => {
     const isContentEntry = ['text', 'quote', 'manual'].includes(entry.type);
     const isFirstContent = isContentEntry && !hasContent;
     if (isContentEntry) hasContent = true;
@@ -567,16 +503,6 @@ function renderMediaSection(section, mediaPost) {
     wrapValueDiv: section.wrapValueDiv !== false,
     keyExtraClasses: section.keyExtraClasses,
   });
-}
-
-/**
- * Check if the provided value is a non-empty array.
- * @template T
- * @param {T[]|null|undefined} value - Value to test.
- * @returns {value is T[]} True if value is an array with elements.
- */
-function isNonEmptyArray(value) {
-  return Array.isArray(value) && value.length > 0;
 }
 
 /**
