@@ -1,21 +1,12 @@
 import { reportFailuresAndMaybeLogSuccess } from '../../../core/commonCore.js';
-const LOGIC_IMPORT_MARKERS = [
-  '../core/',
-  '../logic/core/',
-  '../logic/boundary/',
-];
 const CONFIG_PATH = 'src/build/entrypoint-patterns.json';
-const REQUIRED_EXECUTION_SNIPPETS = [
-  'const environmentDependencies = {',
-  'executeCopyDendriteWorkflow(environmentDependencies);',
-  'createCopyCore(environmentDependencies).runCopyWorkflow();',
-];
+/** @typedef {{shebang:boolean, logicImports:number, environmentImports:number, declaration:boolean, directExecution:boolean}} EntrypointEvidence */
 
 /**
  * Create the command handler for the build entrypoint pattern check.
  * @param {{
  *   readJson: (filePath: string) => { entrypoints: string[] },
- *   readSource: (filePath: string) => string,
+ *   readEvidence: (filePath: string) => EntrypointEvidence,
  *   output: { error: (line: string) => void, log: (line: string) => void },
  *   setExitCode: (exitCode: number) => void,
  * }} deps Command dependencies.
@@ -23,14 +14,14 @@ const REQUIRED_EXECUTION_SNIPPETS = [
  */
 export function createBuildEntrypointPatternHandle({
   readJson,
-  readSource,
+  readEvidence,
   output,
   setExitCode,
 }) {
   return checkBuildEntrypoints.bind(
     null,
     readJson,
-    readSource,
+    readEvidence,
     output,
     setExitCode
   );
@@ -39,16 +30,16 @@ export function createBuildEntrypointPatternHandle({
 /**
  * Evaluate and report the current configured build entrypoints.
  * @param {(filePath: string) => { entrypoints: string[] }} readJson Configuration reader.
- * @param {(filePath: string) => string} readSource Source reader.
+ * @param {(filePath: string) => EntrypointEvidence} readEvidence Source reader.
  * @param {{ error: (line: string) => void, log: (line: string) => void }} output Gate output.
  * @param {(exitCode: number) => void} setExitCode Exit status setter.
  * @returns {void}
  */
-function checkBuildEntrypoints(readJson, readSource, output, setExitCode) {
+function checkBuildEntrypoints(readJson, readEvidence, output, setExitCode) {
   const entrypoints = readJson(CONFIG_PATH).entrypoints;
   const failures = getBuildEntrypointPatternFailures({
     entrypoints,
-    readSource,
+    readEvidence,
   });
   reportFailuresAndMaybeLogSuccess({
     failures,
@@ -62,87 +53,45 @@ function checkBuildEntrypoints(readJson, readSource, output, setExitCode) {
  * Get build entrypoint pattern failures.
  * @param {{
  *   entrypoints: string[],
- *   readSource: (filePath: string) => string,
+ *   readEvidence: (filePath: string) => EntrypointEvidence,
  * }} options Entrypoint check options.
  * @returns {string[]} Failure lines.
  */
-export function getBuildEntrypointPatternFailures({ entrypoints, readSource }) {
+export function getBuildEntrypointPatternFailures({
+  entrypoints,
+  readEvidence,
+}) {
   return entrypoints.flatMap(filePath =>
-    getFilePatternFailures(filePath, readSource(filePath))
+    getFilePatternFailures(filePath, readEvidence(filePath))
   );
 }
 
 /**
- * Get pattern failures for one build entrypoint file.
+ * Apply build policy in diagnostic order.
  * @param {string} filePath Entrypoint file path.
- * @param {string} source Entrypoint source.
+ * @param {EntrypointEvidence} evidence Parsed source features.
  * @returns {string[]} Failure lines.
  */
-function getFilePatternFailures(filePath, source) {
+function getFilePatternFailures(filePath, evidence) {
   return [
-    validateShebang,
-    validateImports,
-    validateTopLevelFunctions,
-    validateExecutionSnippet,
-  ].flatMap(validate => validate(filePath, source));
+    createValidationFailure(filePath, evidence.shebang, 'missing shebang'),
+    createValidationFailure(
+      filePath,
+      evidence.logicImports === 1 && evidence.environmentImports >= 1,
+      'imports are not in the expected env/core split'
+    ),
+    createValidationFailure(
+      filePath,
+      !evidence.declaration,
+      'top-level functions are not allowed'
+    ),
+    createValidationFailure(
+      filePath,
+      evidence.directExecution,
+      'required direct execution pattern snippets are missing'
+    ),
+  ].flat();
 }
-
-/**
- * Validate the entrypoint shebang.
- * @param {string} filePath Entrypoint file path.
- * @param {string} source Entrypoint source.
- * @returns {string[]} Failure lines.
- */
-function validateShebang(filePath, source) {
-  return createValidationFailure(
-    filePath,
-    source.startsWith('#!/usr/bin/env node'),
-    'missing shebang'
-  );
-}
-
-/**
- * Validate entrypoint imports.
- * @param {string} filePath Entrypoint file path.
- * @param {string} source Entrypoint source.
- * @returns {string[]} Failure lines.
- */
-function validateImports(filePath, source) {
-  return createValidationFailure(
-    filePath,
-    hasExpectedImportSplit(source),
-    'imports are not in the expected env/core split'
-  );
-}
-
-/**
- * Validate the entrypoint top-level function policy.
- * @param {string} filePath Entrypoint file path.
- * @param {string} source Entrypoint source.
- * @returns {string[]} Failure lines.
- */
-function validateTopLevelFunctions(filePath, source) {
-  return createValidationFailure(
-    filePath,
-    !hasTopLevelFunctions(source),
-    'top-level functions are not allowed'
-  );
-}
-
-/**
- * Validate that entrypoint execution stays direct.
- * @param {string} filePath Entrypoint file path.
- * @param {string} source Entrypoint source.
- * @returns {string[]} Failure lines.
- */
-function validateExecutionSnippet(filePath, source) {
-  return createValidationFailure(
-    filePath,
-    REQUIRED_EXECUTION_SNIPPETS.some(snippet => source.includes(snippet)),
-    'required direct execution pattern snippets are missing'
-  );
-}
-
 /**
  * Return a single-line validation failure when a check does not pass.
  * @param {string} filePath Entrypoint file path.
@@ -156,38 +105,4 @@ function createValidationFailure(filePath, passed, message) {
   }
 
   return [`${filePath}: ${message}`];
-}
-
-/**
- * Tell whether imports have the expected environment/core split.
- * @param {string} source Entrypoint source.
- * @returns {boolean} True when imports include exactly one core import and at least one environment import.
- */
-function hasExpectedImportSplit(source) {
-  const importLines = source
-    .split('\n')
-    .filter(line => line.startsWith('import '));
-
-  return (
-    importLines.filter(isLogicImport).length === 1 &&
-    importLines.filter(line => !isLogicImport(line)).length >= 1
-  );
-}
-
-/**
- * Preserve the existing import-line heuristic across every logic namespace.
- * @param {string} line Source import line.
- * @returns {boolean} Whether the line names a logic dependency.
- */
-function isLogicImport(line) {
-  return LOGIC_IMPORT_MARKERS.some(marker => line.includes(marker));
-}
-
-/**
- * Detect the existing line-start named-function pattern.
- * @param {string} source Entrypoint source.
- * @returns {boolean} Whether a matching function declaration exists.
- */
-function hasTopLevelFunctions(source) {
-  return /^function\s+[A-Za-z0-9_$]/mu.test(source);
 }

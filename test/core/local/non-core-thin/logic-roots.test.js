@@ -1,3 +1,4 @@
+import { readParsedSource } from '../../../fixtures/readParsedSource.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -134,7 +135,7 @@ test.each(['core', 'logic/core', 'logic/boundary'])(
     expect(
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/copy.js'],
-        readSource: () => source,
+        readEvidence: readParsedSource(() => source),
       })
     ).toEqual([]);
   }

@@ -1,3 +1,4 @@
+import { readParsedSource } from '../fixtures/readParsedSource.js';
 import {
   createBuildEntrypointPatternHandle,
   getBuildEntrypointPatternFailures,
@@ -21,10 +22,10 @@ test('command reads the configured entrypoints and reports migrated logic succes
       reads.push(file);
       return { entrypoints: ['src/build/copy.js'] };
     },
-    readSource: file => {
+    readEvidence: readParsedSource(file => {
       reads.push(file);
       return validSource.replace('../core/', '../logic/core/');
-    },
+    }),
     output: { log: line => logs.push(line), error: line => errors.push(line) },
     setExitCode: code => exits.push(code),
   });
@@ -46,7 +47,7 @@ test('command reports configured entrypoint failures and propagates reader error
   const exits = [];
   createBuildEntrypointPatternHandle({
     readJson: () => ({ entrypoints: ['src/build/bad.js'] }),
-    readSource: () => '',
+    readEvidence: readParsedSource(() => ''),
     output: { log: line => logs.push(line), error: line => errors.push(line) },
     setExitCode: code => exits.push(code),
   })();
@@ -62,7 +63,7 @@ test('command reports configured entrypoint failures and propagates reader error
     readJson: () => {
       throw failure;
     },
-    readSource: () => '',
+    readEvidence: readParsedSource(() => ''),
     output: { log() {}, error() {} },
     setExitCode() {},
   });
@@ -74,7 +75,7 @@ describe('getBuildEntrypointPatternFailures', () => {
     const check = source =>
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/copy.js'],
-        readSource: () => source,
+        readEvidence: readParsedSource(() => source),
       });
     expect(
       check(`${validSource}\nconst create = () => { function nested() {} };`)
@@ -87,7 +88,7 @@ describe('getBuildEntrypointPatternFailures', () => {
     expect(
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/copy.js'],
-        readSource: () => validSource,
+        readEvidence: readParsedSource(() => validSource),
       })
     ).toEqual([]);
   });
@@ -96,7 +97,9 @@ describe('getBuildEntrypointPatternFailures', () => {
     expect(
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/bad.js'],
-        readSource: () => 'function helper() {}\nconst value = true;',
+        readEvidence: readParsedSource(
+          () => 'function helper() {}\nconst value = true;'
+        ),
       })
     ).toEqual([
       'src/build/bad.js: missing shebang',
@@ -136,7 +139,7 @@ describe('getBuildEntrypointPatternFailures', () => {
       expect(
         getBuildEntrypointPatternFailures({
           entrypoints: ['src/build/variant.js'],
-          readSource: () => source,
+          readEvidence: readParsedSource(() => source),
         })
       ).toContain(`src/build/variant.js: ${message}`);
     });
@@ -144,7 +147,7 @@ describe('getBuildEntrypointPatternFailures', () => {
     expect(
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/variant.js'],
-        readSource: () =>
+        readEvidence: readParsedSource(() =>
           validSource
             .replace(
               'executeCopyDendriteWorkflow(environmentDependencies);',
@@ -153,7 +156,8 @@ describe('getBuildEntrypointPatternFailures', () => {
             .replace(
               'createCopyCore(environmentDependencies).runCopyWorkflow();',
               ''
-            ),
+            )
+        ),
       })
     ).not.toContain(
       'src/build/variant.js: required direct execution pattern snippets are missing'
@@ -168,7 +172,7 @@ describe('getBuildEntrypointPatternFailures', () => {
     expect(
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/duplicate.js'],
-        readSource: () => duplicateCore,
+        readEvidence: readParsedSource(() => duplicateCore),
       })
     ).toContain(
       'src/build/duplicate.js: imports are not in the expected env/core split'
@@ -177,7 +181,9 @@ describe('getBuildEntrypointPatternFailures', () => {
     expect(
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/function.js'],
-        readSource: () => `${validSource}\nfunction $helper() {}`,
+        readEvidence: readParsedSource(
+          () => `${validSource}\nfunction $helper() {}`
+        ),
       })
     ).toContain('src/build/function.js: top-level functions are not allowed');
   });

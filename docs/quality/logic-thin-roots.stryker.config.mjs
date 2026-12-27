@@ -6,12 +6,14 @@ export default {
   mutate: [
     'src/core/local/non-core-thin/status.js',
     'src/logic/core/build/entrypoint-pattern.js',
+    'src/logic/boundary/build/entrypoint-pattern.js',
   ],
   ignorePatterns: [
     '**',
     '!src/**',
     '!test/core/local/non-core-thin/**',
     '!test/fixtures/logic-thin-legacy-cases.js',
+    '!test/fixtures/readParsedSource.js',
     '!test/core/entrypoint-pattern.test.js',
     '!non-core-thin-exemptions.json',
     '!jest.config.mjs',
