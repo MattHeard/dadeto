@@ -1,3 +1,4 @@
+import { renderMediaEntry } from '../../logic/core/build/postMedia.js';
 import { parsePostText } from '../../logic/boundary/build/postText.js';
 import { createContentSectionItem } from '../../logic/core/build/postText.js';
 import {
@@ -205,7 +206,7 @@ function renderBodyEntry(entry, isFirstText, post, renderTable) {
     entry.type === 'audio' ||
     entry.type === 'video'
   ) {
-    return renderMediaEntry(entry, post);
+    return renderMediaEntry(entry, post, escapeHtml);
   }
   if (entry.type === 'links') {
     const links = parseLinks(entry.content);
@@ -311,94 +312,6 @@ function generateHeaderSection(post) {
  */
 function hasTags(post) {
   return Array.isArray(post.tags) && post.tags.length > 0;
-}
-
-/**
- * Check if post has the specified media type
- */
-/**
- * @template T
- * @typedef {{label: string, content: (post: T) => string, wrapValueDiv?: boolean, keyExtraClasses: string}} MediaSection
- */
-/** @type {[MediaSection<Post & {illustration: Illustration}>, MediaSection<Post & {audio: Audio}>, MediaSection<Post & {youtube: Video}>]} */
-const MEDIA_SECTIONS_CONFIG = [
-  {
-    label: 'illus',
-    content: post => {
-      const { fileName, fileType, altText } = post.illustration;
-      const src = `${fileName || post.publicationDate}.${fileType}`;
-      return `<img loading="lazy" src="${src}" alt="${escapeHtml(altText)}"/>`;
-    },
-    keyExtraClasses: CLASS.MEDIA,
-  },
-  {
-    label: 'audio',
-    content: post => {
-      const audioSrc = `${post.publicationDate}.${post.audio.fileType}`;
-      return `<audio class="${CLASS.VALUE}" controls><source src="${audioSrc}"></audio>`;
-    },
-    wrapValueDiv: false, // The <audio> tag itself serves as the value container
-    keyExtraClasses: CLASS.MEDIA,
-  },
-  {
-    label: 'video',
-    content: post => {
-      const { id, timestamp, title } = post.youtube;
-      return `<p class="${
-        CLASS.VALUE
-      }"><iframe height="300px" width="100%" src="https://www.youtube.com/embed/${id}?start=${timestamp}" title="${escapeHtml(
-        title || ''
-      )}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen></iframe></p>`;
-    },
-    wrapValueDiv: false, // The <p> tag is already included in the content
-    keyExtraClasses: CLASS.MEDIA,
-  },
-];
-
-/**
- * Generate HTML for any available media sections of the given post.
- * @param {Post} post - The blog post data.
- * @returns {string} The HTML markup for media sections.
- */
-/**
- * Render one normalized media entry.
- * @param {MediaEntry} entry - Normalized media entry.
- * @param {Post} post - Blog post.
- * @returns {string} Rendered media section HTML.
- */
-function renderMediaEntry(entry, post) {
-  if (entry.type === 'illustration') {
-    return renderMediaSection(MEDIA_SECTIONS_CONFIG[0], {
-      ...post,
-      illustration: entry.content,
-    });
-  }
-  if (entry.type === 'audio') {
-    return renderMediaSection(MEDIA_SECTIONS_CONFIG[1], {
-      ...post,
-      audio: entry.content,
-    });
-  }
-  return renderMediaSection(MEDIA_SECTIONS_CONFIG[2], {
-    ...post,
-    youtube: entry.content,
-  });
-}
-
-/**
- * Apply a media renderer to the matching typed post payload.
- * @template T
- * @param {MediaSection<T>} section Media presentation.
- * @param {T} mediaPost Post with the selected media payload.
- * @returns {string} Labeled media HTML.
- */
-function renderMediaSection(section, mediaPost) {
-  return createLabeledSection({
-    label: section.label,
-    valueHTML: section.content(mediaPost),
-    wrapValueDiv: section.wrapValueDiv !== false,
-    keyExtraClasses: section.keyExtraClasses,
-  });
 }
 
 /**

@@ -10,6 +10,7 @@ export default {
     'src/logic/boundary/build/postBody.js',
     'src/logic/boundary/build/postText.js',
     'src/logic/core/build/postText.js',
+    'src/logic/core/build/postMedia.js',
     'src/logic/core/build/pageLayout.js',
     'src/logic/core/build/toyControls.js',
     'src/logic/core/build/relatedLinks.js',
