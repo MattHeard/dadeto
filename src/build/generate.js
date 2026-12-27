@@ -9,7 +9,7 @@ import prettier from 'prettier';
 
 import { generateBlogOuter } from './generator.js';
 import { createWriteFormattedHtml } from '../logic/core/build/buildCore.js';
-import { publishManuals } from '../core/build/manuals.js';
+import { publishManuals } from '../adapters/manuals.js';
 import { bindEffectBoundary } from './allow-effects.js';
 
 const require = createRequire(import.meta.url);
