@@ -1,16 +1,16 @@
 {
-  "sourceSha256": "b650b24c8ff6cca371781aaf7c6b9db0179ac20b1822365df706710f1cae4a12",
+  "sourceSha256": "7e9a978e6ea2405be0fa11ec6340256ff6f1be4157486184ee37ee3f2a9c6fce",
   "cases": [
     {
       "id": "1163",
       "location": {
         "end": {
           "column": 43,
-          "line": 2259
+          "line": 2267
         },
         "start": {
           "column": 5,
-          "line": 2259
+          "line": 2267
         }
       },
       "replacement": "() => undefined"
@@ -20,11 +20,11 @@
       "location": {
         "end": {
           "column": 26,
-          "line": 2260
+          "line": 2268
         },
         "start": {
           "column": 5,
-          "line": 2260
+          "line": 2268
         }
       },
       "replacement": "() => undefined"
@@ -34,11 +34,11 @@
       "location": {
         "end": {
           "column": 27,
-          "line": 2261
+          "line": 2269
         },
         "start": {
           "column": 5,
-          "line": 2261
+          "line": 2269
         }
       },
       "replacement": "() => undefined"
@@ -48,11 +48,11 @@
       "location": {
         "end": {
           "column": 23,
-          "line": 2262
+          "line": 2270
         },
         "start": {
           "column": 5,
-          "line": 2262
+          "line": 2270
         }
       },
       "replacement": "() => undefined"
@@ -62,11 +62,11 @@
       "location": {
         "end": {
           "column": 26,
-          "line": 2263
+          "line": 2271
         },
         "start": {
           "column": 5,
-          "line": 2263
+          "line": 2271
         }
       },
       "replacement": "() => undefined"
@@ -76,11 +76,11 @@
       "location": {
         "end": {
           "column": 34,
-          "line": 2264
+          "line": 2272
         },
         "start": {
           "column": 5,
-          "line": 2264
+          "line": 2272
         }
       },
       "replacement": "() => undefined"
@@ -90,11 +90,11 @@
       "location": {
         "end": {
           "column": 27,
-          "line": 2265
+          "line": 2273
         },
         "start": {
           "column": 5,
-          "line": 2265
+          "line": 2273
         }
       },
       "replacement": "() => undefined"
@@ -104,11 +104,11 @@
       "location": {
         "end": {
           "column": 27,
-          "line": 2266
+          "line": 2274
         },
         "start": {
           "column": 5,
-          "line": 2266
+          "line": 2274
         }
       },
       "replacement": "() => undefined"
@@ -118,11 +118,11 @@
       "location": {
         "end": {
           "column": 25,
-          "line": 2267
+          "line": 2275
         },
         "start": {
           "column": 5,
-          "line": 2267
+          "line": 2275
         }
       },
       "replacement": "() => undefined"

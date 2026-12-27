@@ -20,29 +20,54 @@ const originalFile = new URL(
   '../../../src/core/build/copy-cloud.js',
   import.meta.url
 );
-const syntax = parse(source, { sourceType: 'module' });
-const imports = syntax.program.body
-  .filter(
-    node =>
-      [
-        'ImportDeclaration',
-        'ExportAllDeclaration',
-        'ExportNamedDeclaration',
-      ].includes(node.type) && node.source
-  )
-  .map(node => node.source)
-  .filter(node => node.value.startsWith('.'))
-  .toSorted((left, right) => right.start - left.start);
-let imported = source;
-for (const specifier of imports) {
-  imported =
-    imported.slice(0, specifier.start) +
-    JSON.stringify(new URL(specifier.value, originalFile).href) +
-    imported.slice(specifier.end);
+/**
+ * Keep the historical copy helper paired with its caller. The current helper
+ * accepts an injected plan parser that did not exist in this baseline.
+ * @param {string} text Original module text.
+ * @param {URL} file Historical file location.
+ * @returns {string} Native module URL with resolved relative imports.
+ */
+function baselineModule(text, file) {
+  const syntax = parse(text, { sourceType: 'module' });
+  const imports = syntax.program.body
+    .filter(
+      node =>
+        [
+          'ImportDeclaration',
+          'ExportAllDeclaration',
+          'ExportNamedDeclaration',
+        ].includes(node.type) && node.source
+    )
+    .map(node => node.source)
+    .filter(node => node.value.startsWith('.'))
+    .toSorted((left, right) => right.start - left.start);
+  let imported = text;
+  for (const specifier of imports) {
+    imported =
+      imported.slice(0, specifier.start) +
+      JSON.stringify(resolveOriginal(specifier.value, file)) +
+      imported.slice(specifier.end);
+  }
+
+  return `data:text/javascript;base64,${Buffer.from(imported).toString('base64')}`;
 }
-const original = await import(
-  `data:text/javascript;base64,${Buffer.from(imported).toString('base64')}`
-);
+
+/**
+ * @param {string} specifier Relative import.
+ * @param {URL} file Module that owns this import.
+ * @returns {string} Importable URL.
+ */
+function resolveOriginal(specifier, file) {
+  const url = new URL(specifier, file);
+  if (url.href !== new URL('./copy.js', originalFile).href) return url.href;
+  const helper = execFileSync(
+    'git',
+    ['show', `${baseline}:src/core/build/copy.js`],
+    { encoding: 'utf8' }
+  );
+  return baselineModule(helper, url);
+}
+const original = await import(baselineModule(source, originalFile));
 const strings = new Set();
 /**
  * Collect original relative import tokens without deriving expected effects from current code.
@@ -58,7 +83,7 @@ function visit(node) {
     else if (value && typeof value === 'object') visit(value);
   }
 }
-visit(syntax);
+visit(parse(source, { sourceType: 'module' }));
 const payloads = [
   '',
   [...strings]
