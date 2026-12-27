@@ -1,6 +1,7 @@
+import { parseCopyPlan } from '../../logic/boundary/build/copy-plan.js';
 import { createHeatPumpAssetCopies } from '../../logic/core/build/heat-pump-assets.js';
 import { createWgs84AssetCopies } from '../../logic/core/build/wgs84-assets.js';
-import { createCopyToInfraCore } from './copy.js';
+import { createCopyToInfraCore } from '../../logic/core/build/copy.js';
 import {
   createAsyncFsAdapters,
   createPathAdapters,
@@ -2108,6 +2109,7 @@ export async function createCopyCloudHandle(deps) {
   const logger = deps.logger ?? { info() {} };
 
   const { runCopyToInfra } = createCopyToInfraCore({
+    parsePlan: parseCopyPlan,
     projectRoot,
     path: /** @type {Parameters<typeof createCopyToInfraCore>[0]['path']} */ (
       pathAdapters

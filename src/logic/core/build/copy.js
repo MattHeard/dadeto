@@ -1,4 +1,4 @@
-import * as copySupport from '../commonCore.js';
+import * as copySupport from '../../../core/commonCore.js';
 
 export const DEFAULT_COPYABLE_EXTENSIONS = ['.js', '.json', '.html'];
 
@@ -68,7 +68,7 @@ export const DEFAULT_COPYABLE_EXTENSIONS = ['.js', '.json', '.html'];
  *     messageLogger: CopyMessageLogger,
  *   ) => Promise<void>,
  *   copyDeclaredFiles: (
- *     copyPlan: DeclaredCopyPlan,
+ *     copyPlan: DeclaredCopyPlan | undefined,
  *     io: EnsureAndCopyIo,
  *     messageLogger: CopyMessageLogger,
  *   ) => Promise<void>,
@@ -84,6 +84,7 @@ export const DEFAULT_COPYABLE_EXTENSIONS = ['.js', '.json', '.html'];
 /**
  * Create helpers for copying Cloud Function assets into the infra directory.
  * @param {{
+ *   parsePlan: (plan:DeclaredCopyPlan|undefined) => {plan:DeclaredCopyPlan}|null,
  *   projectRoot: string,
  *   path: {
  *     join: typeof import('path').join,
@@ -96,6 +97,7 @@ export const DEFAULT_COPYABLE_EXTENSIONS = ['.js', '.json', '.html'];
  * @returns {CopyToInfraHelpers} Copy helper utilities.
  */
 export function createCopyToInfraCore({
+  parsePlan,
   projectRoot,
   path: pathDeps,
   copyableExtensions = DEFAULT_COPYABLE_EXTENSIONS,
@@ -172,7 +174,6 @@ export function createCopyToInfraCore({
       messageLogger
     );
 
-    // Stryker disable next-line all -- directory filtering is the filesystem-entry boundary that separates recursion from file copying.
     const directoryEntries = sourceEntries.filter(entry => entry.isDirectory());
     await Promise.all(
       directoryEntries.map(entry =>
@@ -189,45 +190,6 @@ export function createCopyToInfraCore({
   }
 
   /**
-   * Extract the declared files from the copy plan.
-   * @param {{ files?: string[] } | undefined} copyPlan - Copy configuration that may list files.
-   * @returns {string[] | undefined} The declared files or undefined when none are provided.
-   */
-  function extractDeclaredFiles(copyPlan) {
-    return copyPlan?.files;
-  }
-
-  /**
-   * Check whether the provided value is a non-empty array.
-   * @param {unknown} value - Value to inspect.
-   * @returns {boolean} True when the value is an array with at least one item.
-   */
-  function isNonEmptyArray(value) {
-    if (!Array.isArray(value)) {
-      return false;
-    }
-    return value.length > 0;
-  }
-
-  /**
-   * Determine whether the copy plan includes files to duplicate.
-   * @param {{ files?: string[] } | undefined} copyPlan - Copy configuration that may omit files.
-   * @returns {boolean} True when there are declared files.
-   */
-  function shouldCopyDeclaredFiles(copyPlan) {
-    return isNonEmptyArray(extractDeclaredFiles(copyPlan));
-  }
-
-  /**
-   * Check if declared files copy should be skipped.
-   * @param {DeclaredCopyPlan | undefined} copyPlan - Copy configuration.
-   * @returns {boolean} True when copy should be skipped.
-   */
-  function shouldSkipDeclaredFilesCopy(copyPlan) {
-    return !shouldCopyDeclaredFiles(copyPlan) || !copyPlan;
-  }
-
-  /**
    * Copy files defined by a declared list.
    * @param {DeclaredCopyPlan | undefined} copyPlan - Copy configuration with source and target directories.
    * @param {EnsureAndCopyIo} io - Filesystem adapters.
@@ -235,15 +197,11 @@ export function createCopyToInfraCore({
    * @returns {Promise<void>} Resolves when the declared files are copied.
    */
   async function copyDeclaredFiles(copyPlan, io, messageLogger) {
-    if (shouldSkipDeclaredFilesCopy(copyPlan)) {
-      return;
-    }
-    const declaredCopyPlan = /** @type {DeclaredCopyPlan} */ (copyPlan);
+    const parsed = parsePlan(copyPlan);
+    if (!parsed) return;
+    const declaredCopyPlan = parsed.plan;
     await io.ensureDirectory(declaredCopyPlan.targetDir);
-    const { sourceDir, targetDir } = declaredCopyPlan;
-    const files = /** @type {string[]} */ (
-      extractDeclaredFiles(declaredCopyPlan)
-    );
+    const { sourceDir, targetDir, files } = declaredCopyPlan;
     const copyParams = {
       files,
       sourceDir,
@@ -374,21 +332,13 @@ export function createCopyToInfraCore({
     );
   }
 
-  const copyCoreTestUtils = {
-    shouldCopyDeclaredFiles,
-    isNonEmptyArray,
+  return {
+    runCopyToInfra,
+    copyIndividualFiles,
+    copyDeclaredFiles,
+    copyDirectory,
+    copyFileToTarget,
+    isCopyableFile,
+    formatPathForLog,
   };
-
-  return /** @type {CopyToInfraHelpers} */ (
-    Object.fromEntries([
-      ['runCopyToInfra', runCopyToInfra],
-      ['copyIndividualFiles', copyIndividualFiles],
-      ['copyDeclaredFiles', copyDeclaredFiles],
-      ['copyDirectory', copyDirectory],
-      ['copyFileToTarget', copyFileToTarget],
-      ['isCopyableFile', isCopyableFile],
-      ['formatPathForLog', formatPathForLog],
-      ['copyCoreTestUtils', copyCoreTestUtils],
-    ])
-  );
 }
