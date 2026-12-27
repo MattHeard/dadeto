@@ -18,6 +18,7 @@
 /openai-chat/index.html
 /quiz-circuit/index.html
 /quiz-circuit/receiver.html
+/quiz-circuit/tv.html
 /supply-chain-nowcasting/index.html
 /tetracube/index.html
 /the-commons-of-tomorrow/index.html
