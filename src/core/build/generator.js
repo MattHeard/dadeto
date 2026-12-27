@@ -1,3 +1,5 @@
+import { parsePostText } from '../../logic/boundary/build/postText.js';
+import { createContentSectionItem } from '../../logic/core/build/postText.js';
 import {
   parsePostBody,
   parseLinks,
@@ -48,39 +50,7 @@ export { defaultKeyExtraClasses };
 /** @typedef {import('../../logic/core/build/postTypes.js').Toy} Toy */
 /** @typedef {import('../../logic/core/build/postTypes.js').Post} Post */
 /** @typedef {import('../../logic/core/build/postTypes.js').Blog} Blog */
-/**
- * Wrap a string or array of strings in paragraph tags.
- * @param {string|string[]} content - Text or an array of text paragraphs.
- * @returns {string} HTML string containing one or more <p> elements.
- */
-function createParagraphs(content) {
-  if (Array.isArray(content)) {
-    return content.map(para => `<p>${para}</p>`).join('');
-  }
-  return `<p>${content}</p>`;
-}
-
-/**
- * Create a blockquote element containing the provided text content.
- * @param {string|string[]} content - Text or paragraphs for the blockquote.
- * @returns {string} HTML blockquote element.
- */
-function createBlockquote(content) {
-  return `<blockquote class="${CLASS.VALUE}">${BLOCKQUOTE_CORNERS}${createParagraphs(content)}</blockquote>`;
-}
-
-const BLOCKQUOTE_CORNERS = `<div class="corner corner-tl"><div class="h-line"></div><div class="v-line"></div></div><div class="corner corner-tr"><div class="h-line"></div><div class="v-line"></div></div><div class="corner corner-bl"><div class="h-line"></div><div class="v-line"></div></div><div class="corner corner-br"><div class="h-line"></div><div class="v-line"></div></div>`;
 const ARTICLE_TAG_NAME = 'article';
-
-/**
- * Build the inline script that wires up a manual block's show/hide controls.
- * @param {string} manualId - Stable manual block identifier.
- * @returns {string} Inline module script.
- */
-function createManualToggleScript(manualId) {
-  const manualIdLiteral = JSON.stringify(manualId);
-  return `<script type="module">import { initializeManual } from '/core/browser/manual.js';const manual=document.getElementById(${manualIdLiteral});if(manual){initializeManual(manual,globalThis.fetch.bind(globalThis));}</script>`;
-}
 
 /**
  * Convert a blog post object to an article HTML string.
@@ -213,80 +183,6 @@ function generateArticle(post, renderTable) {
 }
 
 /**
- * Render text-like entries using their declared payload contracts.
- * @param {TextEntry} normalizedContent Typed text, quotation or manual.
- * @returns {string} Rendered HTML.
- */
-function renderValueDiv(normalizedContent) {
-  if (normalizedContent.type === 'manual') {
-    return createManualBlock(normalizedContent);
-  }
-  if (normalizedContent.type === 'quote') {
-    return createBlockquote(normalizedContent.content);
-  }
-  return renderAsParagraph(normalizedContent.content);
-}
-
-/**
- * Render a collapsed, text-only manual block with show/hide links.
- * @param {ManualEntry} manual Manual content payload.
- * @returns {string} Manual HTML.
- */
-function createManualBlock(manual) {
-  let manualId = 'manual';
-  if (typeof manual.id === 'string' && manual.id) {
-    manualId = manual.id;
-  }
-  const escapedManualId = escapeHtml(manualId);
-  const bodyId = `${escapedManualId}-body`;
-  let title = 'User manual';
-  if (typeof manual.title === 'string' && manual.title) {
-    title = manual.title;
-  }
-  title = escapeHtml(title);
-  const toggleButton = `<button type="button" class="manual-link" data-manual-toggle aria-controls="${bodyId}" aria-expanded="false">show</button>`;
-  const manualScript = createManualToggleScript(manualId);
-  if (typeof manual.src === 'string') {
-    return `<div class="manual" id="${escapedManualId}" data-manual-src="${escapeHtml(manual.src)}"><p class="manual-toggle">${title} <span class="manual-toggle-menu">${toggleButton}</span></p><pre class="manual-body manual-markdown" id="${bodyId}" aria-live="polite" hidden></pre>${manualScript}</div>`;
-  }
-  if (typeof manual.markdown === 'string') {
-    const markdown = escapeHtml(manual.markdown);
-    return `<div class="manual" id="${escapedManualId}"><p class="manual-toggle">${title} <span class="manual-toggle-menu">${toggleButton}</span></p><pre class="manual-body manual-markdown" id="${bodyId}" hidden>${markdown}</pre>${manualScript}</div>`;
-  }
-  const paragraphs = createParagraphs(manual.content || []);
-  return `<div class="manual" id="${escapedManualId}"><p class="manual-toggle">${title} <span class="manual-toggle-menu">${toggleButton}</span></p><div class="manual-body" id="${bodyId}" hidden>${paragraphs}</div>${manualScript}</div>`;
-}
-
-/**
- * Wrap plain text in a paragraph element.
- * @param {TextValue} content - The text content to wrap.
- * @returns {string} HTML paragraph string.
- */
-function renderAsParagraph(content) {
-  return `<p class="${CLASS.VALUE}">${content}</p>`;
-}
-
-/**
- * Create a content section item with exact formatting
- * @param {TextEntry} content - The normalized text entry
- * @param {boolean} isFirst - Whether this is the first content item
- * @returns {string} - Formatted content section HTML
- */
-function createContentSectionItem(content, isFirst) {
-  const normalizedContent = content;
-  let key = '';
-  if (isFirst) {
-    key = 'text';
-  }
-  if (normalizedContent.type === 'manual') {
-    key = 'man';
-  }
-  const keyDiv = createDiv(CLASS.KEY, key);
-  const valueDiv = renderValueDiv(normalizedContent);
-  return createPair(keyDiv, valueDiv);
-}
-
-/**
  * Render one normalized ordered body entry.
  * @param {BodyEntry} entry - Normalized body entry.
  * @param {boolean} isFirstText - Whether this is the first text-like entry.
@@ -301,7 +197,7 @@ function renderBodyEntry(entry, isFirstText, post, renderTable) {
     entry.type === 'quote' ||
     entry.type === 'manual'
   ) {
-    return createContentSectionItem(entry, isFirstText);
+    return createContentSectionItem(parsePostText(entry), isFirstText);
   }
   if (entry.type === 'toy') return generateToyUISection(post);
   if (
