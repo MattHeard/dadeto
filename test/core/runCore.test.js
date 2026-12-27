@@ -7,7 +7,7 @@ jest.unstable_mockModule('../../src/core/build/blog.js', () => ({
   createCopyCore: createCopyCoreMock,
 }));
 
-const { runCore } = await import('../../src/core/build/runCore.js');
+const { runCore } = await import('../../src/logic/core/build/runCore.js');
 
 describe('runCore', () => {
   test('creates copy core and runs workflow', () => {

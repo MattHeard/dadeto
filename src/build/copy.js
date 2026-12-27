@@ -2,7 +2,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { readingGrid, renderObjectMinuteRentalSearchEndpoint, runCore } from '../core/build/runCore.js';
+import { renderObjectMinuteRentalSearchEndpoint } from '../adapters/rentalSearchPage.js';
+import { readingGrid, runCore } from '../logic/core/build/runCore.js';
 import {
   createPathAdapters,
   getCurrentDirectory,

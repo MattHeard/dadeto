@@ -1,6 +1,5 @@
-import { createCopyCore } from './blog.js';
-export { readingGrid } from '../../logic/core/build/styles.js';
-export { renderObjectMinuteRentalSearchEndpoint } from './object-minute-rental-search-endpoint.js';
+import { createCopyCore } from '../../../core/build/blog.js';
+export { readingGrid } from './styles.js';
 
 /**
  * Run the copy workflow end to end.
