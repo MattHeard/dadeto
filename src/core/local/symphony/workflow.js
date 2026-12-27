@@ -3,7 +3,7 @@
 // load contract rather than independently at each helper branch.
 import { resolveLocalConfigLoader } from '../config-utils.js';
 import { isMissingFileError } from '../../commonCore.js';
-import { countTextLines } from '../textLines.js';
+import { countTextLines } from '../../../logic/core/local/textLines.js';
 
 const PROMPT_TEMPLATE_KEY = 'prompt_template';
 
