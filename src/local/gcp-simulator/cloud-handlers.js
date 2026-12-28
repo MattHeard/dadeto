@@ -1,3 +1,8 @@
+import { getAuthorizationHeader } from '../../core/cloud/submit-shared.js';
+import {
+  createResolveApiKeyUuid,
+  createPaymentWebhookHandler,
+} from '../../core/cloud/payment-webhook/core.js';
 import { createProcessNewStoryHandler } from '../../core/cloud/process-new-story/process-new-story-core.js';
 import { createProcessNewPageHandler } from '../../core/cloud/process-new-page/process-new-page-core.js';
 import {
@@ -21,6 +26,9 @@ import {
 
 /** @type {import('../../core/local/gcp-simulator/simulator.js').CloudHandlers} */
 export const cloudHandlers = {
+  getAuthorizationHeader,
+  createResolveApiKeyUuid,
+  createPaymentWebhookHandler,
   createProcessNewStoryHandler,
   createProcessNewPageHandler,
   createHandleSubmit,

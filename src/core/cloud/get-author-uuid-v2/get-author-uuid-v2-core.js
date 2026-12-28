@@ -1,5 +1,5 @@
 import { resolveAuthorIdFromHeader } from '../auth-helpers.js';
-import { getAuthorizationHeader } from '../../submit-shared.js';
+import { getAuthorizationHeader } from '../submit-shared.js';
 import { handleBillableAuthorUuidRequest } from './billable-operation.js';
 import { createAuthorUuidResponse } from './response.js';
 

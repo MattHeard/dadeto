@@ -177,6 +177,11 @@ describe('createCopyCloudHandle', () => {
         '/repo/infra/cloud-functions/object-minute-rental-search/core/wgs84.js',
     });
     expect(copies).toContainEqual({
+      source: '/repo/src/core/cloud/submit-shared.js',
+      target:
+        '/repo/infra/cloud-functions/get-author-uuid-v2/core/cloud/submit-shared.js',
+    });
+    expect(copies).not.toContainEqual({
       source: '/repo/src/core/submit-shared.js',
       target:
         '/repo/infra/cloud-functions/get-author-uuid-v2/core/submit-shared.js',

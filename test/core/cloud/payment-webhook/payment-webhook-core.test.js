@@ -6,7 +6,7 @@ import {
   firstNonEmptyString,
   parsePositiveInteger,
   readMetadata,
-} from '../../../../src/core/payment-webhook-core.js';
+} from '../../../../src/core/cloud/payment-webhook/core.js';
 import { parseStripePaymentWebhookEvent } from '../../../../src/core/cloud/payment-webhook/payment-webhook-core.js';
 import { createFakeFirestore } from '../../../../src/core/local/gcp-simulator/fake-firestore.js';
 import { createAllowEffects } from '../../../../src/cloud/allow-effects.js';

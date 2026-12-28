@@ -3,7 +3,7 @@ import { readPersistedPaymentEvent } from '../../core/cloud/payment-webhook/defe
 /**
  * Create a permission-first reader for one purchase's deferred events.
  * @param {{collection: (name: string) => {where: (field: string, op: string, value: unknown) => {get: () => Promise<{docs: Array<{data: () => Record<string, unknown>}>}>}}}} db Firestore database.
- * @returns {(allowEffects: import('../../../types/allow-effects').AllowEffects, purchaseId: string) => Promise<import('../../core/payment-webhook-core.js').PaymentEvent[]>} Reader.
+ * @returns {(allowEffects: import('../../../types/allow-effects').AllowEffects, purchaseId: string) => Promise<import('../../core/cloud/payment-webhook/core.js').PaymentEvent[]>} Reader.
  */
 export function createDeferredPaymentEventReader(db) {
   return async function readDeferredPaymentEvents(allowEffects, purchaseId) {

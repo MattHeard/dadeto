@@ -30,7 +30,7 @@ await jest.unstable_mockModule(
   })
 );
 await jest.unstable_mockModule(
-  '../../../../src/core/payment-webhook-core.js',
+  '../../../../src/core/cloud/payment-webhook/core.js',
   () => ({
     createPaymentWebhookHandler: (...args) => {
       mockCreatePaymentWebhookHandler(...args);
