@@ -1,3 +1,5 @@
+import { parseDatabaseId } from '../logic/boundary/cloud/database-id.js';
+
 /**
  * Create a Firestore database instance using the provided constructor.
  * @param {new (...args: unknown[]) => import('@google-cloud/firestore').Firestore} FirestoreCtor Firestore constructor.
@@ -5,15 +7,8 @@
  * @returns {import('@google-cloud/firestore').Firestore} Firestore database instance.
  */
 export function createDb(FirestoreCtor, environment = process.env) {
-  const databaseId =
-    environment.DATABASE_ID ?? environment.DENDRITE_ENVIRONMENT;
-  if (
-    typeof databaseId === 'string' &&
-    databaseId.trim() !== '' &&
-    databaseId !== '(default)'
-  ) {
-    return new FirestoreCtor({ databaseId });
-  }
-
-  return new FirestoreCtor();
+  const databaseId = parseDatabaseId(environment);
+  return databaseId === undefined
+    ? new FirestoreCtor()
+    : new FirestoreCtor({ databaseId });
 }

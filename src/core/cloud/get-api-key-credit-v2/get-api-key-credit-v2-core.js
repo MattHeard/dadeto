@@ -20,7 +20,6 @@ import {
  * }} CreditEventEffects
  */
 
-export { createDb } from './create-db.js';
 export { productionOrigins };
 
 const UUID_PATH_PATTERN =

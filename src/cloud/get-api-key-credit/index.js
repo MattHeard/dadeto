@@ -4,11 +4,7 @@ import { createGetApiKeyCreditEffectAdapters } from './effect-adapters.js';
 import {
   createFirestore,
   createGetApiKeyCreditExpressHandle,
-  createGetApiKeyCreditHandler,
-  fetchApiKeyCreditDocument,
-  findUuidFromRequest,
-  isMissingDocument,
-} from '../../core/cloud/get-api-key-credit/get-api-key-credit-core.js';
+} from '../credit-firestore.js';
 
 const handleRequest = createGetApiKeyCreditExpressHandle({
   Firestore,
@@ -21,9 +17,8 @@ const handle = createEffectHttpBoundary((allowEffects, req, res) =>
 export { handle };
 export { handle as handler };
 
+export { createFirestore, createGetApiKeyCreditExpressHandle };
 export {
-  createGetApiKeyCreditExpressHandle,
-  createFirestore,
   createGetApiKeyCreditHandler,
   fetchApiKeyCreditDocument,
   findUuidFromRequest,

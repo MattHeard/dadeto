@@ -7,7 +7,7 @@ import { withBillingCors } from '../billing/http-cors.js';
 import Stripe from 'stripe';
 import { verifyBillingIdToken } from '../billing/firebase-auth.js';
 import { Firestore } from '../get-api-key-credit-v2/get-api-key-credit-v2-gcf.js';
-import { createDb } from '../../core/cloud/get-api-key-credit-v2/create-db.js';
+import { createDb } from '../create-db.js';
 import { createBillingRuntime } from '../billing/runtime-adapter.js';
 import { createBillingTransactionRunner } from '../billing/transaction-effect-adapter.js';
 import { createCheckoutSessionDependencies } from '../../core/cloud/create-checkout-session/runtime-core.js';

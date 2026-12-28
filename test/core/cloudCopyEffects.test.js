@@ -167,14 +167,43 @@ it.each([0, 1, 2])(
       createCopyCloudHandle,
       scenario.payload
     );
-    const database = 'cloud/get-api-key-credit-v2/create-db.js';
-    const nested = effects.copies.find(
-      ([source, target]) =>
-        source === `/reference/src/core/${database}` &&
-        target === `/reference/infra/core/${database}`
+    const parser = 'logic/boundary/cloud/database-id.js';
+    const parserCopies = effects.copies.filter(([source]) =>
+      source.endsWith(parser)
     );
-    expect(nested).toBeDefined();
-    nested[1] = '/reference/infra/core/cloud/get-api-key-credit/create-db.js';
+    const expectedParsers = effects.copies
+      .filter(([source]) => source.endsWith(sessionConfig))
+      .filter(([, target]) => !target.includes('/cloud/realtime-call/logic/'))
+      .map(([, target]) => [
+        `/reference/src/${parser}`,
+        target.replace(sessionConfig, parser),
+      ]);
+    expect(parserCopies).toHaveLength(27);
+    expect(parserCopies).toEqual(expectedParsers);
+    effects.copies = effects.copies.filter(
+      ([source]) => !source.endsWith(parser)
+    );
+    const database = 'core/cloud/get-api-key-credit-v2/create-db.js';
+    expect(effects.copies.some(([source]) => source.endsWith(database))).toBe(
+      false
+    );
+    // Restore the three historical factory copies before checking the pinned digest.
+    for (const [position, target] of [
+      [336, 'core/cloud/get-api-key-credit'],
+      [338, 'cloud-functions/get-api-key-credit'],
+      [348, 'cloud-functions/get-api-key-credit-v2'],
+    ]) {
+      effects.copies.splice(position, 0, [
+        `/reference/src/${database}`,
+        `/reference/infra/${target}/create-db.js`,
+      ]);
+    }
+    expect(effects.reads.splice(-82, 1)).toEqual([
+      [
+        '/reference/infra/cloud-functions/payment-webhook/startup-effect-adapter.js',
+        'utf8',
+      ],
+    ]);
     projectAdminEffects(effects, index);
     expect(effects.copies.slice(-7)).toEqual(wgs84Copies);
     const heatPumpCopies = heatPumpAssets.map(([source, target]) => [
