@@ -3,7 +3,7 @@
  * @returns {value is Record<string, unknown>} True when the value is an object record.
  */
 export function isObjectLike(value) {
-  return typeof value === 'object' && Boolean(value);
+  return typeof value === 'object' && value !== null;
 }
 
 /**
@@ -11,7 +11,7 @@ export function isObjectLike(value) {
  * @returns {string | null} String or null.
  */
 export function asNullableString(value) {
-  return whenString(value, candidate => candidate);
+  return typeof value === 'string' ? value : null;
 }
 
 /**
@@ -41,5 +41,18 @@ export function asStringWithFallback(value, fallback) {
  * @param {string[]} fallback Fallback string array.
  * @returns {string[]} Normalized string array.
  */
-export { normalizeStringArray } from '../config-utils.js';
-import { whenString } from '../../index.js';
+export function normalizeStringArray(value, fallback) {
+  if (!Array.isArray(value)) {
+    return [...fallback];
+  }
+
+  const normalized = value
+    .filter(item => typeof item === 'string')
+    .map(item => item.trim())
+    .filter(Boolean);
+
+  if (normalized.length > 0) {
+    return normalized;
+  }
+  return [...fallback];
+}

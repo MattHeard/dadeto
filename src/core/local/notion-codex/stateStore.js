@@ -3,7 +3,7 @@ import {
   asStringWithFallback,
   isObjectLike,
   toSourceObject,
-} from './valueHelpers.js';
+} from '../../../logic/boundary/local/values.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {import('../../../../types/allow-effects').AllowEffectsBoundary} AllowEffectsBoundary */

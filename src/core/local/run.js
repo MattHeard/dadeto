@@ -1,4 +1,4 @@
-import { asNullableString, isObjectLike } from './notion-codex/valueHelpers.js';
+import { asNullableString, isObjectLike } from '../../logic/boundary/local/values.js';
 
 /**
  * Build the local writer runtime and startup handlers.

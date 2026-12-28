@@ -1,4 +1,4 @@
-import { normalizeStringArray } from '../../core/local/config-utils.js';
+import { normalizeStringArray } from '../../logic/boundary/local/values.js';
 import { parseNotionToken } from '../../logic/boundary/local/notion-codex/token.js';
 
 /**
