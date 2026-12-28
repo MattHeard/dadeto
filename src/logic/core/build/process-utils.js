@@ -24,7 +24,6 @@ export function shouldIgnoreClosedChild(
  * @returns {Promise<unknown[]>} Results from every callback.
  */
 export function runEntriesInParallel(entries, iterator) {
-  if (entries.length === 0) return Promise.resolve([]);
   return Promise.all(entries.map(iterator));
 }
 
@@ -214,9 +213,7 @@ export function createProcessTools(readers) {
     if (!source) return;
     source.encode?.('utf8');
     const { data, flush } = createLineWriter(writer);
-    source.on('data', data);
-    source.on('end', flush);
-    source.on('close', flush);
+    source.subscribe(data, flush);
   }
 
   return {
@@ -227,4 +224,4 @@ export function createProcessTools(readers) {
   };
 }
 /** @typedef {{on:(event:string,handler:(...args:unknown[])=>unknown)=>unknown,setEncoding?:(encoding:string)=>void}} Stream */
-/** @typedef {{child:(child:{kill?:(signal?:string)=>boolean})=>{terminate?:()=>boolean},files:(fs:{utimes?:(file:string,atime:Date,mtime:Date)=>Promise<void>})=>{update?:(file:string,atime:Date,mtime:Date)=>Promise<void>},error:(error:unknown)=>string,stream:(stream:Stream|null|undefined)=>{on:(event:string,handler:(chunk:string)=>void)=>void,encode?:(encoding:string)=>void}|undefined}} ProcessReaders */
+/** @typedef {{child:(child:{kill?:(signal?:string)=>boolean})=>{terminate?:()=>boolean},files:(fs:{utimes?:(file:string,atime:Date,mtime:Date)=>Promise<void>})=>{update?:(file:string,atime:Date,mtime:Date)=>Promise<void>},error:(error:unknown)=>string,stream:(stream:Stream|null|undefined)=>{subscribe:(data:(chunk:string)=>void,flush:()=>void)=>void,encode?:(encoding:string)=>void}|undefined}} ProcessReaders */

@@ -59,7 +59,7 @@ describe('process utilities', () => {
     };
     forwardStreamLines(stream, line => writes.push(line));
     expect(stream.setEncoding).toHaveBeenCalledWith('utf8');
-    handlers.data('first\nsecond\npart');
+    handlers.data('first\r\n\nsecond\npart');
     handlers.data('ial\ntrailing');
     handlers.end();
     handlers.close();
@@ -80,6 +80,7 @@ describe('process utilities', () => {
   it('handles missing streams and close-event success, failure, and ignored states', () => {
     const noStreamWrites = [];
     forwardStreamLines(null, line => noStreamWrites.push(line));
+    forwardStreamLines({}, line => noStreamWrites.push(line));
     expect(noStreamWrites).toEqual([]);
     const makeInput = overrides => {
       const input = {
@@ -128,13 +129,30 @@ describe('process utilities', () => {
     handleChildClose(success.run, success.completion, success.handlers);
     expect(success.handlers.emitEvent).toHaveBeenCalledWith(
       {},
-      expect.objectContaining({ type: 'check-success', durationMs: 20 })
+      expect.objectContaining({
+        type: 'check-success',
+        command: 'node',
+        durationMs: 20,
+      })
     );
+    expect(success.run.state.settled).toBe(true);
+    expect(success.run.activeChildren.size).toBe(0);
     expect(success.handlers.resolve).toHaveBeenCalledWith(undefined);
     const failure = makeInput({ exitCode: 1, signal: 'SIGTERM' });
     handleChildClose(failure.run, failure.completion, failure.handlers);
     expect(failure.handlers.finishWithFailure).toHaveBeenCalledWith(
       expect.objectContaining({ exitCode: 1, signal: 'SIGTERM' }),
+      true
+    );
+    expect(failure.run.state.settled).toBe(true);
+    const interrupted = makeInput({ exitCode: 0, signal: 'SIGTERM' });
+    handleChildClose(
+      interrupted.run,
+      interrupted.completion,
+      interrupted.handlers
+    );
+    expect(interrupted.handlers.finishWithFailure).toHaveBeenCalledWith(
+      expect.objectContaining({ exitCode: 0, signal: 'SIGTERM' }),
       true
     );
     const namedFailure = makeInput({
@@ -158,6 +176,8 @@ describe('process utilities', () => {
       failures: [{ name: 'other' }],
     });
     handleChildClose(ignored.run, ignored.completion, ignored.handlers);
+    expect(ignored.handlers.resolve).toHaveBeenCalledWith(undefined);
+    expect(ignored.run.state.settled).toBe(false);
     expect(ignored.handlers.emitEvent).not.toHaveBeenCalled();
   });
 
