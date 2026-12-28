@@ -1,7 +1,5 @@
-import {
-  createNotionCodexOutcomeStore,
-  normalizeNotionCodexOutcome,
-} from '../../../src/core/local/notion-codex/outcomeStore.js';
+import { normalizeNotionCodexOutcome } from '../../../src/logic/boundary/local/notion-storage.js';
+import { createNotionCodexOutcomeStore } from '../../../src/local/notion-codex/stores.js';
 import path from 'node:path';
 import { jest } from '@jest/globals';
 
