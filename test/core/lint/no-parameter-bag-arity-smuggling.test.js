@@ -1,8 +1,7 @@
 import { RuleTester } from 'eslint';
 import { expect, test } from '@jest/globals';
-import createNoParameterBagAritySmugglingRule, {
-  parameterBagRuleTestUtils,
-} from '../../../src/core/lint/no-parameter-bag-arity-smuggling.js';
+import createNoParameterBagAritySmugglingRule from '../../../src/lint/no-parameter-bag-arity-smuggling.js';
+import { parameterBagRuleTestUtils } from '../../../src/logic/core/lint/no-parameter-bag-arity-smuggling.js';
 
 const ruleTester = new RuleTester({
   languageOptions: {
