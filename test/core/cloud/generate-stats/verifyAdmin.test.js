@@ -1,11 +1,8 @@
 import { jest } from '@jest/globals';
-import {
-  createVerifyAdmin,
-  GENERATE_STATS_VERIFY_ADMIN_MARKER,
-} from '../../../../src/core/cloud/generate-stats/verifyAdmin.js';
+import { createVerifyAdmin } from '../../../../src/core/cloud/cloud-core.js';
 
-describe('generate stats verify-admin facade', () => {
-  it('forwards verifier dependencies to the shared implementation', async () => {
+describe('generate stats admin verification', () => {
+  it('rejects a request without credentials', async () => {
     const sendUnauthorized = jest.fn();
     const verifier = createVerifyAdmin({
       verifyToken: jest.fn(),
@@ -17,6 +14,5 @@ describe('generate stats verify-admin facade', () => {
 
     await expect(verifier({ headers: {} }, {})).resolves.toBe(false);
     expect(sendUnauthorized).toHaveBeenCalled();
-    expect(GENERATE_STATS_VERIFY_ADMIN_MARKER).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, test, jest } from '@jest/globals';
-import { createVerifyAdmin } from '../../../../src/core/cloud/mark-variant-dirty/verifyAdmin.js';
+import { createVerifyAdmin } from '../../../../src/core/cloud/cloud-core.js';
 
 const permission = Object.freeze({ scope: 'test-request' });
 const logger = { warn: jest.fn() };

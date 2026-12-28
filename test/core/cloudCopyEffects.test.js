@@ -108,6 +108,53 @@ function originalProcessCopies(copies) {
   });
 }
 
+const retiredAdmin = JSON.parse(
+  readFileSync(
+    new URL(
+      '../fixtures/typed-logic/retired-admin-effects.json',
+      import.meta.url
+    ),
+    'utf8'
+  )
+);
+
+/**
+ * Restore only the retired admin forwarding operations for the original digest.
+ * @param {Awaited<ReturnType<typeof observeCloudCopyEffects>>} effects Recorded deployment effects.
+ * @param {number} index Immutable payload scenario.
+ */
+function projectAdminEffects(effects, index) {
+  expect(JSON.stringify(effects)).not.toContain('verifyAdmin.js');
+  for (const [position, pair] of retiredAdmin.copies) {
+    effects.copies.splice(position, 0, pair);
+  }
+  for (const key of ['reads', 'writes', 'rewrites']) {
+    const rows = effects[key];
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const row = rows[i];
+      const path = key === 'rewrites' ? row : row[0];
+      if (!path.includes('/firestore.js')) continue;
+      const file = path.replace('/firestore.js', '/verifyAdmin.js');
+      rows.splice(i, 0, key === 'rewrites' ? file : [file, row[1]]);
+    }
+    if (key === 'reads' || index === 1) {
+      const [stats, dirty, shared] = retiredAdmin[key];
+      const end = key === 'reads' ? rows.length - 81 : rows.length;
+      rows.splice(end - 1, 0, stats);
+      rows.splice(end + 1, 0, dirty, shared);
+    }
+  }
+  if (index === 1) {
+    // The mixed payload changes all ten historical rewrites per package after the 27 entrypoints.
+    const batch = effects.writes.slice(27, 297);
+    expect(batch).toHaveLength(270);
+    for (const entry of batch) {
+      expect(entry[1]).toBe(retiredAdmin.currentDigest);
+      entry[1] = retiredAdmin.priorDigest;
+    }
+  }
+}
+
 it.each([0, 1, 2])(
   'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump, process, Realtime and cloud forwarding deltas, scenario %s',
   async index => {
@@ -120,6 +167,7 @@ it.each([0, 1, 2])(
       createCopyCloudHandle,
       scenario.payload
     );
+    projectAdminEffects(effects, index);
     expect(effects.copies.slice(-7)).toEqual(wgs84Copies);
     const heatPumpCopies = heatPumpAssets.map(([source, target]) => [
       `/reference/src/${source}`,

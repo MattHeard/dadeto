@@ -46,7 +46,6 @@ const errorUrlPath = 'logic/boundary/error-reporting/url.js';
  *   commonCoreCopies: AssetCopy[],
  *   preservedCommonCoreCopies: AssetCopy[],
  *   generateStatsCoreSource: string,
- *   generateStatsVerifyAdminSource: string,
  *   submitNewPageCoreSource: string,
  *   submitNewPageHelpersSource: string,
  *   submitModerationRatingCoreSource: string,
@@ -61,7 +60,6 @@ const errorUrlPath = 'logic/boundary/error-reporting/url.js';
  *   hideVariantHtmlCoreSource: string,
  *   hideVariantHtmlGcfSource: string,
  *   markVariantDirtyCoreSource: string,
- *   markVariantDirtyVerifyAdminSource: string,
  *   processNewPageCoreSource: string,
  *   processNewPageGcfSource: string,
  *   processNewStoryCoreSource: string,
@@ -284,29 +282,11 @@ function createIndividualFileCopiesPart1(planValues) {
       ),
     },
     {
-      source: planValues.generateStatsVerifyAdminSource,
-      target: planValues.join(
-        planValues.infraDir,
-        'core',
-        'cloud',
-        'generate-stats',
-        'verifyAdmin.js'
-      ),
-    },
-    {
       source: planValues.generateStatsCoreSource,
       target: planValues.join(
         planValues.infraFunctionsDir,
         'generate-stats',
         'generate-stats-core.js'
-      ),
-    },
-    {
-      source: planValues.generateStatsVerifyAdminSource,
-      target: planValues.join(
-        planValues.infraFunctionsDir,
-        'generate-stats',
-        'verifyAdmin.js'
       ),
     },
     {
@@ -818,32 +798,6 @@ function createIndividualFileCopiesPart3(planValues) {
         planValues.infraFunctionsDir,
         'update-variant-visibility',
         'update-variant-visibility-gcf.js'
-      ),
-    },
-    {
-      source: planValues.markVariantDirtyVerifyAdminSource,
-      target: planValues.join(
-        planValues.infraDir,
-        'core',
-        'cloud',
-        'mark-variant-dirty',
-        'verifyAdmin.js'
-      ),
-    },
-    {
-      source: planValues.markVariantDirtyVerifyAdminSource,
-      target: planValues.join(
-        planValues.infraFunctionsDir,
-        'mark-variant-dirty',
-        'verifyAdmin.js'
-      ),
-    },
-    {
-      source: planValues.markVariantDirtyVerifyAdminSource,
-      target: planValues.join(
-        planValues.infraFunctionsDir,
-        'generate-stats',
-        'mark-variant-dirty-verifyAdmin.js'
       ),
     },
     {
@@ -1412,7 +1366,6 @@ function createCopyCloudDirectoryPlan(planValues) {
  *   commonCoreCopies: typeof commonCoreCopies,
  *   preservedCommonCoreCopies: typeof preservedCommonCoreCopies,
  *   generateStatsCoreSource: typeof generateStatsCoreSource,
- *   generateStatsVerifyAdminSource: typeof generateStatsVerifyAdminSource,
  *   submitNewPageCoreSource: typeof submitNewPageCoreSource,
  *   submitNewPageHelpersSource: typeof submitNewPageHelpersSource,
  *   submitModerationRatingCoreSource: typeof submitModerationRatingCoreSource,
@@ -1520,11 +1473,6 @@ function createCopyCloudSourceCopies(planValues) {
     'generate-stats',
     'generate-stats-core.js'
   );
-  const generateStatsVerifyAdminSource = planValues.join(
-    planValues.srcCoreCloudDir,
-    'generate-stats',
-    'verifyAdmin.js'
-  );
 
   const submitNewPageCoreSource = planValues.join(
     planValues.srcCoreCloudDir,
@@ -1602,7 +1550,6 @@ function createCopyCloudSourceCopies(planValues) {
     commonCoreCopies,
     preservedCommonCoreCopies,
     generateStatsCoreSource,
-    generateStatsVerifyAdminSource,
     submitNewPageCoreSource,
     submitNewPageHelpersSource,
     submitModerationRatingCoreSource,
@@ -1624,7 +1571,6 @@ function createCopyCloudSourceCopies(planValues) {
  *   hideVariantHtmlCoreSource: typeof hideVariantHtmlCoreSource,
  *   hideVariantHtmlGcfSource: typeof hideVariantHtmlGcfSource,
  *   markVariantDirtyCoreSource: typeof markVariantDirtyCoreSource,
- *   markVariantDirtyVerifyAdminSource: typeof markVariantDirtyVerifyAdminSource,
  *   processNewPageCoreSource: typeof processNewPageCoreSource,
  *   processNewPageGcfSource: typeof processNewPageGcfSource,
  *   processNewStoryCoreSource: typeof processNewStoryCoreSource,
@@ -1642,8 +1588,6 @@ function createCopyCloudSourceCopies(planValues) {
  *   reportForModerationGcfSource: typeof reportForModerationGcfSource,
  *   processNewStoryFunctionDir: typeof processNewStoryFunctionDir,
  *   processNewStoryCoreFile: typeof processNewStoryCoreFile,
- *   generateStatsFunctionDir: typeof generateStatsFunctionDir,
- *   generateStatsVerifyAdminFile: typeof generateStatsVerifyAdminFile,
  *   firebaseFunctionsCopies: typeof firebaseFunctionsCopies,
  *   sharedUtilityFiles: typeof sharedUtilityFiles,
  *   sharedUtilityCopies: typeof sharedUtilityCopies,
@@ -1668,11 +1612,6 @@ function createCopyCloudSourcePaths(planValues) {
     'mark-variant-dirty-core.js'
   );
 
-  const markVariantDirtyVerifyAdminSource = planValues.join(
-    planValues.srcCoreCloudDir,
-    'mark-variant-dirty',
-    'verifyAdmin.js'
-  );
   const processNewPageCoreSource = planValues.join(
     planValues.srcCoreCloudDir,
     'process-new-page',
@@ -1756,14 +1695,6 @@ function createCopyCloudSourcePaths(planValues) {
   const processNewStoryCoreFile = planValues.join(
     processNewStoryFunctionDir,
     'process-new-story-core.js'
-  );
-  const generateStatsFunctionDir = planValues.join(
-    planValues.infraFunctionsDir,
-    'generate-stats'
-  );
-  const generateStatsVerifyAdminFile = planValues.join(
-    generateStatsFunctionDir,
-    'verifyAdmin.js'
   );
 
   const firebaseFunctionsCopies = planValues.functionDirectories.map(name => ({
@@ -1851,7 +1782,6 @@ function createCopyCloudSourcePaths(planValues) {
     hideVariantHtmlCoreSource,
     hideVariantHtmlGcfSource,
     markVariantDirtyCoreSource,
-    markVariantDirtyVerifyAdminSource,
     processNewPageCoreSource,
     processNewPageGcfSource,
     processNewStoryCoreSource,
@@ -1869,8 +1799,6 @@ function createCopyCloudSourcePaths(planValues) {
     reportForModerationGcfSource,
     processNewStoryFunctionDir,
     processNewStoryCoreFile,
-    generateStatsFunctionDir,
-    generateStatsVerifyAdminFile,
     firebaseFunctionsCopies,
     sharedUtilityFiles,
     sharedUtilityCopies,
@@ -1897,7 +1825,6 @@ function createCopyCloudSourcePaths(planValues) {
  *   coreBrowserCopies: typeof coreBrowserCopies,
  *   individualFileCopies: typeof individualFileCopies,
  *   processNewStoryCoreFile: typeof processNewStoryCoreFile,
- *   generateStatsVerifyAdminFile: typeof generateStatsVerifyAdminFile,
  * }} Derived copy values.
  */
 function createCopyCloudPlan(deps, moduleUrl) {
@@ -1973,7 +1900,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     commonCoreCopies,
     preservedCommonCoreCopies,
     generateStatsCoreSource,
-    generateStatsVerifyAdminSource,
     submitNewPageCoreSource,
     submitNewPageHelpersSource,
     submitModerationRatingCoreSource,
@@ -1999,7 +1925,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     hideVariantHtmlCoreSource,
     hideVariantHtmlGcfSource,
     markVariantDirtyCoreSource,
-    markVariantDirtyVerifyAdminSource,
     processNewPageCoreSource,
     processNewPageGcfSource,
     processNewStoryCoreSource,
@@ -2016,7 +1941,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     reportForModerationCoreSource,
     reportForModerationGcfSource,
     processNewStoryCoreFile,
-    generateStatsVerifyAdminFile,
     firebaseFunctionsCopies,
     sharedUtilityCopies,
     preservedSharedUtilityCopies,
@@ -2058,7 +1982,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     commonCoreCopies,
     preservedCommonCoreCopies,
     generateStatsCoreSource,
-    generateStatsVerifyAdminSource,
     submitNewPageCoreSource,
     submitNewPageHelpersSource,
     submitModerationRatingCoreSource,
@@ -2073,7 +1996,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     hideVariantHtmlCoreSource,
     hideVariantHtmlGcfSource,
     markVariantDirtyCoreSource,
-    markVariantDirtyVerifyAdminSource,
     processNewPageCoreSource,
     processNewPageGcfSource,
     processNewStoryCoreSource,
@@ -2151,7 +2073,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     coreBrowserCopies,
     individualFileCopies,
     processNewStoryCoreFile,
-    generateStatsVerifyAdminFile,
   };
 }
 
@@ -2183,7 +2104,6 @@ export async function runCloudCopy(
     coreBrowserCopies,
     individualFileCopies,
     processNewStoryCoreFile,
-    generateStatsVerifyAdminFile,
   } = createCopyCloudPlan(deps, moduleUrl);
   const typedFunctionDirectories = functionDirectories;
 
@@ -2327,13 +2247,6 @@ export async function runCloudCopy(
       './assign-moderation-job-core.js',
     ],
 
-    // Verification admin rewrites
-    [
-      '../mark-variant-dirty/verifyAdmin.js',
-      './mark-variant-dirty-verifyAdmin.js',
-    ],
-    ['../generate-stats/verifyAdmin.js', './verifyAdmin.js'],
-
     // Firebase and cors rewrites
     ['../firebase-functions.js', './firebase-functions.js'],
     ['../cors-config.js', './cors-config.js'],
@@ -2349,7 +2262,6 @@ export async function runCloudCopy(
     () => 'cloud-core.js',
     () => 'firebase-functions.js',
     () => 'cors-config.js',
-    () => 'verifyAdmin.js',
     () => 'firestore.js',
   ];
 
@@ -2384,29 +2296,10 @@ export async function runCloudCopy(
       './process-new-page-core.js'
     ),
     rewriteImport(
-      generateStatsVerifyAdminFile,
-      '../cloud-core.js',
-      './mark-variant-dirty-verifyAdmin.js'
-    ),
-    rewriteImport(
       join(
         infraFunctionsDir,
         'mark-variant-dirty',
         'mark-variant-dirty-core.js'
-      ),
-      '../cloud-core.js',
-      './cloud-core.js'
-    ),
-    rewriteImport(
-      join(infraFunctionsDir, 'mark-variant-dirty', 'verifyAdmin.js'),
-      '../cloud-core.js',
-      './cloud-core.js'
-    ),
-    rewriteImport(
-      join(
-        infraFunctionsDir,
-        'generate-stats',
-        'mark-variant-dirty-verifyAdmin.js'
       ),
       '../cloud-core.js',
       './cloud-core.js'

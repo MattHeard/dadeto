@@ -276,7 +276,7 @@ describe('createCopyCloudHandle', () => {
           readFile: async filePath => {
             if (
               String(filePath).includes(
-                'generate-stats/mark-variant-dirty-verifyAdmin.js'
+                'realtime-call/cloud/realtime-call/index.js'
               )
             ) {
               const error = new Error('rewrite failure');

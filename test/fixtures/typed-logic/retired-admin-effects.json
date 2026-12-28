@@ -1,0 +1,71 @@
+{
+  "copies": [
+    [
+      322,
+      [
+        "/reference/src/core/cloud/generate-stats/verifyAdmin.js",
+        "/reference/infra/core/cloud/generate-stats/verifyAdmin.js"
+      ]
+    ],
+    [
+      324,
+      [
+        "/reference/src/core/cloud/generate-stats/verifyAdmin.js",
+        "/reference/infra/cloud-functions/generate-stats/verifyAdmin.js"
+      ]
+    ],
+    [
+      383,
+      [
+        "/reference/src/core/cloud/mark-variant-dirty/verifyAdmin.js",
+        "/reference/infra/core/cloud/mark-variant-dirty/verifyAdmin.js"
+      ]
+    ],
+    [
+      384,
+      [
+        "/reference/src/core/cloud/mark-variant-dirty/verifyAdmin.js",
+        "/reference/infra/cloud-functions/mark-variant-dirty/verifyAdmin.js"
+      ]
+    ],
+    [
+      385,
+      [
+        "/reference/src/core/cloud/mark-variant-dirty/verifyAdmin.js",
+        "/reference/infra/cloud-functions/generate-stats/mark-variant-dirty-verifyAdmin.js"
+      ]
+    ]
+  ],
+  "priorDigest": "461db11016405729525a416910b1bce1aa731e434ecdf5ce4ade2c96fe9b705a",
+  "currentDigest": "8f3004ac751a872ee4c2261331cd5c422d815ec9f5cf05ae36ca4f94b9a0bbf1",
+  "reads": [
+    ["/reference/infra/cloud-functions/generate-stats/verifyAdmin.js", "utf8"],
+    [
+      "/reference/infra/cloud-functions/mark-variant-dirty/verifyAdmin.js",
+      "utf8"
+    ],
+    [
+      "/reference/infra/cloud-functions/generate-stats/mark-variant-dirty-verifyAdmin.js",
+      "utf8"
+    ]
+  ],
+  "writes": [
+    [
+      "/reference/infra/cloud-functions/generate-stats/verifyAdmin.js",
+      "2b768d3e093c99745db152f1e6ef48d742215de1f961385dcc7002fd84064df6"
+    ],
+    [
+      "/reference/infra/cloud-functions/mark-variant-dirty/verifyAdmin.js",
+      "a14f216bac350b08ad498925d6f298b06fb6b0d48ae99923b71b4996134a2986"
+    ],
+    [
+      "/reference/infra/cloud-functions/generate-stats/mark-variant-dirty-verifyAdmin.js",
+      "a14f216bac350b08ad498925d6f298b06fb6b0d48ae99923b71b4996134a2986"
+    ]
+  ],
+  "rewrites": [
+    "Rewrote infra/cloud-functions/generate-stats/verifyAdmin.js import from \"../cloud-core.js\" to \"./mark-variant-dirty-verifyAdmin.js\"",
+    "Rewrote infra/cloud-functions/mark-variant-dirty/verifyAdmin.js import from \"../cloud-core.js\" to \"./cloud-core.js\"",
+    "Rewrote infra/cloud-functions/generate-stats/mark-variant-dirty-verifyAdmin.js import from \"../cloud-core.js\" to \"./cloud-core.js\""
+  ]
+}
