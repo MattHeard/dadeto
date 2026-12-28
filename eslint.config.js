@@ -83,7 +83,6 @@ export default [
       'src/core/cloud/render-contents/render-contents-core.js',
       'src/core/cloud/render-contents/index.js',
       'src/core/cloud/generate-stats/generate-stats-core.js',
-      'src/core/local/notion-codex/notionApi.js',
       'src/core/local/notion-codex/outcomeStore.js',
       'src/core/local/notion-codex/stateStore.js',
       'src/core/local/documentStore.js',
