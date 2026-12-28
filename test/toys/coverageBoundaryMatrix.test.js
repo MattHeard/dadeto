@@ -3,15 +3,19 @@ import { assetAllocationRegistry } from '../../src/core/browser/toys/2026-08-18/
 import { memoryObjectListAppend } from '../../src/core/browser/toys/2026-08-18/memoryObjectListAppend.js';
 import { runnerAvailabilityRegistry } from '../../src/core/browser/toys/2026-08-18/runnerAvailabilityRegistry.js';
 import { spacetimePointRegistry } from '../../src/core/browser/toys/2026-08-19/spacetimePointRegistry.js';
-import { spacetimeSegmentDuration } from '../../src/core/browser/toys/2026-08-19/spacetimeSegmentDuration.js';
-import { spacetimeSegmentGeodesicLength } from '../../src/core/browser/toys/2026-08-19/spacetimeSegmentGeodesicLength.js';
-import { spacetimeSegmentRegistry } from '../../src/core/browser/toys/2026-08-19/spacetimeSegmentRegistry.js';
+import {
+  spacetimeSegmentDuration,
+  spacetimeSegmentGeodesicLength,
+} from '../../src/core/browser/toys/2026-08-19/segmentMeasurements.js';
+import {
+  spacetimeSegmentRegistry,
+  possessionContextRegistry,
+} from '../../src/core/browser/toys/2026-08-18/registryUtils.js';
 import { spacetimeSegmentTemporalRelation } from '../../src/core/browser/toys/2026-08-19/spacetimeSegmentTemporalRelation.js';
 import { spacetimeWorldLine } from '../../src/core/browser/toys/2026-08-19/spacetimeWorldLine.js';
 import { assetPossessionSegmentCandidateFilter } from '../../src/core/browser/toys/2026-08-20/assetPossessionSegmentCandidateFilter.js';
 import { assetSegmentAssignmentPredicate } from '../../src/core/browser/toys/2026-08-20/assetSegmentAssignmentPredicate.js';
 import { personSegmentAssignmentPredicate } from '../../src/core/browser/toys/2026-08-20/personSegmentAssignmentPredicate.js';
-import { possessionContextRegistry } from '../../src/core/browser/toys/2026-08-18/registryUtils.js';
 import { spacetimeWorldLinePairPredicate } from '../../src/core/browser/toys/2026-08-20/spacetimeWorldLinePairPredicate.js';
 import { wgs84CirclePointPredicate } from '../../src/core/browser/toys/2026-08-20/wgs84CirclePointPredicate.js';
 import {
@@ -21,9 +25,11 @@ import {
 import { deliveryOutboundSegmentProposal } from '../../src/core/browser/toys/2026-08-20/deliveryOutboundSegmentProposal.js';
 import { pickupReturnSegmentProposal } from '../../src/core/browser/toys/2026-08-20/pickupReturnSegmentProposal.js';
 import { wgs84Distance } from '../../src/adapters/wgs84.js';
-import { assetSegmentAssignmentList } from '../../src/core/browser/toys/2026-08-20/assetSegmentAssignmentList.js';
-import { assetCustodianSegmentAssignmentList } from '../../src/core/browser/toys/2026-08-20/assetCustodianSegmentAssignmentList.js';
-import { personSegmentAssignmentList } from '../../src/core/browser/toys/2026-08-20/personSegmentAssignmentList.js';
+import {
+  assetSegmentAssignmentList,
+  assetCustodianSegmentAssignmentList,
+  personSegmentAssignmentList,
+} from '../../src/core/browser/toys/2026-08-20/referenceAssignmentLists.js';
 
 const inputs = [
   '',

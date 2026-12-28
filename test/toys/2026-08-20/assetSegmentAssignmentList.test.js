@@ -1,8 +1,8 @@
 import { describe, expect, test } from '@jest/globals';
 import {
   assetSegmentAssignmentList,
-  parseRequest,
-} from '../../../src/core/browser/toys/2026-08-20/assetSegmentAssignmentList.js';
+  assetSegmentAssignmentListParser as parseRequest,
+} from '../../../src/core/browser/toys/2026-08-20/referenceAssignmentLists.js';
 
 const makeEnv = () => {
   let permanent = {};

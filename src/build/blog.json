@@ -1297,7 +1297,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-20/assetCustodianSegmentAssignmentList.js",
+        "modulePath": "/core/browser/toys/2026-08-20/referenceAssignmentLists.js",
         "functionName": "assetCustodianSegmentAssignmentList",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1363,7 +1363,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-20/personSegmentAssignmentList.js",
+        "modulePath": "/core/browser/toys/2026-08-20/referenceAssignmentLists.js",
         "functionName": "personSegmentAssignmentList",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1427,7 +1427,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-20/assetSegmentAssignmentList.js",
+        "modulePath": "/core/browser/toys/2026-08-20/referenceAssignmentLists.js",
         "functionName": "assetSegmentAssignmentList",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1483,7 +1483,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-19/spacetimeSegmentDuration.js",
+        "modulePath": "/core/browser/toys/2026-08-19/segmentMeasurements.js",
         "functionName": "spacetimeSegmentDuration",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1507,7 +1507,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-19/spacetimeSegmentGeodesicLength.js",
+        "modulePath": "/core/browser/toys/2026-08-19/segmentMeasurements.js",
         "functionName": "spacetimeSegmentGeodesicLength",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1563,7 +1563,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-19/spacetimeSegmentRegistry.js",
+        "modulePath": "/core/browser/toys/2026-08-18/registryUtils.js",
         "functionName": "spacetimeSegmentRegistry",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"

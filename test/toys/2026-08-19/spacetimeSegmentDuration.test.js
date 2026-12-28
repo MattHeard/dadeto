@@ -3,7 +3,7 @@ import {
   parseInput,
   isJsonObject,
   spacetimeSegmentDuration,
-} from '../../../src/core/browser/toys/2026-08-19/spacetimeSegmentDuration.js';
+} from '../../../src/core/browser/toys/2026-08-19/segmentMeasurements.js';
 
 describe('spacetimeSegmentDuration', () => {
   test('returns UTC duration in seconds as a string', () => {

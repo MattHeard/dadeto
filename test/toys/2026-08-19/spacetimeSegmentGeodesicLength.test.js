@@ -2,7 +2,7 @@ import { describe, expect, jest, test } from '@jest/globals';
 import {
   spacetimeSegmentGeodesicLength,
   vincentyDistance,
-} from '../../../src/core/browser/toys/2026-08-19/spacetimeSegmentGeodesicLength.js';
+} from '../../../src/core/browser/toys/2026-08-19/segmentMeasurements.js';
 
 test.each([
   [0, 30, 0, -150],
