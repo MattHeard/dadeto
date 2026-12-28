@@ -212,3 +212,20 @@ test('a permission without a compiler binding cannot establish ownership', () =>
   expect(messages).toContain('unowned');
   expect(messages).toContain('call');
 });
+
+test('the public rule preserves its capability diagnostics and option schema', () => {
+  const rule = createAllowEffectsRule(ts, capabilityProgramFor);
+  expect(rule.meta).toMatchInlineSnapshot(`
+    {
+      "messages": {
+        "call": "An effectful call must forward this function's explicit AllowEffects parameter as its first argument.",
+        "compiler": "AllowEffects lint could not map this expression to its compiler source.",
+        "mint": "Only external runtime boundaries may obtain a new AllowEffects value.",
+        "stored": "Do not return, store, or reassign AllowEffects; forward the owning parameter explicitly.",
+        "unowned": "AllowEffects must be a direct parameter of this same function, never a captured or stored value.",
+      },
+      "schema": [],
+      "type": "problem",
+    }
+  `);
+});

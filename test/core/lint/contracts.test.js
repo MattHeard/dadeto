@@ -39,6 +39,9 @@ test('preserve the ESLint option schemas and public diagnostic messages', () => 
 });
 
 test('only named identifiers and string literals identify public keys', () => {
+  expect(
+    getPropertyKeyName({ type: 'Identifier', name: 'key', value: 'extra' })
+  ).toBe('key');
   expect(getPropertyKeyName({ type: 'Literal', value: 1 })).toBeNull();
   expect(getPropertyKeyName({ type: 'Literal', value: '' })).toBe('');
   expect(
