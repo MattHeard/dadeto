@@ -4,7 +4,7 @@ export const OPENAI_REALTIME_REASONING_EFFORT = 'low';
 
 /**
  * Build the minimal Realtime voice session configuration.
- * @returns {{type: string, model: string, audio: {output: {voice: string}}, reasoning: {effort: string}}} Session configuration.
+ * @returns {{type: 'realtime', model: typeof OPENAI_REALTIME_MODEL, audio: {output: {voice: typeof OPENAI_REALTIME_VOICE}}, reasoning: {effort: typeof OPENAI_REALTIME_REASONING_EFFORT}}} Session configuration.
  */
 export function buildRealtimeVoiceSessionConfig() {
   return {

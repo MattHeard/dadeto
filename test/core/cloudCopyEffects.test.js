@@ -52,9 +52,11 @@ const wgs84Copies = [
   ],
 ];
 
-const processPaths = [
+const sessionConfig = 'logic/core/cloud/realtime-call/session-config.js';
+const sharedPaths = [
   'logic/core/build/process-utils.js',
   'logic/boundary/build/process-inputs.js',
+  sessionConfig,
 ];
 
 /**
@@ -71,8 +73,12 @@ function originalProcessCopies(copies) {
     )
     .map(([, target]) => target.slice(0, -'core/browser/witness.js'.length));
   const expected = targets.flatMap(root =>
-    processPaths.map(file => [`/reference/src/${file}`, root + file])
+    sharedPaths.map(file => [`/reference/src/${file}`, root + file])
   );
+  expected.push([
+    `/reference/src/${sessionConfig}`,
+    `/reference/infra/cloud-functions/realtime-call/cloud/realtime-call/${sessionConfig}`,
+  ]);
   const start = copies.findIndex(([source]) => source === expected[0][0]);
   expect(copies.slice(start, start + expected.length)).toEqual(expected);
   const old = 'core/build/process-utils.js';
@@ -97,7 +103,7 @@ function originalProcessCopies(copies) {
 }
 
 it.each([0, 1, 2])(
-  'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump, process and cloud forwarding deltas, scenario %s',
+  'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump, process, Realtime and cloud forwarding deltas, scenario %s',
   async index => {
     expect(baseline.baseline).toBe('bde25b950cf237a1e0b65a4e4a6d2e7ef0f8e2b1');
     expect(baseline.sourceSha256).toBe(
