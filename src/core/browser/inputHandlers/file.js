@@ -5,7 +5,7 @@ import {
   writeMirroredInputValue,
 } from './browserInputHandlersCore.js';
 import { ensureConfiguredSpecialInput } from './sharedSpecialInput.js';
-import { FILE_INPUT_SETTINGS } from './fileInputSettings.js';
+import { FILE_INPUT_SETTINGS } from '../../../logic/core/browser/inputHandlers/fileInputSettings.js';
 
 /** @typedef {import('../domHelpers.js').DOMHelpers} DOMHelpers */
 
