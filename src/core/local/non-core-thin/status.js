@@ -1,4 +1,4 @@
-import { reportFailuresAndMaybeLogSuccess } from '../../commonCore.js';
+import { reportFailuresAndMaybeLogSuccess } from '../../index.js';
 import { countTextLines } from '../../../logic/core/local/textLines.js';
 import { LOGIC_SOURCE_ROOTS } from '../../../logic/core/local/logic-source-paths.js';
 

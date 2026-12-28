@@ -1,7 +1,7 @@
 // Stryker disable all: this workflow model is a local document/configuration
 // boundary; parser and normalization details are validated through the full
 // workflow contract rather than independently at each helper branch.
-import { trimmedStringOrEmpty } from '../commonCore.js';
+import { trimmedStringOrEmpty } from '../index.js';
 
 export const DEFAULT_SEQUENCE = [
   { id: 'thesis', title: 'Thesis' },

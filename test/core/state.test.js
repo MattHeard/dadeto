@@ -1,5 +1,5 @@
 import { deepMerge } from '../../src/core/browser/browser-core.js';
-import { isNonNullObject } from '../../src/core/commonCore.js';
+import { isNonNullObject } from '../../src/core/index.js';
 
 describe('state helpers', () => {
   describe('isNonNullObject', () => {

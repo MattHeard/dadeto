@@ -1,5 +1,5 @@
 import { deepClone, safeParseJson, valueOr } from '../browser-core.js';
-import { isNonNullObject, isValidString } from '../../commonCore.js';
+import { isNonNullObject, isValidString } from '../../index.js';
 import { runToyFailureBoundary } from './formatToyError.js';
 import { isObjectRecord } from '../validation.js';
 export { runToyFailureBoundary };
@@ -102,7 +102,7 @@ export function parseToyRecord(input, normalize, emptyFields) {
  * @returns {T | null} Result of the callback or null when the input is not a string.
  * @template T
  */
-export { whenString } from '../../commonCore.js';
+export { whenString } from '../../index.js';
 
 /**
  * Helper utilities shared by browser toys.

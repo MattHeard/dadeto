@@ -1,6 +1,6 @@
 // Stryker disable all -- this module is the fixed fake Firestore simulator
 // boundary covered by its focused simulator contract suite.
-import { isPlainPrototypeObject } from '../../commonCore.js';
+import { isPlainPrototypeObject } from '../../index.js';
 const DELETE_FIELD = Symbol('delete-field');
 
 /** @typedef {{ path: string, nextData?: unknown, mode: 'set'|'update'|'delete' }} FakeWriteOperation */

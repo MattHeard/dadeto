@@ -12,7 +12,7 @@ import {
   normalizeNonStringValue,
   numberOrZero,
   whenNotNullishValue,
-} from '../../commonCore.js';
+} from '../../index.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 

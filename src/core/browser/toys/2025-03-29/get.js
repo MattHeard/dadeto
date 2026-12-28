@@ -1,4 +1,4 @@
-import { whenOrNull } from '../../../commonCore.js';
+import { whenOrNull } from '../../../index.js';
 
 /**
  * Tracks the traversal progress as `get` walks through each path segment.

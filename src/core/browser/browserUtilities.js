@@ -5,7 +5,7 @@ import {
   isValidString,
   noop,
   tryOr,
-} from '../commonCore.js';
+} from '../index.js';
 export {
   arrayOrEmpty,
   ensureString,
@@ -22,7 +22,7 @@ export {
   whenTruthy,
   whenString,
   trimmedStringOrEmpty,
-} from '../commonCore.js';
+} from '../index.js';
 
 /** @typedef {import('./inputValueStore.js').ElementWithValue} ElementWithValue */
 /** @typedef {import('./domHelpers.js').DOMHelpers} DOMHelpers */
@@ -45,7 +45,7 @@ export const DENDRITE_FORM_SELECTOR = '.dendrite-form';
 export const MODERATOR_RATINGS_FORM_SELECTOR = '.moderator-ratings-form';
 export const KEYBOARD_CAPTURE_FORM_SELECTOR = '.keyboard-capture-form';
 export const GAMEPAD_CAPTURE_FORM_SELECTOR = '.gamepad-capture-form';
-export { assertFunction as ensureFunction } from '../commonCore.js';
+export { assertFunction as ensureFunction } from '../index.js';
 
 /**
  * Creates a logging function that prefixes messages with the given prefix.

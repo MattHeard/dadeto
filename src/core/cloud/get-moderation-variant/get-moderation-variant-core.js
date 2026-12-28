@@ -14,7 +14,7 @@ import {
   whenOrNull,
   whenString,
   whenTruthy,
-} from '../../commonCore.js';
+} from '../../index.js';
 export { productionOrigins, isAllowedOriginCore as isAllowedOrigin };
 export { createCorsOriginHandler as createHandleCorsOrigin };
 export { getAllowedOrigins } from '../allowed-origins.js';

@@ -43,7 +43,7 @@ import {
   runMappedEntries,
   resolveRunCheckOptions,
   resolveProjectDirectories,
-} from '../../src/core/commonCore.js';
+} from '../../src/core/index.js';
 import {
   areValidStrings,
   getStringCandidate,

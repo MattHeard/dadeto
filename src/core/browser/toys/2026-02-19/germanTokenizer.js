@@ -1,4 +1,4 @@
-import { trimAndLowercase, whenString } from '../../../commonCore.js';
+import { trimAndLowercase, whenString } from '../../../index.js';
 
 const SURROUNDING_STRIP_CHARS = /^[()[\]{}"'.,!?:;]+|[()[\]{}"'.,!?:;]+$/g;
 

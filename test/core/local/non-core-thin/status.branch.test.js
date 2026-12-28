@@ -2,7 +2,7 @@ import { jest, describe, expect, test, beforeEach } from '@jest/globals';
 
 const reportFailuresAndMaybeLogSuccess = jest.fn();
 
-await jest.unstable_mockModule('../../../../src/core/commonCore.js', () => ({
+await jest.unstable_mockModule('../../../../src/core/index.js', () => ({
   reportFailuresAndMaybeLogSuccess,
 }));
 

@@ -1,4 +1,4 @@
-import * as copySupport from '../../../core/commonCore.js';
+import * as copySupport from '../../../core/index.js';
 
 export const DEFAULT_COPYABLE_EXTENSIONS = ['.js', '.json', '.html'];
 

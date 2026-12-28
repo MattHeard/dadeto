@@ -4,7 +4,7 @@ import {
   createRunCheckHandle,
   createRunCheckSuite,
   resolveRunCheckOptions,
-} from '../../src/core/commonCore.js';
+} from '../../src/core/index.js';
 
 const runCheckSuite = createRunCheckSuite({
   defaultSpawn: () => {

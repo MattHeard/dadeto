@@ -1,5 +1,5 @@
 import * as browserCore from '../browser-core.js';
-import { whenOrDefault } from '../../commonCore.js';
+import { whenOrDefault } from '../../index.js';
 import {
   finalizeManagedForm,
   applyMutationAndSyncHiddenInput,

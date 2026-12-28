@@ -13,7 +13,7 @@ import {
   DEFAULT_BUCKET_NAME,
   matchAuthHeader,
 } from '../../../../src/core/cloud/cloud-core.js';
-import { ADMIN_UID } from '../../../../src/core/commonCore.js';
+import { ADMIN_UID } from '../../../../src/core/index.js';
 import { GOOGLE_AUTH_STATUS_ASSET_VERSION } from '../../../../src/core/google-auth-status-asset-version.js';
 
 const noopConsole = { error: () => {} };

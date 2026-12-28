@@ -1,5 +1,5 @@
 import { functionOrFallback } from './browser-core.js';
-import { whenOrDefault } from '../commonCore.js';
+import { whenOrDefault } from '../index.js';
 
 /**
  * @typedef {object} StaticConfigResponse

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createPathHandle } from '../core/commonCore.js';
+import { createPathHandle } from '../core/index.js';
 
 const handle = createPathHandle({
   pathModule: path,

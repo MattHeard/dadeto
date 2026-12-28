@@ -10,7 +10,7 @@ import {
   getAuthorizationHeader,
   readHeaderFromGetter,
 } from '../submit-shared.js';
-import { stringOrNull } from '../../commonCore.js';
+import { stringOrNull } from '../../index.js';
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {import('./submit-new-story-core.js').EffectResponder} EffectResponder */
 

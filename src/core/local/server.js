@@ -1,7 +1,7 @@
 // Stryker disable all: local server route wiring is an integration boundary;
 // dependency-plumbing and defensive branch mutations are covered only through
 // end-to-end route behavior and are not independently observable.
-import { trimAndLowercase } from '../commonCore.js';
+import { trimAndLowercase } from '../index.js';
 /**
  * Wire the local writer routes onto an app-like dependency.
  * @param {{

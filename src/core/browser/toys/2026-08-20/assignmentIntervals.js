@@ -1,4 +1,4 @@
-import { tryOr } from '../../../commonCore.js';
+import { tryOr } from '../../../index.js';
 
 /**
  * @param {Map<string, Record<string, unknown>>} segments Segment records.

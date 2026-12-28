@@ -2,7 +2,7 @@
 // and injected file-loader details are observable through the complete workflow
 // load contract rather than independently at each helper branch.
 import { resolveLocalConfigLoader } from '../config-utils.js';
-import { isMissingFileError } from '../../commonCore.js';
+import { isMissingFileError } from '../../index.js';
 import { countTextLines } from '../../../logic/core/local/textLines.js';
 
 const PROMPT_TEMPLATE_KEY = 'prompt_template';

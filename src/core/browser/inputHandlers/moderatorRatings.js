@@ -1,6 +1,6 @@
 import * as browserCore from '../browser-core.js';
 import { insertBeforeNextSibling } from './browserInputHandlersCore.js';
-import { isNonNullObject } from '../../commonCore.js';
+import { isNonNullObject } from '../../index.js';
 
 /** @typedef {import('../domHelpers.js').DOMHelpers} DOMHelpers */
 /** @typedef {{ moderatorId: string, variantId: string, ratedAt: string, isApproved: boolean }} RatingEntry */

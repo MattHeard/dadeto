@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals';
-import { parseJsonOrNull } from '../../../src/core/commonCore.js';
+import { parseJsonOrNull } from '../../../src/core/index.js';
 import { parseJsonObject } from '../../../src/core/browser/browserUtilities.js';
 
 test.each([

@@ -5,7 +5,7 @@ import {
   isMissingFileError,
   requirePathModule,
   trimmedStringOrEmpty,
-} from '../commonCore.js';
+} from '../index.js';
 
 /**
  * @param {unknown} value Candidate string.

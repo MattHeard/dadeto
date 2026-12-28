@@ -572,5 +572,5 @@ export const cozyHouseAdventureTestOnly = {
   runAdventure,
 };
 import { withFallback } from '../../common.js';
-import { whenOrDefault } from '../../../commonCore.js';
+import { whenOrDefault } from '../../../index.js';
 import { createTemporaryToyEnvelope } from '../browserToysCore.js';

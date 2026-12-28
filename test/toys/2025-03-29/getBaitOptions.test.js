@@ -11,7 +11,7 @@ beforeAll(async () => {
     'src/core/browser/toys/2025-03-29/fishingGame.js'
   );
   const commonCorePath = pathToFileURL(
-    path.join(process.cwd(), 'src/core/commonCore.js')
+    path.join(process.cwd(), 'src/core/index.js')
   );
   const browserCorePath = pathToFileURL(
     path.join(process.cwd(), 'src/core/browser/browser-core.js')

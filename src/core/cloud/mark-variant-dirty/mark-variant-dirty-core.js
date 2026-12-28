@@ -7,7 +7,7 @@ import {
   hasStringMessage,
   resolveMessageOrDefault,
 } from '../cloud-core.js';
-import * as commonCore from '../../commonCore.js';
+import * as commonCore from '../../index.js';
 const POST_METHOD = 'POST';
 export { getAllowedOrigins } from '../allowed-origins.js';
 /** @typedef {import('../../../../types/native-http').NativeHttpRequest} NativeHttpRequest */

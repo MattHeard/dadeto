@@ -7,7 +7,7 @@ import {
   summarizePollResult,
   summarizeTrackerSelection,
 } from '../symphony.js';
-import { when, whenOrNull } from '../../commonCore.js';
+import { when, whenOrNull } from '../../index.js';
 
 /** @typedef {any} SymphonyBootstrapValue Runtime-shaped Symphony value. */
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */

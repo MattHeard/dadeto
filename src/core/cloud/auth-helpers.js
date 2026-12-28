@@ -1,5 +1,5 @@
 import { matchBearerToken, stringOrNull } from './cloud-core.js';
-import { resolveOrNull, whenString } from '../commonCore.js';
+import { resolveOrNull, whenString } from '../index.js';
 
 /**
  * Normalize an Authorization header candidate into a string.

@@ -8,7 +8,7 @@ import {
   stringOrNull,
   filteredArrayOrEmpty,
   whenString,
-} from '../commonCore.js';
+} from '../index.js';
 
 /**
  * Check whether a candidate status store has a writable status method.

@@ -3,7 +3,7 @@ import {
   isNonNullObject,
   runMappedEntries,
   whenString,
-} from '../../commonCore.js';
+} from '../../index.js';
 import {
   DEFAULT_BUCKET_NAME,
   isDuplicateAppError,

@@ -1,4 +1,4 @@
-import { parseJsonOrNull } from '../commonCore.js';
+import { parseJsonOrNull } from '../index.js';
 
 /**
  * Append independent open segments and stroke the complete path once.

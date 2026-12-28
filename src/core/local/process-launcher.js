@@ -1,4 +1,4 @@
-import { normalizeMaybeNumber } from '../commonCore.js';
+import { normalizeMaybeNumber } from '../index.js';
 
 /** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {import('../../../types/allow-effects').AllowEffectsBoundary} AllowEffectsBoundary */

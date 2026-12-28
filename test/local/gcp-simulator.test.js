@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { describe, expect, it, afterAll, jest } from '@jest/globals';
-import { ADMIN_UID } from '../../src/core/commonCore.js';
+import { ADMIN_UID } from '../../src/core/index.js';
 import { createLocalGcpSimulator } from '../../src/local/gcp-simulator/simulator.js';
 
 const incomingOptionKey = 'incoming_option';

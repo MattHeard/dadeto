@@ -4,7 +4,7 @@ import {
   isNonNullObject,
   whenTypeValue,
   whenString,
-} from '../../commonCore.js';
+} from '../../index.js';
 import {
   matchBearerToken,
   isAllowedOrigin,

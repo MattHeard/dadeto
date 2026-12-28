@@ -4,7 +4,7 @@ import {
   whenOrNull,
   whenNotNullish,
   whenNotNullishValue,
-} from '../../commonCore.js';
+} from '../../index.js';
 import captureLifecycleDeps from './captureLifecycleDeps.js';
 import { createGamepadCaptureButtonUpdater } from './captureLifecycleShared.js';
 import { createCaptureToyInput, syncToyPayload } from './captureFormShared.js';

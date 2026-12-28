@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { createFsHandle } from '../core/commonCore.js';
+import { createFsHandle } from '../core/index.js';
 
 const handle = createFsHandle({
   fsModule: fs,

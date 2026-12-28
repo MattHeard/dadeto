@@ -1,4 +1,4 @@
-import { reportAndReturnFalse } from '../../commonCore.js';
+import { reportAndReturnFalse } from '../../index.js';
 
 /** @typedef {import('../domHelpers.js').DOMHelpers} DOMHelpers */
 

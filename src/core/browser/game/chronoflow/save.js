@@ -4,7 +4,7 @@ import {
   openSluice,
   setChronoflowRoute,
 } from './runtime.js';
-import { tryOr } from '../../../commonCore.js';
+import { tryOr } from '../../../index.js';
 
 const SAVE_KEY = 'dadeto.chronoflow.save.v1';
 const SCHEMA_VERSION = 1;

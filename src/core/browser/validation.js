@@ -348,4 +348,4 @@ export function reportFailuresAndExit({ failures, output, setExitCode }) {
   setExitCode(1);
   return true;
 }
-import { tryOr } from '../commonCore.js';
+import { tryOr } from '../index.js';

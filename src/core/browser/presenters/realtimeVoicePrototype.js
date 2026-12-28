@@ -1,4 +1,4 @@
-import { stringOr, whenOrDefault } from '../../commonCore.js';
+import { stringOr, whenOrDefault } from '../../index.js';
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 const STATUS = {
   DISCONNECTED: 'disconnected',

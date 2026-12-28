@@ -8,7 +8,7 @@ import {
   whenString,
   whenOrNull,
   whenTruthy,
-} from '../commonCore.js';
+} from '../index.js';
 import { productionOrigins } from './cors-config.js';
 export { productionOrigins };
 export const DEFAULT_BUCKET_NAME = 'www.dendritestories.co.nz';
@@ -17,7 +17,7 @@ export {
   resolveMessageOrDefault,
   stringOrNull,
   trimmedStringOrNull,
-} from '../commonCore.js';
+} from '../index.js';
 
 /** @typedef {import('../../../types/native-http').NativeHttpRequest} NativeHttpRequest */
 /** @typedef {import('../../../types/native-http').NativeHttpResponse} NativeHttpResponse */

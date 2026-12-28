@@ -3,7 +3,7 @@ import {
   normalizeNonStringValue,
   stringOrFallback,
   whenType,
-} from '../../../commonCore.js';
+} from '../../../index.js';
 
 // Toy: Text Append List
 // (string input, env) -> string

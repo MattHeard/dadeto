@@ -1,5 +1,5 @@
 import { createDb } from './create-db.js';
-import { assertFunction, isValidString } from '../../commonCore.js';
+import { assertFunction, isValidString } from '../../index.js';
 import { validatePostMethod } from '../http-method-guard.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */

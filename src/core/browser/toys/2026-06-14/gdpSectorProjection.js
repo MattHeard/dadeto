@@ -1,5 +1,5 @@
 import { publicHistoricalRows } from './gdpSectorProjection.publicRows.js';
-import { clampNumber } from '../../../commonCore.js';
+import { clampNumber } from '../../../index.js';
 
 const INPUT_START_YEAR = 2000;
 const DEFAULT_INPUT_END_YEAR = 2024;

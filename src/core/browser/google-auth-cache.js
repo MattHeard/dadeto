@@ -1,5 +1,5 @@
 import { createSubmissionKey } from './submission-key.js';
-import { resolveOrNull, whenOrNull } from '../commonCore.js';
+import { resolveOrNull, whenOrNull } from '../index.js';
 
 const AUTHOR_UUID_STORAGE_KEY = 'author_uuid';
 

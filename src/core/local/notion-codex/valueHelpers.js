@@ -42,4 +42,4 @@ export function asStringWithFallback(value, fallback) {
  * @returns {string[]} Normalized string array.
  */
 export { normalizeStringArray } from '../config-utils.js';
-import { whenString } from '../../commonCore.js';
+import { whenString } from '../../index.js';

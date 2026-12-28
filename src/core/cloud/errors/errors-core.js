@@ -2,7 +2,7 @@ import {
   assertFunction,
   isNonNullObject,
   trimmedStringOrEmpty,
-} from '../../commonCore.js';
+} from '../../index.js';
 import { sanitizeUrl } from '../../../logic/boundary/error-reporting/url.js';
 
 /**

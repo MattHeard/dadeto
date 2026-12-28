@@ -1,4 +1,4 @@
-import { assertFunction } from '../commonCore.js';
+import { assertFunction } from '../index.js';
 
 /**
  * Create an async handler that delegates to the provided execution function.

@@ -1,4 +1,4 @@
-import { reportFailuresAndMaybeLogSuccess } from '../commonCore.js';
+import { reportFailuresAndMaybeLogSuccess } from '../index.js';
 import { useDefaultValue, walkJavaScriptFiles } from './gate-utils.js';
 import { parseExemptions } from '../../logic/boundary/scripts/exemptions.js';
 import { readExemptionFile } from '../../logic/core/scripts/read-exemptions.js';

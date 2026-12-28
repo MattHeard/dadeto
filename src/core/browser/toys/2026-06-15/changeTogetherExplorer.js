@@ -2,7 +2,7 @@
 // (input, env) -> string
 
 import { isObject as isRecord, parseToyRecord } from '../browserToysCore.js';
-import { stringOrNull } from '../../../commonCore.js';
+import { stringOrNull } from '../../../index.js';
 
 /**
  * @typedef {{

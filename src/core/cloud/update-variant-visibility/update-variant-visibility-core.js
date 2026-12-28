@@ -3,7 +3,7 @@
 // locking, and conditional republishing; residual branches are protocol guards.
 
 import { getNumericValueOrZero } from '../cloud-core.js';
-import { objectOrEmpty, ADMIN_UID } from '../../commonCore.js';
+import { objectOrEmpty, ADMIN_UID } from '../../index.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 
