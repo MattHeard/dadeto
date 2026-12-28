@@ -4,9 +4,25 @@ import {
   procurement,
   pickup,
   delivery,
-} from '../../../object-minute-rental-search/search-core.js';
+} from '../../../object-minute-rental-search/fulfillment/index.js';
 
-export * from '../../../object-minute-rental-search/search-core.js';
+export {
+  parseTime,
+  exactLookup,
+  contained,
+  validatePossessionContextTime,
+  latestPlacement,
+  runnerInterval,
+} from '../../../object-minute-rental-search/request/index.js';
+
+export {
+  delivery,
+  procurement,
+  pickup,
+  composed,
+  searchResult,
+  pointTimestamp,
+} from '../../../object-minute-rental-search/fulfillment/index.js';
 
 /**
  * Adapt a feasibility evaluator to the shared JSON toy boundary.

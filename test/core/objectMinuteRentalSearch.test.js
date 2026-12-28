@@ -1,16 +1,18 @@
 import { describe, expect, test, jest } from '@jest/globals';
 import {
-  composed,
   contained,
-  delivery,
   exactLookup,
   latestPlacement,
+  runnerInterval,
+  validatePossessionContextTime,
+} from '../../src/core/object-minute-rental-search/request/index.js';
+import {
+  composed,
+  delivery,
   pickup,
   procurement,
-  runnerInterval,
   searchResult,
-  validatePossessionContextTime,
-} from '../../src/core/object-minute-rental-search/search-core.js';
+} from '../../src/core/object-minute-rental-search/fulfillment/index.js';
 import {
   createSearchHttpHandler as createCoreSearchHttpHandler,
   dailyWindow,
@@ -25,7 +27,7 @@ import {
   evaluateServiceAreaFeasibility,
   pointInsideWgs84Circle,
   SOPHIE_CHARLOTTE_SERVICE_AREA,
-} from '../../src/core/object-minute-rental-search/service-area.js';
+} from '../../src/core/object-minute-rental-search/service-area/index.js';
 // Reuse the established wrapper-level assertions so the direct core mutation
 // run observes every externally visible feasibility branch as well.
 import '../toys/2026-08-27/searchFeasibility.test.js';
