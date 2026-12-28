@@ -805,6 +805,18 @@ describe('createCopyCore file operations', () => {
   });
 });
 
+const logicFiles = [
+  'logic/core/browser/inputHandlers/fileInputSettings.js',
+  'logic/core/object-minute-rental-search/search-config.js',
+  'logic/core/object-minute-rental-search/timing.js',
+  'logic/core/browser/toys/2024-10-02/hello.js',
+  'logic/core/browser/toys/2025-03-19/identity.js',
+  'logic/core/browser/toys/2026-11-14/paint.js',
+  'logic/core/build/process-utils.js',
+  'logic/boundary/build/process-inputs.js',
+  'logic/boundary/error-reporting/url.js',
+];
+
 describe('createCopyCore copy workflows', () => {
   let directories;
   let core;
@@ -871,15 +883,6 @@ describe('createCopyCore copy workflows', () => {
       const rootEntry = createFileEntry('root.js');
       const testEntry = createFileEntry('root.test.js');
       const directoryEntry = createDirectoryEntry('nested');
-      const logicFiles = [
-        'logic/core/browser/inputHandlers/fileInputSettings.js',
-        'logic/core/browser/toys/2024-10-02/hello.js',
-        'logic/core/browser/toys/2025-03-19/identity.js',
-        'logic/core/browser/toys/2026-11-14/paint.js',
-        'logic/core/build/process-utils.js',
-        'logic/boundary/build/process-inputs.js',
-        'logic/boundary/error-reporting/url.js',
-      ];
       const logicDirs = new Set(
         logicFiles.map(file =>
           posix.dirname(posix.join(directories.srcDir, file))

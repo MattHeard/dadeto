@@ -1,7 +1,7 @@
 import { searchResult } from './fulfillment/index.js';
 import { validatePossessionContextTime } from './request/index.js';
 import { evaluateServiceAreaFeasibility } from './service-area/index.js';
-import { DEFAULT_RUNNER_ID } from './search-config.js';
+import { DEFAULT_RUNNER_ID } from '../../logic/core/object-minute-rental-search/search-config.js';
 /** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
 
 /**
