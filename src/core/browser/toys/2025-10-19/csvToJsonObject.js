@@ -5,7 +5,7 @@
  * string. Empty values are omitted from the result.
  */
 
-import { parseCsvLine } from './toys-core.js';
+import { parseCsvLine } from '../toys-core.js';
 import { runToyWithFallback } from '../browserToysCore.js';
 
 /**

@@ -1,12 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
-import {
-  parseCsvLine,
-  TOYS_CORE_REEXPORT_MARKER,
-} from '../../src/core/browser/toys/2025-10-19/toys-core.js';
-import {
-  calculateVisibility,
-  TOYS_2025_12_05_INDEX_MARKER,
-} from '../../src/core/browser/toys/2025-12-05/index.js';
+import { parseCsvLine } from '../../src/core/browser/toys/toys-core.js';
+import { calculateVisibility } from '../../src/core/browser/toys/2025-12-05/calculateVisibility.js';
 import { isNonNullObject } from '../../src/core/commonCore.js';
 import {
   createVerifyAdmin as createStatsVerifyAdmin,
@@ -24,12 +18,10 @@ import {
 describe('re-export coverage', () => {
   it('exposes the toy csv helpers', () => {
     expect(typeof parseCsvLine).toBe('function');
-    expect(TOYS_CORE_REEXPORT_MARKER).toBe(true);
   });
 
   it('exposes calculateVisibility', () => {
     expect(typeof calculateVisibility).toBe('function');
-    expect(TOYS_2025_12_05_INDEX_MARKER).toBe(true);
   });
 
   it('exposes common core helpers', () => {
