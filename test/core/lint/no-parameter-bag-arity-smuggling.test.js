@@ -228,3 +228,21 @@ test('expression bodies and nonbinding initializers yield no destructuring', () 
   expect(arity.effectiveArity).toBe(2);
   expect(reads).toEqual(['bag']);
 });
+
+test('rest parameters need no body scan for named bag destructuring', () => {
+  let scans = 0;
+  const fn = {
+    params: [
+      { type: 'RestElement', argument: { type: 'Identifier', name: 'args' } },
+    ],
+    get body() {
+      scans += 1;
+      return { type: 'BlockStatement', body: [] };
+    },
+  };
+  expect(measureArity(fn, () => [])).toEqual({
+    syntacticArity: 1,
+    effectiveArity: 1,
+  });
+  expect(scans).toBe(0);
+});
