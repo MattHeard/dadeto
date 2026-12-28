@@ -1,4 +1,4 @@
-import { buildRealtimeVoiceSessionConfigJson } from './session-config.js';
+import { buildRealtimeVoiceSessionConfigJson } from '../../../logic/core/cloud/realtime-call/session-config.js';
 
 /**
  * Read and validate OpenAI's Realtime response.

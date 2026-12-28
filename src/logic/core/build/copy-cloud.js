@@ -1822,16 +1822,29 @@ function createCopyCloudSourcePaths(planValues) {
       }))
   );
 
-  const processModules = [
+  const sessionConfig = 'logic/core/cloud/realtime-call/session-config.js';
+  const sharedModules = [
     'logic/core/build/process-utils.js',
     'logic/boundary/build/process-inputs.js',
+    sessionConfig,
   ];
   const functionCoreBuildCopies = planValues.functionDirectories.flatMap(name =>
-    processModules.map(file => ({
+    sharedModules.map(file => ({
       source: planValues.join(planValues.srcDir, file),
       target: planValues.join(planValues.infraFunctionsDir, name, file),
     }))
   );
+
+  functionCoreBuildCopies.push({
+    source: planValues.join(planValues.srcDir, sessionConfig),
+    target: planValues.join(
+      planValues.infraFunctionsDir,
+      'realtime-call',
+      'cloud',
+      'realtime-call',
+      sessionConfig
+    ),
+  });
 
   /**
    * Map the shared utility filename to its infra destination filename.

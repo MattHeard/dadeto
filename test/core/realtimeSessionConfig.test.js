@@ -1,7 +1,7 @@
 import {
   buildRealtimeVoiceSessionConfig,
   buildRealtimeVoiceSessionConfigJson,
-} from '../../src/core/realtime/sessionConfig.js';
+} from '../../src/logic/core/cloud/realtime-call/session-config.js';
 
 describe('Realtime voice session config', () => {
   test('builds the minimal OpenAI Realtime WebRTC session config', () => {
