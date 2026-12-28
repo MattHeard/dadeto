@@ -4,19 +4,19 @@ import { createSimulatorStorage } from './storage-lifecycle.js';
 import { createSimulatorRandomness } from './randomness.js';
 import { ADMIN_UID } from '../../commonCore.js';
 import { createFakeFieldValue, createFakeFirestore } from './fake-firestore.js';
-import { createProcessNewStoryHandler } from '../../process-new-story-core.js';
-import { createProcessNewPageHandler } from '../../process-new-page-core.js';
+import { createProcessNewStoryHandler } from '../../cloud/process-new-story/process-new-story-core.js';
+import { createProcessNewPageHandler } from '../../cloud/process-new-page/process-new-page-core.js';
 import {
   createHandleSubmit,
   parseIncomingOption,
-} from '../../submit-new-page-core.js';
-import { createRenderContents } from '../../render-contents-core.js';
+} from '../../cloud/submit-new-page/submit-new-page-core.js';
+import { createRenderContents } from '../../cloud/render-contents/render-contents-core.js';
 import {
   createRenderVariant,
   createHandleVariantWrite,
-} from '../../render-variant-core.js';
-import { createGenerateStatsCore } from '../../generate-stats-core.js';
-import { createSubmitNewStoryResponder } from '../../submit-new-story-core.js';
+} from '../../cloud/render-variant/render-variant-core.js';
+import { createGenerateStatsCore } from '../../cloud/generate-stats/generate-stats-core.js';
+import { createSubmitNewStoryResponder } from '../../cloud/submit-new-story/submit-new-story-core.js';
 import { getAuthorizationHeader } from '../../submit-shared.js';
 import {
   createApplyCreditEvent,
@@ -24,7 +24,7 @@ import {
   createFetchCreditEvents,
   createGetApiKeyCreditV2Handler,
   extractUuid,
-} from '../../get-api-key-credit-v2.js';
+} from '../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
 import {
   createResolveApiKeyUuid,
   createPaymentWebhookHandler,

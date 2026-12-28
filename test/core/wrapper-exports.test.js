@@ -1,29 +1,29 @@
 import { describe, expect, it } from '@jest/globals';
 
-describe('core wrapper exports', () => {
-  it('re-exports the cloud implementations', async () => {
-    const generateStatsWrapper = await import(
-      '../../src/core/generate-stats-core.js'
+describe('cloud factory exports', () => {
+  it('exposes the cloud factories used by adapters', async () => {
+    const generateStatsModule = await import(
+      '../../src/core/cloud/generate-stats/generate-stats-core.js'
     );
-    const processNewPageWrapper = await import(
-      '../../src/core/process-new-page-core.js'
+    const processNewPageModule = await import(
+      '../../src/core/cloud/process-new-page/process-new-page-core.js'
     );
-    const submitNewStoryWrapper = await import(
-      '../../src/core/submit-new-story-core.js'
+    const submitNewStoryModule = await import(
+      '../../src/core/cloud/submit-new-story/submit-new-story-core.js'
     );
-    const renderVariantWrapper = await import(
-      '../../src/core/render-variant-core.js'
+    const renderVariantModule = await import(
+      '../../src/core/cloud/render-variant/render-variant-core.js'
     );
-    const paymentWebhookWrapper = await import(
+    const paymentWebhookModule = await import(
       '../../src/core/payment-webhook-core.js'
     );
 
-    expect(generateStatsWrapper).toHaveProperty('createGenerateStatsCore');
-    expect(processNewPageWrapper).toHaveProperty('createProcessNewPageHandler');
-    expect(submitNewStoryWrapper).toHaveProperty(
+    expect(generateStatsModule).toHaveProperty('createGenerateStatsCore');
+    expect(processNewPageModule).toHaveProperty('createProcessNewPageHandler');
+    expect(submitNewStoryModule).toHaveProperty(
       'createSubmitNewStoryResponder'
     );
-    expect(renderVariantWrapper).toHaveProperty('createRenderVariant');
-    expect(paymentWebhookWrapper).toHaveProperty('createPaymentWebhookHandler');
+    expect(renderVariantModule).toHaveProperty('createRenderVariant');
+    expect(paymentWebhookModule).toHaveProperty('createPaymentWebhookHandler');
   });
 });

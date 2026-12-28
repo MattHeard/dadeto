@@ -9,7 +9,6 @@ import {
   createGetApiKeyCreditV2Handler,
   extractUuid,
 } from '../../../../src/core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
-import * as coreShim from '../../../../src/core/get-api-key-credit-v2.js';
 import { getApiKeyCreditSnapshot } from '../../../../src/core/cloud/get-api-key-credit-v2/get-api-key-credit-snapshot.js';
 import { createFakeFirestore } from '../../../../src/core/local/gcp-simulator/fake-firestore.js';
 
@@ -993,12 +992,5 @@ describe('getApiKeyCreditSnapshot', () => {
     expect(collection).toHaveBeenCalledWith('api-key-credit');
     expect(doc).toHaveBeenCalledWith('9876');
     await expect(promise).resolves.toBe('snapshot');
-  });
-});
-
-describe('core shim', () => {
-  it('re-exports the credit V2 core helpers from the shared root module', () => {
-    expect(coreShim.createFetchCredit).toBe(createFetchCredit);
-    expect(coreShim.createApplyCreditEvent).toBe(createApplyCreditEvent);
   });
 });

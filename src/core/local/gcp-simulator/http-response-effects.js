@@ -1,4 +1,4 @@
-/** @type {Parameters<typeof import('../../render-contents-core.js').createRenderContents>[0]['setHttpResponseHeader']} */
+/** @type {Parameters<typeof import('../../cloud/render-contents/render-contents-core.js').createRenderContents>[0]['setHttpResponseHeader']} */
 export function setSimulatorHttpResponseHeader(
   permission,
   response,
@@ -9,7 +9,7 @@ export function setSimulatorHttpResponseHeader(
   response.set(name, value);
 }
 
-/** @type {Parameters<typeof import('../../render-contents-core.js').createRenderContents>[0]['sendHttpResponse']} */
+/** @type {Parameters<typeof import('../../cloud/render-contents/render-contents-core.js').createRenderContents>[0]['sendHttpResponse']} */
 export function sendSimulatorHttpResponse(permission, response, result) {
   void permission;
   const target = response.status(result.status);
