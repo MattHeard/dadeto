@@ -622,7 +622,7 @@ describe('createCopyCore directory traversal', () => {
           if (target === directories.srcCoreDir)
             return [createFileEntry('root.js')];
           if (target === directories.srcCoreInterpretabilityDir)
-            return [createFileEntry('interpretability.js')];
+            return [createFileEntry('index.js')];
           if (target === directories.srcNodeModulesZodV4Dir)
             return [createDirectoryEntry('classic')];
           if (
@@ -677,14 +677,8 @@ describe('createCopyCore directory traversal', () => {
         posix.join(directories.publicCoreDir, 'root.js')
       );
       expect(io.copyFile).toHaveBeenCalledWith(
-        posix.join(
-          directories.srcCoreInterpretabilityDir,
-          'interpretability.js'
-        ),
-        posix.join(
-          directories.publicCoreInterpretabilityDir,
-          'interpretability.js'
-        )
+        posix.join(directories.srcCoreInterpretabilityDir, 'index.js'),
+        posix.join(directories.publicCoreInterpretabilityDir, 'index.js')
       );
       expect(io.copyFile).toHaveBeenCalledWith(
         posix.join(directories.srcNodeModulesZodV4Dir, 'classic/index.js'),

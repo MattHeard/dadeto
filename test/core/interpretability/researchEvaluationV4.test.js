@@ -1,13 +1,13 @@
 import {
   appendAccuracyEvaluationV1,
-  createInterpretabilityResearchServiceV1,
   createInterpretabilitySchemasV1,
   createInterpretabilitySchemasV2,
   exportInterpretabilityResearchBundleV2,
   exportInterpretabilityResearchBundleV3,
   exportInterpretabilityResearchBundleV4,
   importInterpretabilityResearchBundleV2,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
+import { createInterpretabilityResearchServiceV1 } from '../../../src/core/interpretability/researchService.js';
 import { evaluateAlgZooWholeModelAccuracyV1 } from '../../../src/core/interpretability/algZooPilotHarness/index.js';
 import { createTestZod } from './testZod.js';
 

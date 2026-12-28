@@ -2,9 +2,9 @@ import {
   createCircuitStructuralSnapshotV2,
   createInterpretabilitySchemasV1,
   createInterpretabilitySchemasV2,
-} from '../../interpretability/interpretability.js';
+} from '../../interpretability/index.js';
 
-/** @typedef {Parameters<typeof import('../../interpretability/interpretability.js').importInterpretabilityResearchBundleV2>[1]} AtlasResearchSchemas */
+/** @typedef {Parameters<typeof import('../../interpretability/index.js').importInterpretabilityResearchBundleV2>[1]} AtlasResearchSchemas */
 
 /**
  * Build schema adapters for a portable bundle, hashing circuit identities before

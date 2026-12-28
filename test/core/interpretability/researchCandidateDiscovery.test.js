@@ -1,4 +1,4 @@
-import { discoverResearchCandidatesV1 } from '../../../src/core/interpretability/interpretability.js';
+import { discoverResearchCandidatesV1 } from '../../../src/core/interpretability/index.js';
 
 const baseModel = {
   modelId: 'algzoo-m16x10',

@@ -1,7 +1,7 @@
 import {
   createInterpretabilitySchemasV1,
   createInterpretabilitySchemasV2,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
 import { createTestZod, loadOptionalTestZod } from './testZod.js';
 
 const fallbackSchemas =

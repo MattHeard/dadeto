@@ -12,7 +12,7 @@ import {
   exportInterpretabilityIdentityGraphV2,
   importInterpretabilityIdentityGraphV2,
   validateInterpretabilityIdentityGraphV2,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
 import { calculateAlgZooM16x10Activation } from '../../../src/core/interpretability/algZooReplay.js';
 import { createTestZod } from './testZod.js';
 

@@ -3,7 +3,7 @@ import {
   createInterpretabilitySchemasV1,
   createInterpretabilitySchemasV2,
   importInterpretabilityResearchBundleV2,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
 import {
   createAlgZooPublishedSeedMapCore,
   createReplayObservations,

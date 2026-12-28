@@ -11,7 +11,7 @@ import {
   exportInterpretabilityResearchBundleV4,
   importInterpretabilityResearchBundleV2,
   migrateNativeNeuronMechanismV1ToV2,
-} from '../../../../src/core/interpretability/interpretability.js';
+} from '../../../../src/core/interpretability/index.js';
 import { createAtlasBundleViewer } from '../../../../src/core/browser/atlas/bundleViewer.js';
 import { createAtlasPageController } from '../../../../src/core/browser/atlas/page.js';
 import { createAtlasSchemaResolver } from '../../../../src/core/browser/atlas/schemaAdapter.js';

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import {
   createInterpretabilitySchemasV1,
   createInterpretabilitySchemasV2,
-} from '../core/interpretability/interpretability.js';
+} from '../core/interpretability/index.js';
 import { runAtlasResearchJourneyCli } from './interpretability/atlasResearchJourney.js';
 
 const evidenceGraphSchemasV1 = createInterpretabilitySchemasV1(z);

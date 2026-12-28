@@ -1,14 +1,14 @@
 import { createAllowEffects } from '../../../src/cloud/allow-effects.js';
 import {
   appendIdentityReferenceV1,
-  createInterpretabilityResearchServiceV1,
   createInterpretabilitySchemasV1,
   createInterpretabilitySchemasV2,
   exportInterpretabilityResearchBundleV3,
   exportInterpretabilityResearchBundleV5,
   importInterpretabilityResearchBundleV2,
   summarizeIdentityReferencesV1,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
+import { createInterpretabilityResearchServiceV1 } from '../../../src/core/interpretability/researchService.js';
 import { createTestZod } from './testZod.js';
 
 const schemas = {

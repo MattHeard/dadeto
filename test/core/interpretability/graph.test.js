@@ -9,7 +9,7 @@ import {
   importEvidenceGraphV1,
   presentEvidenceGraphContextV1,
   validateEvidenceGraphV1,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
 import { loadOptionalTestZod } from './testZod.js';
 
 const { zod } = loadOptionalTestZod();

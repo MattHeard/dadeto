@@ -17,8 +17,8 @@ import {
   getEvidenceGraphContextSnapshotV1,
   importInterpretabilityResearchBundleV2,
   importInterpretabilityResearchBundleV7,
-  proposeAlgZooEvidenceSensitiveExperimentDesignV1,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
+import { proposeAlgZooEvidenceSensitiveExperimentDesignV1 } from '../../../src/core/interpretability/experimentDesignProposal/index.js';
 import { calculateAlgZooM16x10Activation } from '../../../src/core/interpretability/algZooReplay.js';
 import { createAlgZooNormalSequence } from '../../../src/core/interpretability/algZooPilotHarness/index.js';
 import {

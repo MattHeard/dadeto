@@ -1,8 +1,8 @@
 import {
   discoverResearchCandidatesV1,
   importInterpretabilityResearchBundleV2,
-  proposeAlgZooEvidenceSensitiveExperimentDesignV1,
-} from '../../interpretability/interpretability.js';
+} from '../../interpretability/index.js';
+import { proposeAlgZooEvidenceSensitiveExperimentDesignV1 } from '../../interpretability/experimentDesignProposal/index.js';
 import { createInterpretabilityResearchServiceV1 } from '../../interpretability/researchService.js';
 
 const MAX_CANDIDATE_PAGE = 100;

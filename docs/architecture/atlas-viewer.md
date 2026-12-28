@@ -27,5 +27,5 @@ viewer controller tests inject the schema builder from
 `test/core/interpretability/testZod.js`; they do not import or require Zod.
 
 After changing viewer assets or copy paths, run `npm run build` and check that
-`public/atlas/index.html`, `public/core/interpretability/interpretability.js`,
+`public/atlas/index.html`, `public/core/interpretability/index.js`,
 and `public/vendor/zod/v4/classic/index.js` exist. Then run `npm run check`.
