@@ -4,31 +4,6 @@ import { createSimulatorStorage } from './storage-lifecycle.js';
 import { createSimulatorRandomness } from './randomness.js';
 import { ADMIN_UID } from '../../commonCore.js';
 import { createFakeFieldValue, createFakeFirestore } from './fake-firestore.js';
-import { createProcessNewStoryHandler } from '../../cloud/process-new-story/process-new-story-core.js';
-import { createProcessNewPageHandler } from '../../cloud/process-new-page/process-new-page-core.js';
-import {
-  createHandleSubmit,
-  parseIncomingOption,
-} from '../../cloud/submit-new-page/submit-new-page-core.js';
-import { createRenderContents } from '../../cloud/render-contents/render-contents-core.js';
-import {
-  createRenderVariant,
-  createHandleVariantWrite,
-} from '../../cloud/render-variant/render-variant-core.js';
-import { createGenerateStatsCore } from '../../cloud/generate-stats/generate-stats-core.js';
-import { createSubmitNewStoryResponder } from '../../cloud/submit-new-story/submit-new-story-core.js';
-import { getAuthorizationHeader } from '../../cloud/submit-shared.js';
-import {
-  createApplyCreditEvent,
-  createFetchCredit,
-  createFetchCreditEvents,
-  createGetApiKeyCreditV2Handler,
-  extractUuid,
-} from '../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
-import {
-  createResolveApiKeyUuid,
-  createPaymentWebhookHandler,
-} from '../../cloud/payment-webhook/core.js';
 import { createSearchHttpHandler } from '../../object-minute-rental-search/search-http.js';
 import { createObjectMinuteRentalSearch } from '../../object-minute-rental-search/search-application.js';
 import { DEFAULT_RUNNER_ID } from '../../object-minute-rental-search/search-config.js';
@@ -61,11 +36,31 @@ const SECOND_VARIANT_NAME = 'a';
 const LOCAL_ID_TOKEN = 'local-admin-token';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
-/** @typedef {import('./storage-lifecycle.js').StorageLifecyclePlatform & {publicDir: string, env: Record<string, string | undefined>, randomUUID: import('./randomness.js').SimulatorUuidProvider}} SimulatorPlatform */
+/**
+ * @typedef {object} CloudHandlers
+ * @property {typeof import('../../cloud/submit-shared.js').getAuthorizationHeader} getAuthorizationHeader Cloud handler dependency.
+ * @property {typeof import('../../cloud/payment-webhook/core.js').createResolveApiKeyUuid} createResolveApiKeyUuid Cloud handler dependency.
+ * @property {typeof import('../../cloud/payment-webhook/core.js').createPaymentWebhookHandler} createPaymentWebhookHandler Cloud handler dependency.
+ * @property {typeof import('../../cloud/process-new-story/process-new-story-core.js').createProcessNewStoryHandler} createProcessNewStoryHandler Cloud handler dependency.
+ * @property {typeof import('../../cloud/process-new-page/process-new-page-core.js').createProcessNewPageHandler} createProcessNewPageHandler Cloud handler dependency.
+ * @property {typeof import('../../cloud/submit-new-page/submit-new-page-core.js').createHandleSubmit} createHandleSubmit Cloud handler dependency.
+ * @property {typeof import('../../cloud/submit-new-page/submit-new-page-core.js').parseIncomingOption} parseIncomingOption Cloud handler dependency.
+ * @property {typeof import('../../cloud/render-contents/render-contents-core.js').createRenderContents} createRenderContents Cloud handler dependency.
+ * @property {typeof import('../../cloud/render-variant/render-variant-core.js').createRenderVariant} createRenderVariant Cloud handler dependency.
+ * @property {typeof import('../../cloud/render-variant/render-variant-core.js').createHandleVariantWrite} createHandleVariantWrite Cloud handler dependency.
+ * @property {typeof import('../../cloud/generate-stats/generate-stats-core.js').createGenerateStatsCore} createGenerateStatsCore Cloud handler dependency.
+ * @property {typeof import('../../cloud/submit-new-story/submit-new-story-core.js').createSubmitNewStoryResponder} createSubmitNewStoryResponder Cloud handler dependency.
+ * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').createApplyCreditEvent} createApplyCreditEvent Cloud handler dependency.
+ * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').createFetchCredit} createFetchCredit Cloud handler dependency.
+ * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').createFetchCreditEvents} createFetchCreditEvents Cloud handler dependency.
+ * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').createGetApiKeyCreditV2Handler} createGetApiKeyCreditV2Handler Cloud handler dependency.
+ * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').extractUuid} extractUuid Cloud handler dependency.
+ */
+/** @typedef {import('./storage-lifecycle.js').StorageLifecyclePlatform & {cloud: CloudHandlers, publicDir: string, env: Record<string, string | undefined>, randomUUID: import('./randomness.js').SimulatorUuidProvider}} SimulatorPlatform */
 /** @typedef {import('./fake-storage.js').StorageClient<Uint8Array>} SimulatorStorage */
 /** @typedef {ReturnType<typeof createFakeFirestore>} SimulatorDb */
-/** @typedef {Parameters<typeof createApplyCreditEvent>[1]} CreditEventEffects */
-/** @typedef {(db: Parameters<typeof createFetchCredit>[0]) => CreditEventEffects} CreditEventEffectAdapterFactory */
+/** @typedef {Parameters<CloudHandlers['createApplyCreditEvent']>[1]} CreditEventEffects */
+/** @typedef {(db: Parameters<CloudHandlers['createFetchCredit']>[0]) => CreditEventEffects} CreditEventEffectAdapterFactory */
 /** @typedef {{baseUrl: string, bucketName: string, projectId: string, publicDir: string, consoleObj: {error?: (...args: unknown[]) => void}}} SimulatorRuntimeConfig */
 /** @typedef {(db: import('firebase-admin/firestore').Firestore) => {set: (permission: import('../../../../types/allow-effects').AllowEffects, reference: object, data: object) => unknown, update: (permission: import('../../../../types/allow-effects').AllowEffects, reference: object, data: object) => unknown, commit: (permission: import('../../../../types/allow-effects').AllowEffects) => Promise<unknown>}} CreateSubmissionBatch */
 /** @typedef {{createStorage?: (rootDir: string) => SimulatorStorage, bindEffectBoundary?: import('../../../../types/allow-effects').AllowEffectsBoundary, saveStorageFile?: (permission: import('../../../../types/allow-effects').AllowEffects, file: object, contents: string, options: object) => Promise<unknown>, updateFirestoreDocument?: (permission: import('../../../../types/allow-effects').AllowEffects, reference: { update: (data: Record<string, unknown>) => Promise<unknown> }, data: Record<string, unknown>) => Promise<unknown>, setFirestoreDocument?: (permission: import('../../../../types/allow-effects').AllowEffects, reference: { set: (data: Record<string, unknown>) => Promise<unknown> }, data: Record<string, unknown>) => Promise<unknown>, createSubmissionBatch?: CreateSubmissionBatch, createCreditEventEffectAdapters?: CreditEventEffectAdapterFactory}} SimulatorEffects */
@@ -75,7 +70,7 @@ const LOCAL_ID_TOKEN = 'local-admin-token';
 /** @typedef {{ pathPattern: string, eventName: 'onCreate' | 'onWrite', handler: (...args: any[]) => any }} SimulatorTrigger */
 /** @typedef {{ doc: { ref: { path: string }, data?: () => unknown }, createdAt: number, rand: number, path: string }} ModerationCandidate */
 /** @typedef {{ randomUUID: () => string, db: unknown, storage: { bucket: (name: string) => { file: (path: string) => { save: (contents: string, options: object) => Promise<unknown> } } }, fetchFn: (permission: import('../../../../types/allow-effects').AllowEffects, ...args: any[]) => any, bindEffectBoundary: import('../../../../types/allow-effects').AllowEffectsBoundary, projectId: string, baseUrl: string, bucketName: string, verifyIdToken: (...args: any[]) => any }} GenerateStatsSimulatorOptions */
-/** @typedef {{ snapshotHelpers: ReturnType<typeof createSnapshotHelpers>, lookupHelpers: ReturnType<typeof createLookupHelpers>, authVerifiers: ReturnType<typeof createSimulatorAuthVerifiers>, fieldValue: ReturnType<typeof createFakeFieldValue>, db: SimulatorDb, randomUUID: () => string, createRandomSource: () => () => number, logGenerateStatsError: (permission: import('../../../../types/allow-effects').AllowEffects, logger: { error?: (...args: unknown[]) => void }, ...args: unknown[]) => void }} SimulatorTestUtilsOptions */
+/** @typedef {{ getAuthorizationHeader: CloudHandlers['getAuthorizationHeader'], snapshotHelpers: ReturnType<typeof createSnapshotHelpers>, lookupHelpers: ReturnType<typeof createLookupHelpers>, authVerifiers: ReturnType<typeof createSimulatorAuthVerifiers>, fieldValue: ReturnType<typeof createFakeFieldValue>, db: SimulatorDb, randomUUID: () => string, createRandomSource: () => () => number, logGenerateStatsError: (permission: import('../../../../types/allow-effects').AllowEffects, logger: { error?: (...args: unknown[]) => void }, ...args: unknown[]) => void }} SimulatorTestUtilsOptions */
 /** @typedef {{ processNewStory: (permission: import('../../../../types/allow-effects').AllowEffects, ...args: any[]) => any, processNewPage: (...args: any[]) => any, renderContents: (...args: any[]) => any, renderVariant: (...args: any[]) => any, handleVariantWrite: (...args: any[]) => any, bindEffectBoundary: import('../../../../types/allow-effects').AllowEffectsBoundary }} SimulatorTriggerHandlers */
 /**
  * @typedef {object} SimulatorDocumentReference
@@ -413,7 +408,6 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
     bindEffectBoundary,
     createStorage,
     updateFirestoreDocument,
-    createCreditEventEffectAdapters,
     setFirestoreDocument,
     createSubmissionBatch,
   } = requiredEffects;
@@ -446,14 +440,14 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
   const db = createDb(dispatchCommittedWrites);
   dbContext.db = db;
   const fetchFn = createSimulatorFetch();
-  /** @type {Parameters<typeof createRenderContents>[0]['saveRenderedPage']} */
+  /** @type {Parameters<CloudHandlers['createRenderContents']>[0]['saveRenderedPage']} */
   const saveRenderedPage = (permission, filePath, content, options) => {
     void permission;
     void options;
     return storage.bucket(bucketName).file(filePath).save(content);
   };
   const renderConfig = {
-    db: /** @type {Parameters<typeof createRenderContents>[0]['db']} */ (
+    db: /** @type {Parameters<CloudHandlers['createRenderContents']>[0]['db']} */ (
       /** @type {unknown} */ (db)
     ),
     storage,
@@ -477,18 +471,18 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
     ) => fetchFn(permission, url, init),
   };
 
-  const renderContents = createRenderContents(
-    /** @type {Parameters<typeof createRenderContents>[0]} */ (
+  const renderContents = platform.cloud.createRenderContents(
+    /** @type {Parameters<CloudHandlers['createRenderContents']>[0]} */ (
       /** @type {unknown} */ (renderConfig)
     )
   );
-  const renderVariant = createRenderVariant(
-    /** @type {Parameters<typeof createRenderVariant>[0]} */ (
+  const renderVariant = platform.cloud.createRenderVariant(
+    /** @type {Parameters<CloudHandlers['createRenderVariant']>[0]} */ (
       /** @type {unknown} */ (renderConfig)
     )
   );
 
-  const handleVariantWrite = createHandleVariantWrite({
+  const handleVariantWrite = platform.cloud.createHandleVariantWrite({
     renderVariant,
     getDeleteSentinel: createDeleteSentinelGetter(fieldValue),
     updateDocument: (permission, reference, data) => {
@@ -497,7 +491,7 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
         /** @type {unknown} */ (reference)
       ).update(data);
     },
-    db: /** @type {Parameters<typeof createHandleVariantWrite>[0]['db']} */ (
+    db: /** @type {Parameters<CloudHandlers['createHandleVariantWrite']>[0]['db']} */ (
       /** @type {unknown} */ (db)
     ),
   });
@@ -514,8 +508,8 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
     bucketName,
     verifyIdToken: authVerifiers.verifyStatsIdToken,
   });
-  const generateStatsCore = createGenerateStatsCore(
-    /** @type {Parameters<typeof createGenerateStatsCore>[0]} */ (
+  const generateStatsCore = platform.cloud.createGenerateStatsCore(
+    /** @type {Parameters<CloudHandlers['createGenerateStatsCore']>[0]} */ (
       /** @type {unknown} */ (generateStatsConfig)
     )
   );
@@ -526,29 +520,30 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
     randomUUID,
     random: createRandomSource,
   };
-  const processNewStory = createProcessNewStoryHandler(
-    /** @type {Parameters<typeof createProcessNewStoryHandler>[0]} */ (
+  const processNewStory = platform.cloud.createProcessNewStoryHandler(
+    /** @type {Parameters<CloudHandlers['createProcessNewStoryHandler']>[0]} */ (
       /** @type {unknown} */ (processWriteContext)
     )
   )(createSubmissionBatch);
-  const processNewPage = createProcessNewPageHandler(
-    /** @type {Parameters<typeof createProcessNewPageHandler>[0]} */ (
+  const processNewPage = platform.cloud.createProcessNewPageHandler(
+    /** @type {Parameters<CloudHandlers['createProcessNewPageHandler']>[0]} */ (
       /** @type {unknown} */ (processWriteContext)
     )
   )(updateFirestoreDocument)(
-    /** @type {Parameters<ReturnType<ReturnType<typeof createProcessNewPageHandler>>>[0]} */ (
+    /** @type {Parameters<ReturnType<ReturnType<CloudHandlers['createProcessNewPageHandler']>>>[0]} */ (
       /** @type {unknown} */ (createSubmissionBatch)
     )
   );
   const lookupHelpers = createLookupHelpers(db);
   const submitNewPageConfig = createSubmitNewPageConfig({
+    parseIncomingOption: platform.cloud.parseIncomingOption,
     randomUUID,
     verifyIdToken: authVerifiers.verifySubmitNewPageIdToken,
     db,
     lookupHelpers,
   });
-  const submitNewPage = createHandleSubmit(
-    /** @type {Parameters<typeof createHandleSubmit>[0]} */ (
+  const submitNewPage = platform.cloud.createHandleSubmit(
+    /** @type {Parameters<CloudHandlers['createHandleSubmit']>[0]} */ (
       /** @type {unknown} */ (submitNewPageConfig)
     )
   );
@@ -558,8 +553,8 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
     verifyIdToken: authVerifiers.verifySubmitNewStoryIdToken,
     db,
   });
-  const submitNewStory = createSubmitNewStoryResponder(
-    /** @type {Parameters<typeof createSubmitNewStoryResponder>[0]} */ (
+  const submitNewStory = platform.cloud.createSubmitNewStoryResponder(
+    /** @type {Parameters<CloudHandlers['createSubmitNewStoryResponder']>[0]} */ (
       /** @type {unknown} */ (submitNewStoryConfig)
     )
   );
@@ -568,14 +563,15 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
       {
         db,
         verifyIdToken: authVerifiers.verifySimulatorIdToken,
+        getAuthorizationHeader: platform.cloud.getAuthorizationHeader,
         randomUUID,
       },
       request
     );
   const { getApiKeyCreditV2, paymentWebhook } = createCreditApiHandlers(
     db,
-    createCreditEventEffectAdapters,
-    setFirestoreDocument,
+    requiredEffects,
+    platform.cloud,
     runtime.consoleObj
   );
   const env = platform.env;
@@ -605,6 +601,7 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
       runSearchHttp(searchHttp, permission, request)
     );
   const testUtils = createSimulatorTestUtils({
+    getAuthorizationHeader: platform.cloud.getAuthorizationHeader,
     createRandomSource,
     snapshotHelpers,
     lookupHelpers,
@@ -652,6 +649,7 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
     clear,
     dispatchCommittedWrites,
     routes: createRoutes({
+      getAuthorizationHeader: platform.cloud.getAuthorizationHeader,
       submitNewStory,
       submitNewPage,
       getApiKeyCreditV2,
@@ -670,36 +668,35 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
 /**
  * Build API-key credit and payment webhook handlers over the simulator database.
  * @param {SimulatorDb} db Local Firestore database.
- * @param {CreditEventEffectAdapterFactory} createCreditEventEffectAdapters Permission-first transaction adapter factory.
- * @param {(permission: import('../../../../types/allow-effects').AllowEffects, reference: { set: (data: Record<string, unknown>) => Promise<unknown> }, data: Record<string, unknown>) => Promise<unknown>} setFirestoreDocument Permission-first persistence adapter.
+ * @param {ReturnType<typeof validateSimulatorEffects>} effects Validated simulator effects.
+ * @param {CloudHandlers} cloud Cloud factories.
  * @param {{error?: (...args: unknown[]) => void}} consoleObj Injected simulator logger.
- * @returns {{getApiKeyCreditV2: ReturnType<typeof createGetApiKeyCreditV2Handler>, paymentWebhook: ReturnType<typeof createPaymentWebhookHandler>}} Credit handlers.
+ * @returns {{getApiKeyCreditV2: ReturnType<CloudHandlers['createGetApiKeyCreditV2Handler']>, paymentWebhook: ReturnType<CloudHandlers['createPaymentWebhookHandler']>}} Credit handlers.
  */
-function createCreditApiHandlers(
-  db,
-  createCreditEventEffectAdapters,
-  setFirestoreDocument,
-  consoleObj
-) {
-  const creditDb = /** @type {Parameters<typeof createFetchCredit>[0]} */ (
-    /** @type {unknown} */ (db)
+function createCreditApiHandlers(db, effects, cloud, consoleObj) {
+  const creditDb =
+    /** @type {Parameters<CloudHandlers['createFetchCredit']>[0]} */ (
+      /** @type {unknown} */ (db)
+    );
+  const creditEventEffects = effects.createCreditEventEffectAdapters(creditDb);
+  const applyCreditEvent = cloud.createApplyCreditEvent(
+    creditDb,
+    creditEventEffects
   );
-  const creditEventEffects = createCreditEventEffectAdapters(creditDb);
-  const applyCreditEvent = createApplyCreditEvent(creditDb, creditEventEffects);
-  const getApiKeyCreditV2 = createGetApiKeyCreditV2Handler({
-    fetchCredit: createFetchCredit(creditDb),
-    fetchCreditEvents: createFetchCreditEvents(creditDb),
+  const getApiKeyCreditV2 = cloud.createGetApiKeyCreditV2Handler({
+    fetchCredit: cloud.createFetchCredit(creditDb),
+    fetchCreditEvents: cloud.createFetchCreditEvents(creditDb),
     applyCreditEvent,
-    getUuid: extractUuid,
+    getUuid: cloud.extractUuid,
     logError: (permission, error) => {
       void permission;
       consoleObj.error?.(error);
     },
   });
-  const paymentWebhook = createPaymentWebhookHandler({
-    fetchCredit: createFetchCredit(creditDb),
+  const paymentWebhook = cloud.createPaymentWebhookHandler({
+    fetchCredit: cloud.createFetchCredit(creditDb),
     applyCreditEvent,
-    resolveApiKeyUuid: createResolveApiKeyUuid({
+    resolveApiKeyUuid: cloud.createResolveApiKeyUuid({
       findApiKeyUuidByCustomerId: async customerId => {
         const snap = await db
           .collection('payment-customers')
@@ -714,7 +711,7 @@ function createCreditApiHandlers(
       return snap.exists;
     },
     markProcessedEvent: async (permission, event, uuid, status) => {
-      await setFirestoreDocument(
+      await effects.setFirestoreDocument(
         permission,
         db.collection('payment-events').doc(event.id),
         {
@@ -960,7 +957,7 @@ async function findExistingOptionPath(db, option) {
 
 /**
  * Create submit-new-page dependencies for the simulator.
- * @param {{ randomUUID: () => string, verifyIdToken: (token: string | undefined) => Promise<{uid: string | null, token?: string}>, db: SimulatorDb, lookupHelpers: ReturnType<typeof createLookupHelpers> }} options Dependencies.
+ * @param {{ randomUUID: () => string, verifyIdToken: (token: string | undefined) => Promise<{uid: string | null, token?: string}>, db: SimulatorDb, lookupHelpers: ReturnType<typeof createLookupHelpers>, parseIncomingOption: CloudHandlers['parseIncomingOption'] }} options Dependencies.
  * @returns {object} Submit-new-page config.
  */
 function createSubmitNewPageConfig(options) {
@@ -974,7 +971,7 @@ function createSubmitNewPageConfig(options) {
       /** @type {Record<string, unknown>} */ submission
     ) => db.collection('pageFormSubmissions').doc(id).set(submission),
     serverTimestamp: () => new Date(),
-    parseIncomingOption,
+    parseIncomingOption: options.parseIncomingOption,
     findExistingOption: lookupHelpers.findExistingOptionPath,
     findExistingPage: lookupHelpers.findExistingPagePath,
   };
@@ -1032,6 +1029,7 @@ function createSimulatorTestUtils(options) {
     resolveAuthorUuidInSimulator: (/** @type {SimulatorRequest} */ request) =>
       resolveAuthorUuidInSimulator(
         {
+          getAuthorizationHeader: options.getAuthorizationHeader,
           verifyIdToken: async () => ({ uid: null }),
           db: options.db,
           randomUUID: options.randomUUID,
@@ -1041,7 +1039,14 @@ function createSimulatorTestUtils(options) {
     assignModerationJob: (
       /** @type {SimulatorRequest} */ request,
       overrideDb = null
-    ) => handleAssignModerationJob({ db: overrideDb ?? options.db }, request),
+    ) =>
+      handleAssignModerationJob(
+        {
+          getAuthorizationHeader: options.getAuthorizationHeader,
+          db: overrideDb ?? options.db,
+        },
+        request
+      ),
     createDispatchCommittedWrites,
   };
 }
@@ -1249,7 +1254,7 @@ function createGetSeedManifest(bucketName) {
 
 /**
  * Build the simulator routes.
- * @param {{ submitNewStory: (...args: any[]) => any, submitNewPage: (...args: any[]) => any, getApiKeyCreditV2: (...args: any[]) => any, getAuthorUuid: (...args: any[]) => any, paymentWebhook: (...args: any[]) => any, bindEffectBoundary: import('../../../../types/allow-effects').AllowEffectsBoundary, objectMinuteRentalSearch: (request: SimulatorRequest) => Promise<{status: number, body: unknown}>, db: ReturnType<typeof createDb>, fieldValue: ReturnType<typeof createFakeFieldValue>, renderContents: (...args: any[]) => any, generateStatsCore: { generate: (...args: any[]) => any } }} deps Route dependencies.
+ * @param {{ getAuthorizationHeader: CloudHandlers['getAuthorizationHeader'], submitNewStory: (...args: any[]) => any, submitNewPage: (...args: any[]) => any, getApiKeyCreditV2: (...args: any[]) => any, getAuthorUuid: (...args: any[]) => any, paymentWebhook: (...args: any[]) => any, bindEffectBoundary: import('../../../../types/allow-effects').AllowEffectsBoundary, objectMinuteRentalSearch: (request: SimulatorRequest) => Promise<{status: number, body: unknown}>, db: ReturnType<typeof createDb>, fieldValue: ReturnType<typeof createFakeFieldValue>, renderContents: (...args: any[]) => any, generateStatsCore: { generate: (...args: any[]) => any } }} deps Route dependencies.
  * @returns {Record<string, (...args: any[]) => Promise<{ status: number, body?: unknown }>>} Route map.
  */
 function createRoutes(deps) {
@@ -1362,11 +1367,10 @@ async function handleGetApiKeyCreditV2(deps, request) {
 
 /**
  * Extract the bearer token from a request.
- * @param {SimulatorRequest} request Incoming request object.
+ * @param {string | null} header Authorization header.
  * @returns {string | null} Bearer token or null.
  */
-function extractBearerToken(request) {
-  const header = getAuthorizationHeader(request);
+function extractBearerToken(header) {
   if (typeof header !== 'string') {
     return null;
   }
@@ -1414,12 +1418,12 @@ function readVerifiedUid(decoded) {
 
 /**
  * Resolve or create the simulator author uuid.
- * @param {{ db: ReturnType<typeof createDb>, verifyIdToken: (token: string) => Promise<{ uid?: string | null }>, randomUUID: () => string }} deps Simulator dependencies.
+ * @param {{ getAuthorizationHeader: CloudHandlers['getAuthorizationHeader'], db: ReturnType<typeof createDb>, verifyIdToken: (token: string) => Promise<{ uid?: string | null }>, randomUUID: () => string }} deps Simulator dependencies.
  * @param {SimulatorRequest} request Incoming request object.
  * @returns {Promise<{ status: number, body?: unknown }>} Route response.
  */
 async function resolveAuthorUuidInSimulator(deps, request) {
-  const bearer = extractBearerToken(request);
+  const bearer = extractBearerToken(deps.getAuthorizationHeader(request));
   if (!bearer) {
     return { status: 401, body: 'Invalid or expired token' };
   }
@@ -1442,7 +1446,7 @@ async function resolveAuthorUuidInSimulator(deps, request) {
 
 /**
  * Run the author uuid route handler.
- * @param {{ db: ReturnType<typeof createDb>, verifyIdToken: (token: string) => Promise<{ uid?: string | null }>, randomUUID: () => string }} deps Route dependencies.
+ * @param {{ getAuthorizationHeader: CloudHandlers['getAuthorizationHeader'], db: ReturnType<typeof createDb>, verifyIdToken: (token: string) => Promise<{ uid?: string | null }>, randomUUID: () => string }} deps Route dependencies.
  * @param {SimulatorRequest} request Incoming request object.
  * @returns {Promise<{ status: number, body?: unknown }>} Route response.
  */
@@ -1464,12 +1468,12 @@ async function handlePaymentWebhook(deps, request) {
 
 /**
  * Run the get-moderation-variant route handler.
- * @param {{ db: ReturnType<typeof createDb> }} deps Route dependencies.
+ * @param {{ getAuthorizationHeader: CloudHandlers['getAuthorizationHeader'], db: ReturnType<typeof createDb> }} deps Route dependencies.
  * @param {SimulatorRequest} request Incoming request object.
  * @returns {Promise<{ status: number, body?: unknown }>} Route response.
  */
 async function handleGetModerationVariant(deps, request) {
-  const uid = resolveUid(request);
+  const uid = resolveUid(deps.getAuthorizationHeader(request));
   if (!uid) {
     return { status: 401, body: 'Invalid or expired token' };
   }
@@ -1494,12 +1498,12 @@ async function handleGetModerationVariant(deps, request) {
 
 /**
  * Run the assign-moderation-job route handler.
- * @param {{ db: ReturnType<typeof createDb> }} deps Route dependencies.
+ * @param {{ getAuthorizationHeader: CloudHandlers['getAuthorizationHeader'], db: ReturnType<typeof createDb> }} deps Route dependencies.
  * @param {SimulatorRequest} request Incoming request object.
  * @returns {Promise<{ status: number, body?: unknown }>} Route response.
  */
 async function handleAssignModerationJob(deps, request) {
-  const uid = resolveUid(request);
+  const uid = resolveUid(deps.getAuthorizationHeader(request));
   if (!uid) {
     return { status: 401, body: 'Invalid or expired token' };
   }
@@ -1669,12 +1673,12 @@ function createModerationVariantCandidate(variantDoc, data) {
 
 /**
  * Run the submit-moderation-rating route handler.
- * @param {{ db: ReturnType<typeof createDb>, fieldValue: { delete: () => unknown } }} deps Route dependencies.
+ * @param {{ getAuthorizationHeader: CloudHandlers['getAuthorizationHeader'], db: ReturnType<typeof createDb>, fieldValue: { delete: () => unknown } }} deps Route dependencies.
  * @param {SimulatorRequest} request Incoming request object.
  * @returns {Promise<{ status: number, body?: unknown }>} Route response.
  */
 async function handleSubmitModerationRating(deps, request) {
-  const uid = resolveUid(request);
+  const uid = resolveUid(deps.getAuthorizationHeader(request));
   if (!uid) {
     return { status: 401, body: 'Invalid or expired token' };
   }
@@ -1776,11 +1780,10 @@ async function handleGenerateStats(deps) {
 
 /**
  * Resolve the authenticated user id from a request.
- * @param {SimulatorRequest} request Incoming request object.
+ * @param {string | null} header Authorization header.
  * @returns {string | null} Authenticated user id or null.
  */
-function resolveUid(request) {
-  const header = getAuthorizationHeader(request);
+function resolveUid(header) {
   if (!header) {
     return null;
   }

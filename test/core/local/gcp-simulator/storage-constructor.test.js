@@ -1,9 +1,11 @@
+import { cloudHandlers } from '../../../../src/local/gcp-simulator/cloud-handlers.js';
 import { jest } from '@jest/globals';
 import { createAllowEffects } from '../../../../src/cloud/allow-effects.js';
 import { createLocalGcpSimulator } from '../../../../src/core/local/gcp-simulator/simulator.js';
 
 const createStorageRoot = jest.fn(async () => '/controlled-storage-root');
 const platform = {
+  cloud: cloudHandlers,
   publicDir: 'virtual-public',
   randomUUID: jest.fn(() => 'abcdef01-2345-4678-8123-456789abcdef'),
   env: {},
