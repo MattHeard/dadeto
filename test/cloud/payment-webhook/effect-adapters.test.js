@@ -147,6 +147,14 @@ describe('payment webhook event status adapter', () => {
         status: 'applied',
         verifiedEvent: { id: 'evt-applied', type: 'refund.updated' },
       },
+      {
+        status: 'deferred',
+        verifiedEvent: { id: 'evt-undated-z', type: 'refund.updated' },
+      },
+      {
+        status: 'deferred',
+        verifiedEvent: { id: 'evt-undated-a', type: 'refund.updated' },
+      },
       { status: 'deferred', verifiedEvent: { type: 'missing-id' } },
     ];
     const get = jest.fn(async () => ({
@@ -161,6 +169,8 @@ describe('payment webhook event status adapter', () => {
         'purchase-1'
       )
     ).resolves.toEqual([
+      { id: 'evt-undated-a', type: 'refund.updated' },
+      { id: 'evt-undated-z', type: 'refund.updated' },
       { id: 'evt-first-a', type: 'refund.updated', created: 10 },
       { id: 'evt-first-z', type: 'refund.updated', created: 10 },
       { id: 'evt-later', type: 'refund.updated', created: 20 },
