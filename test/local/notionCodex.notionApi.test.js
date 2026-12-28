@@ -1,9 +1,7 @@
 import { jest } from '@jest/globals';
-import {
-  appendNotionCodexReply as appendNotionCodexReplyCore,
-  buildReplyRichText,
-  resolveNotionApiToken,
-} from '../../src/local/notion-codex/notionApi.js';
+import { appendNotionCodexReply as appendNotionCodexReplyCore } from '../../src/local/notion-codex/notionApi.js';
+import { resolveNotionApiToken } from '../../src/local/notion-codex/token.js';
+import { buildReplyRichText } from '../../src/logic/core/local/notion-codex/reply.js';
 
 const permission = Object.freeze({});
 const appendNotionCodexReply = options => {

@@ -7,8 +7,8 @@ import {
 } from '../src/local/allow-effects.js';
 import {
   appendNotionCodexReply,
-  resolveNotionApiToken,
 } from '../src/local/notion-codex/notionApi.js';
+import { resolveNotionApiToken } from '../src/local/notion-codex/token.js';
 
 const args = parseArgs(process.argv.slice(2));
 
