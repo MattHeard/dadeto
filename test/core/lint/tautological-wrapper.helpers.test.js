@@ -459,3 +459,52 @@ describe('tautological-wrapper helper boundaries', () => {
     ).toBe(false);
   });
 });
+
+test('only an actual return and a named imported binding qualify', () => {
+  const id = { type: 'Identifier', name: 'x' };
+  const privateId = { type: 'PrivateIdentifier', name: 'x' };
+  expect(
+    helpers.getSingleReturnExpression([
+      { type: 'ThrowStatement', argument: id },
+    ])
+  ).toBeNull();
+  expect(helpers.isImportedCallee(privateId, new Set(['x']))).toBe(false);
+  expect(helpers.doArgumentsMatchParameters([id, id], [id, privateId])).toBe(
+    false
+  );
+  expect(helpers.isForwardedIdentifierParameter(privateId, id)).toBe(false);
+  expect(helpers.isForwardedIdentifierParameter(id, privateId)).toBe(false);
+  const rest = { type: 'RestElement', argument: id };
+  const spread = { type: 'SpreadElement', argument: id };
+  expect(helpers.isForwardedRestParameter(spread, spread)).toBe(false);
+  expect(
+    helpers.isForwardedRestParameter({ ...rest, argument: privateId }, spread)
+  ).toBe(false);
+  expect(
+    helpers.isForwardedRestParameter(rest, { ...spread, argument: privateId })
+  ).toBe(false);
+  expect(
+    helpers.isForwardedRestParameter(rest, {
+      ...spread,
+      argument: { ...id, name: 'y' },
+    })
+  ).toBe(false);
+});
+
+test('declared function names take precedence over property keys', () => {
+  const parent = {
+    type: 'Property',
+    key: { type: 'Identifier', name: 'outer' },
+    computed: false,
+  };
+  const id = { type: 'Identifier', name: 'inner' };
+  expect(
+    helpers.getFunctionName({ type: 'FunctionExpression', id, parent })
+  ).toBe('inner');
+  expect(
+    helpers.getFunctionName({ type: 'ArrowFunctionExpression', parent })
+  ).toBe('outer');
+  expect(
+    helpers.getDeclaredFunctionName({ type: 'ArrowFunctionExpression', id })
+  ).toBeNull();
+});
