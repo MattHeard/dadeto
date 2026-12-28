@@ -1,5 +1,5 @@
 import { isNonNullObject, isValidString } from '../../../commonCore.js';
-import { parseJsonObject } from '../../jsonValueHelpers.js';
+import { parseJsonObject } from '../../browserUtilities.js';
 
 const TOY_STORAGE_KEY = 'JOYMAP1';
 const DEFAULT_STATE = {

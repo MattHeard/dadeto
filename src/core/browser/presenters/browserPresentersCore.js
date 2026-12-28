@@ -1,4 +1,4 @@
-import { parseJsonObject } from '../jsonValueHelpers.js';
+import { parseJsonObject } from '../browserUtilities.js';
 
 /**
  * Create a preformatted element for provided text content.
