@@ -13,13 +13,22 @@ export default {
     '!src/logic/boundary/lint/**',
     '!src/logic/core/local/logic-source-paths.js',
     '!test/core/lint/**',
+    '!test/core/allowEffectsRule.test.js',
+    '!eslint.config.js',
+    '!types/allow-effects.d.ts',
+    '!src/cloud/allow-effects.js',
     '!jest.config.mjs',
     '!jest.mutation.config.mjs',
     '!package.json',
   ],
   jest: {
     ...base.jest,
-    config: { testMatch: ['<rootDir>/test/core/lint/*.test.js'] },
+    config: {
+      testMatch: [
+        '<rootDir>/test/core/allowEffectsRule.test.js',
+        '<rootDir>/test/core/lint/*.test.js',
+      ],
+    },
   },
   reporters: ['progress', 'json'],
   jsonReporter: { fileName: 'reports/mutation/lint-rules.json' },
