@@ -1,5 +1,5 @@
 import { RuleTester } from 'eslint';
-import tautologicalWrapperRule from '../../../src/core/lint/tautological-wrapper.js';
+import tautologicalWrapperRule from '../../../src/lint/tautological-wrapper.js';
 
 const ruleTester = new RuleTester({
   languageOptions: {
