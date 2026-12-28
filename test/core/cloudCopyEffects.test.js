@@ -123,6 +123,19 @@ it.each([0, 1, 2])(
       heatPumpCopies
     );
     const copies = effects.copies.slice(0, -7 - heatPumpCopies.length);
+    const urlPath = 'logic/boundary/error-reporting/url.js';
+    for (const root of ['infra', 'infra/cloud-functions/errors']) {
+      const expected = [
+        `/reference/src/${urlPath}`,
+        `/reference/${root}/${urlPath}`,
+      ];
+      const position = copies.findIndex(([, target]) => target === expected[1]);
+      expect(copies[position]).toEqual(expected);
+      copies[position] = [
+        '/reference/src/core/error-reporting.js',
+        `/reference/${root}/core/error-reporting.js`,
+      ];
+    }
     const retired = [
       'get-api-key-credit',
       'get-api-key-credit-v2',

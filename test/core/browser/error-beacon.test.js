@@ -5,7 +5,7 @@ import {
   createErrorBeaconSendBeaconReporter,
   normalizeErrorPayload,
 } from '../../../src/core/browser/error-beacon.js';
-import { sanitizeUrl } from '../../../src/core/error-reporting.js';
+import { sanitizeUrl } from '../../../src/logic/boundary/error-reporting/url.js';
 
 describe('normalizeErrorPayload', () => {
   it('returns null for nullish errors', () => {

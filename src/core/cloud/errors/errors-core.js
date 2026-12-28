@@ -3,7 +3,7 @@ import {
   isNonNullObject,
   trimmedStringOrEmpty,
 } from '../../commonCore.js';
-import { sanitizeUrl } from '../../error-reporting.js';
+import { sanitizeUrl } from '../../../logic/boundary/error-reporting/url.js';
 
 /**
  * @typedef {Record<string, unknown>} ErrorBeaconPayload
