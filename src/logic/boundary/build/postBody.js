@@ -9,6 +9,16 @@ import { hasToy } from '../../core/build/toyControls.js';
 /** @typedef {{ok: false, error: {kind: 'type'|'configuration', message: string}}} BodyFailure */
 
 /**
+ * Describe a rejected post without throwing inside a parser.
+ * @param {BodyFailure['error']['kind']} kind Error category.
+ * @param {string} message Author-facing diagnostic.
+ * @returns {BodyFailure} Rejected body or links.
+ */
+function bodyFailure(kind, message) {
+  return { ok: false, error: { kind, message } };
+}
+
+/**
  * Decode a links payload at the point where it is used.
  * @param {RelatedLink[] | undefined} value Authored links.
  * @returns {{ok:true, value:[RelatedLink, ...RelatedLink[]]} | BodyFailure} Nonempty links or a type failure.
@@ -20,13 +30,7 @@ export function parseLinks(value) {
       value: /** @type {[RelatedLink, ...RelatedLink[]]} */ (value),
     };
   }
-  return {
-    ok: false,
-    error: {
-      kind: 'type',
-      message: 'Links body entry must contain a non-empty array',
-    },
-  };
+  return bodyFailure('type', 'Links body entry must contain a non-empty array');
 }
 
 /**
@@ -46,10 +50,7 @@ function getContentArray(post) {
 export function parsePostBody(post) {
   const content = getContentArray(post);
   if (!Array.isArray(content)) {
-    return {
-      ok: false,
-      error: { kind: 'type', message: 'Post content must be an array' },
-    };
+    return bodyFailure('type', 'Post content must be an array');
   }
 
   /** @type {BodyEntry[]} */
@@ -73,22 +74,16 @@ export function parsePostBody(post) {
 
   const toyMarkers = body.filter(entry => entry.type === 'toy');
   if (toyMarkers.length > 1) {
-    return {
-      ok: false,
-      error: {
-        kind: 'configuration',
-        message: 'A post may contain at most one toy marker',
-      },
-    };
+    return bodyFailure(
+      'configuration',
+      'A post may contain at most one toy marker'
+    );
   }
   if (toyMarkers.length > 0 && !hasToy(post)) {
-    return {
-      ok: false,
-      error: {
-        kind: 'configuration',
-        message: 'A toy marker requires a configured post toy',
-      },
-    };
+    return bodyFailure(
+      'configuration',
+      'A toy marker requires a configured post toy'
+    );
   }
   if (hasToy(post) && toyMarkers.length === 0) {
     const linksIndex = body.findIndex(entry => entry.type === 'links');
@@ -99,14 +94,10 @@ export function parsePostBody(post) {
 
   for (const entry of body) {
     if (typeof entry.type !== 'string') {
-      return {
-        ok: false,
-        error: {
-          kind: 'type',
-          message:
-            'Every post body entry must have a type; renderer is not a function',
-        },
-      };
+      return bodyFailure(
+        'type',
+        'Every post body entry must have a type; renderer is not a function'
+      );
     }
   }
   return { ok: true, value: body };

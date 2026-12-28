@@ -244,16 +244,8 @@ export function bindGenerator(read, escape, unsupported) {
     },
     {
       condition: post => post.publicationDate,
-      generator: post => {
-        const valueHTML = `<p class="${CLASS.VALUE} ${CLASS.METADATA}">${formatDate(
-          post.publicationDate
-        )}</p>`;
-        return createLabeledSection({
-          label: 'pubAt',
-          valueHTML,
-          wrapValueDiv: false,
-        });
-      },
+      generator: post =>
+        metadataSection('pubAt', formatDate(post.publicationDate)),
     },
     {
       condition: () => true,
@@ -275,9 +267,19 @@ export function bindGenerator(read, escape, unsupported) {
         return `<a class="tag-${escapedTag}">${escapedTag}</a>`;
       })
       .join(', ');
-    const valueHTML = `<p class="${CLASS.VALUE} ${CLASS.METADATA}">${tagLinks}</p>`;
+    return metadataSection('tags', tagLinks);
+  }
+
+  /**
+   * Render a labeled metadata row.
+   * @param {string} label Metadata key.
+   * @param {string} content Formatted value.
+   * @returns {string} Row markup.
+   */
+  function metadataSection(label, content) {
+    const valueHTML = `<p class="${CLASS.VALUE} ${CLASS.METADATA}">${content}</p>`;
     return createLabeledSection({
-      label: 'tags',
+      label,
       valueHTML,
       wrapValueDiv: false,
     });

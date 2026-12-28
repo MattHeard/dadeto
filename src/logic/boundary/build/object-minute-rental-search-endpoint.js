@@ -39,24 +39,15 @@ export function parseSearchPage({ html, target, productionEndpoint }) {
     };
   }
   const normalized = endpoint.trim();
-  let parsed;
   try {
-    parsed = new URL(normalized);
+    if (new URL(normalized).protocol === 'https:') {
+      return { ok: true, html, placeholder, endpoint: normalized };
+    }
   } catch {
-    return {
-      ok: false,
-      error: new Error(
-        'Production rental search endpoint must be an HTTPS URL.'
-      ),
-    };
+    // Invalid URLs and non-HTTPS URLs share the deployment diagnostic.
   }
-  if (parsed.protocol !== 'https:') {
-    return {
-      ok: false,
-      error: new Error(
-        'Production rental search endpoint must be an HTTPS URL.'
-      ),
-    };
-  }
-  return { ok: true, html, placeholder, endpoint: normalized };
+  return {
+    ok: false,
+    error: new Error('Production rental search endpoint must be an HTTPS URL.'),
+  };
 }
