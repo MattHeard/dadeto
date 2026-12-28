@@ -81,10 +81,9 @@ function ownParameter(ts, checker, node) {
     ? checker.getShorthandAssignmentValueSymbol(node.parent)
     : checker.getSymbolAtLocation(node);
   const frame = frameOf(ts, node);
-  return Boolean(
-    symbol?.declarations?.some(
-      declaration => ts.isParameter(declaration) && declaration.parent === frame
-    )
+  if (!symbol?.declarations) return false;
+  return symbol.declarations.some(
+    declaration => ts.isParameter(declaration) && declaration.parent === frame
   );
 }
 
@@ -122,9 +121,10 @@ function storesCapability(ts, node) {
  */
 function effectCall(checker, brand, node) {
   const parameter = checker.getResolvedSignature(node)?.parameters[0];
-  return Boolean(
-    parameter &&
-      isCapability(checker.getTypeOfSymbolAtLocation(parameter, node), brand)
+  if (!parameter) return false;
+  return isCapability(
+    checker.getTypeOfSymbolAtLocation(parameter, node),
+    brand
   );
 }
 
@@ -140,88 +140,60 @@ function forwardsPermission(ts, checker, brand, node) {
   let argument = node.arguments[0];
   while (argument && ts.isParenthesizedExpression(argument))
     argument = argument.expression;
-  return Boolean(
-    argument &&
-      ts.isIdentifier(argument) &&
-      isCapability(checker.getTypeAtLocation(argument), brand) &&
-      ownParameter(ts, checker, argument)
+  if (!argument) return false;
+  return (
+    ts.isIdentifier(argument) &&
+    isCapability(checker.getTypeAtLocation(argument), brand) &&
+    ownParameter(ts, checker, argument)
   );
 }
 
 /**
- * Build a type-aware lint rule without creating compiler programs inside core.
- * @param {TypeScript} ts Compiler API supplied by the lint boundary.
- * @param {(filename: string, text: string) => import('typescript').Program} programFor Environment-owned compiler provider.
- * @returns {import('eslint').Rule.RuleModule} Explicit stack-frame capability enforcement.
+ * Classify permission references and invocations using one checked source.
+ * @param {TypeScript} ts Compiler API.
+ * @param {import('typescript').Program} program Checked source graph.
+ * @param {import('typescript').SourceFile} source File corresponding to ESTree ranges.
+ * @returns {{identifier:(range:number[],meta:boolean)=>('compiler'|'stored'|'unowned'|undefined),call:(range:number[])=>('compiler'|'mint'|'call')[]}} Diagnostic selectors.
  */
-export function createAllowEffectsRule(ts, programFor) {
+export function createPermissionAnalysis(ts, program, source) {
+  const checker = program.getTypeChecker();
+  const brand = permissionBrand(ts, program, checker);
   return {
-    meta: {
-      type: 'problem',
-      schema: [],
-      messages: {
-        unowned:
-          'AllowEffects must be a direct parameter of this same function, never a captured or stored value.',
-        stored:
-          'Do not return, store, or reassign AllowEffects; forward the owning parameter explicitly.',
-        mint: 'Only external runtime boundaries may obtain a new AllowEffects value.',
-        call: "An effectful call must forward this function's explicit AllowEffects parameter as its first argument.",
-        compiler:
-          'AllowEffects lint could not map this expression to its compiler source.',
-      },
+    identifier(range, meta) {
+      const typed = nodeAtRange(ts, source, range);
+      if (!typed) {
+        if (meta) return undefined;
+        return 'compiler';
+      }
+      if (!isCapability(checker.getTypeAtLocation(typed), brand))
+        return undefined;
+      if (!ownParameter(ts, checker, typed)) {
+        return 'unowned';
+      } else if (storesCapability(ts, typed)) {
+        return 'stored';
+      }
+      return undefined;
     },
-    create(context) {
-      const filename = context.filename;
-      const program = programFor(filename, context.sourceCode.text);
-      const source = program.getSourceFile(filename);
-      if (!source)
-        throw new Error(
-          'AllowEffects lint requires the current compiler source.'
-        );
-      const checker = program.getTypeChecker();
-      const brand = permissionBrand(ts, program, checker);
-      return {
-        /**
-         * Check actual nominal value types rather than spelling of identifiers.
-         * @param {any} node ESTree identifier.
-         */
-        Identifier(node) {
-          const typed = nodeAtRange(ts, source, node.range);
-          if (!typed) {
-            if (node.parent?.type === 'MetaProperty') return;
-            context.report({ node, messageId: 'compiler' });
-            return;
-          }
-          if (!isCapability(checker.getTypeAtLocation(typed), brand)) return;
-          if (!ownParameter(ts, checker, typed)) {
-            context.report({ node, messageId: 'unowned' });
-          } else if (storesCapability(ts, typed)) {
-            context.report({ node, messageId: 'stored' });
-          }
-        },
-        /**
-         * Reject minting and forged first arguments even through inferred aliases.
-         * @param {any} node ESTree call.
-         */
-        CallExpression(node) {
-          const typed = nodeAtRange(ts, source, node.range);
-          if (!typed || !ts.isCallExpression(typed)) {
-            context.report({ node, messageId: 'compiler' });
-            return;
-          }
-          const signature = checker.getResolvedSignature(typed);
-          if (
-            signature &&
-            isCapability(checker.getReturnTypeOfSignature(signature), brand)
-          )
-            context.report({ node, messageId: 'mint' });
-          if (
-            effectCall(checker, brand, typed) &&
-            !forwardsPermission(ts, checker, brand, typed)
-          )
-            context.report({ node, messageId: 'call' });
-        },
-      };
+    call(range) {
+      /** @type {('mint'|'call')[]} */
+      const messages = [];
+      const typed = nodeAtRange(ts, source, range);
+      if (!typed || !ts.isCallExpression(typed)) {
+        return ['compiler'];
+      }
+      const signature = checker.getResolvedSignature(typed);
+      if (
+        signature &&
+        isCapability(checker.getReturnTypeOfSignature(signature), brand)
+      )
+        messages.push('mint');
+      if (
+        effectCall(checker, brand, typed) &&
+        !forwardsPermission(ts, checker, brand, typed)
+      )
+        messages.push('call');
+
+      return messages;
     },
   };
 }
