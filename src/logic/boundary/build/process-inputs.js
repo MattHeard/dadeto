@@ -21,9 +21,10 @@ export const processReaders = {
         typeof stream.setEncoding === 'function'
           ? stream.setEncoding.bind(stream)
           : undefined,
-      on(event, handler) {
-        if (event === 'data') stream.on(event, chunk => handler(String(chunk)));
-        else stream.on(event, () => handler(''));
+      subscribe(data, flush) {
+        stream.on('data', chunk => data(String(chunk)));
+        stream.on('end', flush);
+        stream.on('close', flush);
       },
     };
   },
