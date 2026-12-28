@@ -1,6 +1,6 @@
+import { createGetApiKeyCreditExpressHandle } from '../../../../src/cloud/credit-firestore.js';
 import { jest } from '@jest/globals';
 import {
-  createGetApiKeyCreditExpressHandle,
   createGetApiKeyCreditHandler,
   findUuidFromRequest,
 } from '../../../../src/core/cloud/get-api-key-credit/get-api-key-credit-core.js';

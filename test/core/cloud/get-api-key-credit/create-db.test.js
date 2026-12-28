@@ -1,4 +1,4 @@
-import { createDb } from '../../../../src/core/cloud/get-api-key-credit-v2/create-db.js';
+import { createDb } from '../../../../src/cloud/create-db.js';
 
 describe('API key credit createDb', () => {
   it('uses named database configuration', () => {

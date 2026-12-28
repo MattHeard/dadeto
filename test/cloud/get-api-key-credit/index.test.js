@@ -11,14 +11,10 @@ describe('get-api-key-credit entry point', () => {
         () => ({ Firestore: jest.fn() })
       );
       await jest.unstable_mockModule(
-        '../../../src/core/cloud/get-api-key-credit/get-api-key-credit-core.js',
+        '../../../src/cloud/credit-firestore.js',
         () => ({
           createGetApiKeyCreditExpressHandle: jest.fn(() => internalHandler),
           createFirestore: jest.fn(),
-          createGetApiKeyCreditHandler: jest.fn(),
-          fetchApiKeyCreditDocument: jest.fn(),
-          findUuidFromRequest: jest.fn(),
-          isMissingDocument: jest.fn(),
         })
       );
       mod = await import('../../../src/cloud/get-api-key-credit/index.js');

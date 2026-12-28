@@ -53,7 +53,6 @@ const errorUrlPath = 'logic/boundary/error-reporting/url.js';
  *   getApiKeyCreditCoreSource: string,
  *   getApiKeyCreditGcfSource: string,
  *   getApiKeyCreditV2CoreSource: string,
- *   getApiKeyCreditV2CreateDbSource: string,
  *   getApiKeyCreditV2SnapshotSource: string,
  *   getApiKeyCreditV2GcfSource: string,
  *   hideVariantHtmlCoreSource: string,
@@ -414,29 +413,11 @@ function createIndividualFileCopiesPart2(planValues) {
       ),
     },
     {
-      source: planValues.getApiKeyCreditV2CreateDbSource,
-      target: planValues.join(
-        planValues.infraDir,
-        'core',
-        'cloud',
-        'get-api-key-credit-v2',
-        'create-db.js'
-      ),
-    },
-    {
       source: planValues.getApiKeyCreditCoreSource,
       target: planValues.join(
         planValues.infraFunctionsDir,
         'get-api-key-credit',
         'get-api-key-credit-core.js'
-      ),
-    },
-    {
-      source: planValues.getApiKeyCreditV2CreateDbSource,
-      target: planValues.join(
-        planValues.infraFunctionsDir,
-        'get-api-key-credit',
-        'create-db.js'
       ),
     },
     {
@@ -509,14 +490,6 @@ function createIndividualFileCopiesPart2(planValues) {
         planValues.infraFunctionsDir,
         'get-api-key-credit-v2',
         'get-api-key-credit-v2-gcf.js'
-      ),
-    },
-    {
-      source: planValues.getApiKeyCreditV2CreateDbSource,
-      target: planValues.join(
-        planValues.infraFunctionsDir,
-        'get-api-key-credit-v2',
-        'create-db.js'
       ),
     },
     {
@@ -1372,7 +1345,6 @@ function createCopyCloudDirectoryPlan(planValues) {
  *   getApiKeyCreditCoreSource: typeof getApiKeyCreditCoreSource,
  *   getApiKeyCreditGcfSource: typeof getApiKeyCreditGcfSource,
  *   getApiKeyCreditV2CoreSource: typeof getApiKeyCreditV2CoreSource,
- *   getApiKeyCreditV2CreateDbSource: typeof getApiKeyCreditV2CreateDbSource,
  *   getApiKeyCreditV2SnapshotSource: typeof getApiKeyCreditV2SnapshotSource,
  *   getApiKeyCreditV2GcfSource: typeof getApiKeyCreditV2GcfSource,
  * }} Derived copy values.
@@ -1512,11 +1484,6 @@ function createCopyCloudSourceCopies(planValues) {
     'get-api-key-credit-v2',
     'get-api-key-credit-v2-core.js'
   );
-  const getApiKeyCreditV2CreateDbSource = planValues.join(
-    planValues.srcCoreCloudDir,
-    'get-api-key-credit-v2',
-    'create-db.js'
-  );
   const getApiKeyCreditV2SnapshotSource = planValues.join(
     planValues.srcCoreCloudDir,
     'get-api-key-credit-v2',
@@ -1550,7 +1517,6 @@ function createCopyCloudSourceCopies(planValues) {
     getApiKeyCreditCoreSource,
     getApiKeyCreditGcfSource,
     getApiKeyCreditV2CoreSource,
-    getApiKeyCreditV2CreateDbSource,
     getApiKeyCreditV2SnapshotSource,
     getApiKeyCreditV2GcfSource,
   };
@@ -1743,6 +1709,7 @@ function createCopyCloudSourcePaths(planValues) {
     'logic/core/build/process-utils.js',
     'logic/boundary/build/process-inputs.js',
     sessionConfig,
+    'logic/boundary/cloud/database-id.js',
   ];
   const functionCoreBuildCopies = planValues.functionDirectories.flatMap(name =>
     sharedModules.map(file => ({
@@ -1899,7 +1866,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     getApiKeyCreditCoreSource,
     getApiKeyCreditGcfSource,
     getApiKeyCreditV2CoreSource,
-    getApiKeyCreditV2CreateDbSource,
     getApiKeyCreditV2SnapshotSource,
     getApiKeyCreditV2GcfSource,
   } = createCopyCloudSourceCopies({
@@ -1980,7 +1946,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     getApiKeyCreditCoreSource,
     getApiKeyCreditGcfSource,
     getApiKeyCreditV2CoreSource,
-    getApiKeyCreditV2CreateDbSource,
     getApiKeyCreditV2SnapshotSource,
     getApiKeyCreditV2GcfSource,
     hideVariantHtmlCoreSource,
@@ -2206,7 +2171,6 @@ export async function runCloudCopy(
     ['../cloud-core.js', './cloud-core.js'],
 
     // Firestore and database rewrites
-    ['../get-api-key-credit-v2/create-db.js', './create-db.js'],
     ['../firestore-helpers.js', './firestore.js'],
     ['../firestore.js', './firestore.js'],
 
@@ -2294,6 +2258,11 @@ export async function runCloudCopy(
       ),
       '../cloud-core.js',
       './cloud-core.js'
+    ),
+    rewriteImport(
+      join(infraFunctionsDir, 'payment-webhook', 'startup-effect-adapter.js'),
+      '../create-db.js',
+      './cloud/create-db.js'
     ),
     ...typedFunctionDirectories.flatMap(name =>
       ['auth-helpers.js', 'handler-utils.js', 'submit-shared.js'].map(file =>

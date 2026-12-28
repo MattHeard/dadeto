@@ -1,4 +1,4 @@
-import { createDb } from '../../core/cloud/get-api-key-credit-v2/create-db.js';
+import { createDb } from '../create-db.js';
 
 /** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
 

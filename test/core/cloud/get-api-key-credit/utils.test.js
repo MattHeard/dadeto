@@ -1,6 +1,6 @@
+import { createFirestore } from '../../../../src/cloud/credit-firestore.js';
 import { describe, expect, it, jest } from '@jest/globals';
 import {
-  createFirestore,
   fetchApiKeyCreditDocument,
   isMissingDocument,
 } from '../../../../src/core/cloud/get-api-key-credit/get-api-key-credit-core.js';

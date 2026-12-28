@@ -1,4 +1,3 @@
-import { createDb } from '../get-api-key-credit-v2/create-db.js';
 import { assertFunction, isValidString } from '../../index.js';
 import { validatePostMethod } from '../http-method-guard.js';
 
@@ -31,17 +30,6 @@ export function isMissingDocument(doc) {
  */
 export function fetchApiKeyCreditDocument(firestoreInstance, uuid) {
   return firestoreInstance.collection('api-key-credit').doc(String(uuid)).get();
-}
-
-/**
- * Instantiate a Firestore client using the supplied constructor.
- * @param {typeof import('@google-cloud/firestore').Firestore} FirestoreConstructor Firestore constructor.
- * @returns {import('@google-cloud/firestore').Firestore} Initialized Firestore client.
- */
-export function createFirestore(FirestoreConstructor) {
-  assertFunction(FirestoreConstructor, 'FirestoreConstructor');
-
-  return createDb(FirestoreConstructor);
 }
 
 /**
@@ -178,24 +166,6 @@ export function createGetApiKeyCreditHandler({ fetchCredit, getUuid }) {
 }
 
 /**
- * Create a memoized async getter for a Firestore instance.
- * @param {typeof import('@google-cloud/firestore').Firestore} FirestoreConstructor Firestore constructor.
- * @returns {() => Promise<import('@google-cloud/firestore').Firestore>} Memoized Firestore accessor.
- */
-function createGetFirestoreInstance(FirestoreConstructor) {
-  /** @type {import('@google-cloud/firestore').Firestore | undefined} */
-  let firestoreInstance;
-
-  return async function getFirestoreInstance() {
-    if (!firestoreInstance) {
-      firestoreInstance = createFirestore(FirestoreConstructor);
-    }
-
-    return firestoreInstance;
-  };
-}
-
-/**
  * Normalize a potential UUID candidate sourced from an HTTP request.
  * @param {unknown} candidate Value read from the request payload.
  * @returns {string | undefined} Sanitized UUID value when present.
@@ -264,15 +234,14 @@ function sendApiKeyCreditResponse(allowEffects, responseEffects, result, res) {
 
 /**
  * Create the Express handler for the API key credit endpoint.
- * @param {{Firestore: typeof import('@google-cloud/firestore').Firestore, setResponseHeader: (allowEffects: AllowEffects, response: unknown, name: string, value: string) => unknown, sendHttpResponse: (allowEffects: AllowEffects, response: unknown, status: number, body: unknown, method: 'send'|'json') => unknown}} deps Runtime dependencies.
+ * @param {{getFirestoreInstance: () => Promise<import('@google-cloud/firestore').Firestore>, setResponseHeader: (allowEffects: AllowEffects, response: unknown, name: string, value: string) => unknown, sendHttpResponse: (allowEffects: AllowEffects, response: unknown, status: number, body: unknown, method: 'send'|'json') => unknown}} deps Runtime dependencies.
  * @returns {(allowEffects: AllowEffects, req: unknown, res: unknown) => Promise<void>} Express handler.
  */
-export function createGetApiKeyCreditExpressHandle({
-  Firestore,
+export function createCreditRequestHandler({
+  getFirestoreInstance,
   setResponseHeader,
   sendHttpResponse,
 }) {
-  const getFirestoreInstance = createGetFirestoreInstance(Firestore);
   const getApiKeyCredit = createGetApiKeyCreditHandler({
     async fetchCredit(uuid) {
       const firestore = await getFirestoreInstance();
