@@ -43,7 +43,6 @@ import {
  *   functionCoreBuildCopies: AssetCopy[],
  *   commonCoreCopies: AssetCopy[],
  *   preservedCommonCoreCopies: AssetCopy[],
- *   paymentWebhookCoreCopy: AssetCopy,
  *   generateStatsCoreSource: string,
  *   generateStatsVerifyAdminSource: string,
  *   submitNewPageCoreSource: string,
@@ -1197,7 +1196,6 @@ function createIndividualFileCopiesPart42(planValues) {
     ...planValues.corsConfigCopies,
     ...planValues.commonCoreCopies,
     ...planValues.preservedCommonCoreCopies,
-    planValues.paymentWebhookCoreCopy,
     ...planValues.sharedUtilityCopies,
     ...planValues.preservedSharedUtilityCopies,
     ...planValues.packageFileCopies,
@@ -1411,12 +1409,10 @@ function createCopyCloudDirectoryPlan(planValues) {
  *   cloudCoreSource: typeof cloudCoreSource,
  *   commonCoreSource: typeof commonCoreSource,
  *   errorReportingSource: typeof errorReportingSource,
- *   paymentWebhookCoreSource: typeof paymentWebhookCoreSource,
  *   expressAppSource: typeof expressAppSource,
  *   functionCoreLocalCopies: typeof functionCoreLocalCopies,
  *   commonCoreCopies: typeof commonCoreCopies,
  *   preservedCommonCoreCopies: typeof preservedCommonCoreCopies,
- *   paymentWebhookCoreCopy: typeof paymentWebhookCoreCopy,
  *   generateStatsCoreSource: typeof generateStatsCoreSource,
  *   generateStatsVerifyAdminSource: typeof generateStatsVerifyAdminSource,
  *   submitNewPageCoreSource: typeof submitNewPageCoreSource,
@@ -1484,10 +1480,6 @@ function createCopyCloudSourceCopies(planValues) {
     planValues.srcCoreDir,
     'error-reporting.js'
   );
-  const paymentWebhookCoreSource = planValues.join(
-    planValues.srcCoreDir,
-    'payment-webhook-core.js'
-  );
   const expressAppSource = planValues.join(
     planValues.srcCoreDir,
     'express-app.js'
@@ -1529,16 +1521,6 @@ function createCopyCloudSourceCopies(planValues) {
       ),
     })
   );
-
-  const paymentWebhookCoreCopy = {
-    source: paymentWebhookCoreSource,
-    target: planValues.join(
-      planValues.infraFunctionsDir,
-      'payment-webhook',
-      'core',
-      'payment-webhook-core.js'
-    ),
-  };
 
   const generateStatsCoreSource = planValues.join(
     planValues.srcCoreCloudDir,
@@ -1622,12 +1604,10 @@ function createCopyCloudSourceCopies(planValues) {
     cloudCoreSource,
     commonCoreSource,
     errorReportingSource,
-    paymentWebhookCoreSource,
     expressAppSource,
     functionCoreLocalCopies,
     commonCoreCopies,
     preservedCommonCoreCopies,
-    paymentWebhookCoreCopy,
     generateStatsCoreSource,
     generateStatsVerifyAdminSource,
     submitNewPageCoreSource,
@@ -1986,7 +1966,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     functionCoreLocalCopies,
     commonCoreCopies,
     preservedCommonCoreCopies,
-    paymentWebhookCoreCopy,
     generateStatsCoreSource,
     generateStatsVerifyAdminSource,
     submitNewPageCoreSource,
@@ -2071,7 +2050,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     functionCoreBuildCopies,
     commonCoreCopies,
     preservedCommonCoreCopies,
-    paymentWebhookCoreCopy,
     generateStatsCoreSource,
     generateStatsVerifyAdminSource,
     submitNewPageCoreSource,
@@ -2131,15 +2109,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
       ),
     }))
   );
-  individualFileCopies.push({
-    source: join(srcCoreDir, 'submit-shared.js'),
-    target: join(
-      infraFunctionsDir,
-      'get-author-uuid-v2',
-      'core',
-      'submit-shared.js'
-    ),
-  });
   individualFileCopies.push(
     ...createHeatPumpAssetCopies(
       srcDir,

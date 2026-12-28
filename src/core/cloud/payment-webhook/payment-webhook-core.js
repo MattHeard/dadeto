@@ -7,7 +7,7 @@ import {
   createResolveApiKeyUuid,
   extractHeader,
   readMetadata,
-} from '../../payment-webhook-core.js';
+} from './core.js';
 import { createBillingRuntime } from '../billing/billing-runtime-core.js';
 
 /** @typedef {Record<string, string | undefined>} ProcessEnvLike */
@@ -15,7 +15,7 @@ import { createBillingRuntime } from '../billing/billing-runtime-core.js';
 
 /**
  * Create the payment webhook request handler used by the cloud wrapper.
- * @param {{ db: any, randomUUID: (allowEffects: AllowEffects) => string, env?: ProcessEnvLike, constructEvent?: (payload: string|Buffer, signature: string, secret: string) => unknown, creditEventEffects: Parameters<typeof import('../get-api-key-credit-v2/get-api-key-credit-v2-core.js').createApplyCreditEvent>[1], readDeferredPaymentEvents: (allowEffects: AllowEffects, purchaseId: string) => Promise<import('../../payment-webhook-core.js').PaymentEvent[]>, markProcessedEvent: (allowEffects: AllowEffects, event: import('../../payment-webhook-core.js').PaymentEvent, uuid: string, status?: string) => Promise<void>, writeRefundReconciliation: (allowEffects: AllowEffects, eventId: string, record: Record<string, unknown>) => Promise<void>, runBillingTransaction: (allowEffects: AllowEffects, update: (transaction: any) => Promise<{status: number, body: string | Record<string, unknown>}>) => Promise<{status: number, body: string | Record<string, unknown>}>, sendResponse: (allowEffects: AllowEffects, response: unknown, result: import('../../payment-webhook-core.js').PaymentWebhookResponse) => unknown, logError: (allowEffects: AllowEffects, error: unknown) => void }} deps Dependencies for the wrapper.
+ * @param {{ db: any, randomUUID: (allowEffects: AllowEffects) => string, env?: ProcessEnvLike, constructEvent?: (payload: string|Buffer, signature: string, secret: string) => unknown, creditEventEffects: Parameters<typeof import('../get-api-key-credit-v2/get-api-key-credit-v2-core.js').createApplyCreditEvent>[1], readDeferredPaymentEvents: (allowEffects: AllowEffects, purchaseId: string) => Promise<import('./core.js').PaymentEvent[]>, markProcessedEvent: (allowEffects: AllowEffects, event: import('./core.js').PaymentEvent, uuid: string, status?: string) => Promise<void>, writeRefundReconciliation: (allowEffects: AllowEffects, eventId: string, record: Record<string, unknown>) => Promise<void>, runBillingTransaction: (allowEffects: AllowEffects, update: (transaction: any) => Promise<{status: number, body: string | Record<string, unknown>}>) => Promise<{status: number, body: string | Record<string, unknown>}>, sendResponse: (allowEffects: AllowEffects, response: unknown, result: import('./core.js').PaymentWebhookResponse) => unknown, logError: (allowEffects: AllowEffects, error: unknown) => void }} deps Dependencies for the wrapper.
  * @returns {(allowEffects: AllowEffects, req: unknown, res: unknown) => Promise<unknown>} Request handler.
  */
 export function createPaymentWebhookIndexHandler(deps) {
@@ -95,8 +95,8 @@ export function createPaymentWebhookIndexHandler(deps) {
  * Resolve a Stripe event against the purchase ledger.
  * @param {AllowEffects} allowEffects Request effect permission.
  * @param {ReturnType<typeof createBillingRuntime>} billing Billing service.
- * @param {import('../../payment-webhook-core.js').PaymentEvent} event Stripe event.
- * @returns {Promise<import('../../payment-webhook-core.js').PaymentWebhookResponse | null>} Response or null.
+ * @param {import('./core.js').PaymentEvent} event Stripe event.
+ * @returns {Promise<import('./core.js').PaymentWebhookResponse | null>} Response or null.
  */
 async function handlePurchaseEvent(allowEffects, billing, event) {
   const metadata = readMetadata(event.data?.object ?? {});
@@ -123,8 +123,8 @@ async function handlePurchaseEvent(allowEffects, billing, event) {
  * @param {AllowEffects} allowEffects Request effect permission.
  * @param {ReturnType<typeof createBillingRuntime>} billing Billing service.
  * @param {Record<string, string>} metadata Stripe metadata.
- * @param {import('../../payment-webhook-core.js').PaymentEvent} event Stripe event.
- * @returns {Promise<import('../../payment-webhook-core.js').PaymentWebhookResponse|null>} Response.
+ * @param {import('./core.js').PaymentEvent} event Stripe event.
+ * @returns {Promise<import('./core.js').PaymentWebhookResponse|null>} Response.
  */
 async function handleCheckoutCompleted(allowEffects, billing, metadata, event) {
   // Stryker disable next-line all -- verified Stripe event shape is normalized
@@ -143,7 +143,7 @@ async function handleCheckoutCompleted(allowEffects, billing, metadata, event) {
  * @param {AllowEffects} allowEffects Request effect permission.
  * @param {ReturnType<typeof createBillingRuntime>} billing Billing service.
  * @param {Parameters<ReturnType<typeof createBillingRuntime>['markPurchasePaid']>[1]} input Payment input.
- * @returns {Promise<import('../../payment-webhook-core.js').PaymentWebhookResponse>} Payment update result.
+ * @returns {Promise<import('./core.js').PaymentWebhookResponse>} Payment update result.
  */
 function markPaidPurchase(allowEffects, billing, input) {
   return billing.markPurchasePaid(allowEffects, input);
@@ -153,8 +153,8 @@ function markPaidPurchase(allowEffects, billing, input) {
  * @param {AllowEffects} allowEffects Request effect permission.
  * @param {ReturnType<typeof createBillingRuntime>} billing Billing service.
  * @param {Record<string, string>} metadata Stripe metadata.
- * @param {import('../../payment-webhook-core.js').PaymentEvent} event Stripe event.
- * @returns {Promise<import('../../payment-webhook-core.js').PaymentWebhookResponse>} Response.
+ * @param {import('./core.js').PaymentEvent} event Stripe event.
+ * @returns {Promise<import('./core.js').PaymentWebhookResponse>} Response.
  */
 async function handlePaymentIntentSucceeded(
   allowEffects,
@@ -173,8 +173,8 @@ async function handlePaymentIntentSucceeded(
  * @param {AllowEffects} allowEffects Request effect permission.
  * @param {ReturnType<typeof createBillingRuntime>} billing Billing service.
  * @param {Record<string, string>} metadata Stripe metadata.
- * @param {import('../../payment-webhook-core.js').PaymentEvent} event Stripe event.
- * @returns {Promise<import('../../payment-webhook-core.js').PaymentWebhookResponse>} Response.
+ * @param {import('./core.js').PaymentEvent} event Stripe event.
+ * @returns {Promise<import('./core.js').PaymentWebhookResponse>} Response.
  */
 async function handleChargeRefunded(allowEffects, billing, metadata, event) {
   const charge =
@@ -206,7 +206,7 @@ async function handleChargeRefunded(allowEffects, billing, metadata, event) {
       );
     }
     const lastResult =
-      /** @type {import('../../payment-webhook-core.js').PaymentWebhookResponse} */ (
+      /** @type {import('./core.js').PaymentWebhookResponse} */ (
         results[results.length - 1]
       );
     return (
@@ -235,8 +235,8 @@ async function handleChargeRefunded(allowEffects, billing, metadata, event) {
  * @param {AllowEffects} allowEffects Request effect permission.
  * @param {ReturnType<typeof createBillingRuntime>} billing Billing service.
  * @param {Record<string, string>} metadata Refund metadata.
- * @param {import('../../payment-webhook-core.js').PaymentEvent} event Stripe event.
- * @returns {Promise<import('../../payment-webhook-core.js').PaymentWebhookResponse>} Refund response.
+ * @param {import('./core.js').PaymentEvent} event Stripe event.
+ * @returns {Promise<import('./core.js').PaymentWebhookResponse>} Refund response.
  */
 async function handleRefundEvent(allowEffects, billing, metadata, event) {
   const refund = event.data?.object ?? {};
@@ -258,7 +258,7 @@ async function handleRefundEvent(allowEffects, billing, metadata, event) {
  * @param {AllowEffects} allowEffects Request effect permission.
  * @param {ReturnType<typeof createBillingRuntime>} billing Billing service.
  * @param {{eventId: string, purchaseId: string, refundIntentId: string, stripeRefundId: string, stripePaymentIntentId: string, chargeId: string, amountUsdMinor: number, currency: string, stripeStatus: string}} input Verified refund fields.
- * @returns {Promise<import('../../payment-webhook-core.js').PaymentWebhookResponse>} Refund response.
+ * @returns {Promise<import('./core.js').PaymentWebhookResponse>} Refund response.
  */
 async function resolveRefundEvent(allowEffects, billing, input) {
   const reconciliationInput = {
@@ -270,7 +270,7 @@ async function resolveRefundEvent(allowEffects, billing, input) {
     refundIntentId: input.refundIntentId,
     stripeRefundId: input.stripeRefundId,
   };
-  /** @type {(reasons: {reconciliationReason: string, responseReason: string}) => Promise<import('../../payment-webhook-core.js').PaymentWebhookResponse>} */
+  /** @type {(reasons: {reconciliationReason: string, responseReason: string}) => Promise<import('./core.js').PaymentWebhookResponse>} */
   const quarantine = reasons =>
     quarantineRefundEvent(allowEffects, billing, reconciliationInput, reasons);
   if (!input.refundIntentId || !input.purchaseId) {
@@ -301,7 +301,7 @@ async function resolveRefundEvent(allowEffects, billing, input) {
  * @param {ReturnType<typeof createBillingRuntime>} billing Billing service.
  * @param {{eventId: string, purchaseId: string, stripePaymentIntentId: string, chargeId: string, refundedUsdMinor: number, refundIntentId?: string, stripeRefundId?: string}} input Refund identifiers.
  * @param {{reconciliationReason: string, responseReason: string}} reasons Stored and public reasons.
- * @returns {Promise<import('../../payment-webhook-core.js').PaymentWebhookResponse>} Quarantined response.
+ * @returns {Promise<import('./core.js').PaymentWebhookResponse>} Quarantined response.
  */
 async function quarantineRefundEvent(allowEffects, billing, input, reasons) {
   await billing.recordRefundReconciliation(allowEffects, {
@@ -332,7 +332,7 @@ function readStripeId(value) {
 
 /**
  * Narrow a webhook response body to its structured representation.
- * @param {import('../../payment-webhook-core.js').PaymentWebhookResponse} response Response.
+ * @param {import('./core.js').PaymentWebhookResponse} response Response.
  * @returns {Record<string, unknown>} Structured response body.
  */
 function readResponseBody(response) {
@@ -344,7 +344,7 @@ function readResponseBody(response) {
  * Parse a payment webhook request body with optional signature validation.
  * @param {unknown} request Incoming request.
  * @param {ProcessEnvLike} [env] Environment values.
- * @returns {import('../../payment-webhook-core.js').PaymentEvent} Parsed event.
+ * @returns {import('./core.js').PaymentEvent} Parsed event.
  */
 export function parsePaymentWebhookEvent(request, env = process.env) {
   return parseStripePaymentWebhookEvent(request, env, null);
@@ -355,7 +355,7 @@ export function parsePaymentWebhookEvent(request, env = process.env) {
  * @param {unknown} request Incoming request.
  * @param {ProcessEnvLike} env Environment values.
  * @param {((payload: string | Buffer, signature: string, secret: string) => unknown) | null} constructEvent Stripe SDK webhook constructor.
- * @returns {import('../../payment-webhook-core.js').PaymentEvent} Verified event.
+ * @returns {import('./core.js').PaymentEvent} Verified event.
  */
 export function parseStripePaymentWebhookEvent(request, env, constructEvent) {
   const secret = env.STRIPE_WEBHOOK_SECRET;
@@ -394,7 +394,7 @@ function resolveStripePayload(rawBody) {
 /**
  * Validate the minimal shape required from a verified Stripe event.
  * @param {unknown} verifiedEvent Event returned by Stripe verification.
- * @returns {import('../../payment-webhook-core.js').PaymentEvent} Validated event.
+ * @returns {import('./core.js').PaymentEvent} Validated event.
  */
 function validateVerifiedStripeEvent(verifiedEvent) {
   // Stryker disable next-line all -- Stripe verification output is an external
@@ -408,9 +408,7 @@ function validateVerifiedStripeEvent(verifiedEvent) {
   if (typeof event.id !== 'string' || !event.id)
     // Stryker disable next-line all -- fixed external verification error text.
     throw new TypeError('Invalid verified Stripe event id');
-  return /** @type {import('../../payment-webhook-core.js').PaymentEvent} */ (
-    verifiedEvent
-  );
+  return /** @type {import('./core.js').PaymentEvent} */ (verifiedEvent);
 }
 
 /**

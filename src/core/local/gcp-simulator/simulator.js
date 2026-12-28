@@ -17,7 +17,7 @@ import {
 } from '../../cloud/render-variant/render-variant-core.js';
 import { createGenerateStatsCore } from '../../cloud/generate-stats/generate-stats-core.js';
 import { createSubmitNewStoryResponder } from '../../cloud/submit-new-story/submit-new-story-core.js';
-import { getAuthorizationHeader } from '../../submit-shared.js';
+import { getAuthorizationHeader } from '../../cloud/submit-shared.js';
 import {
   createApplyCreditEvent,
   createFetchCredit,
@@ -28,7 +28,7 @@ import {
 import {
   createResolveApiKeyUuid,
   createPaymentWebhookHandler,
-} from '../../payment-webhook-core.js';
+} from '../../cloud/payment-webhook/core.js';
 import { createSearchHttpHandler } from '../../object-minute-rental-search/search-http.js';
 import { createObjectMinuteRentalSearch } from '../../object-minute-rental-search/search-application.js';
 import { DEFAULT_RUNNER_ID } from '../../object-minute-rental-search/search-config.js';

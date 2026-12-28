@@ -97,7 +97,7 @@ function originalProcessCopies(copies) {
 }
 
 it.each([0, 1, 2])(
-  'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump, process and configuration deltas, scenario %s',
+  'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump, process and cloud forwarding deltas, scenario %s',
   async index => {
     expect(baseline.baseline).toBe('bde25b950cf237a1e0b65a4e4a6d2e7ef0f8e2b1');
     expect(baseline.sourceSha256).toBe(
@@ -131,11 +131,22 @@ it.each([0, 1, 2])(
       `/reference/infra/cloud-functions/${name}/common-core.js`,
     ]);
     for (const pair of retired) expect(copies).not.toContainEqual(pair);
-    const webhook = copies.findIndex(
-      ([source]) => source === '/reference/src/core/payment-webhook-core.js'
+    const webhook = [
+      '/reference/src/core/payment-webhook-core.js',
+      '/reference/infra/cloud-functions/payment-webhook/core/payment-webhook-core.js',
+    ];
+    const shared = [
+      '/reference/src/core/submit-shared.js',
+      '/reference/infra/cloud-functions/get-author-uuid-v2/core/submit-shared.js',
+    ];
+    expect(copies).not.toContainEqual(webhook);
+    expect(copies).not.toContainEqual(shared);
+    const utilities = copies.findIndex(
+      ([source]) => source === '/reference/src/core/cloud/submit-shared.js'
     );
-    expect(webhook).toBeGreaterThan(-1);
-    copies.splice(webhook + 1, 0, ...retired);
+    expect(utilities).toBeGreaterThan(-1);
+    copies.splice(utilities, 0, webhook, ...retired);
+    copies.push(shared);
     const normalized = {
       ...effects,
       directories: effects.directories.flatMap((dir, i, dirs) =>

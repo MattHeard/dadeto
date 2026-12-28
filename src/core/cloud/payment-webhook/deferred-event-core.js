@@ -1,6 +1,6 @@
 /**
  * Persist only the verified provider event fields needed for replay.
- * @param {import('../../payment-webhook-core.js').PaymentEvent} event Verified provider event.
+ * @param {import('./core.js').PaymentEvent} event Verified provider event.
  * @returns {Record<string, unknown>} Plain event snapshot.
  */
 export function createPersistedPaymentEvent(event) {
@@ -20,7 +20,7 @@ export function createPersistedPaymentEvent(event) {
 /**
  * Validate a stored event before allowing it into replay processing.
  * @param {unknown} value Stored event value.
- * @returns {import('../../payment-webhook-core.js').PaymentEvent|null} Event or null.
+ * @returns {import('./core.js').PaymentEvent|null} Event or null.
  */
 export function readPersistedPaymentEvent(value) {
   if (!value || typeof value !== 'object') return null;
@@ -28,7 +28,5 @@ export function readPersistedPaymentEvent(value) {
   if (typeof event.id !== 'string' || typeof event.type !== 'string')
     return null;
   if (event.data !== undefined && typeof event.data !== 'object') return null;
-  return /** @type {import('../../payment-webhook-core.js').PaymentEvent} */ (
-    event
-  );
+  return /** @type {import('./core.js').PaymentEvent} */ (event);
 }
