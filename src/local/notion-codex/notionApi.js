@@ -4,7 +4,6 @@ import { buildReplyPayload } from '../../logic/core/local/notion-codex/reply.js'
 import { parseNotionResponse } from '../../logic/boundary/local/notion-codex/response.js';
 
 const DEFAULT_NOTION_VERSION = '2026-03-11';
-const NOTION_API_BASE_URL = 'https://api.notion.com/v1';
 
 /**
  * @param {{
@@ -32,7 +31,7 @@ export async function appendNotionCodexReply(options) {
   const response = await options.bindEffectBoundary(permission =>
     options.fetchImpl(
       permission,
-      `${NOTION_API_BASE_URL}/comments`,
+      'https://api.notion.com/v1/comments',
       createJsonPostOptions(buildReplyPayload({ pageId, runId, message }), {
         Authorization: `Bearer ${token}`,
         'Notion-Version': options.notionVersion ?? DEFAULT_NOTION_VERSION,
