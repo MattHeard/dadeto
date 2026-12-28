@@ -51,7 +51,6 @@ const errorUrlPath = 'logic/boundary/error-reporting/url.js';
  *   submitModerationRatingCoreSource: string,
  *   submitNewStoryCoreSource: string,
  *   getApiKeyCreditCoreSource: string,
- *   getApiKeyCreditCreateDbSource: string,
  *   getApiKeyCreditGcfSource: string,
  *   getApiKeyCreditV2CoreSource: string,
  *   getApiKeyCreditV2CreateDbSource: string,
@@ -415,12 +414,12 @@ function createIndividualFileCopiesPart2(planValues) {
       ),
     },
     {
-      source: planValues.getApiKeyCreditCreateDbSource,
+      source: planValues.getApiKeyCreditV2CreateDbSource,
       target: planValues.join(
         planValues.infraDir,
         'core',
         'cloud',
-        'get-api-key-credit',
+        'get-api-key-credit-v2',
         'create-db.js'
       ),
     },
@@ -433,7 +432,7 @@ function createIndividualFileCopiesPart2(planValues) {
       ),
     },
     {
-      source: planValues.getApiKeyCreditCreateDbSource,
+      source: planValues.getApiKeyCreditV2CreateDbSource,
       target: planValues.join(
         planValues.infraFunctionsDir,
         'get-api-key-credit',
@@ -1371,7 +1370,6 @@ function createCopyCloudDirectoryPlan(planValues) {
  *   submitModerationRatingCoreSource: typeof submitModerationRatingCoreSource,
  *   submitNewStoryCoreSource: typeof submitNewStoryCoreSource,
  *   getApiKeyCreditCoreSource: typeof getApiKeyCreditCoreSource,
- *   getApiKeyCreditCreateDbSource: typeof getApiKeyCreditCreateDbSource,
  *   getApiKeyCreditGcfSource: typeof getApiKeyCreditGcfSource,
  *   getApiKeyCreditV2CoreSource: typeof getApiKeyCreditV2CoreSource,
  *   getApiKeyCreditV2CreateDbSource: typeof getApiKeyCreditV2CreateDbSource,
@@ -1503,11 +1501,6 @@ function createCopyCloudSourceCopies(planValues) {
     'get-api-key-credit',
     'get-api-key-credit-core.js'
   );
-  const getApiKeyCreditCreateDbSource = planValues.join(
-    planValues.srcCoreCloudDir,
-    'get-api-key-credit-v2',
-    'create-db.js'
-  );
   const getApiKeyCreditGcfSource = planValues.join(
     planValues.srcCloudDir,
     'get-api-key-credit',
@@ -1555,7 +1548,6 @@ function createCopyCloudSourceCopies(planValues) {
     submitModerationRatingCoreSource,
     submitNewStoryCoreSource,
     getApiKeyCreditCoreSource,
-    getApiKeyCreditCreateDbSource,
     getApiKeyCreditGcfSource,
     getApiKeyCreditV2CoreSource,
     getApiKeyCreditV2CreateDbSource,
@@ -1905,7 +1897,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     submitModerationRatingCoreSource,
     submitNewStoryCoreSource,
     getApiKeyCreditCoreSource,
-    getApiKeyCreditCreateDbSource,
     getApiKeyCreditGcfSource,
     getApiKeyCreditV2CoreSource,
     getApiKeyCreditV2CreateDbSource,
@@ -1987,7 +1978,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     submitModerationRatingCoreSource,
     submitNewStoryCoreSource,
     getApiKeyCreditCoreSource,
-    getApiKeyCreditCreateDbSource,
     getApiKeyCreditGcfSource,
     getApiKeyCreditV2CoreSource,
     getApiKeyCreditV2CreateDbSource,
@@ -2216,6 +2206,7 @@ export async function runCloudCopy(
     ['../cloud-core.js', './cloud-core.js'],
 
     // Firestore and database rewrites
+    ['../get-api-key-credit-v2/create-db.js', './create-db.js'],
     ['../firestore-helpers.js', './firestore.js'],
     ['../firestore.js', './firestore.js'],
 
