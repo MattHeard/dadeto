@@ -77,7 +77,6 @@ import {
  *   reportForModerationCoreSource: string,
  *   reportForModerationGcfSource: string,
  *   firebaseFunctionsCopies: AssetCopy[],
- *   functionSpecificCommonCoreCopies: AssetCopy[],
  *   sharedUtilityCopies: AssetCopy[],
  *   preservedSharedUtilityCopies: AssetCopy[],
  * }} CopyCloudPlanValues
@@ -1199,7 +1198,6 @@ function createIndividualFileCopiesPart42(planValues) {
     ...planValues.commonCoreCopies,
     ...planValues.preservedCommonCoreCopies,
     planValues.paymentWebhookCoreCopy,
-    ...planValues.functionSpecificCommonCoreCopies,
     ...planValues.sharedUtilityCopies,
     ...planValues.preservedSharedUtilityCopies,
     ...planValues.packageFileCopies,
@@ -1674,8 +1672,6 @@ function createCopyCloudSourceCopies(planValues) {
  *   generateStatsFunctionDir: typeof generateStatsFunctionDir,
  *   generateStatsVerifyAdminFile: typeof generateStatsVerifyAdminFile,
  *   firebaseFunctionsCopies: typeof firebaseFunctionsCopies,
- *   functionSpecificCommonCoreFiles: typeof functionSpecificCommonCoreFiles,
- *   functionSpecificCommonCoreCopies: typeof functionSpecificCommonCoreCopies,
  *   sharedUtilityFiles: typeof sharedUtilityFiles,
  *   sharedUtilityCopies: typeof sharedUtilityCopies,
  *   preservedSharedUtilityCopies: typeof preservedSharedUtilityCopies,
@@ -1806,33 +1802,6 @@ function createCopyCloudSourcePaths(planValues) {
     ),
   }));
 
-  // Function-specific common-core.js files that need to be copied
-  const functionSpecificCommonCoreFiles = [
-    'get-api-key-credit',
-    'get-api-key-credit-v2',
-    'submit-new-story',
-    'submit-new-page',
-    'render-contents',
-    'submit-moderation-rating',
-    'generate-stats',
-    'render-variant',
-  ];
-
-  const functionSpecificCommonCoreCopies =
-    functionSpecificCommonCoreFiles.flatMap(name => {
-      const source = planValues.join(
-        planValues.srcCoreCloudDir,
-        name,
-        'common-core.js'
-      );
-      const target = planValues.join(
-        planValues.infraFunctionsDir,
-        name,
-        'common-core.js'
-      );
-      return { source, target };
-    });
-
   // Shared utility files that need to be copied to all function directories
   const sharedUtilityFiles = [
     'submit-shared.js',
@@ -1917,8 +1886,6 @@ function createCopyCloudSourcePaths(planValues) {
     generateStatsFunctionDir,
     generateStatsVerifyAdminFile,
     firebaseFunctionsCopies,
-    functionSpecificCommonCoreFiles,
-    functionSpecificCommonCoreCopies,
     sharedUtilityFiles,
     sharedUtilityCopies,
     preservedSharedUtilityCopies,
@@ -2065,7 +2032,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     processNewStoryCoreFile,
     generateStatsVerifyAdminFile,
     firebaseFunctionsCopies,
-    functionSpecificCommonCoreCopies,
     sharedUtilityCopies,
     preservedSharedUtilityCopies,
     functionCoreBuildCopies,
@@ -2139,7 +2105,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     reportForModerationCoreSource,
     reportForModerationGcfSource,
     firebaseFunctionsCopies,
-    functionSpecificCommonCoreCopies,
     sharedUtilityCopies,
     preservedSharedUtilityCopies,
   });

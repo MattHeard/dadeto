@@ -97,7 +97,7 @@ function originalProcessCopies(copies) {
 }
 
 it.each([0, 1, 2])(
-  'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump and process module deltas, scenario %s',
+  'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump, process and configuration deltas, scenario %s',
   async index => {
     expect(baseline.baseline).toBe('bde25b950cf237a1e0b65a4e4a6d2e7ef0f8e2b1');
     expect(baseline.sourceSha256).toBe(
@@ -116,6 +116,26 @@ it.each([0, 1, 2])(
     expect(effects.copies.slice(-7 - heatPumpCopies.length, -7)).toEqual(
       heatPumpCopies
     );
+    const copies = effects.copies.slice(0, -7 - heatPumpCopies.length);
+    const retired = [
+      'get-api-key-credit',
+      'get-api-key-credit-v2',
+      'submit-new-story',
+      'submit-new-page',
+      'render-contents',
+      'submit-moderation-rating',
+      'generate-stats',
+      'render-variant',
+    ].map(name => [
+      `/reference/src/core/cloud/${name}/common-core.js`,
+      `/reference/infra/cloud-functions/${name}/common-core.js`,
+    ]);
+    for (const pair of retired) expect(copies).not.toContainEqual(pair);
+    const webhook = copies.findIndex(
+      ([source]) => source === '/reference/src/core/payment-webhook-core.js'
+    );
+    expect(webhook).toBeGreaterThan(-1);
+    copies.splice(webhook + 1, 0, ...retired);
     const normalized = {
       ...effects,
       directories: effects.directories.flatMap((dir, i, dirs) =>
@@ -123,42 +143,41 @@ it.each([0, 1, 2])(
           ? [dir, '/reference/src/core/build']
           : [dir]
       ),
-      copies: [
-        ...originalProcessCopies(
-          effects.copies.slice(0, -7 - heatPumpCopies.length)
-        ),
-        ...baseline.legacyWgs84Copies,
-      ],
+      copies: [...originalProcessCopies(copies), ...baseline.legacyWgs84Copies],
     };
     expect(summarizeCloudCopyEffects(normalized)).toEqual(scenario.effects);
   }
 );
 
-it('propagates a final-batch rewrite failure while continuing to ignore absent files', async () => {
-  // Use the final planned file so malformed paths fail before injecting I/O faults.
-  const target =
-    '/repo/infra/cloud-functions/object-minute-rental-search/firestore.js';
-  const failure = Object.assign(new Error('isolated batch read failure'), {
-    code: 'EACCES',
-  });
-  const run = error =>
-    createCopyCloudHandle({
-      fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
-      dirnameFn: path.posix.dirname,
-      pathModule: path.posix,
-      fsPromisesModule: {
-        readdir: async () => [],
-        mkdir: async () => undefined,
-        copyFile: async () => undefined,
-        writeFile: async () => undefined,
-        readFile: async file => {
-          if (file === target) throw error;
-          return '';
-        },
-      },
+it.each([
+  'object-minute-rental-search/firestore.js',
+  'realtime-call/cloud/realtime-call/index.js',
+])(
+  'propagates read failures and ignores absent files for %s',
+  async relative => {
+    const target = `/repo/infra/cloud-functions/${relative}`;
+    const failure = Object.assign(new Error('isolated batch read failure'), {
+      code: 'EACCES',
     });
-  await expect(run(failure)).rejects.toBe(failure);
-  await expect(
-    run(Object.assign(new Error('absent'), { code: 'ENOENT' }))
-  ).resolves.toBeUndefined();
-});
+    const run = error =>
+      createCopyCloudHandle({
+        fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
+        dirnameFn: path.posix.dirname,
+        pathModule: path.posix,
+        fsPromisesModule: {
+          readdir: async () => [],
+          mkdir: async () => undefined,
+          copyFile: async () => undefined,
+          writeFile: async () => undefined,
+          readFile: async file => {
+            if (file === target) throw error;
+            return '';
+          },
+        },
+      });
+    await expect(run(failure)).rejects.toBe(failure);
+    await expect(
+      run(Object.assign(new Error('absent'), { code: 'ENOENT' }))
+    ).resolves.toBeUndefined();
+  }
+);
