@@ -1,10 +1,10 @@
 import { describe, expect, test, jest } from '@jest/globals';
-import { createBrowserRunnerCommitmentsRepository } from '../../src/core/object-minute-rental-search/browser-runner-commitments-repository.js';
 import { createObjectMinuteRentalSearch } from '../../src/core/object-minute-rental-search/search-application.js';
 import { createFirestoreRunnerCommitmentsRepository } from '../../src/cloud/object-minute-rental-search/runner-commitments-repository.js';
-import { projectRunnerCommitments } from '../../src/core/object-minute-rental-search/runner-commitments.js';
 import {
   buildRunnerCommitmentProjectionRecord,
+  createBrowserRunnerCommitmentsRepository,
+  projectRunnerCommitments,
   selectRunnerCommitmentProjection,
 } from '../../src/core/object-minute-rental-search/commitment-records/index.js';
 import { SOPHIE_CHARLOTTE_SERVICE_AREA } from '../../src/core/object-minute-rental-search/service-area.js';
@@ -453,5 +453,46 @@ describe('runner commitments repositories', () => {
     expect(listForRunner).toHaveBeenCalledWith(allowEffects, {
       runnerId: 'RUNNER-9',
     });
+  });
+});
+
+describe('Firestore commitment record failures', () => {
+  /**
+   * Read a snapshot with only the supplied segment documents available.
+   * @param {object} snapshot Query response.
+   * @param {object[]} segments Available segment documents.
+   * @returns {Promise<object[]>} Projected commitments.
+   */
+  function readSnapshot(snapshot, segments = []) {
+    const db = {
+      collection: () => ({
+        where: () => ({ get: async () => snapshot }),
+        doc: id => ({ id }),
+      }),
+      getAll: jest.fn().mockResolvedValueOnce(segments).mockResolvedValue([]),
+    };
+    return createFirestoreRunnerCommitmentsRepository({ db }).listForRunner(
+      allowEffects,
+      { runnerId: 'RUNNER-1' }
+    );
+  }
+
+  test('an absent document list yields no commitments', async () => {
+    await expect(readSnapshot({})).resolves.toEqual([]);
+  });
+
+  test('rejects assignments belonging to another runner', async () => {
+    const docs = [{ data: () => ({ personId: 'OTHER' }) }];
+    await expect(readSnapshot({ docs })).rejects.toThrow('invalid-person-id');
+  });
+
+  test('rejects missing segments and points instead of hiding commitments', async () => {
+    const docs = [{ data: () => assignment }];
+    await expect(readSnapshot({ docs })).rejects.toThrow('missing-segment');
+    await expect(
+      readSnapshot({ docs }, [
+        { id: assignment.segmentId, data: () => segment },
+      ])
+    ).rejects.toThrow('invalid-start-timestamp');
   });
 });

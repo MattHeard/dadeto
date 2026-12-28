@@ -1,4 +1,4 @@
-import { projectRunnerCommitments } from '../../core/object-minute-rental-search/runner-commitments.js';
+import { projectRunnerCommitments } from '../../core/object-minute-rental-search/commitment-records/index.js';
 import { batchCommitmentRecords } from './batch-commitment-records.js';
 /** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
 
