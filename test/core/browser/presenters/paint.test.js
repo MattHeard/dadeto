@@ -1,6 +1,6 @@
 /* @jest-environment jsdom */
 import { jest, test, expect } from '@jest/globals';
-import { paint } from '../../../../src/core/browser/toys/2026-11-14/paint.js';
+import { paint } from '../../../../src/logic/core/browser/toys/2026-11-14/paint.js';
 import { createPaintElement } from '../../../../src/core/browser/presenters/paint.js';
 
 /**

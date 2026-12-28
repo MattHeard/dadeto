@@ -2012,7 +2012,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-11-14/paint.js",
+        "modulePath": "/logic/core/browser/toys/2026-11-14/paint.js",
         "functionName": "paint",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "paint"
@@ -3075,7 +3075,7 @@
       },
       "content": ["Returns the input."],
       "toy": {
-        "modulePath": "/core/browser/toys/2025-03-19/identity.js",
+        "modulePath": "/logic/core/browser/toys/2025-03-19/identity.js",
         "functionName": "identity"
       },
       "relatedLinks": [
@@ -3210,7 +3210,7 @@
       },
       "content": ["Returns 'Hello world'."],
       "toy": {
-        "modulePath": "/core/browser/toys/2024-10-02/hello.js",
+        "modulePath": "/logic/core/browser/toys/2024-10-02/hello.js",
         "functionName": "hello"
       }
     },

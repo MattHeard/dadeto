@@ -1,4 +1,4 @@
-import { hello } from '../../../src/core/browser/toys/2024-10-02/hello.js';
+import { hello } from '../../../src/logic/core/browser/toys/2024-10-02/hello.js';
 
 describe('hello', () => {
   it('should return a greeting with both words', () => {

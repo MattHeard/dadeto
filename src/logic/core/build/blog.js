@@ -775,6 +775,9 @@ export function createCopyCore(options) {
     });
 
     for (const file of [
+      'logic/core/browser/toys/2024-10-02/hello.js',
+      'logic/core/browser/toys/2025-03-19/identity.js',
+      'logic/core/browser/toys/2026-11-14/paint.js',
       'logic/core/build/process-utils.js',
       'logic/boundary/build/process-inputs.js',
     ]) {
