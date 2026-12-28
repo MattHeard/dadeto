@@ -1,7 +1,10 @@
 import { RuleTester } from 'eslint';
 import { expect, test } from '@jest/globals';
 import createNoParameterBagAritySmugglingRule from '../../../src/lint/no-parameter-bag-arity-smuggling.js';
-import { parameterBagRuleTestUtils } from '../../../src/logic/core/lint/no-parameter-bag-arity-smuggling.js';
+import {
+  measureArity,
+  parameterBagRuleTestUtils,
+} from '../../../src/logic/core/lint/no-parameter-bag-arity-smuggling.js';
 
 const ruleTester = new RuleTester({
   languageOptions: {
@@ -187,4 +190,41 @@ test('binding counter handles the remaining ESTree binding shapes', () => {
       type: 'MemberExpression',
     })
   ).toBe(0);
+});
+
+test('expression bodies and nonbinding initializers yield no destructuring', () => {
+  const empty = { count: 0, initializers: new Set() };
+  const inspect = parameterBagRuleTestUtils.getTopLevelDestructuring;
+  expect(inspect({ body: { type: 'Identifier' } }, 'bag')).toEqual(empty);
+  const bag = { type: 'Identifier', name: 'bag' };
+  const pattern = {
+    type: 'ObjectPattern',
+    properties: [{ type: 'Property', value: bag }],
+  };
+  const declarations = [
+    { id: bag, init: bag },
+    { id: bag, init: null },
+    { id: pattern, init: { type: 'ClassExpression', name: 'bag' } },
+    { id: pattern, init: { ...bag, name: 'other' } },
+  ];
+  const body = {
+    type: 'BlockStatement',
+    body: [{ type: 'VariableDeclaration', declarations }],
+  };
+  const fn = { body, params: [bag, { type: 'RestElement', argument: bag }] };
+  expect(inspect(fn, 'bag')).toEqual(empty);
+  declarations.push({ id: pattern, init: bag });
+  const reads = [];
+  measureArity(fn, (_, name) => {
+    reads.push(name);
+    return [];
+  });
+  expect(reads).toEqual([]);
+  pattern.properties.push({ type: 'Property', value: bag });
+  const arity = measureArity(fn, (_, name) => {
+    reads.push(name);
+    return [{ identifier: { ...bag }, isRead: () => true }];
+  });
+  expect(arity.effectiveArity).toBe(2);
+  expect(reads).toEqual(['bag']);
 });
