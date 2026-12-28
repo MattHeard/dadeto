@@ -1,9 +1,24 @@
 /**
- * @param {unknown} value Candidate object.
- * @returns {value is Record<string, unknown>} True when the value is an object record.
+ * @param {unknown} value Candidate integer.
+ * @returns {number | null} Integer or null.
  */
-export function isObjectLike(value) {
-  return typeof value === 'object' && value !== null;
+export function asNullableInteger(value) {
+  if (!Number.isInteger(value)) {
+    return null;
+  }
+
+  return /** @type {number} */ (value);
+}
+
+/**
+ * Preserve object identity, including arrays, when reading stored values.
+ * @param {unknown} value Candidate object.
+ * @returns {Record<string, unknown> | null} Stored object or null.
+ */
+export function asNullableObject(value) {
+  return typeof value === 'object'
+    ? /** @type {Record<string,unknown>|null} */ (value)
+    : null;
 }
 
 /**
@@ -19,7 +34,7 @@ export function asNullableString(value) {
  * @returns {Record<string, unknown>} Source object or empty object.
  */
 export function toSourceObject(value) {
-  return isObjectLike(value) ? value : {};
+  return asNullableObject(value) ?? {};
 }
 
 /**

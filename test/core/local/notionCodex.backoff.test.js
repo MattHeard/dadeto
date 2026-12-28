@@ -1,6 +1,6 @@
 import {
   parseBackoffBounds,
-  parseExponent,
+  parseIdlePoll,
 } from '../../../src/logic/boundary/local/notion-codex/backoff.js';
 import {
   binaryDelayMs,
@@ -10,7 +10,7 @@ import {
 
 const getNextIdleBackoffExponent = options =>
   nextIdleExponent(
-    parseExponent(options.previousExponent),
+    parseIdlePoll(options.previousExponent),
     options.initialExponent,
     parseBackoffBounds(options)
   );
@@ -111,7 +111,12 @@ test('keeps negative and zero bounds and prioritizes the upper cap', () => {
   expect(
     parseBackoffBounds({ initialExponent: 3, maxExponent: 1.5 })
   ).toStrictEqual({ min: 3, max: 3 });
-  expect(nextIdleExponent(0, 2, { min: 2, max: 1 })).toBe(1);
-  expect(nextIdleExponent(0, 0, { min: 0, max: 4 })).toBe(1);
+  expect(nextIdleExponent(parseIdlePoll(0), 2, { min: 2, max: 1 })).toBe(1);
+  expect(nextIdleExponent(parseIdlePoll(0), 0, { min: 0, max: 4 })).toBe(1);
   expect(binaryDelayMs(2, 7, { min: 0, max: 4 })).toBe(28);
+});
+
+test('distinguishes a first poll from a previous zero exponent', () => {
+  expect(parseIdlePoll('0')).toStrictEqual({ kind: 'initial' });
+  expect(parseIdlePoll(0)).toStrictEqual({ kind: 'repeat', previous: 0 });
 });

@@ -1,6 +1,6 @@
 import {
   asNullableString,
-  isObjectLike,
+  asNullableObject,
 } from '../../logic/boundary/local/values.js';
 
 /**
@@ -165,8 +165,9 @@ function isPermissionError(error) {
  */
 export function getErrorCode(error) {
   let code = null;
-  if (isObjectLike(error) && 'code' in error) {
-    code = asNullableString(error.code);
+  const record = asNullableObject(error);
+  if (record && 'code' in record) {
+    code = asNullableString(record.code);
   }
   return code;
 }

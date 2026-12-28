@@ -1,8 +1,8 @@
+import { asNullableObject } from '../../../../src/logic/boundary/local/values.js';
 import { jest } from '@jest/globals';
 import path from 'node:path';
 import {
   createNotionCodexStateStore,
-  normalizeActiveRun,
   normalizeNotionCodexState,
 } from '../../../../src/core/local/notion-codex/stateStore.js';
 
@@ -49,11 +49,11 @@ describe('notion codex state store core', () => {
     expect(normalized.eventLog).toHaveLength(20);
   });
 
-  test('exports normalizeActiveRun for direct branch testing', () => {
-    expect(normalizeActiveRun(null)).toBeNull();
-    expect(normalizeActiveRun(9)).toBeNull();
+  test('retains only object values for active runs', () => {
+    expect(asNullableObject(null)).toBeNull();
+    expect(asNullableObject(9)).toBeNull();
     const run = { id: 'run-2' };
-    expect(normalizeActiveRun(run)).toBe(run);
+    expect(asNullableObject(run)).toBe(run);
   });
 
   test('preserves valid scalar fields during normalization', () => {

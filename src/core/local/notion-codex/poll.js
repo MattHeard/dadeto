@@ -1,7 +1,7 @@
 import { buildNotionCodexPrompt } from './prompt.js';
 import {
   parseBackoffBounds,
-  parseExponent,
+  parseIdlePoll,
 } from '../../../logic/boundary/local/notion-codex/backoff.js';
 import {
   binaryDelayMs,
@@ -291,7 +291,7 @@ function appendIdleOutcome(state, options) {
   };
   const bounds = parseBackoffBounds(idleBackoff);
   const idleBackoffExponent = nextIdleExponent(
-    parseExponent(state.idleBackoffExponent),
+    parseIdlePoll(state.idleBackoffExponent),
     idleBackoff.initialExponent,
     bounds
   );

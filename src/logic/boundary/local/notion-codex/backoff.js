@@ -1,11 +1,4 @@
-/**
- * Read integer exponents without coercing strings or fractional values.
- * @param {unknown} value Candidate persisted exponent.
- * @returns {number | null} Valid exponent or an absent value.
- */
-export function parseExponent(value) {
-  return Number.isInteger(value) ? /** @type {number} */ (value) : null;
-}
+import { asNullableInteger } from '../values.js';
 
 /**
  * Apply the idle polling defaults independently to both bounds.
@@ -13,6 +6,16 @@ export function parseExponent(value) {
  * @returns {{min:number,max:number}} Integer bounds in configured order.
  */
 export function parseBackoffBounds(settings) {
-  const min = parseExponent(settings.initialExponent) ?? 0;
-  return { min, max: parseExponent(settings.maxExponent) ?? min };
+  const min = asNullableInteger(settings.initialExponent) ?? 0;
+  return { min, max: asNullableInteger(settings.maxExponent) ?? min };
+}
+
+/**
+ * Interpret persisted state as a first idle poll or a repeated idle poll.
+ * @param {unknown} value Last stored exponent.
+ * @returns {{kind:'initial'} | {kind:'repeat', previous:number}} Poll state.
+ */
+export function parseIdlePoll(value) {
+  const previous = asNullableInteger(value);
+  return previous === null ? { kind: 'initial' } : { kind: 'repeat', previous };
 }

@@ -8,6 +8,7 @@ export default {
   mutate: ['src/logic/{core,boundary}/local/notion-codex/*.js'],
   ignorePatterns: [
     '**',
+    '!src/logic/boundary/local/values.js',
     '!src/logic/{core,boundary}/local/notion-codex/*.js',
     '!src/logic/core/local/logic-source-paths.js',
     '!test/local/notionReplyLogic.test.js',

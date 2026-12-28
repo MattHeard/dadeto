@@ -1,37 +1,13 @@
 import {
   asNullableString,
   asStringWithFallback,
-  isObjectLike,
+  asNullableObject,
+  asNullableInteger,
   toSourceObject,
 } from '../../../logic/boundary/local/values.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {import('../../../../types/allow-effects').AllowEffectsBoundary} AllowEffectsBoundary */
-
-/**
- * @param {unknown} value Candidate run object.
- * @returns {Record<string, unknown> | null} Active run object or null.
- */
-export function normalizeActiveRun(value) {
-  let activeRun = null;
-  if (isObjectLike(value)) {
-    activeRun = value;
-  }
-
-  return activeRun;
-}
-
-/**
- * @param {unknown} value Candidate integer.
- * @returns {number | null} Integer or null.
- */
-function asNullableInteger(value) {
-  if (!Number.isInteger(value)) {
-    return null;
-  }
-
-  return /** @type {number} */ (value);
-}
 
 /**
  * @param {unknown} value Candidate list.
@@ -59,7 +35,7 @@ export function normalizeNotionCodexState(value) {
     lastSummary: asStringWithFallback(source.lastSummary, ''),
     idleBackoffExponent: asNullableInteger(source.idleBackoffExponent),
     nextPollAfter: asNullableString(source.nextPollAfter),
-    activeRun: normalizeActiveRun(source.activeRun),
+    activeRun: asNullableObject(source.activeRun),
     eventLog: asEventLog(source.eventLog),
   };
 }
@@ -77,7 +53,7 @@ function isMissingStateError(error) {
  * @returns {string | null} Error code or null.
  */
 function readErrorCode(error) {
-  return isObjectLike(error) ? asNullableString(error.code) : null;
+  return asNullableString(asNullableObject(error)?.code);
 }
 
 /**

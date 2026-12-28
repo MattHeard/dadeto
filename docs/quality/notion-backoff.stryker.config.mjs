@@ -8,6 +8,7 @@ export default {
   mutate: ['src/logic/{boundary,core}/local/notion-codex/backoff.js'],
   ignorePatterns: [
     '**',
+    '!src/logic/boundary/local/values.js',
     '!src/logic/{boundary,core}/local/notion-codex/backoff.js',
     '!src/logic/core/local/logic-source-paths.js',
     '!test/core/local/notionCodex.backoff.test.js',

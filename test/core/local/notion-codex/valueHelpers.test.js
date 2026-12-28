@@ -1,16 +1,17 @@
 import {
   asNullableString,
   asStringWithFallback,
-  isObjectLike,
+  asNullableObject,
+  asNullableInteger,
   normalizeStringArray,
   toSourceObject,
 } from '../../../../src/logic/boundary/local/values.js';
 
 describe('Notion value helpers', () => {
   it('recognizes object-like values and normalizes source objects', () => {
-    expect(isObjectLike({ value: 1 })).toBe(true);
-    expect(isObjectLike(null)).toBe(false);
-    expect(isObjectLike('text')).toBe(false);
+    expect(asNullableObject({ value: 1 })).toEqual({ value: 1 });
+    expect(asNullableObject(null)).toBeNull();
+    expect(asNullableObject('text')).toBeNull();
     const source = { value: 1 };
     expect(toSourceObject(source)).toBe(source);
     expect(toSourceObject(null)).toEqual({});
@@ -46,4 +47,10 @@ it('preserves empty strings and accepts arrays as object-like sources', () => {
   expect(asStringWithFallback('', 'fallback')).toBe('');
   const list = [];
   expect(toSourceObject(list)).toBe(list);
+});
+
+it('accepts integer exponents without coercion', () => {
+  expect(asNullableInteger(-2)).toBe(-2);
+  expect(asNullableInteger('1')).toBeNull();
+  expect(asNullableInteger(1.2)).toBeNull();
 });

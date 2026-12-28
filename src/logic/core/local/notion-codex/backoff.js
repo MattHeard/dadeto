@@ -12,13 +12,14 @@ function clampExponent(exponent, bounds) {
 
 /**
  * Advance an idle poll or start at the configured initial exponent.
- * @param {number|null} previous Persisted exponent.
+ * @param { {kind:'initial'} | {kind:'repeat', previous:number} } poll Idle state.
  * @param {number} initial Configured starting exponent.
  * @param {Bounds} bounds Configured limits.
  * @returns {number} Next idle exponent.
  */
-export function nextIdleExponent(previous, initial, bounds) {
-  return clampExponent(previous === null ? initial : previous + 1, bounds);
+export function nextIdleExponent(poll, initial, bounds) {
+  const candidate = poll.kind === 'repeat' ? poll.previous + 1 : initial;
+  return clampExponent(candidate, bounds);
 }
 
 /**
