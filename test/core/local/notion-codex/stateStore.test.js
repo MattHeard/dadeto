@@ -2,7 +2,7 @@ import { normalizeNotionCodexState } from '../../../../src/logic/boundary/local/
 import { asNullableObject } from '../../../../src/logic/boundary/local/values.js';
 import { jest } from '@jest/globals';
 import path from 'node:path';
-import { createNotionCodexStateStore } from '../../../../src/core/local/notion-codex/stateStore.js';
+import { createNotionCodexStateStore } from '../../../../src/local/notion-codex/stores.js';
 
 const TEST_PERMISSION = Object.freeze({});
 const bindEffectBoundary = handler => handler(TEST_PERMISSION);

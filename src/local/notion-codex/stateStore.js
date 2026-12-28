@@ -1,10 +1,10 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { bindEffectBoundary } from '../allow-effects.js';
-import { createNotionCodexStateStore as createNotionCodexStateStoreCore } from '../../core/local/notion-codex/stateStore.js';
+import { createNotionCodexStateStore as bindStateStore } from './stores.js';
 
 export function createNotionCodexStateStore(options = {}) {
-  return createNotionCodexStateStoreCore({
+  return bindStateStore({
     ...options,
     mkdirImpl: options.mkdirImpl ?? ((_permission, ...args) => mkdir(...args)),
     readFileImpl: options.readFileImpl ?? readFile,
