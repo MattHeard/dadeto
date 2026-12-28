@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 import { existingAssetFulfillmentSequenceFeasibility } from '../../../src/core/browser/toys/2026-08-23/existingAssetFulfillmentSequenceFeasibility.js';
-import { skuExistingStockFulfillmentFeasibility } from '../../../src/core/browser/toys/2026-08-23/skuExistingStockFulfillmentFeasibility.js';
+import { skuExistingStockFulfillmentFeasibility } from '../../../src/core/browser/toys/2026-08-23/skuExistingStock.js';
 
 const spacePoints = [
   { spacePointId: 'CUSTOMER', latitude: '52.500000', longitude: '13.400000' },

@@ -2,7 +2,7 @@ import { describe, expect, test } from '@jest/globals';
 import { spacePointRegistry } from '../../../src/core/browser/toys/2026-08-22/spacePointRegistry.js';
 import { spacetimePointRegistry } from '../../../src/core/browser/toys/2026-08-19/spacetimePointRegistry.js';
 import { spacetimeSegmentGeodesicLength } from '../../../src/core/browser/toys/2026-08-19/spacetimeSegmentGeodesicLength.js';
-import { constantSpeedGeodesicTravelDuration } from '../../../src/core/browser/toys/2026-08-20/constantSpeedGeodesicTravelDuration.js';
+import { constantSpeedGeodesicTravelDuration } from '../../../src/core/browser/toys/2026-08-20/spatialSegmentCalculations.js';
 import { wgs84CirclePointPredicate } from '../../../src/core/browser/toys/2026-08-20/wgs84CirclePointPredicate.js';
 import {
   indexResolvedPoints,

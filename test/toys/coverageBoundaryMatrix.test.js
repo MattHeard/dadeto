@@ -11,11 +11,13 @@ import { spacetimeWorldLine } from '../../src/core/browser/toys/2026-08-19/space
 import { assetPossessionSegmentCandidateFilter } from '../../src/core/browser/toys/2026-08-20/assetPossessionSegmentCandidateFilter.js';
 import { assetSegmentAssignmentPredicate } from '../../src/core/browser/toys/2026-08-20/assetSegmentAssignmentPredicate.js';
 import { personSegmentAssignmentPredicate } from '../../src/core/browser/toys/2026-08-20/personSegmentAssignmentPredicate.js';
-import { possessionContextRegistry } from '../../src/core/browser/toys/2026-08-20/possessionContextRegistry.js';
+import { possessionContextRegistry } from '../../src/core/browser/toys/2026-08-18/registryUtils.js';
 import { spacetimeWorldLinePairPredicate } from '../../src/core/browser/toys/2026-08-20/spacetimeWorldLinePairPredicate.js';
 import { wgs84CirclePointPredicate } from '../../src/core/browser/toys/2026-08-20/wgs84CirclePointPredicate.js';
-import { wgs84CircleSegmentPredicate } from '../../src/core/browser/toys/2026-08-20/wgs84CircleSegmentPredicate.js';
-import { constantSpeedGeodesicTravelDuration } from '../../src/core/browser/toys/2026-08-20/constantSpeedGeodesicTravelDuration.js';
+import {
+  wgs84CircleSegmentPredicate,
+  constantSpeedGeodesicTravelDuration,
+} from '../../src/core/browser/toys/2026-08-20/spatialSegmentCalculations.js';
 import { deliveryOutboundSegmentProposal } from '../../src/core/browser/toys/2026-08-20/deliveryOutboundSegmentProposal.js';
 import { pickupReturnSegmentProposal } from '../../src/core/browser/toys/2026-08-20/pickupReturnSegmentProposal.js';
 import { wgs84Distance } from '../../src/adapters/wgs84.js';

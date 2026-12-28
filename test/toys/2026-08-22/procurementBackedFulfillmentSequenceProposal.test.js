@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
-import { procurementBackedFulfillmentSequenceProposal } from '../../../src/core/browser/toys/2026-08-22/procurementBackedFulfillmentSequenceProposal.js';
+import { procurementBackedFulfillmentSequenceProposal } from '../../../src/core/browser/toys/2026-08-22/fulfillmentSequences.js';
 
 const request = {
   possessionContext: {

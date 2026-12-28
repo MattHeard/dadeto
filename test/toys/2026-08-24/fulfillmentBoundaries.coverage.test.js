@@ -18,8 +18,10 @@ import {
   resolveSegment,
   resolveSegmentTiming,
 } from '../../../src/core/browser/toys/2026-08-21/segmentAssignmentFeasibilityCore.js';
-import { canonicalNormalFulfillmentSequenceProposal } from '../../../src/core/browser/toys/2026-08-22/canonicalNormalFulfillmentSequenceProposal.js';
-import { procurementNormalFulfillmentComposer } from '../../../src/core/browser/toys/2026-08-22/procurementNormalFulfillmentComposer.js';
+import {
+  canonicalNormalFulfillmentSequenceProposal,
+  procurementNormalFulfillmentComposer,
+} from '../../../src/core/browser/toys/2026-08-22/fulfillmentComposition.js';
 import { procurementPrefixProposal } from '../../../src/core/browser/toys/2026-08-22/procurementPrefixProposal.js';
 import { existingAssetFulfillmentFeasibility } from '../../../src/core/browser/toys/2026-08-23/existingAssetFulfillmentFeasibility.js';
 import { existingAssetFulfillmentSequenceFeasibility } from '../../../src/core/browser/toys/2026-08-23/existingAssetFulfillmentSequenceFeasibility.js';

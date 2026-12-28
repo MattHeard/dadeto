@@ -1,8 +1,8 @@
 import { expect, test } from '@jest/globals';
-import { segmentMaximumSpeedFeasibility } from '../../../src/core/browser/toys/2026-08-21/segmentMaximumSpeedFeasibility.js';
+import { segmentMaximumSpeedFeasibility } from '../../../src/core/browser/toys/2026-08-21/segmentAssignmentFeasibilityCore.js';
 import { resolveSpeed } from '../../../src/core/browser/toys/2026-08-22/strictAssignmentCore.js';
-import { assignAssetAndCustodianToSegmentIfFeasible } from '../../../src/core/browser/toys/2026-08-21/assignAssetAndCustodianToSegmentIfFeasible.js';
-import { validatedAssetCustodianSegmentAssignment } from '../../../src/core/browser/toys/2026-08-22/validatedAssetCustodianSegmentAssignment.js';
+import { assignAssetAndCustodianToSegmentIfFeasible } from '../../../src/core/browser/toys/2026-08-21/conditionalAssignments.js';
+import { validatedAssetCustodianSegmentAssignment } from '../../../src/core/browser/toys/2026-08-22/validatedAssignments.js';
 
 /**
  * Build a two-point candidate with a controlled distance and duration.
