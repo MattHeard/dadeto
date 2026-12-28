@@ -15,6 +15,12 @@ ruleTester.run(
   createNoParameterBagAritySmugglingRule(),
   {
     valid: [
+      'function equal({a,b,c,d}) {}',
+      'function alias(bag) { const other = bag, {a,b,c,d,e} = other; }',
+      'function use(bag) { const {a,b,c,d,e} = bag; return table[bag]; }',
+      'function array(bag) { const [a,b,c,d,e] = bag; }',
+      'function empty(bag) { let other; const {} = bag; }',
+
       {
         name: 'a destructured bag at or below the effective limit is allowed',
         code: `function select(resources, fallback) {
@@ -78,6 +84,21 @@ ruleTester.run(
       },
     ],
     invalid: [
+      ...[
+        'function write(bag) { const {a,b,c,d,e} = bag; bag = {}; }',
+        'function member(bag) { const {a,b,c,d,e} = bag; return bag.a; }',
+        'function split(bag) { const {a,b} = bag, {c,d,e} = bag; }',
+        'function nested({a,b,c,d,...rest}) {}',
+      ].map(code => ({
+        code,
+        errors: [
+          {
+            messageId: 'excessiveEffectiveArity',
+            data: { syntacticArity: 1, effectiveArity: 5, maximumArity: 4 },
+          },
+        ],
+      })),
+
       {
         name: 'the firebaseResources transport pattern reports effective arity',
         code: `function setupAssignModerationJobRoute(
