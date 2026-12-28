@@ -10,7 +10,7 @@ import {
 import { renderHtmlTemplate } from '../html-template.js';
 import { cloudTemplates } from '../templates.js';
 import { withPageFooter } from '../page-footer.js';
-import { assertFunction } from '../../commonCore.js';
+import { assertFunction } from '../../index.js';
 import { sendEffectFetch } from '../effectFetch.js';
 import { GOOGLE_AUTH_STATUS_ASSET_VERSION } from '../../google-auth-status-asset-version.js';
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */

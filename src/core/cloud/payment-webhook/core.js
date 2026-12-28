@@ -1,4 +1,4 @@
-import { ensureString, resolveCallable } from '../../commonCore.js';
+import { ensureString, resolveCallable } from '../../index.js';
 export * from './parsing.js';
 import {
   buildCreditEvent,

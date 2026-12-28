@@ -10,7 +10,7 @@ import {
   buildVariantByNameQuery,
   buildPageByNumberQuery,
 } from '../cloud-core.js';
-import { whenOrNull } from '../../commonCore.js';
+import { whenOrNull } from '../../index.js';
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 import {
   normalizeShortString,

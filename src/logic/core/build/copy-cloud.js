@@ -141,7 +141,7 @@ function createIndividualFileCopiesPart1(planValues) {
     },
     {
       source: planValues.commonCoreSource,
-      target: planValues.join(planValues.infraDir, 'core', 'commonCore.js'),
+      target: planValues.join(planValues.infraDir, 'core', 'index.js'),
     },
     {
       source: planValues.errorReportingSource,
@@ -1470,9 +1470,7 @@ function createCopyCloudSourceCopies(planValues) {
     planValues.srcCoreCloudDir,
     'cloud-core.js'
   );
-  // Package the implementation behind the source barrel. Function archives
-  // flatten imports, so copying commonCore.js would leave a missing
-  // ./index.js dependency at runtime.
+  // Nested imports retain core/index.js. Flat packages reserve index.js for the handler.
   const commonCoreSource = planValues.join(planValues.srcCoreDir, 'index.js');
   const errorReportingSource = planValues.join(planValues.srcDir, errorUrlPath);
   const expressAppSource = planValues.join(
@@ -1512,7 +1510,7 @@ function createCopyCloudSourceCopies(planValues) {
         planValues.infraFunctionsDir,
         name,
         'core',
-        'commonCore.js'
+        'index.js'
       ),
     })
   );
@@ -2274,6 +2272,10 @@ export async function runCloudCopy(
 
   /** @type {Array<[string, string]>} */
   const cloudFunctionImportRewrites = [
+    // Match complete specifiers so unrelated nested index files stay untouched.
+    ["'../../core/index.js'", "'./commonCore.js'"],
+    ["'../../index.js'", "'./commonCore.js'"],
+    ["'../index.js'", "'./commonCore.js'"],
     // Core and common module rewrites
     ['../../core/commonCore.js', './commonCore.js'],
     ['../common-core.js', './commonCore.js'],

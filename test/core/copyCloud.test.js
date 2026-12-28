@@ -15,7 +15,8 @@ describe('createCopyCloudHandle', () => {
         readdir: async () => [],
         mkdir: async () => undefined,
         copyFile: async (source, target) => copied.push({ source, target }),
-        readFile: async () => '../cloud-core.js ../allow-effects.js',
+        readFile: async () =>
+          "../cloud-core.js ../allow-effects.js '../index.js' '../../index.js' '../../core/index.js' '../other/index.js'",
         writeFile: async (filePath, contents) =>
           written.push({ filePath, contents }),
       },
@@ -23,6 +24,12 @@ describe('createCopyCloudHandle', () => {
     });
 
     expect(handle).toBeUndefined();
+    expect(written).toContainEqual({
+      filePath: '/repo/infra/cloud-functions/submit-new-story/cloud-core.js',
+      contents: expect.stringContaining(
+        "'./commonCore.js' './commonCore.js' './commonCore.js' '../other/index.js'"
+      ),
+    });
     expect(copied.length).toBeGreaterThan(20);
     expect(copied).toContainEqual({
       source: '/repo/src/cloud/allow-effects.js',

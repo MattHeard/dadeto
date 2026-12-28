@@ -256,11 +256,7 @@ describe('cloud browser entrypoints', () => {
       expect.arrayContaining([
         ['read', '/project/src/core/browser'],
         ['mkdir', '/project/infra/core/browser'],
-        [
-          'copy',
-          '/project/src/core/index.js',
-          '/project/infra/core/commonCore.js',
-        ],
+        ['copy', '/project/src/core/index.js', '/project/infra/core/index.js'],
         [
           'copy',
           '/project/src/core/express-app.js',

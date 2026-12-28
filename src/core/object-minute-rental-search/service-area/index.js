@@ -1,5 +1,5 @@
 import { calculateWgs84SurfaceDistance as wgs84Distance } from '../../../logic/core/wgs84/wgs84.js';
-import { whenOrNull } from '../../commonCore.js';
+import { whenOrNull } from '../../index.js';
 
 export const SOPHIE_CHARLOTTE_SERVICE_AREA = Object.freeze({
   center: Object.freeze({ latitude: 52.510833, longitude: 13.296667 }),

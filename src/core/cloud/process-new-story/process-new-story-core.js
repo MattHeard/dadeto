@@ -7,7 +7,7 @@ import {
   forEachMappedEntries,
   stringOrFallback,
   trimmedStringOrEmpty,
-} from '../../commonCore.js';
+} from '../../index.js';
 
 let findAvailablePageNumberResolver = defaultFindAvailablePageNumber;
 

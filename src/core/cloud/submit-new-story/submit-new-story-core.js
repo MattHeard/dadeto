@@ -25,7 +25,7 @@ import {
   whenNotNullish,
   whenOrDefault,
   assertFunction,
-} from '../../commonCore.js';
+} from '../../index.js';
 import { createResponder } from '../responder-utils.js';
 import { normalizeExpressRequest } from '../request-normalization.js';
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */

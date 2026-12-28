@@ -1,5 +1,5 @@
-import { ensureString, isNonNullObject } from '../../commonCore.js';
-export { assertFunction as requireWebhookDependency } from '../../commonCore.js';
+import { ensureString, isNonNullObject } from '../../index.js';
+export { assertFunction as requireWebhookDependency } from '../../index.js';
 
 /** @typedef {{ body?: unknown, headers?: Record<string, unknown> }} RequestLike */
 

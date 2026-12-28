@@ -72,6 +72,12 @@ function originalProcessCopies(copies) {
         target.startsWith('/reference/infra/cloud-functions/')
     )
     .map(([, target]) => target.slice(0, -'core/browser/witness.js'.length));
+  for (const root of ['/reference/infra/', ...targets]) {
+    const pair = ['/reference/src/core/index.js', `${root}core/index.js`];
+    const index = copies.findIndex(([, target]) => target === pair[1]);
+    expect(copies[index]).toEqual(pair);
+    copies[index] = [pair[0], `${root}core/commonCore.js`];
+  }
   const expected = targets.flatMap(root =>
     sharedPaths.map(file => [`/reference/src/${file}`, root + file])
   );

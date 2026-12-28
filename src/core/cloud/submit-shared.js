@@ -8,7 +8,7 @@ import {
   tryGetHeader,
 } from './cloud-core.js';
 import { resolveAuthorIdFromHeader } from './auth-helpers.js';
-import { assertFunction } from '../commonCore.js';
+import { assertFunction } from '../index.js';
 import { normalizeExpressRequest } from './request-normalization.js';
 
 /** @typedef {import('../../../types/native-http').NativeHttpRequest} NativeHttpRequest */

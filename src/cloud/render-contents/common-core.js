@@ -1,1 +1,1 @@
-export * from '../../core/commonCore.js';
+export * from '../../core/index.js';

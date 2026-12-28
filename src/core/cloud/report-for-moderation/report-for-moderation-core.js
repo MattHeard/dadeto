@@ -3,7 +3,7 @@ import {
   assertFunction,
   trimmedStringOrEmpty,
   clampNumber,
-} from '../../commonCore.js';
+} from '../../index.js';
 import {
   createCorsOriginHandler,
   createCorsOptions as buildCorsOptions,

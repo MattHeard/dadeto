@@ -14,7 +14,7 @@ import {
   calculateModeratorReputations,
   fetchModerationRatings,
 } from '../../core/cloud/recalculate-moderator-reputation/recalculate-moderator-reputation-core.js';
-import { ADMIN_UID } from '../../core/commonCore.js';
+import { ADMIN_UID } from '../../core/index.js';
 import { writeModeratorReputations } from './effect-adapters.js';
 import {
   initializeModeratorReputationFirebase,
