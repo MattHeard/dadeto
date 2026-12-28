@@ -6,7 +6,7 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import tautologicalWrapperRule from './src/lint/tautological-wrapper.js';
 import createNoParameterBagAritySmugglingRule from './src/lint/no-parameter-bag-arity-smuggling.js';
 import ts from 'typescript';
-import { createAllowEffectsRule } from './src/core/scripts/allow-effects.js';
+import { createAllowEffectsRule } from './src/lint/allow-effects.js';
 import { LOGIC_SOURCE_ROOTS } from './src/logic/core/local/logic-source-paths.js';
 
 let capabilityProgramCache;

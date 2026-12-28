@@ -2,7 +2,7 @@ import { Linter, ESLint } from 'eslint';
 import ts from 'typescript';
 import { resolve } from 'node:path';
 import { capabilityProgramFor } from '../../eslint.config.js';
-import { createAllowEffectsRule } from '../../src/core/scripts/allow-effects.js';
+import { createAllowEffectsRule } from '../../src/lint/allow-effects.js';
 
 const filename = resolve(
   'src/core/cloud/submit-new-story/capability-fixture.js'
@@ -193,4 +193,22 @@ test.each(['const longerName = 1;', 'function different() {}'])(
 
 test('ignores import.meta identifiers that have no compiler expression node', () => {
   expect(findings('const meta = import.meta.url;')).toEqual([]);
+});
+
+test('a permission without a compiler binding cannot establish ownership', () => {
+  const source =
+    '/** @param {AllowEffects} permission */ function work(permission) { send(permission, "unresolved"); }';
+  const messages = findings(source, (name, text) => {
+    const program = capabilityProgramFor(name, text);
+    const checker = program.getTypeChecker();
+    return {
+      ...program,
+      getTypeChecker: () => ({
+        ...checker,
+        getSymbolAtLocation: () => undefined,
+      }),
+    };
+  });
+  expect(messages).toContain('unowned');
+  expect(messages).toContain('call');
 });
