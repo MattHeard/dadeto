@@ -1,7 +1,9 @@
 import { describe, expect, test } from '@jest/globals';
-import { canonicalNormalFulfillmentSequenceProposal } from '../../../src/core/browser/toys/2026-08-22/canonicalNormalFulfillmentSequenceProposal.js';
+import {
+  canonicalNormalFulfillmentSequenceProposal,
+  procurementNormalFulfillmentComposer,
+} from '../../../src/core/browser/toys/2026-08-22/fulfillmentComposition.js';
 import { procurementPrefixProposal } from '../../../src/core/browser/toys/2026-08-22/procurementPrefixProposal.js';
-import { procurementNormalFulfillmentComposer } from '../../../src/core/browser/toys/2026-08-22/procurementNormalFulfillmentComposer.js';
 
 const normalRequest = {
   possessionContext: {

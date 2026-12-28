@@ -2,7 +2,7 @@
 
 import { normalizeCoordinateRecord } from '../2026-08-18/registryUtils.js';
 import { resolvePointRecords } from './spacePointResolution.js';
-import { normalFulfillmentSequenceProposal } from './normalFulfillmentSequenceProposal.js';
+import { normalFulfillmentSequenceProposal } from './fulfillmentSequences.js';
 import {
   createFulfillmentToy,
   mergeUniqueRecords,

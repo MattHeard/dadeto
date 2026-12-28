@@ -1,7 +1,9 @@
 import { describe, expect, test } from '@jest/globals';
-import { validatedAssetSegmentAssignment } from '../../../src/core/browser/toys/2026-08-22/validatedAssetSegmentAssignment.js';
-import { validatedRunnerSegmentAssignment } from '../../../src/core/browser/toys/2026-08-22/validatedRunnerSegmentAssignment.js';
-import { validatedAssetCustodianSegmentAssignment } from '../../../src/core/browser/toys/2026-08-22/validatedAssetCustodianSegmentAssignment.js';
+import {
+  validatedAssetSegmentAssignment,
+  validatedRunnerSegmentAssignment,
+  validatedAssetCustodianSegmentAssignment,
+} from '../../../src/core/browser/toys/2026-08-22/validatedAssignments.js';
 import {
   buildPoints,
   normalizeMaximumSpeed,

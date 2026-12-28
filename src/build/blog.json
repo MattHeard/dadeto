@@ -385,7 +385,7 @@
         "Propose a fixed-duration delivery interval and test runner schedule and commitment coverage."
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-27/deliveryOutboundRunnerFeasibility.js",
+        "modulePath": "/core/browser/toys/2026-08-27/searchFeasibilityCore.js",
         "functionName": "deliveryOutboundRunnerFeasibility",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -407,7 +407,7 @@
         "Place and validate the opaque fixed-duration procurement interval before delivery."
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-27/procurementSegmentFeasibility.js",
+        "modulePath": "/core/browser/toys/2026-08-27/searchFeasibilityCore.js",
         "functionName": "procurementSegmentFeasibility",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -429,7 +429,7 @@
         "Propose a fixed-duration pickup return and test runner coverage."
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-27/pickupReturnRunnerFeasibility.js",
+        "modulePath": "/core/browser/toys/2026-08-27/searchFeasibilityCore.js",
         "functionName": "pickupReturnRunnerFeasibility",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -451,7 +451,7 @@
         "Serially compose delivery, procurement, and pickup feasibility guards for the POC."
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-27/procurementBackedFulfillmentFeasibilityComposition.js",
+        "modulePath": "/core/browser/toys/2026-08-27/searchFeasibilityCore.js",
         "functionName": "procurementBackedFulfillmentFeasibilityComposition",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -527,7 +527,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-23/skuExistingStockFulfillmentFeasibility.js",
+        "modulePath": "/core/browser/toys/2026-08-23/skuExistingStock.js",
         "functionName": "skuExistingStockFulfillmentFeasibility",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -587,7 +587,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-23/skuExistingStockFeasibility.js",
+        "modulePath": "/core/browser/toys/2026-08-23/skuExistingStock.js",
         "functionName": "skuExistingStockFeasibility",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -640,7 +640,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-22/procurementNormalFulfillmentComposer.js",
+        "modulePath": "/core/browser/toys/2026-08-22/fulfillmentComposition.js",
         "functionName": "procurementNormalFulfillmentComposer",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -700,7 +700,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-22/canonicalNormalFulfillmentSequenceProposal.js",
+        "modulePath": "/core/browser/toys/2026-08-22/fulfillmentComposition.js",
         "functionName": "canonicalNormalFulfillmentSequenceProposal",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -731,7 +731,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-22/normalFulfillmentSequenceProposal.js",
+        "modulePath": "/core/browser/toys/2026-08-22/fulfillmentSequences.js",
         "functionName": "normalFulfillmentSequenceProposal",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -763,7 +763,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-22/procurementBackedFulfillmentSequenceProposal.js",
+        "modulePath": "/core/browser/toys/2026-08-22/fulfillmentSequences.js",
         "functionName": "procurementBackedFulfillmentSequenceProposal",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -825,7 +825,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-22/validatedAssetCustodianSegmentAssignment.js",
+        "modulePath": "/core/browser/toys/2026-08-22/validatedAssignments.js",
         "functionName": "validatedAssetCustodianSegmentAssignment",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -857,7 +857,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-22/validatedRunnerSegmentAssignment.js",
+        "modulePath": "/core/browser/toys/2026-08-22/validatedAssignments.js",
         "functionName": "validatedRunnerSegmentAssignment",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -888,7 +888,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-22/validatedAssetSegmentAssignment.js",
+        "modulePath": "/core/browser/toys/2026-08-22/validatedAssignments.js",
         "functionName": "validatedAssetSegmentAssignment",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -918,7 +918,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-21/assignAssetAndCustodianToSegmentIfFeasible.js",
+        "modulePath": "/core/browser/toys/2026-08-21/conditionalAssignments.js",
         "functionName": "assignAssetAndCustodianToSegmentIfFeasible",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -949,7 +949,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-21/assignRunnerToSegmentIfFeasible.js",
+        "modulePath": "/core/browser/toys/2026-08-21/conditionalAssignments.js",
         "functionName": "assignRunnerToSegmentIfFeasible",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -980,7 +980,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-21/assignAssetToSegmentIfFeasible.js",
+        "modulePath": "/core/browser/toys/2026-08-21/conditionalAssignments.js",
         "functionName": "assignAssetToSegmentIfFeasible",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1003,7 +1003,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-21/segmentMaximumSpeedFeasibility.js",
+        "modulePath": "/core/browser/toys/2026-08-21/segmentAssignmentFeasibilityCore.js",
         "functionName": "segmentMaximumSpeedFeasibility",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1026,7 +1026,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-21/runnerShiftSegmentFeasibility.js",
+        "modulePath": "/core/browser/toys/2026-08-21/segmentAssignmentFeasibilityCore.js",
         "functionName": "runnerShiftSegmentFeasibility",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1049,7 +1049,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-21/segmentAssignmentFeasibility.js",
+        "modulePath": "/core/browser/toys/2026-08-21/segmentAssignmentFeasibilityCore.js",
         "functionName": "segmentAssignmentFeasibility",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1102,7 +1102,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-20/possessionContextRegistry.js",
+        "modulePath": "/core/browser/toys/2026-08-18/registryUtils.js",
         "functionName": "possessionContextRegistry",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1171,7 +1171,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-20/constantSpeedGeodesicTravelDuration.js",
+        "modulePath": "/core/browser/toys/2026-08-20/spatialSegmentCalculations.js",
         "functionName": "constantSpeedGeodesicTravelDuration",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1194,7 +1194,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-08-20/wgs84CircleSegmentPredicate.js",
+        "modulePath": "/core/browser/toys/2026-08-20/spatialSegmentCalculations.js",
         "functionName": "wgs84CircleSegmentPredicate",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"

@@ -1,14 +1,16 @@
 import { expect, test } from '@jest/globals';
-import { segmentAssignmentFeasibility } from '../../../src/core/browser/toys/2026-08-21/segmentAssignmentFeasibility.js';
-import { runnerShiftSegmentFeasibility } from '../../../src/core/browser/toys/2026-08-21/runnerShiftSegmentFeasibility.js';
-import { segmentMaximumSpeedFeasibility } from '../../../src/core/browser/toys/2026-08-21/segmentMaximumSpeedFeasibility.js';
-import { assignAssetToSegmentIfFeasible } from '../../../src/core/browser/toys/2026-08-21/assignAssetToSegmentIfFeasible.js';
-import { assignRunnerToSegmentIfFeasible } from '../../../src/core/browser/toys/2026-08-21/assignRunnerToSegmentIfFeasible.js';
-import { assignAssetAndCustodianToSegmentIfFeasible } from '../../../src/core/browser/toys/2026-08-21/assignAssetAndCustodianToSegmentIfFeasible.js';
 import {
+  segmentAssignmentFeasibility,
+  runnerShiftSegmentFeasibility,
+  segmentMaximumSpeedFeasibility,
   evaluateWorldLine,
   overlaps,
 } from '../../../src/core/browser/toys/2026-08-21/segmentAssignmentFeasibilityCore.js';
+import {
+  assignAssetToSegmentIfFeasible,
+  assignRunnerToSegmentIfFeasible,
+  assignAssetAndCustodianToSegmentIfFeasible,
+} from '../../../src/core/browser/toys/2026-08-21/conditionalAssignments.js';
 import { appendAtomically } from '../../../src/core/browser/toys/2026-08-21/safeAssignmentPersistence.js';
 
 const points = [
