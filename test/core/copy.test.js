@@ -872,6 +872,7 @@ describe('createCopyCore copy workflows', () => {
       const testEntry = createFileEntry('root.test.js');
       const directoryEntry = createDirectoryEntry('nested');
       const logicFiles = [
+        'logic/core/browser/inputHandlers/fileInputSettings.js',
         'logic/core/browser/toys/2024-10-02/hello.js',
         'logic/core/browser/toys/2025-03-19/identity.js',
         'logic/core/browser/toys/2026-11-14/paint.js',
