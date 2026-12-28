@@ -11,6 +11,7 @@ export default {
     '!src/logic/{core,boundary}/local/notion-codex/*.js',
     '!src/logic/core/local/logic-source-paths.js',
     '!test/local/notionReplyLogic.test.js',
+    '!test/core/local/notionCodex.backoff.test.js',
     '!jest.config.mjs',
     '!jest.mutation.config.mjs',
     '!package.json',
@@ -18,7 +19,10 @@ export default {
   jest: {
     ...base.jest,
     config: {
-      testMatch: ['<rootDir>/test/local/notionReplyLogic.test.js'],
+      testMatch: [
+        '<rootDir>/test/local/notionReplyLogic.test.js',
+        '<rootDir>/test/core/local/notionCodex.backoff.test.js',
+      ],
     },
   },
   reporters: ['progress', 'json'],

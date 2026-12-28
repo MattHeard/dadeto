@@ -1,9 +1,13 @@
 import { buildNotionCodexPrompt } from './prompt.js';
 import {
-  getBinaryBackoffDelayMs,
-  getNextIdleBackoffExponent,
+  parseBackoffBounds,
+  parseExponent,
+} from '../../../logic/boundary/local/notion-codex/backoff.js';
+import {
+  binaryDelayMs,
+  nextIdleExponent,
   getNextPollAfterIso,
-} from './backoff.js';
+} from '../../../logic/core/local/notion-codex/backoff.js';
 import { arrayOrEmpty, whenOrNull } from '../../index.js';
 
 // Stryker disable all -- this module is the fixed Notion Codex polling,
@@ -285,17 +289,17 @@ function appendIdleOutcome(state, options) {
     initialExponent: 0,
     maxExponent: 9,
   };
-  const idleBackoffExponent = getNextIdleBackoffExponent({
-    previousExponent: state.idleBackoffExponent,
-    initialExponent: idleBackoff.initialExponent,
-    maxExponent: idleBackoff.maxExponent,
-  });
-  const delayMs = getBinaryBackoffDelayMs({
-    exponent: idleBackoffExponent,
-    baseDelayMs: idleBackoff.baseDelayMs,
-    initialExponent: idleBackoff.initialExponent,
-    maxExponent: idleBackoff.maxExponent,
-  });
+  const bounds = parseBackoffBounds(idleBackoff);
+  const idleBackoffExponent = nextIdleExponent(
+    parseExponent(state.idleBackoffExponent),
+    idleBackoff.initialExponent,
+    bounds
+  );
+  const delayMs = binaryDelayMs(
+    idleBackoffExponent,
+    idleBackoff.baseDelayMs,
+    bounds
+  );
   const nextPollAfter = getNextPollAfterIso({
     now: options.now,
     delayMs,

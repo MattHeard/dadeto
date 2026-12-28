@@ -1,4 +1,7 @@
-import { asNullableString, isObjectLike } from '../../logic/boundary/local/values.js';
+import {
+  asNullableString,
+  isObjectLike,
+} from '../../logic/boundary/local/values.js';
 
 /**
  * Build the local writer runtime and startup handlers.

@@ -1,8 +1,25 @@
 import {
-  getBinaryBackoffDelayMs,
-  getNextIdleBackoffExponent,
+  parseBackoffBounds,
+  parseExponent,
+} from '../../../src/logic/boundary/local/notion-codex/backoff.js';
+import {
+  binaryDelayMs,
+  nextIdleExponent,
   getNextPollAfterIso,
-} from '../../../src/core/local/notion-codex/backoff.js';
+} from '../../../src/logic/core/local/notion-codex/backoff.js';
+
+const getNextIdleBackoffExponent = options =>
+  nextIdleExponent(
+    parseExponent(options.previousExponent),
+    options.initialExponent,
+    parseBackoffBounds(options)
+  );
+const getBinaryBackoffDelayMs = options =>
+  binaryDelayMs(
+    options.exponent,
+    options.baseDelayMs,
+    parseBackoffBounds(options)
+  );
 
 describe('notion codex backoff helpers', () => {
   test('increments and clamps the idle exponent', () => {
@@ -85,4 +102,16 @@ describe('notion codex backoff helpers', () => {
       })
     ).toBe('2026-04-30T07:46:00.000Z');
   });
+});
+
+test('keeps negative and zero bounds and prioritizes the upper cap', () => {
+  expect(
+    parseBackoffBounds({ initialExponent: -2, maxExponent: 0 })
+  ).toStrictEqual({ min: -2, max: 0 });
+  expect(
+    parseBackoffBounds({ initialExponent: 3, maxExponent: 1.5 })
+  ).toStrictEqual({ min: 3, max: 3 });
+  expect(nextIdleExponent(0, 2, { min: 2, max: 1 })).toBe(1);
+  expect(nextIdleExponent(0, 0, { min: 0, max: 4 })).toBe(1);
+  expect(binaryDelayMs(2, 7, { min: 0, max: 4 })).toBe(28);
 });
