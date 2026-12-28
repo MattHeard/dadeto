@@ -1,4 +1,4 @@
-/** @type {ReadonlySet<string | undefined>} */
+/** @type {Set<string | undefined>} */
 const FUNCTION_NODE_TYPES = new Set([
   'FunctionDeclaration',
   'FunctionExpression',
