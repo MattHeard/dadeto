@@ -1,14 +1,16 @@
 import {
-  abortRemainingChildren,
-  buildSpawnFailure,
-  forwardStreamLines,
-  getDefaultOutputStream,
-  handleChildClose,
   runEntriesInParallel,
   shouldIgnoreClosedChild,
-  writeStableFileTimestamp,
-} from '../../src/core/build/process-utils.js';
+  forwardStreamLines,
+  abortRemainingChildren,
+  buildSpawnFailure,
+  handleChildClose,
+  getDefaultOutputStream,
+  commonCoreTestUtils,
+} from '../../src/core/index.js';
 import { jest } from '@jest/globals';
+
+const { writeStableFileTimestamp } = commonCoreTestUtils;
 
 describe('process utilities', () => {
   it('evaluates fail-fast close filtering and runs entries', async () => {
@@ -58,10 +60,10 @@ describe('process utilities', () => {
     forwardStreamLines(stream, line => writes.push(line));
     expect(stream.setEncoding).toHaveBeenCalledWith('utf8');
     handlers.data('first\nsecond\npart');
-    handlers.data('ial\n');
+    handlers.data('ial\ntrailing');
     handlers.end();
     handlers.close();
-    expect(writes).toEqual(['first', 'second', 'partial']);
+    expect(writes).toEqual(['first', 'second', 'partial', 'trailing']);
     const noEncodingHandlers = {};
     forwardStreamLines(
       {
@@ -120,7 +122,9 @@ describe('process utilities', () => {
         },
       };
     };
-    const success = makeInput({ timeoutId: setTimeout(() => {}, 10000) });
+    const success = makeInput({
+      state: { settled: false, timeoutId: setTimeout(() => {}, 10000) },
+    });
     handleChildClose(success.run, success.completion, success.handlers);
     expect(success.handlers.emitEvent).toHaveBeenCalledWith(
       {},
@@ -191,6 +195,7 @@ describe('process utilities', () => {
         () => 5
       ).durationMs
     ).toBe(0);
+    expect(getDefaultOutputStream('missing').write('ignored')).toBeUndefined();
     expect(getDefaultOutputStream('stdout')).toBe(process.stdout);
     expect(getDefaultOutputStream('stderr')).toBe(process.stderr);
   });

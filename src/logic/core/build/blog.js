@@ -774,15 +774,13 @@ export function createCopyCore(options) {
       copyFile(source, destination);
     });
 
-    const browserSharedBuildModule = join(
-      dirs.srcCoreDir,
-      'build/process-utils.js'
-    );
-    if (io.directoryExists(dirname(browserSharedBuildModule))) {
-      copyFile(
-        browserSharedBuildModule,
-        join(dirs.publicCoreDir, 'build/process-utils.js')
-      );
+    for (const file of [
+      'logic/core/build/process-utils.js',
+      'logic/boundary/build/process-inputs.js',
+    ]) {
+      const source = join(dirs.srcDir, file);
+      if (io.directoryExists(dirname(source)))
+        copyFile(source, join(dirs.publicDir, file));
     }
 
     messageLogger.info('Core root scripts copied successfully!');

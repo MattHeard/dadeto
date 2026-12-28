@@ -52,8 +52,52 @@ const wgs84Copies = [
   ],
 ];
 
+const processPaths = [
+  'logic/core/build/process-utils.js',
+  'logic/boundary/build/process-inputs.js',
+];
+
+/**
+ * Check all migrated files before projecting the original process copy steps.
+ * @param {string[][]} copies Recorded source and destination pairs.
+ * @returns {string[][]} Historical paths for the immutable digest comparison.
+ */
+function originalProcessCopies(copies) {
+  const targets = copies
+    .filter(
+      ([source, target]) =>
+        source === '/reference/src/core/browser/witness.js' &&
+        target.startsWith('/reference/infra/cloud-functions/')
+    )
+    .map(([, target]) => target.slice(0, -'core/browser/witness.js'.length));
+  const expected = targets.flatMap(root =>
+    processPaths.map(file => [`/reference/src/${file}`, root + file])
+  );
+  const start = copies.findIndex(([source]) => source === expected[0][0]);
+  expect(copies.slice(start, start + expected.length)).toEqual(expected);
+  const old = 'core/build/process-utils.js';
+  const restored = [...copies];
+  restored.splice(
+    start,
+    expected.length,
+    ...targets.map(root => [`/reference/src/${old}`, root + old])
+  );
+  return restored.flatMap(pair => {
+    const [source, target] = pair;
+    if (
+      source !== '/reference/src/core/browser/witness.js' ||
+      !target.startsWith('/reference/infra/cloud-functions/')
+    )
+      return [pair];
+    return [
+      pair,
+      pair.map(file => file.replace('/core/browser/', '/core/build/')),
+    ];
+  });
+}
+
 it.each([0, 1, 2])(
-  'preserves the complete immutable deployment effects with only the explicit WGS84 and heat-pump deltas, scenario %s',
+  'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump and process module deltas, scenario %s',
   async index => {
     expect(baseline.baseline).toBe('bde25b950cf237a1e0b65a4e4a6d2e7ef0f8e2b1');
     expect(baseline.sourceSha256).toBe(
@@ -74,8 +118,15 @@ it.each([0, 1, 2])(
     );
     const normalized = {
       ...effects,
+      directories: effects.directories.flatMap((dir, i, dirs) =>
+        dir === '/reference/src/core/browser' && i !== dirs.length - 1
+          ? [dir, '/reference/src/core/build']
+          : [dir]
+      ),
       copies: [
-        ...effects.copies.slice(0, -7 - heatPumpCopies.length),
+        ...originalProcessCopies(
+          effects.copies.slice(0, -7 - heatPumpCopies.length)
+        ),
         ...baseline.legacyWgs84Copies,
       ],
     };
