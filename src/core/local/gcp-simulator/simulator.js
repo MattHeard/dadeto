@@ -6,7 +6,7 @@ import { ADMIN_UID } from '../../index.js';
 import { createFakeFieldValue, createFakeFirestore } from './fake-firestore.js';
 import { createSearchHttpHandler } from '../../object-minute-rental-search/search-http.js';
 import { createObjectMinuteRentalSearch } from '../../object-minute-rental-search/search-application.js';
-import { DEFAULT_RUNNER_ID } from '../../object-minute-rental-search/search-config.js';
+import { DEFAULT_RUNNER_ID } from '../../../logic/core/object-minute-rental-search/search-config.js';
 import { createBrowserRunnerCommitmentsRepository } from '../../object-minute-rental-search/commitment-records/index.js';
 import { SOPHIE_CHARLOTTE_SERVICE_AREA } from '../../object-minute-rental-search/service-area/index.js';
 import {

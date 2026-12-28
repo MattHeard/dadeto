@@ -2117,6 +2117,14 @@ function createCopyCloudPlan(deps, moduleUrl) {
     }))
   );
   individualFileCopies.push(
+    ...['search-config.js', 'timing.js'].map(file => {
+      const folder = 'object-minute-rental-search';
+      const asset = join('logic', 'core', folder, file);
+      return {
+        source: join(srcDir, asset),
+        target: join(infraFunctionsDir, folder, asset),
+      };
+    }),
     ...createHeatPumpAssetCopies(
       srcDir,
       join(infraFunctionsDir, 'object-minute-rental-search'),

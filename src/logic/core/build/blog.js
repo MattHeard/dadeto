@@ -776,6 +776,8 @@ export function createCopyCore(options) {
 
     for (const file of [
       'logic/core/browser/inputHandlers/fileInputSettings.js',
+      'logic/core/object-minute-rental-search/search-config.js',
+      'logic/core/object-minute-rental-search/timing.js',
       'logic/core/browser/toys/2024-10-02/hello.js',
       'logic/core/browser/toys/2025-03-19/identity.js',
       'logic/core/browser/toys/2026-11-14/paint.js',

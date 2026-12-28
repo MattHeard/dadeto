@@ -22,7 +22,7 @@ import { createAllowEffects } from '../../src/cloud/allow-effects.js';
 import { createSearchHttpResponseEffectAdapters } from '../../src/cloud/object-minute-rental-search/effect-adapters.js';
 import { resolveSearchHttpAllowedOrigins } from '../../src/cloud/object-minute-rental-search/allowed-origins.js';
 import { createObjectMinuteRentalSearch } from '../../src/core/object-minute-rental-search/search-application.js';
-import { DEFAULT_RUNNER_ID } from '../../src/core/object-minute-rental-search/search-config.js';
+import { DEFAULT_RUNNER_ID } from '../../src/logic/core/object-minute-rental-search/search-config.js';
 import {
   evaluateServiceAreaFeasibility,
   pointInsideWgs84Circle,

@@ -1,4 +1,4 @@
-import { durationMilliseconds } from '../timing.js';
+import { durationMilliseconds } from '../../../logic/core/object-minute-rental-search/timing.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 

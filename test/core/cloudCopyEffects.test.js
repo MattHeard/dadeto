@@ -129,6 +129,12 @@ it.each([0, 1, 2])(
       heatPumpCopies
     );
     const copies = effects.copies.slice(0, -7 - heatPumpCopies.length);
+    expect(copies.splice(-2)).toEqual(
+      ['search-config.js', 'timing.js'].map(file => {
+        const asset = `logic/core/object-minute-rental-search/${file}`;
+        return [`/reference/src/${asset}`, destination + asset];
+      })
+    );
     const urlPath = 'logic/boundary/error-reporting/url.js';
     for (const root of ['infra', 'infra/cloud-functions/errors']) {
       const expected = [
