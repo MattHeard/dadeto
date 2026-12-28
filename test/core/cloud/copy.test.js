@@ -1,6 +1,7 @@
+import { parseCopyPlan } from '../../../src/logic/boundary/build/copy-plan.js';
 import { jest } from '@jest/globals';
 import path from 'path';
-import { createCopyToInfraCore } from '../../../src/core/build/copy.js';
+import { createCopyToInfraCore } from '../../../src/logic/core/build/copy.js';
 
 const posix = path.posix;
 
@@ -11,7 +12,11 @@ const createDirent = (name, { file = true } = {}) => ({
 });
 
 const projectRoot = '/project';
-const core = createCopyToInfraCore({ projectRoot, path: posix });
+const core = createCopyToInfraCore({
+  parsePlan: parseCopyPlan,
+  projectRoot,
+  path: posix,
+});
 
 describe('createCopyToInfraCore', () => {
   describe('formatPathForLog', () => {
@@ -19,6 +24,7 @@ describe('createCopyToInfraCore', () => {
       const relative = jest.fn(posix.relative);
       const pathDependencies = { ...posix, relative };
       const helpers = createCopyToInfraCore({
+        parsePlan: parseCopyPlan,
         projectRoot,
         path: pathDependencies,
       });

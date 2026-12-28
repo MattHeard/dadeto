@@ -2,7 +2,7 @@
 // traversal, and dependency-classification details are observable through the
 // complete graph-analysis contract rather than independently per helper.
 import { isNonNullObject } from '../commonCore.js';
-import { isFunctionNodeType } from './function-node-types.js';
+import { isFunctionNodeType } from '../../logic/core/scripts/function-node-types.js';
 
 const FUNCTION_NODE_FIELDS = ['id', 'name', 'file', 'line', 'exported'];
 

@@ -3,7 +3,7 @@ import prettier from 'prettier';
 import {
   createCloudTemplateHandle,
   CLOUD_TEMPLATE_OUTPUT,
-} from '../core/local/cloud-templates.js';
+} from '../logic/core/local/cloud-templates.js';
 import { bindEffectBoundary } from './allow-effects.js';
 
 const handle = createCloudTemplateHandle({

@@ -2,7 +2,7 @@ import {
   createLinksBar,
   createNavbar,
   createNavbarHandle,
-} from '../../src/core/build/navbar.js';
+} from '../../src/logic/core/build/navbar.js';
 
 describe('navbar builders', () => {
   it('renders every filter option and active state', () => {

@@ -170,7 +170,7 @@ simulatorConstructor({}, {});
 createSimulatorHandle(simulatorConstructor, {});
 
 // Build table source capabilities are required; no ambient filesystem defaults.
-import { createStaticJsonlTable } from '../src/core/build/staticJsonlTable.js';
+import { createStaticJsonlTable } from '../src/build/adapters/staticJsonlTable.js';
 const portableTables = createStaticJsonlTable({
   fileSystem: { readFileSync: () => '{"score":1}' },
   paths: { resolve: (...parts) => parts.join('|'), isAbsolute: () => false },

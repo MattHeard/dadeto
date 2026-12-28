@@ -1,4 +1,4 @@
-import { createHeadHandle } from '../core/build/head.js';
+import { createHeadHandle } from '../logic/core/build/head.js';
 
 const handle = createHeadHandle();
 

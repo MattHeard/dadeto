@@ -1,7 +1,5 @@
-import {
-  createStaticJsonlTable,
-  compareRows,
-} from '../../src/core/build/staticJsonlTable.js';
+import { compareRows } from '../../src/logic/core/build/staticJsonlTable.js';
+import { createStaticJsonlTable } from '../../src/build/adapters/staticJsonlTable.js';
 
 /**
  * Bind an in-memory source for exact parser and markup regressions.

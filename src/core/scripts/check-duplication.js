@@ -3,7 +3,7 @@ import {
   runGateCommand,
   useDefaultValue,
 } from './gate-utils.js';
-import { createDefaultGateScriptOptions } from './gate-script-defaults.js';
+import { createDefaultGateScriptOptions } from '../../logic/core/scripts/gate-script-defaults.js';
 import { parseObjectRecord } from '../browser/validation.js';
 
 /**

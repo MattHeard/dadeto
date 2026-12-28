@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { jest } from '@jest/globals';
-import { createCopyCloudHandle } from '../../src/core/build/copy-cloud.js';
+import { createCopyCloudHandle } from '../../src/build/adapters/copy-cloud.js';
 
 describe('createCopyCloudHandle', () => {
   test('builds and executes the cloud copy plan with injected adapters', async () => {
@@ -8,7 +8,7 @@ describe('createCopyCloudHandle', () => {
     const written = [];
     const logger = { info: jest.fn() };
     const handle = await createCopyCloudHandle({
-      fileURLToPathFn: () => '/repo/src/core/build/copy-cloud.js',
+      fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
       dirnameFn: path.dirname,
       pathModule: path.posix,
       fsPromisesModule: {
@@ -70,7 +70,7 @@ describe('createCopyCloudHandle', () => {
     const log = jest.spyOn(console, 'log').mockImplementation(() => {});
     try {
       await createCopyCloudHandle({
-        fileURLToPathFn: () => '/repo/src/core/build/copy-cloud.js',
+        fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
         dirnameFn: path.dirname,
         pathModule: path.posix,
         fsPromisesModule: {

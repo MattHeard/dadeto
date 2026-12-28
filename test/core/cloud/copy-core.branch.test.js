@@ -1,30 +1,14 @@
-import path from 'path';
-import { createCopyToInfraCore } from '../../../src/core/build/copy.js';
+import { parseCopyPlan } from '../../../src/logic/boundary/build/copy-plan.js';
 
-describe('copy core test hooks', () => {
-  const helpers = createCopyToInfraCore({
-    projectRoot: '/tmp',
-    path: {
-      join: path.join,
-      dirname: path.dirname,
-      relative: path.relative,
-      extname: path.extname,
-    },
-  });
-  const { copyCoreTestUtils } = helpers;
-
-  test('shouldCopyDeclaredFiles returns false when plan missing', () => {
-    expect(copyCoreTestUtils.shouldCopyDeclaredFiles(undefined)).toBe(false);
-  });
-
-  test('shouldCopyDeclaredFiles returns true when files provided', () => {
-    expect(
-      copyCoreTestUtils.shouldCopyDeclaredFiles({ files: ['foo.js'] })
-    ).toBe(true);
-  });
-
-  test('isNonEmptyArray detects non-empty arrays', () => {
-    expect(copyCoreTestUtils.isNonEmptyArray([1])).toBe(true);
-    expect(copyCoreTestUtils.isNonEmptyArray([])).toBe(false);
+describe('declared copy plans', () => {
+  test.each([undefined, {}, { files: [] }, { files: 'single.js' }])(
+    'skips inactive declaration %j',
+    plan => {
+      expect(parseCopyPlan(plan)).toBeNull();
+    }
+  );
+  test('retains the declared batch and directory metadata', () => {
+    const plan = { files: ['foo.js'], sourceDir: 'src', targetDir: 'infra' };
+    expect(parseCopyPlan(plan).plan).toBe(plan);
   });
 });

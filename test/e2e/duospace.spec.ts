@@ -1,7 +1,7 @@
 import { checkHomepageGrid } from './duospace.helpers';
-import { headElement } from '../../src/core/build/head.js';
+import { headElement } from '../../src/logic/core/build/head.js';
 
-import { headerBanner } from '../../src/core/build/title.js';
+import { headerBanner } from '../../src/logic/core/build/title.js';
 
 // The cloud runner ships the source tree without the built public directory.
 checkHomepageGrid(`<!doctype html><html>${headElement()}<body><div id="container">${headerBanner()}

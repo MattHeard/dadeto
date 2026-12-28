@@ -1,7 +1,8 @@
+import { readParsedSource } from '../../fixtures/readParsedSource.js';
 import {
   createBuildEntrypointPatternHandle,
   getBuildEntrypointPatternFailures,
-} from '../../../src/core/build/entrypoint-pattern.js';
+} from '../../../src/logic/core/build/entrypoint-pattern.js';
 
 const VALID_SOURCE = [
   '#!/usr/bin/env node',
@@ -16,7 +17,7 @@ describe('build entrypoint pattern', () => {
     expect(
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/copy.js'],
-        readSource: () => VALID_SOURCE,
+        readEvidence: readParsedSource(() => VALID_SOURCE),
       })
     ).toEqual([]);
   });
@@ -25,12 +26,13 @@ describe('build entrypoint pattern', () => {
     expect(
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/bad.js'],
-        readSource: () =>
+        readEvidence: readParsedSource(() =>
           [
             "import { createCopyCore } from '../core/build/blog.js';",
             'function run() {}',
             'run();',
-          ].join('\n'),
+          ].join('\n')
+        ),
       })
     ).toEqual([
       'src/build/bad.js: missing shebang',
@@ -69,10 +71,10 @@ describe('build entrypoint pattern', () => {
         reads.push(filePath);
         return { entrypoints };
       },
-      readSource: filePath => {
+      readEvidence: readParsedSource(filePath => {
         reads.push(filePath);
         return VALID_SOURCE;
-      },
+      }),
       output: { error: () => {}, log: line => logs.push(line) },
       setExitCode: () => {},
     });
@@ -129,7 +131,7 @@ describe('build entrypoint pattern', () => {
 function createTestHandle({ source, logs, errors, exitCodes }) {
   return createBuildEntrypointPatternHandle({
     readJson: () => ({ entrypoints: ['src/build/copy.js'] }),
-    readSource: () => source,
+    readEvidence: readParsedSource(() => source),
     output: {
       error: line => errors.push(line),
       log: line => logs.push(line),

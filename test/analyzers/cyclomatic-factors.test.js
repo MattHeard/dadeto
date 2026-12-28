@@ -1,6 +1,6 @@
 import escomplex from 'typhonjs-escomplex';
-import { createCyclomaticFactorsHandle } from '../../src/core/build/cyclomatic-factors.js';
-import { PARSER_OPTIONS } from '../../src/core/build/parser-options.js';
+import { createCyclomaticFactorsHandle } from '../../src/build/adapters/cyclomatic-factors.js';
+import { PARSER_OPTIONS } from '../../src/logic/core/build/parser-options.js';
 
 const { describeCyclomaticFactors } = createCyclomaticFactorsHandle({
   parser: escomplex,
@@ -608,4 +608,34 @@ describe('Cyclomatic factor root functions', () => {
       'Anonymous function (line 1): if statement at line 2',
     ]);
   });
+});
+
+test('preserves syntax errors from the injected parser', () => {
+  const error = new SyntaxError('unexpected token');
+  const handle = createCyclomaticFactorsHandle({
+    parser: {
+      parse() {
+        throw error;
+      },
+    },
+    readInput: async () => '',
+    stdout: { write() {} },
+  });
+  expect(() => handle.describeCyclomaticFactors('{')).toThrow(error);
+});
+
+test('reports logical operators when the parser omits source offsets', () => {
+  const handle = createCyclomaticFactorsHandle({
+    parser: {
+      parse: () => ({
+        type: 'ArrowFunctionExpression',
+        body: { type: 'LogicalExpression', operator: '&&' },
+      }),
+    },
+    readInput: async () => '',
+    stdout: { write() {} },
+  });
+  expect(handle.describeCyclomaticFactors('x => x && y')).toEqual([
+    'Anonymous function (unknown line): logical &&',
+  ]);
 });

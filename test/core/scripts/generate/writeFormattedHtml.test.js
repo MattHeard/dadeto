@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals';
 
-import { createWriteFormattedHtml } from '../../../../src/core/build/buildCore.js';
+import { createWriteFormattedHtml } from '../../../../src/logic/core/build/buildCore.js';
 
 describe('createWriteFormattedHtml', () => {
   const baseDependencies = () => {

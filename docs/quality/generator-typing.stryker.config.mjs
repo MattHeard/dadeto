@@ -5,7 +5,18 @@ import path from 'node:path';
 export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
-  mutate: ['src/core/build/generator.js'],
+  mutate: [
+    'src/build/adapters/generator.js',
+    'src/logic/core/build/generator.js',
+    'src/logic/boundary/build/postBody.js',
+    'src/logic/boundary/build/postText.js',
+    'src/logic/core/build/postText.js',
+    'src/logic/core/build/postMedia.js',
+    'src/logic/boundary/build/postMetadata.js',
+    'src/logic/core/build/pageLayout.js',
+    'src/logic/core/build/toyControls.js',
+    'src/logic/core/build/relatedLinks.js',
+  ],
   ignorePatterns: [
     '**',
     '!src/core/**',

@@ -1,3 +1,4 @@
+import { readParsedSource } from '../../../fixtures/readParsedSource.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -5,7 +6,7 @@ import {
   getNonCoreThinStatus,
   nonCoreThinStatusTestOnly,
 } from '../../../../src/core/local/non-core-thin/status.js';
-import { getBuildEntrypointPatternFailures } from '../../../../src/core/build/entrypoint-pattern.js';
+import { getBuildEntrypointPatternFailures } from '../../../../src/logic/core/build/entrypoint-pattern.js';
 
 const largeSource = Array.from(
   { length: 51 },
@@ -134,7 +135,7 @@ test.each(['core', 'logic/core', 'logic/boundary'])(
     expect(
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/copy.js'],
-        readSource: () => source,
+        readEvidence: readParsedSource(() => source),
       })
     ).toEqual([]);
   }

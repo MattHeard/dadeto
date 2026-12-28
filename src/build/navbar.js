@@ -1,4 +1,4 @@
-import { createNavbarHandle } from '../core/build/navbar.js';
+import { createNavbarHandle } from '../logic/core/build/navbar.js';
 
 const handle = createNavbarHandle();
 

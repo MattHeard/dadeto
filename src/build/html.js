@@ -1,4 +1,5 @@
-import { createHtmlHandle } from '../core/build/html.js';
+export { escapeHtml } from '../logic/boundary/build/html.js';
+import { createHtmlHandle } from '../logic/core/build/html.js';
 
 const handle = createHtmlHandle();
 
@@ -24,7 +25,6 @@ export const {
   createAttrPair,
   applyHtmlEscapeReplacement,
   applyAllHtmlEscapeReplacements,
-  escapeHtml,
   createHtmlTag,
   wrapHtml,
 } = handle;

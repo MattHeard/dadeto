@@ -5,5 +5,5 @@ export {
   countSentences,
   countWords,
   findLongestSentence,
-  generateFeedback,
-} from '../core/build/textUtils.js';
+} from '../logic/boundary/build/textUtils.js';
+export { generateFeedback } from '../logic/core/build/textUtils.js';

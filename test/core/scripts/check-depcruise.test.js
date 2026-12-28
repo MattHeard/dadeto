@@ -7,11 +7,11 @@ import {
   findCoreGlobalViolations,
   findCoreMathRandomViolations,
 } from '../../../src/core/scripts/check-depcruise.js';
-import { createBrowserGlobalReferenceFinder } from '../../../src/core/local/check-depcruise-scope.js';
+import { createBrowserGlobalReferenceFinder } from '../../../src/logic/core/local/check-depcruise-scope.js';
 import {
   findCoreBrowserGlobalsInSource,
   stripBrowserMainPolicyNoise,
-} from '../../../src/core/scripts/check-depcruise-browser.js';
+} from '../../../src/logic/core/scripts/check-depcruise-browser.js';
 
 test.each([
   ['window.document', 0, 'window', true],

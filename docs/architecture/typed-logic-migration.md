@@ -15,9 +15,65 @@ was moved, runtime guard removed, or quality boundary weakened.
   to the outer error-reporting integration, including GCP; do not hide them in defaults.
 - Outside logic: thin integration and injected platform effects, preserving
   AllowEffects. Do not introduce framework/package dependencies into logic.
-- Preserve observable behavior, deployed imports/URLs, all four 100% coverage
+- Preserve application behavior, all four 100% coverage
   thresholds and mutation evaluation. Do not create exclusions or forwarding
   trees to conceal missing migration enforcement.
+
+## Parse, don’t validate
+
+The boundary/core split follows Alexis King’s
+[*Parse, don’t validate*](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/).
+A successful parse should carry what the parser learned into the type and
+structure of the value passed to core. For example, a parser that establishes
+that a list of strings is nonempty can return a success value of type
+`[string, ...string[]]`. Core can then read the first string directly.
+
+During migration review, ask **which facts does core need, and does the
+parser’s success type let core rely on them without checking again?** Trace
+each caller before removing a guard. Keep decisions that depend on current
+domain state, such as whether a requested withdrawal exceeds the balance.
+
+### Parser outcomes
+
+Fallible boundary parsers must return discriminated unions. For binary
+outcomes, default to `{ ok: true, value: T } | { ok: false, error: E }`.
+Adapters handle expected failures and pass successful values to core.
+
+Use domain-specific variants when callers need to distinguish outcomes,
+for example `{ kind: 'accepted', value: T } | { kind: 'missing' } | { kind: 'malformed', reason: string }`.
+Parsers that always succeed through defined normalization or defaults may
+return the value directly.
+
+Keep outcome types local for now. Revisit a shared `Result<T, E>` if repeated
+definitions justify it.
+
+## Interface-first module design
+
+Start with what callers need to do and the guarantees they rely on. Prefer
+deep modules, as described in John Ousterhout’s *A Philosophy of Software
+Design*, chapters 4 and 5. A small, precise interface can hide substantial
+functionality implemented by simple private functions.
+
+Introduce a module boundary when it simplifies a caller’s interface or hides
+an implementation decision that can change independently. For example, an
+order total can hide rounding rules so callers need no knowledge of when to
+round. Expose a separate rounding operation only if callers need it.
+
+Preserve the distinction between parsing and trusted computation. A core
+module that consumes already trusted values needs no matching boundary file.
+During review, ask **what can change inside this module without requiring
+callers to change?**
+
+## Deployment paths
+
+Mirror source directory relationships in deployed modules wherever practical.
+Use existing copy mappings so relative imports work unchanged. Module URLs may
+move from `/core/` to `/logic/core/` or `/logic/boundary/`. Historical module
+URLs need no compatibility shims or import rewriting.
+
+Update consumers, copy plans and deployment checks in the same migration step.
+Verify imports resolve in the built site and affected cloud packages. Keep
+application routes and cloud entry points stable.
 
 ## Tracked baseline
 
@@ -47,7 +103,7 @@ realtime 2, scripts 15, wgs84 2. Matching test files: 697.
 | Parse gates | `src/core/scripts/check-core-parse.js`; `core-parse-exemptions.json` | Both gates default to src/core; exemption map is empty. Recognize the boundary namespace and keep input parsing outside trusted core without deleting domain checks. |
 | Thin wiring | `src/core/local/non-core-thin/status.js`; entrypoint checker | Current walker skips one core directory and recognizes core-only reexports. Classify both logic roots as logic, not exemptions. Keep adapter max 50 lines and wrapper shape. Existing two exemptions are googleAuth and the shared allow-effects adapter. |
 | Git tracking | `.gitignore` | Global build/ is ignored; exceptions cover src/build and src/core/build only. Explicitly allow the migrated logic build subtree before moving it. |
-| Static outputs | build/copy → core/build/runCore → core/build/blog; core/build/generator; standalone app imports | Source and published core paths are coupled. Preserve public /core/ module URLs and relative imports as explicit build-output contracts; update copy plans rather than generated public files. |
+| Static outputs | build/copy → core/build/runCore → core/build/blog; core/build/generator; standalone app imports | Follow [Deployment paths](#deployment-paths). Update copy plans and consumers together. Verify relative imports in the built output without editing generated files. |
 | Cloud archives | `src/core/build/copy-cloud.js`; `src/build/copy-cloud.js`; Terraform archives | Source paths use core path segments and specific tables. Trace archive source_dir → generated index exports → Terraform entry_point; verify built package imports, not generated-copy edits. Run build:cloud/package verification for affected moves. |
 | Cloud browser workflow | `.github/workflows/gcp-test.yml`; cloud Playwright config; scripts/run-e2e | Staging/readiness includes public core paths not fully found by the literal pattern. Preserve t-* scoping, manual-to-prod guard, cloud test inclusion and strict report retention. No local Playwright execution. |
 | Callers/routing | Full census; source adapters/tests; AGENTS.md, src/core/AGENTS.md and repo/quality docs | Update exact consumers with each bounded move and route new code toward the target layout. Do not mechanically rewrite ignored generated infra/public trees. |
@@ -762,3 +818,21 @@ static-mutant relaxation. Mutation/current full CI/post-main evidence is pending
 in `dadeto-2jg7`; pure presenter summary/formatting work and the rest of the legacy
 tree remain outstanding. This section supersedes only the preparatory status in
 the preceding contract-foundation entry, not the historical baseline evidence.
+
+## Static site and cloud build migration
+
+The site and cloud copy entry points in `src/build` bind platform dependencies
+through `src/build/adapters`. Build-only adapters stay outside the browser asset
+tree. The copy workflows live in `src/logic/core/build/blog.js` and
+`src/logic/core/build/copy-cloud.js`.
+
+For HTML generation, use `src/build/generator.js` with the standard static table
+renderer. Callers that supply their own renderer can use `createGeneratorHandle`
+from `src/build/adapters/generator.js`. This adapter maps typed post failures to
+the existing exceptions. The post readers in `src/logic/boundary/build` handle
+legacy fields, ordered entries, and display defaults. The generator and its
+renderers in `src/logic/core/build` own article order, layout, and markup.
+
+The generator contract tests exercise both the injected renderer and the public
+entry point. Keep the module list in
+`docs/quality/generator-typing.stryker.config.mjs` aligned with these paths.

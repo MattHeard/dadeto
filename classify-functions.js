@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import { parse } from '@babel/parser';
-import { isTypeofComparison, isValueExpression, recordClassificationSignal } from './src/core/scripts/classification-signals.js';
+import { isTypeofComparison, isValueExpression, recordClassificationSignal } from './src/logic/core/scripts/classification-signals.js';
 
 const PARSER_PLUGINS = [
   'jsx',

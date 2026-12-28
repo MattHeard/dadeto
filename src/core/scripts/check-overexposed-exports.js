@@ -1,9 +1,12 @@
 // Stryker disable all: overexposed-export analysis is a filesystem/parser
 // validation gate; traversal and reporting plumbing are observable through the
 // complete gate contract rather than independently at each helper branch.
-import { readExemptions } from './read-exemptions.js';
-import { DEFAULT_STDOUT, DEFAULT_STDERR } from './gate-script-defaults.js';
+import { parseExemptions } from '../../logic/boundary/scripts/exemptions.js';
+import { readExemptionFile } from '../../logic/core/scripts/read-exemptions.js';
+import { DEFAULT_STDOUT, DEFAULT_STDERR } from '../../logic/core/scripts/gate-script-defaults.js';
 import * as gateUtils from './gate-utils.js';
+
+const readExemptions = readExemptionFile.bind(null, parseExemptions);
 
 const DEFAULT_ROOT_DIR = '.';
 const DEFAULT_SOURCE_ROOT = 'src';

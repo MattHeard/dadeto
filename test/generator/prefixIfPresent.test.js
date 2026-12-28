@@ -6,9 +6,12 @@ import { beforeAll, describe, test, expect } from '@jest/globals';
 let prefixIfPresent;
 
 beforeAll(async () => {
-  const generatorPath = path.join(process.cwd(), 'src/core/build/generator.js');
+  const generatorPath = path.join(
+    process.cwd(),
+    'src/logic/core/build/relatedLinks.js'
+  );
   let src = fs.readFileSync(generatorPath, 'utf8');
-  src = src.replace(/from '\.\/(.*?)'/g, (_, p) => {
+  src = src.replace(/from '(\.\.?\/.*?)'/g, (_, p) => {
     const absolute = pathToFileURL(path.join(path.dirname(generatorPath), p));
     return `from '${absolute.href}'`;
   });

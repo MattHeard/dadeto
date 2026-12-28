@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { runAnalyzePost } from "../core/build/analyzePost.js";
+import { runAnalyzePost } from "../logic/core/build/analyzePost.js";
 
 runAnalyzePost({
   Buffer,

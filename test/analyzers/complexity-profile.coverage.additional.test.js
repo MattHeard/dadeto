@@ -1,4 +1,4 @@
-import { createComplexityProfileHandle } from '../../src/core/build/complexity-profile.js';
+import { createComplexityProfileHandle } from '../../src/build/adapters/complexity-profile.js';
 
 test('rejects line ranges with either missing endpoint', () => {
   const { buildComplexityProfile } = createComplexityProfileHandle({

@@ -6,11 +6,12 @@ import path from 'node:path';
 export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
-  mutate: ['src/core/build/function-endpoint-lineage.js'],
+  mutate: ['src/logic/boundary/build/function-endpoint-lineage.js'],
   ignorePatterns: [
     '**',
-    '!src/core/build/function-endpoint-lineage.js',
-    '!src/core/build/function-endpoint-registry.js',
+    '!src/logic/boundary/build/function-endpoint-lineage.js',
+    '!src/logic/boundary/build/function-endpoint-registry.js',
+    '!src/build/adapters/functionEndpoints.js',
     '!src/logic/core/local/logic-source-paths.js',
     '!test/core/functionEndpointLineage.test.js',
     '!jest.config.mjs',

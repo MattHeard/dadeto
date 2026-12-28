@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { executeCopyDendriteWorkflow } from '../../../src/core/build/dendrite.js';
+import { executeCopyDendriteWorkflow } from '../../../src/logic/core/build/dendrite.js';
 
 describe('executeCopyDendriteWorkflow', () => {
   it('copies browser and core trees into infra using injected dependencies', () => {

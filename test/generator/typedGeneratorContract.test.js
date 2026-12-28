@@ -6,7 +6,7 @@ import {
   getDefaultInputMethod,
   getDefaultOutputMethod,
   getSelectedMethod,
-} from '../../src/core/build/generator.js';
+} from '../../src/build/adapters/generator.js';
 
 const fixtureRoot = 'test/fixtures/generator-typing';
 const blog = JSON.parse(fs.readFileSync(`${fixtureRoot}/blog.json`, 'utf8'));

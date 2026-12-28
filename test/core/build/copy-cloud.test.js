@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { jest } from '@jest/globals';
-import { createCopyCloudHandle } from '../../../src/core/build/copy-cloud.js';
+import { createCopyCloudHandle } from '../../../src/build/adapters/copy-cloud.js';
 
 const rootBrowserWrappers = [
   {
@@ -75,7 +75,7 @@ async function runRootBrowserWrapperCopyFixture(options = {}) {
   try {
     await createCopyCloudHandle({
       fileURLToPathFn: () =>
-        path.join(projectRoot, 'src/core/build/copy-cloud.js'),
+        path.join(projectRoot, 'src/build/adapters/copy-cloud.js'),
       dirnameFn: path.dirname,
       pathModule: path,
       fsPromisesModule,
@@ -135,7 +135,7 @@ async function runGoogleAuthObjectCopyFixture(options = {}) {
   try {
     await createCopyCloudHandle({
       fileURLToPathFn: () =>
-        path.join(projectRoot, 'src/core/build/copy-cloud.js'),
+        path.join(projectRoot, 'src/build/adapters/copy-cloud.js'),
       dirnameFn: path.dirname,
       pathModule: path,
       fsPromisesModule,
@@ -163,7 +163,7 @@ describe('createCopyCloudHandle', () => {
     const logger = { info: jest.fn() };
 
     await createCopyCloudHandle({
-      fileURLToPathFn: () => '/repo/src/core/build/copy-cloud.js',
+      fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
       dirnameFn: input => path.dirname(input),
       pathModule: path,
       fsPromisesModule: fsPromises,
@@ -204,7 +204,7 @@ describe('createCopyCloudHandle', () => {
     );
 
     await createCopyCloudHandle({
-      fileURLToPathFn: () => '/repo/src/core/build/copy-cloud.js',
+      fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
       dirnameFn: input => path.dirname(input),
       pathModule: path,
       fsPromisesModule: {
@@ -221,7 +221,7 @@ describe('createCopyCloudHandle', () => {
       },
     });
     await createCopyCloudHandle({
-      fileURLToPathFn: () => '/repo/src/core/build/copy-cloud.js',
+      fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
       dirnameFn: input => path.dirname(input),
       pathModule: path,
       fsPromisesModule: missingFile,
@@ -238,7 +238,7 @@ describe('createCopyCloudHandle', () => {
     });
     await expect(
       createCopyCloudHandle({
-        fileURLToPathFn: () => '/repo/src/core/build/copy-cloud.js',
+        fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
         dirnameFn: input => path.dirname(input),
         pathModule: path,
         fsPromisesModule: brokenFile,
@@ -248,7 +248,7 @@ describe('createCopyCloudHandle', () => {
 
     await expect(
       createCopyCloudHandle({
-        fileURLToPathFn: () => '/repo/src/core/build/copy-cloud.js',
+        fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
         dirnameFn: input => path.dirname(input),
         pathModule: path,
         fsPromisesModule: {
@@ -263,7 +263,7 @@ describe('createCopyCloudHandle', () => {
 
     await expect(
       createCopyCloudHandle({
-        fileURLToPathFn: () => '/repo/src/core/build/copy-cloud.js',
+        fileURLToPathFn: () => '/repo/src/build/adapters/copy-cloud.js',
         dirnameFn: input => path.dirname(input),
         pathModule: path,
         fsPromisesModule: {

@@ -1,8 +1,6 @@
+import { createCopyCore } from '../../src/build/adapters/static-copy.js';
 import { jest } from '@jest/globals';
-import {
-  createCopyCore,
-  createSharedDirectoryEntries,
-} from '../../src/core/build/blog.js';
+import { createSharedDirectoryEntries } from '../../src/logic/core/build/blog.js';
 
 /**
  * Build path helpers whose outputs cannot come from native node:path.

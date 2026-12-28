@@ -1,4 +1,4 @@
-import { createDefaultGateScriptOptions } from '../../../src/core/scripts/gate-script-defaults.js';
+import { createDefaultGateScriptOptions } from '../../../src/logic/core/scripts/gate-script-defaults.js';
 
 describe('createDefaultGateScriptOptions', () => {
   it('returns the default gate paths, streams, and spawn result', () => {

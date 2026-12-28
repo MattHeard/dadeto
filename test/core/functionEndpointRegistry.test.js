@@ -1,4 +1,4 @@
-import { parseFunctionEndpointRegistry } from '../../src/core/build/function-endpoint-registry.js';
+import { parseFunctionEndpointRegistry } from '../../src/build/adapters/functionEndpoints.js';
 
 const validRegistry = {
   schemaVersion: 1,

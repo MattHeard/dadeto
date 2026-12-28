@@ -1,7 +1,8 @@
+import { readParsedSource } from '../../../fixtures/readParsedSource.js';
 import { createHash } from 'node:crypto';
 import { createLegacyPolicyCases } from '../../../fixtures/logic-thin-legacy-cases.js';
 import { nonCoreThinStatusTestOnly } from '../../../../src/core/local/non-core-thin/status.js';
-import { getBuildEntrypointPatternFailures } from '../../../../src/core/build/entrypoint-pattern.js';
+import { getBuildEntrypointPatternFailures } from '../../../../src/logic/core/build/entrypoint-pattern.js';
 
 test('10,306 policy outcomes match the original main implementation', () => {
   const { wrappers, entrypoints } = createLegacyPolicyCases();
@@ -21,7 +22,7 @@ test('10,306 policy outcomes match the original main implementation', () => {
     observations.push(
       getBuildEntrypointPatternFailures({
         entrypoints: ['src/build/copy.js'],
-        readSource: () => source,
+        readEvidence: readParsedSource(() => source),
       })
     );
   }

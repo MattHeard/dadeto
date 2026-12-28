@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import escomplex from 'typhonjs-escomplex';
-import { createCyclomaticFactorsHandle } from '../core/build/cyclomatic-factors.js';
+import { createCyclomaticFactorsHandle } from './adapters/cyclomatic-factors.js';
 
 async function readStdIn() {
   return new Promise((resolve, reject) => {

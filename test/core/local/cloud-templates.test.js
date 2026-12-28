@@ -5,7 +5,7 @@ import {
   CLOUD_TEMPLATE_OUTPUT,
   serializeCloudTemplates,
   createCloudTemplateHandle,
-} from '../../../src/core/local/cloud-templates.js';
+} from '../../../src/logic/core/local/cloud-templates.js';
 import { cloudTemplates } from '../../../src/core/cloud/templates.js';
 
 /**
