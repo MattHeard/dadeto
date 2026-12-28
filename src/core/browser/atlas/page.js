@@ -1,8 +1,8 @@
 import { createAtlasBundleViewer } from './bundleViewer.js';
 
 /** @typedef {'hypotheses'|'evidence'|'experiments'|'relationships'} AtlasCollection */
-/** @typedef {Parameters<typeof import('../../interpretability/interpretability.js').importInterpretabilityResearchBundleV2>[1]} AtlasResearchSchemas */
-/** @typedef {ReturnType<typeof import('../../interpretability/interpretability.js').importInterpretabilityResearchBundleV2>} AtlasImportResult */
+/** @typedef {Parameters<typeof import('../../interpretability/index.js').importInterpretabilityResearchBundleV2>[1]} AtlasResearchSchemas */
+/** @typedef {ReturnType<typeof import('../../interpretability/index.js').importInterpretabilityResearchBundleV2>} AtlasImportResult */
 /** @typedef {Extract<AtlasImportResult, {valid: true}>['bundle']} AtlasResearchBundle */
 /** @typedef {ReturnType<ReturnType<typeof createAtlasBundleViewer>['getContextPage']>} AtlasContextPage */
 /** @typedef {{file: HTMLInputElement, mechanism: HTMLSelectElement, status: HTMLElement, pageStatus: HTMLElement, previous: HTMLButtonElement, next: HTMLButtonElement, warnings: HTMLElement, hypotheses: HTMLElement, evidence: HTMLElement, experiments: HTMLElement, relationships: HTMLElement}} AtlasPageElements */

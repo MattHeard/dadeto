@@ -1,4 +1,4 @@
-import { createInterpretabilitySchemasV1 } from '../../../src/core/interpretability/interpretability.js';
+import { createInterpretabilitySchemasV1 } from '../../../src/core/interpretability/index.js';
 import { loadOptionalTestZod } from './testZod.js';
 
 const { zod } = loadOptionalTestZod();

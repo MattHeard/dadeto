@@ -2,7 +2,7 @@ import {
   appendExperimentDesignV1,
   exportInterpretabilityResearchBundleV7,
   importInterpretabilityResearchBundleV2,
-} from '../../interpretability/interpretability.js';
+} from '../../interpretability/index.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 

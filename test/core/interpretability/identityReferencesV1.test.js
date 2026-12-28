@@ -3,7 +3,7 @@ import {
   exportIdentityReferencesV1,
   importIdentityReferencesV1,
   summarizeIdentityReferencesV1,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
 import { createTestZod } from './testZod.js';
 
 const identityReferenceSchemaV1 =

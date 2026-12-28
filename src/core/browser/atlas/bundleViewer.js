@@ -2,7 +2,7 @@ import {
   getEvidenceGraphContextV1,
   importInterpretabilityResearchBundleV2,
   presentEvidenceGraphContextV1,
-} from '../../interpretability/interpretability.js';
+} from '../../interpretability/index.js';
 
 /** @typedef {ReturnType<typeof importInterpretabilityResearchBundleV2>} AtlasImportResult */
 /** @typedef {Extract<AtlasImportResult, {valid: true}>['bundle']} AtlasResearchBundle */

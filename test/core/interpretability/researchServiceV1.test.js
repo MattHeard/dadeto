@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createAllowEffects } from '../../../src/cloud/allow-effects.js';
+import { createInterpretabilityResearchServiceV1 } from '../../../src/core/interpretability/researchService.js';
 import {
-  createInterpretabilityResearchServiceV1,
   createInterpretabilitySchemasV1,
   createInterpretabilitySchemasV2,
   createNativeNeuronComponentV2,
@@ -13,7 +13,7 @@ import {
   exportInterpretabilityResearchBundleV3,
   importInterpretabilityResearchBundleV7,
   importInterpretabilityResearchBundleV2,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
 import { createTestZod } from './testZod.js';
 
 const pythiaActivationArtifact = JSON.parse(

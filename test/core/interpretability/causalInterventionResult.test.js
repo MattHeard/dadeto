@@ -3,7 +3,7 @@ import {
   createInterpretabilitySchemasV2,
   exportInterpretabilityResearchBundleV4,
   importInterpretabilityResearchBundleV2,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
 import { createTestZod } from './testZod.js';
 
 const schemas = {

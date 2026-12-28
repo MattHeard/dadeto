@@ -11,7 +11,7 @@ import {
   createTokenActivationPositionV2,
   migrateNativeNeuronMechanismV1ToV2,
   migrateRecurrentStateMechanismV1ToV2,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
 import { createTestZod } from './testZod.js';
 
 const zod = createTestZod();

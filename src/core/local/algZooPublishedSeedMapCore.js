@@ -5,7 +5,7 @@ import {
   createRecurrentActivationPositionV2,
   createRecurrentNeuronComponentV2,
   exportInterpretabilityResearchBundleV3,
-} from '../interpretability/interpretability.js';
+} from '../interpretability/index.js';
 import { calculateAlgZooM16x10Activation } from '../interpretability/algZooReplay.js';
 import { createAlgZooNormalSequence } from '../interpretability/algZooPilotHarness/index.js';
 

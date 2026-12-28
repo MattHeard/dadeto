@@ -14,7 +14,7 @@ import {
   summarizeIdentityReferencesV1,
   validateInterpretabilityIdentityGraphV2,
   validateInterpretabilityIdentityGraphV3,
-} from '../../../src/core/interpretability/interpretability.js';
+} from '../../../src/core/interpretability/index.js';
 import { createTestZod } from './testZod.js';
 
 const model = {
