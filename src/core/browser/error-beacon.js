@@ -1,5 +1,5 @@
 import { sanitizeUrl } from '../../logic/boundary/error-reporting/url.js';
-import { createJsonPostOptions, noop } from '../commonCore.js';
+import { createJsonPostOptions, noop } from '../index.js';
 
 /** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
 

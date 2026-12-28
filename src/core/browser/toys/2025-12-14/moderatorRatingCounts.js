@@ -1,5 +1,5 @@
 import { parseJsonOrFallback } from '../browserToysCore.js';
-import { arrayOrEmpty, numberOrZero, whenString } from '../../../commonCore.js';
+import { arrayOrEmpty, numberOrZero, whenString } from '../../../index.js';
 
 /**
  * @typedef {{ isApproved: boolean, moderatorId: string, ratedAt: string, variantId: string }} ModeratorRatingEntry

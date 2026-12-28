@@ -5,7 +5,7 @@ import {
   createAsyncFsAdapters,
   createPathAdapters,
   getCurrentDirectory,
-} from '../../../core/commonCore.js';
+} from '../../../core/index.js';
 
 const errorUrlPath = 'logic/boundary/error-reporting/url.js';
 

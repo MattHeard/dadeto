@@ -1,6 +1,6 @@
 // Stryker disable all -- this module is the fixed Notion Codex outcome
 // normalization and persistence boundary covered by the outcome-store suite.
-import * as outcomeSupport from '../../commonCore.js';
+import * as outcomeSupport from '../../index.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {import('../../../../types/allow-effects').AllowEffectsBoundary} AllowEffectsBoundary */

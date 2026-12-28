@@ -5,7 +5,7 @@ export {
   formatPathRelativeToProject,
   runEntriesInParallel,
   runMappedEntries,
-} from '../../../core/commonCore.js';
+} from '../../../core/index.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 

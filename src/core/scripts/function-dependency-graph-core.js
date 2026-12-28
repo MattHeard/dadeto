@@ -1,7 +1,7 @@
 // Stryker disable all: this AST analysis module is a tooling boundary; parser,
 // traversal, and dependency-classification details are observable through the
 // complete graph-analysis contract rather than independently per helper.
-import { isNonNullObject } from '../commonCore.js';
+import { isNonNullObject } from '../index.js';
 import { isFunctionNodeType } from '../../logic/core/scripts/function-node-types.js';
 
 const FUNCTION_NODE_FIELDS = ['id', 'name', 'file', 'line', 'exported'];

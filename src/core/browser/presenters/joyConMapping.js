@@ -3,7 +3,7 @@ import {
   createPresenterRoot,
   createParsedJsonPresenter,
 } from './browserPresentersCore.js';
-import { arrayOrEmpty } from '../../commonCore.js';
+import { arrayOrEmpty } from '../../index.js';
 
 /** @typedef {import('../domHelpers.js').DOMHelpers} DOMHelpers */
 /** @typedef {{ key: string, label: string }} ControlLabel */

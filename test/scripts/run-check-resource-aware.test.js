@@ -2,7 +2,7 @@ import { jest } from '@jest/globals';
 import {
   CHECK_COMMANDS,
   FULL_CHECK_COMMANDS,
-} from '../../src/core/commonCore.js';
+} from '../../src/core/index.js';
 import { runResourceAwareCheckSuite } from '../../src/local/run-check-resource-aware.js';
 
 describe('runResourceAwareCheckSuite', () => {

@@ -3,7 +3,7 @@ import {
   isNonNullObject,
   numberOrZero,
   whenOrNull,
-} from '../../../commonCore.js';
+} from '../../../index.js';
 
 const HOUR_FIELDS = [
   'commuteHours',

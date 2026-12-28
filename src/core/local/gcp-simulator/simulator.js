@@ -2,7 +2,7 @@
 // lifecycle and route orchestration boundary covered by focused suites.
 import { createSimulatorStorage } from './storage-lifecycle.js';
 import { createSimulatorRandomness } from './randomness.js';
-import { ADMIN_UID } from '../../commonCore.js';
+import { ADMIN_UID } from '../../index.js';
 import { createFakeFieldValue, createFakeFirestore } from './fake-firestore.js';
 import { createSearchHttpHandler } from '../../object-minute-rental-search/search-http.js';
 import { createObjectMinuteRentalSearch } from '../../object-minute-rental-search/search-application.js';

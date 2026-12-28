@@ -1,4 +1,4 @@
-import { parseJsonOrNull } from '../../../commonCore.js';
+import { parseJsonOrNull } from '../../../index.js';
 import { normalizePositiveInteger } from '../../common.js';
 
 const STORAGE_KEY = 'SOLA1';

@@ -1,6 +1,6 @@
 /** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
 
-import { isMissingFileError } from '../commonCore.js';
+import { isMissingFileError } from '../index.js';
 
 const DEFAULT_COVERAGE_FINAL_PATH = 'reports/coverage/coverage-final.json';
 const DEFAULT_COVERAGE_SUMMARY_PATH = 'reports/coverage/coverage-summary.json';

@@ -1,5 +1,5 @@
 // Shared utility functions for browser code.
-import { whenOrNull } from '../commonCore.js';
+import { whenOrNull } from '../index.js';
 
 /**
  * Check that the value is an object, excluding `null` and arrays.
@@ -53,4 +53,4 @@ export function normalizePositiveInteger(value, fallback) {
 }
 
 export { guardThen } from './browser-core.js';
-export { tryOr, when } from '../commonCore.js';
+export { tryOr, when } from '../index.js';

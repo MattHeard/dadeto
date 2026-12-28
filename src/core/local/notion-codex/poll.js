@@ -4,7 +4,7 @@ import {
   getNextIdleBackoffExponent,
   getNextPollAfterIso,
 } from './backoff.js';
-import { arrayOrEmpty, whenOrNull } from '../../commonCore.js';
+import { arrayOrEmpty, whenOrNull } from '../../index.js';
 
 // Stryker disable all -- this module is the fixed Notion Codex polling,
 // backoff, launch, and outcome orchestration boundary covered by the poll suite.

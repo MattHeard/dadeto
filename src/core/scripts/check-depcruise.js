@@ -1,5 +1,5 @@
 import * as gateUtils from './gate-utils.js';
-import * as commonCore from '../commonCore.js';
+import * as commonCore from '../index.js';
 import { CORE_GLOBALS } from '../../logic/core/local/check-depcruise-scope.js';
 import { DEFAULT_STDOUT, DEFAULT_STDERR } from '../../logic/core/scripts/gate-script-defaults.js';
 import { LOGIC_SOURCE_ROOTS } from '../../logic/core/local/logic-source-paths.js';

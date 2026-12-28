@@ -1,4 +1,4 @@
-import { whenString } from '../../../commonCore.js';
+import { whenString } from '../../../index.js';
 
 /**
  * Abbreviations whose trailing period must not be treated as a sentence boundary.

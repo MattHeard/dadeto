@@ -1,4 +1,4 @@
-import { ADMIN_UID } from '../commonCore.js';
+import { ADMIN_UID } from '../index.js';
 import { createAdminTokenAction } from './token-action.js';
 import {
   createGoogleSignOut,

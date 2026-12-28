@@ -1,4 +1,4 @@
-import { reportFailuresAndMaybeLogSuccess } from '../../../core/commonCore.js';
+import { reportFailuresAndMaybeLogSuccess } from '../../../core/index.js';
 const CONFIG_PATH = 'src/build/entrypoint-patterns.json';
 /** @typedef {{shebang:boolean, logicImports:number, environmentImports:number, declaration:boolean, directExecution:boolean}} EntrypointEvidence */
 

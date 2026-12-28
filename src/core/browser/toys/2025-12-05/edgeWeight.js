@@ -1,4 +1,4 @@
-import { isValidString } from '../../../commonCore.js';
+import { isValidString } from '../../../index.js';
 
 const NO_CONNECTION_WEIGHT = 1;
 

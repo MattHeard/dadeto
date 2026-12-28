@@ -2,7 +2,7 @@ import {
   isNonNullObject,
   filteredArrayOrEmpty,
   objectOrEmpty,
-} from '../../../../commonCore.js';
+} from '../../../../index.js';
 import { isValidString } from '../../../validation.js';
 
 export const DEFAULT_STORAGE_KEY = 'LEDG3';

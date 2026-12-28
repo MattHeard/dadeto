@@ -10,7 +10,7 @@ import {
   trimmedStringOrEmpty,
   isNonNullObject as isObjectLike,
   objectOrEmpty as getTemporaryRoot,
-} from '../../../commonCore.js';
+} from '../../../index.js';
 /** @typedef {import('../browserToysCore.js').ToyEnv} ToyEnv */
 
 /** @typedef {{ memoryLocation: string, path: string, found: boolean, vector: unknown[], error?: string }} MemoryVectorResponse */

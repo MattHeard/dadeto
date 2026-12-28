@@ -1,7 +1,7 @@
 // Toy: Get DEND2 Story Titles
 // (input, env) -> string
 
-import { arrayOrEmpty } from '../../../commonCore.js';
+import { arrayOrEmpty } from '../../../index.js';
 import { tryOr } from '../../common.js';
 import { runToyArrayCalculation } from '../formatToyError.js';
 

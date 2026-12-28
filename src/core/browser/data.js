@@ -1,5 +1,5 @@
 import { deepClone } from './browser-core.js';
-import { isNonNullObject } from '../commonCore.js';
+import { isNonNullObject } from '../index.js';
 import { guardThen } from './common.js';
 import * as localStorageLens from './localStorageLens.js';
 

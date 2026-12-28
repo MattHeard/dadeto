@@ -9,7 +9,7 @@ import {
   isDraftId,
   normalizeWorkflow,
 } from './workflow.js';
-import { isMissingFileError } from '../commonCore.js';
+import { isMissingFileError } from '../index.js';
 
 /** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {import('../../../types/allow-effects').AllowEffectsBoundary} AllowEffectsBoundary */

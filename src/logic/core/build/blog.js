@@ -5,11 +5,11 @@ import {
   formatPathRelativeToProject,
   forEachMappedEntries,
   runMappedEntries,
-} from '../../../core/commonCore.js';
+} from '../../../core/index.js';
 export {
   selectReadablePath,
   formatPathRelativeToProject,
-} from '../../../core/commonCore.js';
+} from '../../../core/index.js';
 
 export const sharedDirectoryPairs = [
   { key: 'Adapters', relativePath: 'adapters', publicRelativePath: 'adapters' },

@@ -1,4 +1,4 @@
-import { objectOrEmpty } from '../../../commonCore.js';
+import { objectOrEmpty } from '../../../index.js';
 import { createRectShapeFromBounds } from '../../canvasShapes.js';
 
 const DEFAULT_WIDTH = 360;

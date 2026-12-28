@@ -8,7 +8,7 @@ import {
   objectOrEmpty,
   normalizeNonStringValue,
   whenOrNull,
-} from '../../commonCore.js';
+} from '../../index.js';
 import { isNullishOrEmptyString } from '../browser-core.js';
 
 /** @typedef {import('../domHelpers.js').DOMHelpers} DOMHelpers */

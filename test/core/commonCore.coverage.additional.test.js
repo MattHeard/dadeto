@@ -23,7 +23,7 @@ import {
   stringOrFallback,
   tryOr,
   when,
-} from '../../src/core/commonCore.js';
+} from '../../src/core/index.js';
 
 const handleChildCloseFromFixture = input =>
   commonCoreTestUtils.handleChildClose(

@@ -1,4 +1,4 @@
-import { stringOr } from '../../../commonCore.js';
+import { stringOr } from '../../../index.js';
 import { parseJsonObjectOrDefault } from '../../parseJsonObjectOrDefault.js';
 const DEFAULT_ENDPOINT = '/api/realtime/call';
 const DEFAULT_TITLE = 'Realtime Voice Prototype';

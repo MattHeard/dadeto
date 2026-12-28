@@ -8,7 +8,7 @@ import {
 import {
   ensureString,
   trimmedStringOrEmpty,
-} from '../../../src/core/commonCore.js';
+} from '../../../src/core/index.js';
 import { ledgerIngestCsvConverterToy } from '../../../src/core/browser/toys/2026-03-13/ledger-ingest/ledgerIngestCsvConverterToy.js';
 import {
   ledgerIngestToy,

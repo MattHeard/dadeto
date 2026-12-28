@@ -7,7 +7,7 @@ import {
   wireLabelledField,
 } from './createDendriteHandler.js';
 import { createSectionWithHeading } from '../presenters/browserPresentersCore.js';
-import { isNonNullObject, numberOrZero } from '../../commonCore.js';
+import { isNonNullObject, numberOrZero } from '../../index.js';
 import { createNumberFieldInput } from './browserInputHandlersCore.js';
 
 /** @typedef {import('../domHelpers.js').DOMHelpers} DOMHelpers */

@@ -9,7 +9,7 @@ import {
   numberOrZero,
   trimmedStringOrEmpty,
 } from '../../../browser-core.js';
-import { objectOrEmpty } from '../../../../commonCore.js';
+import { objectOrEmpty } from '../../../../index.js';
 
 /**
  * Contracts and fixtures for the ledger-ingest toy.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
-import { ADMIN_UID } from '../src/core/commonCore.js';
+import { ADMIN_UID } from '../src/core/index.js';
 import {
   createGcpTestAuthorUuidBillingSeed,
   seedGcpTestAuthorUuidBillingCredit,

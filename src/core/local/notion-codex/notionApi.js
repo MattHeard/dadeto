@@ -1,6 +1,6 @@
 import { normalizeStringArray } from './valueHelpers.js';
 import { requireString } from '../config-utils.js';
-import { createJsonPostOptions } from '../../commonCore.js';
+import { createJsonPostOptions } from '../../index.js';
 
 // Stryker disable all -- this module is the fixed Notion API token, request,
 // pagination, and payload-shaping boundary covered by the API contract suite.

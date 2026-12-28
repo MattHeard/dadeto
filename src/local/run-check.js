@@ -1,5 +1,5 @@
 import { spawn as defaultSpawn } from 'node:child_process';
-import { createRunCheckHandle, createRunCheckSuite, resolveRunCheckOptions } from '../core/commonCore.js';
+import { createRunCheckHandle, createRunCheckSuite, resolveRunCheckOptions } from '../core/index.js';
 import { runResourceAwareCheckSuite } from './run-check-resource-aware.js';
 
 const runCheckSuite = createRunCheckSuite({

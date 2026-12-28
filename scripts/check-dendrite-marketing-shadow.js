@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { ADMIN_UID } from '../src/core/commonCore.js';
+import { ADMIN_UID } from '../src/core/index.js';
 import { setTimeout } from 'node:timers/promises';
 
 const { ENVIRONMENT, GOOGLE_PROJECT, REGION, GOOGLE_OAUTH_ACCESS_TOKEN } =

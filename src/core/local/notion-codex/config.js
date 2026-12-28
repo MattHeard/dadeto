@@ -6,7 +6,7 @@ import {
   loadNormalizedLocalJsonConfig,
   normalizeConfigWithResolvedPaths,
 } from '../config-utils.js';
-import { objectOrEmpty } from '../../commonCore.js';
+import { objectOrEmpty } from '../../index.js';
 import { DEFAULT_CODEX_ARGS } from '../symphony/launcherCodex.js';
 
 export const DEFAULT_NOTION_CODEX_CONFIG = {

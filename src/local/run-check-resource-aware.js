@@ -1,4 +1,4 @@
-import { CHECK_COMMANDS, FULL_CHECK_COMMANDS } from '../core/commonCore.js';
+import { CHECK_COMMANDS, FULL_CHECK_COMMANDS } from '../core/index.js';
 
 const IMPACT_TEST_COMMAND = CHECK_COMMANDS.filter(
   command => command.name === 'test:impact'

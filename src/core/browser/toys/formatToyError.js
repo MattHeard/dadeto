@@ -1,4 +1,4 @@
-import { createErrorPayload } from '../../commonCore.js';
+import { createErrorPayload } from '../../index.js';
 
 /**
  * Format a toy validation failure using the common JSON error shape.
