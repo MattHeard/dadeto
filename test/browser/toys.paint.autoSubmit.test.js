@@ -1,7 +1,7 @@
 /* @jest-environment jsdom */
 import { expect, jest, test } from '@jest/globals';
 import { createToysHandle } from '../../src/core/browser/toys.js';
-import { paint } from '../../src/core/browser/toys/2026-11-14/paint.js';
+import { paint } from '../../src/logic/core/browser/toys/2026-11-14/paint.js';
 
 /**
  * Send a touch pointer sample through the real canvas event listeners.

@@ -875,6 +875,9 @@ describe('createCopyCore copy workflows', () => {
         directoryExists: jest.fn(
           target =>
             target === directories.srcCoreDir ||
+            target.startsWith(
+              posix.join(directories.srcDir, 'logic/core/browser/toys/')
+            ) ||
             target === posix.join(directories.srcDir, 'logic/core/build') ||
             target === posix.join(directories.srcDir, 'logic/boundary/build') ||
             target === posix.join(directories.srcCoreDir, 'constants')
@@ -905,20 +908,18 @@ describe('createCopyCore copy workflows', () => {
         posix.join(directories.srcCoreDir, 'root.js'),
         posix.join(directories.publicCoreDir, 'root.js')
       );
-      expect(io.copyFile).toHaveBeenCalledWith(
-        posix.join(directories.srcDir, 'logic/core/build/process-utils.js'),
-        posix.join(directories.publicDir, 'logic/core/build/process-utils.js')
-      );
-      expect(io.copyFile).toHaveBeenCalledWith(
-        posix.join(
-          directories.srcDir,
-          'logic/boundary/build/process-inputs.js'
-        ),
-        posix.join(
-          directories.publicDir,
-          'logic/boundary/build/process-inputs.js'
-        )
-      );
+      for (const file of [
+        'logic/core/browser/toys/2024-10-02/hello.js',
+        'logic/core/browser/toys/2025-03-19/identity.js',
+        'logic/core/browser/toys/2026-11-14/paint.js',
+        'logic/core/build/process-utils.js',
+        'logic/boundary/build/process-inputs.js',
+      ]) {
+        expect(io.copyFile).toHaveBeenCalledWith(
+          posix.join(directories.srcDir, file),
+          posix.join(directories.publicDir, file)
+        );
+      }
       expect(logger.info).toHaveBeenCalledWith(
         'Core root scripts copied successfully!'
       );
@@ -1168,9 +1169,9 @@ describe('createCopyCore copy workflows', () => {
       );
     });
 
-    it('skips the optional shared build module when its directory is absent', () => {
+    it('skips optional logic modules when their directories are absent', () => {
       const io = {
-        directoryExists: jest.fn(path => !String(path).endsWith('/build')),
+        directoryExists: jest.fn(path => path === directories.srcCoreDir),
         createDirectory: jest.fn(),
         copyFile: jest.fn(),
         readDirEntries: jest.fn().mockReturnValue([createFileEntry('keep.js')]),
