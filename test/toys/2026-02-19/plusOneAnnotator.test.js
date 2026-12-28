@@ -96,3 +96,9 @@ describe('plusOneAnnotatorToy', () => {
     });
   });
 });
+
+it('rejects a raw object instead of interpreting it as JSON text', () => {
+  expect(JSON.parse(plusOneAnnotatorToy({ sentence: 'Hallo' }, env))).toEqual({
+    error: 'Invalid input',
+  });
+});

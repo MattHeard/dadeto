@@ -4,7 +4,7 @@ import {
   normalizeObjectOrFallback,
   whenTruthy,
 } from '../../browser-core.js';
-import { parseJsonObject } from '../../jsonValueHelpers.js';
+import { parseJsonObject } from '../../browserUtilities.js';
 import { toRecordOrNull } from '../browserToysCore.js';
 
 const GAME_STATE_KEY = 'hiLoCardGame:gameState';

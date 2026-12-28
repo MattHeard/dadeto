@@ -1,6 +1,5 @@
 import { normalizeToken } from './germanTokenizer.js';
-import { whenString } from '../../../commonCore.js';
-import { parseJsonOrNull } from '../../jsonUtils.js';
+import { parseJsonOrNull, whenString } from '../../../commonCore.js';
 import { isPlainObject } from '../browserToysCore.js';
 
 // Token normalization is intentionally separate from JSON parsing.

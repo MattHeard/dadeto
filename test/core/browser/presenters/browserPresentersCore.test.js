@@ -179,3 +179,21 @@ describe('browserPresentersCore', () => {
     expect(render).not.toHaveBeenCalled();
   });
 });
+
+test('keeps an unstyled canvas mounted when 2D rendering is unavailable', () => {
+  const dom = createDom();
+  const canvas = { getContext: jest.fn(() => null) };
+  dom.createElement
+    .mockReturnValueOnce({ children: [] })
+    .mockReturnValueOnce(canvas);
+  const draw = jest.fn();
+  const root = createCanvasPresenter({
+    dom,
+    dimensions: { width: 20, height: 10 },
+    presentation: { rootClass: 'preview' },
+    draw,
+  });
+  expect(root.children).toEqual([canvas]);
+  expect(canvas.getContext).toHaveBeenCalledWith('2d');
+  expect(draw).not.toHaveBeenCalled();
+});
