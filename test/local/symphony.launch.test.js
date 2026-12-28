@@ -6,7 +6,6 @@ import { jest } from '@jest/globals';
 await jest.unstable_mockModule(
   '../../src/core/local/symphony/launcherCodex.js',
   () => ({
-    DEFAULT_CODEX_RALPH_ARGS: ['default'],
     createCodexRalphLauncher: jest.fn(() => ({
       launchRunner: jest.fn(async () => ({
         launcherKind: 'mock',

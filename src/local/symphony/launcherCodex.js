@@ -2,10 +2,7 @@ import { mkdir, open } from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { bindEffectBoundary } from '../allow-effects.js';
-import {
-  DEFAULT_CODEX_RALPH_ARGS,
-  createCodexRalphLauncher as createCodexRalphLauncherCore,
-} from '../../core/local/symphony/launcherCodex.js';
+import { createCodexRalphLauncher as createCodexRalphLauncherCore } from '../../core/local/symphony/launcherCodex.js';
 
 export function createCodexRalphLauncher(options = {}) {
   const mkdirImpl = options.mkdirImpl ?? mkdir;
@@ -20,5 +17,3 @@ export function createCodexRalphLauncher(options = {}) {
     pathModule: path,
   });
 }
-
-export { DEFAULT_CODEX_RALPH_ARGS };

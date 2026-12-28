@@ -1,3 +1,4 @@
+import { DEFAULT_CODEX_RALPH_ARGS } from '../../../logic/core/local/launcher.js';
 // Stryker disable all: runner launch is an integration boundary coordinating
 // injected launcher, tracker status, and process-exit lifecycle dependencies.
 import {
@@ -7,10 +8,7 @@ import {
 } from '../symphony.js';
 import { getDefinedStrings, getRecordOrNull } from '../../index.js';
 import { normalizeOptionalString } from '../config-utils.js';
-import {
-  createCodexRalphLauncher,
-  DEFAULT_CODEX_RALPH_ARGS,
-} from './launcherCodex.js';
+import { createCodexRalphLauncher } from './launcherCodex.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 

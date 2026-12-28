@@ -1,7 +1,9 @@
 import { jest } from '@jest/globals';
 import path from 'node:path';
-import { createNotionCodexLauncherCore } from '../../src/core/local/notion-codex/launcher.js';
-import { createNotionCodexLauncher } from '../../src/local/notion-codex/launcher.js';
+import {
+  createNotionCodexLauncher,
+  bindNotionLauncher,
+} from '../../src/local/notion-codex/launcher.js';
 
 const TEST_PERMISSION = Object.freeze({});
 const bindEffectBoundary = handler => handler(TEST_PERMISSION);
@@ -19,7 +21,7 @@ test('Notion uses the shared default prompt conversion rather than caller resolv
     openImpl: async () => ({ fd: 1 }),
     spawnImpl: (_permission, ...args) => spawnImpl(...args),
   });
-  const launcher = createNotionCodexLauncherCore(options);
+  const launcher = bindNotionLauncher(options);
   for (const prompt of [undefined, null, 42, 'hello']) {
     await launcher.launch({
       repoRoot: '/tmp/repo',
@@ -36,7 +38,7 @@ test('Notion uses the shared default prompt conversion rather than caller resolv
 
 describe('local notion codex launcher', () => {
   test('uses built-in launcher defaults when custom dependencies are omitted', () => {
-    const launcher = createNotionCodexLauncherCore({
+    const launcher = bindNotionLauncher({
       command: 'codex',
     });
 
@@ -282,7 +284,7 @@ describe('local notion codex launcher exit handling', () => {
 
   test('defaults missing prompt and launch args to empty values', async () => {
     const calls = [];
-    const launcher = createNotionCodexLauncherCore({
+    const launcher = bindNotionLauncher({
       command: 'codex',
       pathModule: path,
       bindEffectBoundary,
