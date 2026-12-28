@@ -1,4 +1,4 @@
-import { parseCsvLine } from './toys-core.js';
+import { parseCsvLine } from '../toys-core.js';
 import { isBlankStringValue } from '../../browser-core.js';
 
 /**

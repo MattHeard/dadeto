@@ -1,4 +1,4 @@
-import { createParagraphElement } from './presenters/paragraph.js';
+import { createParagraphElement } from '../core/browser/presenters/browserPresentersCore.js';
 import { createPrefixedLoggers } from './document.js';
 import { deepClone } from '../core/browser/browser-core.js';
 import {
