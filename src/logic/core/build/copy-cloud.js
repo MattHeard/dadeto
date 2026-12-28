@@ -7,6 +7,8 @@ import {
   getCurrentDirectory,
 } from '../../../core/commonCore.js';
 
+const errorUrlPath = 'logic/boundary/error-reporting/url.js';
+
 /**
  * @typedef {{
  *   fileURLToPathFn: (moduleUrl:string)=>string,
@@ -102,6 +104,7 @@ import {
  *   srcCoreCloudDir: string,
  *   srcCoreDir: string,
  *   functionDirectories: string[],
+ *   srcDir: string,
  * }} SourceInputs
  */
 /**
@@ -142,11 +145,7 @@ function createIndividualFileCopiesPart1(planValues) {
     },
     {
       source: planValues.errorReportingSource,
-      target: planValues.join(
-        planValues.infraDir,
-        'core',
-        'error-reporting.js'
-      ),
+      target: planValues.join(planValues.infraDir, errorUrlPath),
     },
     {
       source: planValues.expressAppSource,
@@ -196,8 +195,7 @@ function createIndividualFileCopiesPart1(planValues) {
       target: planValues.join(
         planValues.infraFunctionsDir,
         'errors',
-        'core',
-        'error-reporting.js'
+        errorUrlPath
       ),
     },
     ...planValues.firebaseFunctionsCopies,
@@ -1476,10 +1474,7 @@ function createCopyCloudSourceCopies(planValues) {
   // flatten imports, so copying commonCore.js would leave a missing
   // ./index.js dependency at runtime.
   const commonCoreSource = planValues.join(planValues.srcCoreDir, 'index.js');
-  const errorReportingSource = planValues.join(
-    planValues.srcCoreDir,
-    'error-reporting.js'
-  );
+  const errorReportingSource = planValues.join(planValues.srcDir, errorUrlPath);
   const expressAppSource = planValues.join(
     planValues.srcCoreDir,
     'express-app.js'
@@ -1993,6 +1988,7 @@ function createCopyCloudPlan(deps, moduleUrl) {
     getApiKeyCreditV2SnapshotSource,
     getApiKeyCreditV2GcfSource,
   } = createCopyCloudSourceCopies({
+    srcDir,
     join,
     srcCloudDir,
     infraFunctionsDir,

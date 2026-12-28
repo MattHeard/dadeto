@@ -871,15 +871,24 @@ describe('createCopyCore copy workflows', () => {
       const rootEntry = createFileEntry('root.js');
       const testEntry = createFileEntry('root.test.js');
       const directoryEntry = createDirectoryEntry('nested');
+      const logicFiles = [
+        'logic/core/browser/toys/2024-10-02/hello.js',
+        'logic/core/browser/toys/2025-03-19/identity.js',
+        'logic/core/browser/toys/2026-11-14/paint.js',
+        'logic/core/build/process-utils.js',
+        'logic/boundary/build/process-inputs.js',
+        'logic/boundary/error-reporting/url.js',
+      ];
+      const logicDirs = new Set(
+        logicFiles.map(file =>
+          posix.dirname(posix.join(directories.srcDir, file))
+        )
+      );
       const io = {
         directoryExists: jest.fn(
           target =>
             target === directories.srcCoreDir ||
-            target.startsWith(
-              posix.join(directories.srcDir, 'logic/core/browser/toys/')
-            ) ||
-            target === posix.join(directories.srcDir, 'logic/core/build') ||
-            target === posix.join(directories.srcDir, 'logic/boundary/build') ||
+            logicDirs.has(target) ||
             target === posix.join(directories.srcCoreDir, 'constants')
         ),
         createDirectory: jest.fn(),
@@ -908,13 +917,7 @@ describe('createCopyCore copy workflows', () => {
         posix.join(directories.srcCoreDir, 'root.js'),
         posix.join(directories.publicCoreDir, 'root.js')
       );
-      for (const file of [
-        'logic/core/browser/toys/2024-10-02/hello.js',
-        'logic/core/browser/toys/2025-03-19/identity.js',
-        'logic/core/browser/toys/2026-11-14/paint.js',
-        'logic/core/build/process-utils.js',
-        'logic/boundary/build/process-inputs.js',
-      ]) {
+      for (const file of logicFiles) {
         expect(io.copyFile).toHaveBeenCalledWith(
           posix.join(directories.srcDir, file),
           posix.join(directories.publicDir, file)

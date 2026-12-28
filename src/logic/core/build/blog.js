@@ -780,6 +780,7 @@ export function createCopyCore(options) {
       'logic/core/browser/toys/2026-11-14/paint.js',
       'logic/core/build/process-utils.js',
       'logic/boundary/build/process-inputs.js',
+      'logic/boundary/error-reporting/url.js',
     ]) {
       const source = join(dirs.srcDir, file);
       if (io.directoryExists(dirname(source)))
