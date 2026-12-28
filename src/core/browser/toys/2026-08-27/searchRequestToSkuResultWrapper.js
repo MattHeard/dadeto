@@ -1,5 +1,6 @@
 import { fulfillmentBoundary } from '../2026-08-22/fulfillmentResult.js';
-import { composed, exactLookup } from './searchFeasibilityCore.js';
+import { composed } from '../../../object-minute-rental-search/fulfillment/index.js';
+import { exactLookup } from '../../../object-minute-rental-search/request/index.js';
 
 /**
  * @param {string} input JSON request.

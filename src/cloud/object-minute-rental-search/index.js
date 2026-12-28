@@ -13,7 +13,7 @@ import {
 } from './effect-adapters.js';
 import { createFirestoreRunnerCommitmentsRepository } from './runner-commitments-repository.js';
 import { createFirestoreRunnerCommitmentProjectionReader } from './runner-commitment-projection-reader.js';
-import { SOPHIE_CHARLOTTE_SERVICE_AREA } from '../../core/object-minute-rental-search/service-area.js';
+import { SOPHIE_CHARLOTTE_SERVICE_AREA } from '../../core/object-minute-rental-search/service-area/index.js';
 import { Storage } from '@google-cloud/storage';
 import { createGcsRunnerScheduleProvider } from './runner-schedule-provider.js';
 

@@ -1,10 +1,5 @@
 import { expect, test } from '@jest/globals';
-import { parseTime } from '../../src/core/object-minute-rental-search/search-core.js';
-import { parseTime as parseRequestTime } from '../../src/core/object-minute-rental-search/request/index.js';
-
-test('legacy timestamp API is the request boundary implementation', () => {
-  expect(parseTime).toBe(parseRequestTime);
-});
+import { parseTime } from '../../src/core/object-minute-rental-search/request/index.js';
 
 test.each([
   ['2026-10-02T08:00:00Z', 1790928000000],

@@ -8,7 +8,7 @@ import { createSearchHttpHandler } from '../../object-minute-rental-search/searc
 import { createObjectMinuteRentalSearch } from '../../object-minute-rental-search/search-application.js';
 import { DEFAULT_RUNNER_ID } from '../../object-minute-rental-search/search-config.js';
 import { createBrowserRunnerCommitmentsRepository } from '../../object-minute-rental-search/commitment-records/index.js';
-import { SOPHIE_CHARLOTTE_SERVICE_AREA } from '../../object-minute-rental-search/service-area.js';
+import { SOPHIE_CHARLOTTE_SERVICE_AREA } from '../../object-minute-rental-search/service-area/index.js';
 import {
   createSimulatorSearchHttpResponseEffectAdapters,
   setSimulatorHttpResponseHeader,

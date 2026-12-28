@@ -7,7 +7,7 @@ import {
   projectRunnerCommitments,
   selectRunnerCommitmentProjection,
 } from '../../src/core/object-minute-rental-search/commitment-records/index.js';
-import { SOPHIE_CHARLOTTE_SERVICE_AREA } from '../../src/core/object-minute-rental-search/service-area.js';
+import { SOPHIE_CHARLOTTE_SERVICE_AREA } from '../../src/core/object-minute-rental-search/service-area/index.js';
 import { createAllowEffects } from '../../src/cloud/allow-effects.js';
 const allowEffects = createAllowEffects();
 
