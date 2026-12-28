@@ -1,10 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { bindEffectBoundary } from '../allow-effects.js';
-import {
-  createNotionCodexStateStore as createNotionCodexStateStoreCore,
-  normalizeNotionCodexState,
-} from '../../core/local/notion-codex/stateStore.js';
+import { createNotionCodexStateStore as createNotionCodexStateStoreCore } from '../../core/local/notion-codex/stateStore.js';
 
 export function createNotionCodexStateStore(options = {}) {
   return createNotionCodexStateStoreCore({
@@ -17,5 +14,3 @@ export function createNotionCodexStateStore(options = {}) {
     pathModule: path,
   });
 }
-
-export { normalizeNotionCodexState };

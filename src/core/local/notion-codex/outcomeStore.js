@@ -1,33 +1,10 @@
+import { normalizeNotionCodexOutcome } from '../../../logic/boundary/local/notion-storage.js';
 // Stryker disable all -- this module is the fixed Notion Codex outcome
 // normalization and persistence boundary covered by the outcome-store suite.
 import * as outcomeSupport from '../../index.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {import('../../../../types/allow-effects').AllowEffectsBoundary} AllowEffectsBoundary */
-
-/**
- * Normalize a candidate outcome payload.
- * @param {unknown} value Candidate outcome payload.
- * @returns {{ outcome: string, summary: string }} Normalized outcome.
- */
-export function normalizeNotionCodexOutcome(value) {
-  const source = {};
-  if (value && typeof value === 'object') {
-    Object.assign(source, value);
-  }
-  const record = /** @type {Record<string, unknown>} */ (source);
-  let outcome = 'unknown';
-  if (typeof record.outcome === 'string') {
-    outcome = record.outcome;
-  }
-
-  let summary = '';
-  if (typeof record.summary === 'string') {
-    summary = record.summary;
-  }
-
-  return { outcome, summary };
-}
 
 /**
  * Create a small JSON file store for Notion Codex outcomes.

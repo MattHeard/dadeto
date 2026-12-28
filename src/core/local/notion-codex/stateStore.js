@@ -1,44 +1,10 @@
 import {
   asNullableString,
-  asStringWithFallback,
   asNullableObject,
-  asNullableInteger,
-  toSourceObject,
 } from '../../../logic/boundary/local/values.js';
-
+import { normalizeNotionCodexState } from '../../../logic/boundary/local/notion-storage.js';
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {import('../../../../types/allow-effects').AllowEffectsBoundary} AllowEffectsBoundary */
-
-/**
- * @param {unknown} value Candidate list.
- * @returns {Array<unknown>} Latest event entries.
- */
-function asEventLog(value) {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value.slice(-20);
-}
-
-/**
- * @param {unknown} value Candidate state.
- * @returns {Record<string, unknown>} Normalized poller state.
- */
-export function normalizeNotionCodexState(value) {
-  const source = toSourceObject(value);
-
-  return {
-    version: 1,
-    lastPollAt: asNullableString(source.lastPollAt),
-    lastOutcome: asStringWithFallback(source.lastOutcome, 'idle'),
-    lastSummary: asStringWithFallback(source.lastSummary, ''),
-    idleBackoffExponent: asNullableInteger(source.idleBackoffExponent),
-    nextPollAfter: asNullableString(source.nextPollAfter),
-    activeRun: asNullableObject(source.activeRun),
-    eventLog: asEventLog(source.eventLog),
-  };
-}
 
 /**
  * @param {unknown} error Candidate filesystem error.
