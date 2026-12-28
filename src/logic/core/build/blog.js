@@ -775,6 +775,8 @@ export function createCopyCore(options) {
     });
 
     for (const file of [
+      'logic/core/browser/game/controllerActions.js',
+      'logic/core/browser/game/the-commons-of-tomorrow/version.js',
       'logic/core/browser/inputHandlers/fileInputSettings.js',
       'logic/core/object-minute-rental-search/search-config.js',
       'logic/core/object-minute-rental-search/timing.js',

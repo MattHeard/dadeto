@@ -1,5 +1,5 @@
 import { resultContent as toolResult, READ_ONLY_TOOL } from '../../webmcp.js';
-import { CONTROLLER_ACTIONS as ACTIONS } from '../controllerActions.js';
+import { CONTROLLER_ACTIONS as ACTIONS } from '../../../../logic/core/browser/game/controllerActions.js';
 
 /**
  * Validate the entire batch before changing the game or pausing its frame loop.

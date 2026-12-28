@@ -4,7 +4,7 @@ import {
 } from '../mosslight-valley/pagePresenter.js';
 import { createCommonsRuntime } from './runtime.js';
 import { drawCommonsFrame } from './renderer.js';
-import { COMMONS_GAME_VERSION } from './version.js';
+import { COMMONS_GAME_VERSION } from '../../../../logic/core/browser/game/the-commons-of-tomorrow/version.js';
 
 /**
  * Start the dedicated Commons handheld page.

@@ -9,7 +9,7 @@ import { commonsSpriteShapes } from './sprites.js';
 import { WATER_PUZZLE } from './puzzle.js';
 import { commonsJournal, menuItems } from './simulation.js';
 import { COMMONS_CONTENT } from './content.js';
-import { COMMONS_GAME_VERSION } from './version.js';
+import { COMMONS_GAME_VERSION } from '../../../../logic/core/browser/game/the-commons-of-tomorrow/version.js';
 
 const COLORS = Object.freeze({
   dark: '#182f36',
