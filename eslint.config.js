@@ -3,7 +3,7 @@ import globals from 'globals';
 import jsdoc from 'eslint-plugin-jsdoc';
 import prettierPlugin from 'eslint-plugin-prettier';
 import eslintConfigPrettier from 'eslint-config-prettier/flat';
-import tautologicalWrapperRule from './src/core/lint/tautological-wrapper.js';
+import tautologicalWrapperRule from './src/lint/tautological-wrapper.js';
 import createNoParameterBagAritySmugglingRule from './src/lint/no-parameter-bag-arity-smuggling.js';
 import ts from 'typescript';
 import { createAllowEffectsRule } from './src/core/scripts/allow-effects.js';

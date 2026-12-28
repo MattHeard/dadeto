@@ -1,5 +1,11 @@
 import { describe, expect, test } from '@jest/globals';
-import { tautologicalWrapperTestOnly as helpers } from '../../../src/core/lint/tautological-wrapper.js';
+import { createWrapperAnalysis } from '../../../src/logic/core/lint/tautological-wrapper.js';
+import {
+  getPropertyKeyName,
+  readComment,
+} from '../../../src/logic/boundary/lint/wrapper-metadata.js';
+
+const { helpers } = createWrapperAnalysis(getPropertyKeyName, readComment);
 
 /**
  * Create a minimal AST-like node for helper tests.
