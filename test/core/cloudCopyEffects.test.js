@@ -172,8 +172,23 @@ it.each([0, 1, 2])(
     expect(utilities).toBeGreaterThan(-1);
     copies.splice(utilities, 0, webhook, ...retired);
     copies.push(shared);
+    const helperReads = effects.copies
+      .filter(
+        ([source, target]) =>
+          source === '/reference/src/core/index.js' &&
+          target.endsWith('/core/index.js') &&
+          target.startsWith('/reference/infra/cloud-functions/')
+      )
+      .flatMap(([, target]) =>
+        ['auth-helpers.js', 'handler-utils.js', 'submit-shared.js'].map(
+          file => [target.replace('core/index.js', file), 'utf8']
+        )
+      );
+    expect(helperReads).toHaveLength(81);
+    expect(effects.reads.slice(-helperReads.length)).toEqual(helperReads);
     const normalized = {
       ...effects,
+      reads: effects.reads.slice(0, -helperReads.length),
       directories: effects.directories.flatMap((dir, i, dirs) =>
         dir === '/reference/src/core/browser' && i !== dirs.length - 1
           ? [dir, '/reference/src/core/build']

@@ -30,6 +30,16 @@ describe('createCopyCloudHandle', () => {
         "'./commonCore.js' './commonCore.js' './commonCore.js' '../other/index.js'"
       ),
     });
+    for (const file of [
+      'auth-helpers.js',
+      'handler-utils.js',
+      'submit-shared.js',
+    ]) {
+      expect(written).toContainEqual({
+        filePath: `/repo/infra/cloud-functions/submit-new-story/${file}`,
+        contents: expect.stringContaining("'./commonCore.js' '../../index.js'"),
+      });
+    }
     expect(copied.length).toBeGreaterThan(20);
     expect(copied).toContainEqual({
       source: '/repo/src/cloud/allow-effects.js',

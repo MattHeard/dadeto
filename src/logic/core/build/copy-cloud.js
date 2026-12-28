@@ -2403,5 +2403,14 @@ export async function runCloudCopy(
       '../cloud-core.js',
       './cloud-core.js'
     ),
+    ...typedFunctionDirectories.flatMap(name =>
+      ['auth-helpers.js', 'handler-utils.js', 'submit-shared.js'].map(file =>
+        rewriteImport(
+          join(infraFunctionsDir, name, file),
+          "'../index.js'",
+          "'./commonCore.js'"
+        )
+      )
+    ),
   ]);
 }
