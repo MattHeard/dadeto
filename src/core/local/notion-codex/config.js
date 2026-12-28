@@ -1,8 +1,8 @@
+import { normalizeStringArray } from '../../../logic/boundary/local/values.js';
 import {
   normalizeNonNegativeInteger,
   normalizePositiveNumber,
   normalizeString,
-  normalizeStringArray,
   loadNormalizedLocalJsonConfig,
   normalizeConfigWithResolvedPaths,
 } from '../config-utils.js';

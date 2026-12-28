@@ -1,16 +1,17 @@
 import {
   asNullableString,
   asStringWithFallback,
-  isObjectLike,
+  asNullableObject,
+  asNullableInteger,
   normalizeStringArray,
   toSourceObject,
-} from '../../../../src/core/local/notion-codex/valueHelpers.js';
+} from '../../../../src/logic/boundary/local/values.js';
 
 describe('Notion value helpers', () => {
   it('recognizes object-like values and normalizes source objects', () => {
-    expect(isObjectLike({ value: 1 })).toBe(true);
-    expect(isObjectLike(null)).toBe(false);
-    expect(isObjectLike('text')).toBe(false);
+    expect(asNullableObject({ value: 1 })).toEqual({ value: 1 });
+    expect(asNullableObject(null)).toBeNull();
+    expect(asNullableObject('text')).toBeNull();
     const source = { value: 1 };
     expect(toSourceObject(source)).toBe(source);
     expect(toSourceObject(null)).toEqual({});
@@ -23,11 +24,33 @@ describe('Notion value helpers', () => {
     expect(asStringWithFallback(undefined, 'fallback')).toBe('fallback');
   });
 
-  it('forwards string-array normalization', () => {
-    expect(normalizeStringArray([' one ', 2, 'two'], ['fallback'])).toEqual([
-      'one',
-      'two',
-    ]);
+  it('trims strings and discards invalid list items', () => {
+    expect(
+      normalizeStringArray([' one ', 2, ' ', 'two'], ['fallback'])
+    ).toEqual(['one', 'two']);
     expect(normalizeStringArray([], ['fallback'])).toEqual(['fallback']);
   });
+});
+
+it.each([null, 'one', [], ['  ', false]])(
+  'copies fallback values for %j',
+  input => {
+    const fallback = ['default'];
+    const result = normalizeStringArray(input, fallback);
+    expect(result).toEqual(fallback);
+    expect(result).not.toBe(fallback);
+  }
+);
+
+it('preserves empty strings and accepts arrays as object-like sources', () => {
+  expect(asNullableString('')).toBe('');
+  expect(asStringWithFallback('', 'fallback')).toBe('');
+  const list = [];
+  expect(toSourceObject(list)).toBe(list);
+});
+
+it('accepts integer exponents without coercion', () => {
+  expect(asNullableInteger(-2)).toBe(-2);
+  expect(asNullableInteger('1')).toBeNull();
+  expect(asNullableInteger(1.2)).toBeNull();
 });

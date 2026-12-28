@@ -1,4 +1,7 @@
-import { asNullableString, isObjectLike } from './notion-codex/valueHelpers.js';
+import {
+  asNullableString,
+  asNullableObject,
+} from '../../logic/boundary/local/values.js';
 
 /**
  * Build the local writer runtime and startup handlers.
@@ -162,8 +165,9 @@ function isPermissionError(error) {
  */
 export function getErrorCode(error) {
   let code = null;
-  if (isObjectLike(error) && 'code' in error) {
-    code = asNullableString(error.code);
+  const record = asNullableObject(error);
+  if (record && 'code' in record) {
+    code = asNullableString(record.code);
   }
   return code;
 }
