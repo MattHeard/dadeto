@@ -1,4 +1,4 @@
-import { createDb } from './create-db.js';
+import { createDb } from '../get-api-key-credit-v2/create-db.js';
 import { assertFunction, isValidString } from '../../index.js';
 import { validatePostMethod } from '../http-method-guard.js';
 

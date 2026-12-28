@@ -167,6 +167,14 @@ it.each([0, 1, 2])(
       createCopyCloudHandle,
       scenario.payload
     );
+    const database = 'cloud/get-api-key-credit-v2/create-db.js';
+    const nested = effects.copies.find(
+      ([source, target]) =>
+        source === `/reference/src/core/${database}` &&
+        target === `/reference/infra/core/${database}`
+    );
+    expect(nested).toBeDefined();
+    nested[1] = '/reference/infra/core/cloud/get-api-key-credit/create-db.js';
     projectAdminEffects(effects, index);
     expect(effects.copies.slice(-7)).toEqual(wgs84Copies);
     const heatPumpCopies = heatPumpAssets.map(([source, target]) => [

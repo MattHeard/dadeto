@@ -1,10 +1,7 @@
-import {
-  API_KEY_CREDIT_CREATE_DB_MARKER,
-  createDb,
-} from '../../../../src/core/cloud/get-api-key-credit/create-db.js';
+import { createDb } from '../../../../src/core/cloud/get-api-key-credit-v2/create-db.js';
 
-describe('API key credit createDb facade', () => {
-  it('forwards named database configuration', () => {
+describe('API key credit createDb', () => {
+  it('uses named database configuration', () => {
     class Firestore {
       constructor(options) {
         this.options = options;
@@ -15,7 +12,7 @@ describe('API key credit createDb facade', () => {
     });
   });
 
-  it('forwards default and fallback environment behavior', () => {
+  it('uses default and fallback environment behavior', () => {
     class Firestore {
       constructor(options) {
         this.options = options;
@@ -28,6 +25,5 @@ describe('API key credit createDb facade', () => {
       createDb(Firestore, { DENDRITE_ENVIRONMENT: '   ' }).options
     ).toBeUndefined();
     expect(createDb(Firestore, { DATABASE_ID: 123 }).options).toBeUndefined();
-    expect(API_KEY_CREDIT_CREATE_DB_MARKER).toBe(true);
   });
 });
