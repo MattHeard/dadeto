@@ -1,8 +1,8 @@
 import { describe, expect, test } from '@jest/globals';
 import {
   assetCustodianSegmentAssignmentList,
-  parseRequest,
-} from '../../../src/core/browser/toys/2026-08-20/assetCustodianSegmentAssignmentList.js';
+  assetCustodianSegmentAssignmentListParser as parseRequest,
+} from '../../../src/core/browser/toys/2026-08-20/referenceAssignmentLists.js';
 
 const fixture = () => {
   const state = { temporary: {} };

@@ -1,6 +1,8 @@
 import { expect, test } from '@jest/globals';
-import { spacetimeSegmentDuration } from '../../../src/core/browser/toys/2026-08-19/spacetimeSegmentDuration.js';
-import { spacetimeSegmentGeodesicLength } from '../../../src/core/browser/toys/2026-08-19/spacetimeSegmentGeodesicLength.js';
+import {
+  spacetimeSegmentDuration,
+  spacetimeSegmentGeodesicLength,
+} from '../../../src/core/browser/toys/2026-08-19/segmentMeasurements.js';
 
 test('measurements retain distinct empty-input policies', () => {
   expect(JSON.parse(spacetimeSegmentDuration('')).error).toBe(

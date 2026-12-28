@@ -2,7 +2,7 @@ import { describe, expect, test } from '@jest/globals';
 import {
   normalizeSegment,
   spacetimeSegmentRegistry,
-} from '../../../src/core/browser/toys/2026-08-19/spacetimeSegmentRegistry.js';
+} from '../../../src/core/browser/toys/2026-08-18/registryUtils.js';
 
 describe('spacetimeSegmentRegistry', () => {
   test('normalizes ordered references to spacetime points', () => {
