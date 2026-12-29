@@ -9,6 +9,20 @@ export function createBundleLock(options) {
   const { resolvedPath, pathModule, mkdirImpl, rmImpl, sleepImpl, nowImpl,
     lockTimeoutMs = 5000, retryDelayMs = 25 } = options;
   const lockPath = `${resolvedPath}.lock`;
+  /** @param {number} startedAt Lock request start. @returns {Promise<void>} Acquisition. */
+  async function acquire(startedAt) {
+    try {
+      await mkdirImpl(lockPath, { mode: 0o700 });
+    } catch (error) {
+      if (error?.code !== 'EEXIST') throw error;
+      if (nowImpl() - startedAt >= lockTimeoutMs) {
+        throw storageError('bundle-storage-lock-timeout');
+      }
+      await sleepImpl(retryDelayMs);
+      await acquire(startedAt);
+    }
+  }
+
   /**
    * @template T
    * @param {() => Promise<T>} operation Work protected by the bundle lock.
@@ -19,19 +33,7 @@ export function createBundleLock(options) {
       mode: 0o700,
       recursive: true,
     });
-    const startedAt = nowImpl();
-    while (true) {
-      try {
-        await mkdirImpl(lockPath, { mode: 0o700 });
-        break;
-      } catch (error) {
-        if (error?.code !== 'EEXIST') throw error;
-        if (nowImpl() - startedAt >= lockTimeoutMs) {
-          throw storageError('bundle-storage-lock-timeout');
-        }
-        await sleepImpl(retryDelayMs);
-      }
-    }
+    await acquire(nowImpl());
     try {
       return await operation();
     } finally {
