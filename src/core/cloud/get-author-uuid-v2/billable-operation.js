@@ -1,5 +1,6 @@
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
-import { createAuthorUuidResponse } from './response.js';
+import { operationResponse } from '../../../logic/core/cloud/author-response.js';
+import { parseIdempotencyKey } from '../../../logic/boundary/cloud/idempotency-key.js';
 import * as operationBilling from '../billing/operation-billing-core.js';
 
 const OPERATION_TYPE = 'get-author-uuid-v2';
@@ -16,8 +17,8 @@ const OPERATION_TYPE = 'get-author-uuid-v2';
  */
 export async function handleBillableAuthorUuidRequest(input) {
   const idempotencyKey = readIdempotencyKey(input.request);
-  if (!idempotencyKey)
-    return { status: 400, body: { error: 'idempotency_key_required' } };
+  if (!idempotencyKey.ok)
+    return { status: 400, body: { error: idempotencyKey.error } };
   if (!input.billing || typeof input.resolveBillingIdentity !== 'function')
     return { status: 503, body: { error: 'billing_unavailable' } };
   const operationInput = /** @type {BillableOperationInput} */ (input);
@@ -43,7 +44,7 @@ export async function handleBillableAuthorUuidRequest(input) {
   if (!pricingSnapshot)
     return { status: 503, body: { error: 'pricing_unavailable' } };
 
-  const operationAttemptId = `${OPERATION_TYPE}:${idempotencyKey}`;
+  const operationAttemptId = `${OPERATION_TYPE}:${idempotencyKey.value}`;
   let reservation;
   try {
     reservation = await operationInput.billing.reserveOperation(
@@ -142,18 +143,6 @@ async function resumeExistingOperation(
 }
 
 /**
- * Return a UUID only after billing settlement is confirmed.
- * @param {string} uuid Stored author UUID.
- * @param {boolean} settled Whether the operation is settled.
- * @returns {{status: number, body: string|Record<string, unknown>}} Operation response.
- */
-function operationResponse(uuid, settled) {
-  if (!settled)
-    return { status: 503, body: { error: 'operation_settlement_pending' } };
-  return createAuthorUuidResponse(uuid);
-}
-
-/**
  * Mark the reservation ambiguous and return its stable error response.
  * @param {BillableOperationInput} input Handler dependencies.
  * @param {string} billingUuid Billing identity.
@@ -211,14 +200,12 @@ async function resolveAmbiguousOperation(
 /**
  * Read and validate the caller supplied idempotency key.
  * @param {{get?: (name: string) => string|null|undefined, headers?: Record<string, string|string[]|undefined>}} request Incoming request.
- * @returns {string|null} Safe key or null.
+ * @returns {ReturnType<typeof parseIdempotencyKey>} Parsed key or diagnostic.
  */
 export function readIdempotencyKey(request) {
   const header =
     request.get?.('idempotency-key') ??
     request.headers?.['idempotency-key'] ??
     request.headers?.['Idempotency-Key'];
-  if (typeof header !== 'string') return null;
-  const key = header.trim();
-  return /^[A-Za-z0-9._:-]{1,128}$/.test(key) ? key : null;
+  return parseIdempotencyKey(header);
 }
