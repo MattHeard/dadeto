@@ -186,6 +186,29 @@ function projectRetiredUtilities(effects, index) {
   }
 }
 
+/**
+ * Restore only the retired root copies for the pinned package comparison.
+ * @param {Awaited<ReturnType<typeof observeCloudCopyEffects>>} effects Recorded deployment effects.
+ */
+function projectCreditCopies(effects) {
+  const creditRoot = '/reference/infra/cloud-functions/get-api-key-credit-v2/';
+  for (const [file, anchor, offset] of [
+    ['get-api-key-credit-v2-core.js', 'cloud-core.js', 0],
+    ['get-api-key-credit-snapshot.js', 'get-api-key-credit-v2-gcf.js', 1],
+  ]) {
+    const target = creditRoot + file;
+    expect(effects.copies.some(([, path]) => path === target)).toBe(false);
+    const position = effects.copies.findIndex(
+      ([, path]) => path === creditRoot + anchor
+    );
+    expect(position).toBeGreaterThan(-1);
+    effects.copies.splice(position + offset, 0, [
+      `/reference/src/core/cloud/get-api-key-credit-v2/${file}`,
+      target,
+    ]);
+  }
+}
+
 it.each([0, 1, 2])(
   'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump, process, Realtime, billing and cloud forwarding deltas, scenario %s',
   async index => {
@@ -223,23 +246,7 @@ it.each([0, 1, 2])(
         ([source]) => !source.endsWith(sharedFile)
       );
     }
-    const creditRoot =
-      '/reference/infra/cloud-functions/get-api-key-credit-v2/';
-    for (const [file, anchor, offset] of [
-      ['get-api-key-credit-v2-core.js', 'cloud-core.js', 0],
-      ['get-api-key-credit-snapshot.js', 'get-api-key-credit-v2-gcf.js', 1],
-    ]) {
-      const target = creditRoot + file;
-      expect(effects.copies.some(([, path]) => path === target)).toBe(false);
-      const position = effects.copies.findIndex(
-        ([, path]) => path === creditRoot + anchor
-      );
-      expect(position).toBeGreaterThan(-1);
-      effects.copies.splice(position + offset, 0, [
-        '/reference/src/core/cloud/get-api-key-credit-v2/' + file,
-        target,
-      ]);
-    }
+    projectCreditCopies(effects);
     const database = 'core/cloud/get-api-key-credit-v2/create-db.js';
     expect(effects.copies.some(([source]) => source.endsWith(database))).toBe(
       false

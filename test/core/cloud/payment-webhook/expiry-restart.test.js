@@ -1,3 +1,4 @@
+import { createFetchCredit } from '../../../../src/cloud/get-api-key-credit-v2/credit-reader.js';
 import { createAllowEffects } from '../../../../src/cloud/allow-effects.js';
 import { createMarkProcessedEventWriter } from '../../../../src/cloud/payment-webhook/effect-adapters.js';
 import { createBillingRuntime } from '../../../../src/core/cloud/billing/billing-runtime-core.js';
@@ -17,6 +18,7 @@ function createHandler(db, options = {}) {
   return createPaymentWebhookIndexHandler({
     randomUUID: () => 'generated-id',
     db,
+    fetchCredit: createFetchCredit(db),
     env: { STRIPE_WEBHOOK_SECRET: 'secret' },
     constructEvent: payload => JSON.parse(payload.toString()),
     creditEventEffects: {},

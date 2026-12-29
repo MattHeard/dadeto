@@ -1,3 +1,4 @@
+import { createFetchCredit } from '../get-api-key-credit-v2/credit-reader.js';
 import Stripe from 'stripe';
 import { createBillingPurchaseId } from '../billing/runtime-adapter.js';
 import { Firestore } from '../get-api-key-credit-v2/get-api-key-credit-v2-gcf.js';
@@ -25,6 +26,7 @@ const db = createEffectStartupBoundary(allowEffects =>
 );
 const handlePaymentWebhook = createPaymentWebhookIndexHandler({
   db,
+  fetchCredit: createFetchCredit(db),
   randomUUID: createBillingPurchaseId,
   env: process.env,
   constructEvent: (payload, signature, secret) =>
