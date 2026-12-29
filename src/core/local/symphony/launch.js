@@ -1,3 +1,4 @@
+import { createDetachedProcessLauncher } from '../process-launcher.js';
 import { DEFAULT_CODEX_RALPH_ARGS } from '../../../logic/core/local/launcher.js';
 // Stryker disable all: runner launch is an integration boundary coordinating
 // injected launcher, tracker status, and process-exit lifecycle dependencies.
@@ -8,7 +9,7 @@ import {
 } from '../symphony.js';
 import { getDefinedStrings, getRecordOrNull } from '../../index.js';
 import { normalizeOptionalString } from '../config-utils.js';
-import { createCodexRalphLauncher } from './launcherCodex.js';
+import { createCodexRalphLauncher } from '../../../logic/core/local/ralph-launcher.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 
@@ -19,6 +20,7 @@ import { createCodexRalphLauncher } from './launcherCodex.js';
  *   statusStore: { writeStatus: (permission: AllowEffects, status: Record<string, unknown>) => Promise<void> },
  *   repoRoot?: string,
  *   cwd?: () => string,
+ *   pathModule: { join: (first: string, ...parts: string[]) => string },
  *   mkdirImpl?: (permission: AllowEffects, dirPath: string, options: { recursive: boolean }) => Promise<void>,
  *   openImpl?: (permission: AllowEffects, filePath: string, flags: 'a') => Promise<{ fd: number, close?: () => Promise<void> | void }>,
  *   spawnImpl?: (permission: AllowEffects, command: string, args: string[], options: object) => { pid?: number, once: (event: string, listener: (code: number | null, signal: string | null) => void) => void, unref: () => void },
@@ -55,6 +57,7 @@ export async function launchSelectedRunnerLoop(options) {
  *   statusStore: { writeStatus: (permission: AllowEffects, status: Record<string, unknown>) => Promise<void> },
  *   repoRoot?: string,
  *   cwd?: () => string,
+ *   pathModule: { join: (first: string, ...parts: string[]) => string },
  *   mkdirImpl?: (permission: AllowEffects, dirPath: string, options: { recursive: boolean }) => Promise<void>,
  *   openImpl?: (permission: AllowEffects, filePath: string, flags: 'a') => Promise<{ fd: number, close?: () => Promise<void> | void }>,
  *   spawnImpl?: (permission: AllowEffects, command: string, args: string[], options: object) => { pid?: number, once: (event: string, listener: (code: number | null, signal: string | null) => void) => void, unref: () => void },
@@ -342,7 +345,7 @@ function getRequiredString(value, fieldName) {
 
 /**
  * @param {Record<string, unknown>} status Current Symphony status.
- * @param {{ repoRoot?: string, cwd?: () => string }} options Launch options.
+ * @param {Parameters<typeof launchSelectedRunnerLoop>[0]} options Launch options.
  * @returns {{ launchRunner: ReturnType<typeof createCodexRalphLauncher>['launchRunner'] }} Configured launcher.
  */
 function createConfiguredLauncher(status, options) {
@@ -358,15 +361,19 @@ function createConfiguredLauncher(status, options) {
     );
   }
 
-  return createCodexRalphLauncher({
-    command: launcherConfig.command,
-    args: launcherConfig.args,
-    cwd: options.repoRoot ?? options.cwd?.() ?? '',
-    mkdirImpl: options.mkdirImpl,
-    openImpl: options.openImpl,
-    spawnImpl: options.spawnImpl,
-    bindEffectBoundary: options.bindEffectBoundary,
-  });
+  return createCodexRalphLauncher(
+    {
+      command: launcherConfig.command,
+      args: launcherConfig.args,
+      cwd: options.repoRoot ?? options.cwd?.() ?? '',
+      pathModule: options.pathModule,
+      mkdirImpl: options.mkdirImpl,
+      openImpl: options.openImpl,
+      spawnImpl: options.spawnImpl,
+      bindEffectBoundary: options.bindEffectBoundary,
+    },
+    createDetachedProcessLauncher
+  );
 }
 
 /**

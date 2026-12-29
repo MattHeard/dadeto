@@ -1,6 +1,7 @@
+import { createDetachedProcessLauncher } from '../../src/core/local/process-launcher.js';
 import path from 'node:path';
 import { createCodexRalphLauncher } from '../../src/local/symphony/launcherCodex.js';
-import { createCodexRalphLauncher as createCoreLauncher } from '../../src/core/local/symphony/launcherCodex.js';
+import { createCodexRalphLauncher as createCoreLauncher } from '../../src/logic/core/local/ralph-launcher.js';
 
 const TEST_PERMISSION = Object.freeze({});
 
@@ -23,7 +24,10 @@ describe('local symphony codex launcher', () => {
         return { pid: commands.length, unref() {} };
       },
     };
-    const { launchRunner } = createCoreLauncher(options);
+    const { launchRunner } = createCoreLauncher(
+      options,
+      createDetachedProcessLauncher
+    );
     const first = await launchRunner({
       repoRoot: '/repo',
       beadId: 'one',
