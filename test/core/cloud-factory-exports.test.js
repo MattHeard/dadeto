@@ -1,3 +1,4 @@
+import { createFetchCredit } from '../../src/cloud/get-api-key-credit-v2/credit-reader.js';
 import { expect, it } from '@jest/globals';
 import { createGenerateStatsCore } from '../../src/core/cloud/generate-stats/generate-stats-core.js';
 import { createProcessNewPageHandler } from '../../src/core/cloud/process-new-page/process-new-page-core.js';
@@ -7,10 +8,7 @@ import { createHandleSubmit } from '../../src/core/cloud/submit-new-page/submit-
 import { createRenderContents } from '../../src/core/cloud/render-contents/render-contents-core.js';
 import { createRenderVariant } from '../../src/core/cloud/render-variant/render-variant-core.js';
 import { createPaymentWebhookHandler } from '../../src/core/cloud/payment-webhook/core.js';
-import {
-  createApplyCreditEvent,
-  createFetchCredit,
-} from '../../src/core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
+import { createApplyCreditEvent } from '../../src/core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
 
 it.each([
   createGenerateStatsCore,

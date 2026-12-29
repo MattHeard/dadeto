@@ -1,5 +1,5 @@
-import { getApiKeyCreditSnapshot } from './get-api-key-credit-snapshot.js';
-import { getNumericValueOrZero, productionOrigins } from '../cloud-core.js';
+import { parseCreditBalance } from '../../../logic/boundary/cloud/credit-balance.js';
+import { productionOrigins } from '../cloud-core.js';
 import {
   ensureString,
   functionOrFallback,
@@ -244,12 +244,12 @@ export function createGetApiKeyCreditV2Handler(deps) {
 
 /**
  * Create the Express-style handler for the API key credit endpoint.
- * @param {{ db: CreditFirestore, runTransaction: CreditEventEffects['runTransaction'], getTransactionDocument: CreditEventEffects['getTransactionDocument'], setTransactionDocument: CreditEventEffects['setTransactionDocument'], setResponseHeader: (allowEffects: AllowEffects, response: unknown, name: string, value: string) => unknown, sendHttpResponse: (allowEffects: AllowEffects, response: unknown, status: number, body: unknown, method: 'json'|'send') => unknown, logError: (allowEffects: AllowEffects, error: unknown) => void }} deps Runtime dependencies.
+ * @param {{ db: CreditFirestore, fetchCredit: (uuid: string)=> Promise<number>, runTransaction: CreditEventEffects['runTransaction'], getTransactionDocument: CreditEventEffects['getTransactionDocument'], setTransactionDocument: CreditEventEffects['setTransactionDocument'], setResponseHeader: (allowEffects: AllowEffects, response: unknown, name: string, value: string) => unknown, sendHttpResponse: (allowEffects: AllowEffects, response: unknown, status: number, body: unknown, method: 'json'|'send') => unknown, logError: (allowEffects: AllowEffects, error: unknown) => void }} deps Runtime dependencies.
  * @returns {(allowEffects: AllowEffects, req: unknown, res: unknown) => Promise<void>} Internal Express handler requiring request permission.
  */
 export function createGetApiKeyCreditV2ExpressHandle(deps) {
   const handleRequest = createGetApiKeyCreditV2Handler({
-    fetchCredit: createFetchCredit(deps.db),
+    fetchCredit: deps.fetchCredit,
     fetchCreditEvents: createFetchCreditEvents(deps.db),
     applyCreditEvent: createApplyCreditEvent(deps.db, {
       runTransaction: deps.runTransaction,
@@ -716,18 +716,6 @@ function internalErrorResponse() {
 }
 
 /**
- * Create a fetchCredit function bound to the supplied Firestore database.
- * @param {CreditFirestore} db Firestore instance to use for lookups.
- * @returns {(uuid: string) => Promise<number>} Function to fetch credit.
- */
-export function createFetchCredit(db) {
-  return async function fetchCredit(uuid) {
-    const snap = await getApiKeyCreditSnapshot(db, uuid);
-    return resolveCreditFromSnapshot(snap);
-  };
-}
-
-/**
  * Create a ledger history fetcher bound to the supplied Firestore database.
  * @param {CreditFirestore} db Firestore instance to use for lookups.
  * @returns {(uuid: string) => Promise<Array<CreditLedgerEvent>>} Function to fetch credit events.
@@ -802,39 +790,10 @@ export function createApplyCreditEvent(db, effects) {
  * @param {import('@google-cloud/firestore').DocumentSnapshot} snap Snapshot containing credit data.
  * @returns {number} Stored credit total when present, otherwise zero.
  */
-// Stryker disable next-line all -- credit snapshots use the fixed exists/data
-// normalization contract.
-function resolveCreditFromSnapshot(snap) {
-  // Stryker disable all -- Firestore credit snapshots use this fixed shape.
-  if (!snap.exists) {
-    return 0;
-  }
-
-  const data = resolveSnapshotData(snap);
-  return resolveCreditValue(data);
-  // Stryker restore all
-}
-
-/**
- * Safely read the Firestore snapshot payload when available.
- * @param {import('@google-cloud/firestore').DocumentSnapshot} snap Firestore snapshot to inspect.
- * @returns {Record<string, unknown> | undefined} Document data or undefined when unavailable.
- */
-function resolveSnapshotData(snap) {
-  if (typeof snap.data !== 'function') {
-    return undefined;
-  }
-
-  return snap.data();
-}
-
-/**
- * Extract the numeric credit value from normalized data.
- * @param {Record<string, unknown> | undefined} data Data payload.
- * @returns {number} The stored credit when present, otherwise zero.
- */
-function resolveCreditValue(data) {
-  return getNumericValueOrZero(data, record => record.credit);
+export function resolveCreditFromSnapshot(snap) {
+  const data =
+    snap.exists && typeof snap.data === 'function' ? snap.data() : undefined;
+  return parseCreditBalance(data?.credit);
 }
 
 /**

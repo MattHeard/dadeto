@@ -204,6 +204,7 @@ it.each([0, 1, 2])(
       'logic/boundary/cloud/observation-window.js',
       'logic/core/cloud/author-response.js',
       'logic/boundary/cloud/idempotency-key.js',
+      'logic/boundary/cloud/credit-balance.js',
       'logic/core/cloud/observation-time.js',
     ]) {
       const sharedCopies = effects.copies.filter(([source]) =>
@@ -221,6 +222,23 @@ it.each([0, 1, 2])(
       effects.copies = effects.copies.filter(
         ([source]) => !source.endsWith(sharedFile)
       );
+    }
+    const creditRoot =
+      '/reference/infra/cloud-functions/get-api-key-credit-v2/';
+    for (const [file, anchor, offset] of [
+      ['get-api-key-credit-v2-core.js', 'cloud-core.js', 0],
+      ['get-api-key-credit-snapshot.js', 'get-api-key-credit-v2-gcf.js', 1],
+    ]) {
+      const target = creditRoot + file;
+      expect(effects.copies.some(([, path]) => path === target)).toBe(false);
+      const position = effects.copies.findIndex(
+        ([, path]) => path === creditRoot + anchor
+      );
+      expect(position).toBeGreaterThan(-1);
+      effects.copies.splice(position + offset, 0, [
+        '/reference/src/core/cloud/get-api-key-credit-v2/' + file,
+        target,
+      ]);
     }
     const database = 'core/cloud/get-api-key-credit-v2/create-db.js';
     expect(effects.copies.some(([source]) => source.endsWith(database))).toBe(

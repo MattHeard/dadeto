@@ -53,8 +53,6 @@ const errorUrlPath = 'logic/boundary/error-reporting/url.js';
  *   submitNewStoryCoreSource: string,
  *   getApiKeyCreditCoreSource: string,
  *   getApiKeyCreditGcfSource: string,
- *   getApiKeyCreditV2CoreSource: string,
- *   getApiKeyCreditV2SnapshotSource: string,
  *   getApiKeyCreditV2GcfSource: string,
  *   hideVariantHtmlCoreSource: string,
  *   hideVariantHtmlGcfSource: string,
@@ -454,14 +452,6 @@ function createIndividualFileCopiesPart2(planValues) {
       ),
     },
     {
-      source: planValues.getApiKeyCreditV2CoreSource,
-      target: planValues.join(
-        planValues.infraFunctionsDir,
-        'get-api-key-credit-v2',
-        'get-api-key-credit-v2-core.js'
-      ),
-    },
-    {
       source: planValues.cloudCoreSource,
       target: planValues.join(
         planValues.infraFunctionsDir,
@@ -491,14 +481,6 @@ function createIndividualFileCopiesPart2(planValues) {
         planValues.infraFunctionsDir,
         'get-api-key-credit-v2',
         'get-api-key-credit-v2-gcf.js'
-      ),
-    },
-    {
-      source: planValues.getApiKeyCreditV2SnapshotSource,
-      target: planValues.join(
-        planValues.infraFunctionsDir,
-        'get-api-key-credit-v2',
-        'get-api-key-credit-snapshot.js'
       ),
     },
     {
@@ -1345,8 +1327,6 @@ function createCopyCloudDirectoryPlan(planValues) {
  *   submitNewStoryCoreSource: typeof submitNewStoryCoreSource,
  *   getApiKeyCreditCoreSource: typeof getApiKeyCreditCoreSource,
  *   getApiKeyCreditGcfSource: typeof getApiKeyCreditGcfSource,
- *   getApiKeyCreditV2CoreSource: typeof getApiKeyCreditV2CoreSource,
- *   getApiKeyCreditV2SnapshotSource: typeof getApiKeyCreditV2SnapshotSource,
  *   getApiKeyCreditV2GcfSource: typeof getApiKeyCreditV2GcfSource,
  * }} Derived copy values.
  */
@@ -1480,16 +1460,6 @@ function createCopyCloudSourceCopies(planValues) {
     'get-api-key-credit-gcf.js'
   );
 
-  const getApiKeyCreditV2CoreSource = planValues.join(
-    planValues.srcCoreCloudDir,
-    'get-api-key-credit-v2',
-    'get-api-key-credit-v2-core.js'
-  );
-  const getApiKeyCreditV2SnapshotSource = planValues.join(
-    planValues.srcCoreCloudDir,
-    'get-api-key-credit-v2',
-    'get-api-key-credit-snapshot.js'
-  );
   const getApiKeyCreditV2GcfSource = planValues.join(
     planValues.srcCloudDir,
     'get-api-key-credit-v2',
@@ -1517,8 +1487,6 @@ function createCopyCloudSourceCopies(planValues) {
     submitNewStoryCoreSource,
     getApiKeyCreditCoreSource,
     getApiKeyCreditGcfSource,
-    getApiKeyCreditV2CoreSource,
-    getApiKeyCreditV2SnapshotSource,
     getApiKeyCreditV2GcfSource,
   };
 }
@@ -1699,6 +1667,7 @@ function createCopyCloudSourcePaths(planValues) {
     'logic/boundary/cloud/observation-window.js',
     'logic/core/cloud/author-response.js',
     'logic/boundary/cloud/idempotency-key.js',
+    'logic/boundary/cloud/credit-balance.js',
     'logic/core/cloud/observation-time.js',
     sessionConfig,
     'logic/boundary/cloud/database-id.js',
@@ -1857,8 +1826,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     submitNewStoryCoreSource,
     getApiKeyCreditCoreSource,
     getApiKeyCreditGcfSource,
-    getApiKeyCreditV2CoreSource,
-    getApiKeyCreditV2SnapshotSource,
     getApiKeyCreditV2GcfSource,
   } = createCopyCloudSourceCopies({
     srcDir,
@@ -1937,8 +1904,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     submitNewStoryCoreSource,
     getApiKeyCreditCoreSource,
     getApiKeyCreditGcfSource,
-    getApiKeyCreditV2CoreSource,
-    getApiKeyCreditV2SnapshotSource,
     getApiKeyCreditV2GcfSource,
     hideVariantHtmlCoreSource,
     hideVariantHtmlGcfSource,

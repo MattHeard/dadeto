@@ -1,3 +1,4 @@
+import {createFetchCredit} from './credit-reader.js';
 import { initializeApp } from 'firebase-admin/app';
 import { createFirebaseAppManager } from '../common-gcf.js';
 import { getFirestoreInstance } from '../firestore.js';
@@ -23,6 +24,7 @@ const db = createEffectStartupBoundary(allowEffects => {
 
 const handleRequest = createGetApiKeyCreditV2ExpressHandle({
   db,
+  fetchCredit: createFetchCredit(db),
   ...createGetApiKeyCreditV2EffectAdapters(db),
 });
 const handle = createEffectHttpBoundary((allowEffects, req, res) =>
