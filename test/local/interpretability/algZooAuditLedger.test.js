@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from '@jest/globals';
-import { createAlgZooAuditLedgerCore } from '../../../src/core/local/interpretability/algZooAuditLedger.js';
+import { createAuditLedger } from '../../../src/local/interpretability/create-audit-ledger.js';
 
 const ledgerPath = '/private/algzoo/run.jsonl';
 
@@ -11,7 +11,7 @@ const ledgerPath = '/private/algzoo/run.jsonl';
 function createLedgerHarness(overrides = {}) {
   const files = new Map();
   const mkdirCalls = [];
-  const ledger = createAlgZooAuditLedgerCore({
+  const ledger = createAuditLedger({
     ledgerPath,
     pathModule: { dirname: value => value.slice(0, value.lastIndexOf('/')) },
     mkdirImpl: async (...args) => mkdirCalls.push(args),
@@ -167,13 +167,13 @@ describe('AlgZoo audit ledger', () => {
       'appendFileImpl',
       'sha256Impl',
     ]) {
-      expect(() =>
-        createAlgZooAuditLedgerCore({ ...base, [key]: undefined })
-      ).toThrow(TypeError);
+      expect(() => createAuditLedger({ ...base, [key]: undefined })).toThrow(
+        TypeError
+      );
     }
-    expect(() =>
-      createAlgZooAuditLedgerCore({ ...base, ledgerPath: '  ' })
-    ).toThrow(TypeError);
+    expect(() => createAuditLedger({ ...base, ledgerPath: '  ' })).toThrow(
+      TypeError
+    );
 
     const { ledger } = createLedgerHarness();
     await expect(ledger.append('session-started', null)).rejects.toThrow(
@@ -211,4 +211,154 @@ describe('AlgZoo audit ledger', () => {
 
     expect(await ledger.readAll()).toEqual([record]);
   });
+});
+
+it('matches the canonical JSONL format including nested arrays and finite scalars', async () => {
+  const { files, ledger } = createLedgerHarness();
+  const previousHash = '0'.repeat(64);
+  const eventType = 'session-started';
+  const payload = { a: [null, true, false, 0, 'test', { a: 1, z: 2 }], z: 3 };
+  const unsigned = JSON.stringify({
+    eventType,
+    payload,
+    previousHash,
+    sequence: 1,
+  });
+  const hash = createHash('sha256').update(unsigned).digest('hex');
+  const expected = { eventType, hash, payload, previousHash, sequence: 1 };
+  await ledger.append(eventType, {
+    z: 3,
+    a: [null, true, false, 0, 'test', { z: 2, a: 1 }],
+  });
+  expect(files.get(ledgerPath)).toBe(`${JSON.stringify(expected)}\n`);
+  expect(await ledger.readAll()).toEqual([expected]);
+  expect(Object.isFrozen(ledger)).toBe(true);
+});
+
+it.each([
+  'GroundTruth',
+  'ground-truth',
+  'held_out',
+  'EVALUATOR-INPUT',
+  'heldOut',
+  'evaluatorInput',
+])('rejects nested restricted key %s', async key => {
+  const { ledger } = createLedgerHarness();
+  await expect(
+    ledger.append('pair-scored', { nested: [{ [key]: null }] })
+  ).rejects.toThrow('Audit payload must be a record without held-out fields.');
+});
+
+it('rejects invalid payload shapes and continues processing after rejected appends', async () => {
+  const { ledger } = createLedgerHarness();
+  for (const payload of [[], false, 3, 'text']) {
+    await expect(ledger.append('run-failed', payload)).rejects.toThrow(
+      'Audit payload must be a record without held-out fields.'
+    );
+  }
+  await expect(ledger.append('run-failed', { bad: Infinity })).rejects.toThrow(
+    'Audit payload contains a non-JSON value.'
+  );
+  expect(
+    (
+      await ledger.append('run-failed', {
+        heldXXout: true,
+        groundXXtruth: 1,
+        evaluatorXXinput: 2,
+      })
+    ).sequence
+  ).toBe(1);
+});
+
+it('checks history shape and diagnostics before appending', async () => {
+  const { ledger, files } = createLedgerHarness();
+  for (const text of ['[]', '2', '"s"', '{}\nnull']) {
+    files.set(ledgerPath, text);
+    await expect(ledger.readAll()).rejects.toThrow(
+      'Audit ledger contains malformed JSON.'
+    );
+  }
+  files.set(ledgerPath, '{}\n   \n');
+  await expect(ledger.readAll()).rejects.toThrow(
+    'Audit ledger contains an empty record.'
+  );
+  files.set(ledgerPath, '{}');
+  await expect(ledger.readAll()).rejects.toThrow(
+    'Audit event type is not supported.'
+  );
+});
+
+it('requires sequential records, linked history and string digests before comparison', async () => {
+  const { ledger, files } = createLedgerHarness({ sha256Impl: () => 'digest' });
+  const first = await ledger.append('session-started', {});
+  const second = await ledger.append('run-failed', {});
+  for (const changes of [
+    { sequence: 1 },
+    { previousHash: 'other' },
+    { hash: 1 },
+    { hash: 'other' },
+  ]) {
+    files.set(
+      ledgerPath,
+      [first, { ...second, ...changes }]
+        .map(record => JSON.stringify(record))
+        .join('\n')
+    );
+    await expect(ledger.readAll()).rejects.toThrow(
+      'Audit ledger hash chain is invalid at record 2.'
+    );
+  }
+});
+
+it('reports missing path dependencies consistently before file access', () => {
+  const message =
+    'A ledger path and injected file/digest effects are required.';
+  expect(() => createAuditLedger(undefined)).toThrow(message);
+  expect(() => createLedgerHarness({ ledgerPath: 2 })).toThrow(message);
+  expect(() => createLedgerHarness({ pathModule: null })).toThrow(message);
+});
+
+it('preserves non-Error read failures', async () => {
+  const { ledger } = createLedgerHarness({
+    readFileImpl: () => Promise.reject(null),
+  });
+  await expect(ledger.readAll()).rejects.toBeNull();
+});
+
+it('rejects a non-string record hash before invoking the digest', async () => {
+  const { ledger, files } = createLedgerHarness({
+    sha256Impl: () => {
+      throw new Error('unexpected digest call');
+    },
+  });
+  files.set(
+    ledgerPath,
+    JSON.stringify({
+      eventType: 'run-failed',
+      payload: {},
+      sequence: 1,
+      previousHash: '0'.repeat(64),
+      hash: 3,
+    })
+  );
+  await expect(ledger.readAll()).rejects.toThrow(
+    'Audit ledger hash chain is invalid at record 1.'
+  );
+});
+
+it('includes extension metadata outside the payload in verification', async () => {
+  const { ledger, files } = createLedgerHarness();
+  const unsigned = {
+    eventType: 'run-failed',
+    heldOutCount: 0,
+    payload: {},
+    previousHash: '0'.repeat(64),
+    sequence: 1,
+  };
+  const hash = createHash('sha256')
+    .update(JSON.stringify(unsigned))
+    .digest('hex');
+  const record = { hash, ...unsigned };
+  files.set(ledgerPath, JSON.stringify(record));
+  await expect(ledger.readAll()).resolves.toEqual([record]);
 });
