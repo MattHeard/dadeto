@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { mkdir, open } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { bindEffectBoundary } from '../allow-effects.js';
@@ -10,6 +11,7 @@ export function launchSelectedRunnerLoop(options = {}) {
     ...options,
     logger: options.logger ?? console,
     cwd: options.cwd ?? (() => process.cwd()),
+    pathModule: path,
     mkdirImpl: (_permission, ...args) => mkdir(...args),
     openImpl: (_permission, ...args) => open(...args),
     spawnImpl: (_permission, ...args) => spawn(...args),

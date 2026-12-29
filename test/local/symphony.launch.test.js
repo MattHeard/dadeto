@@ -4,10 +4,10 @@ import path from 'node:path';
 import { jest } from '@jest/globals';
 
 await jest.unstable_mockModule(
-  '../../src/logic/core/local/ralph-launcher.js',
+  '../../src/core/local/process-launcher.js',
   () => ({
-    createCodexRalphLauncher: jest.fn(() => ({
-      launchRunner: jest.fn(async () => ({
+    createDetachedProcessLauncher: jest.fn(() => ({
+      launch: jest.fn(async () => ({
         launcherKind: 'mock',
         command: 'mock',
         args: [],
@@ -15,6 +15,9 @@ await jest.unstable_mockModule(
       })),
     })),
   })
+);
+const { createDetachedProcessLauncher } = await import(
+  '../../src/core/local/process-launcher.js'
 );
 const { launchSelectedRunnerLoop } = await import(
   '../../src/local/symphony/launch.js'
@@ -28,6 +31,7 @@ const { createSymphonyStatusStore } = await import(
 
 const TEST_PERMISSION = Object.freeze({});
 const launcherEffects = {
+  pathModule: path,
   mkdirImpl: async () => {},
   openImpl: async () => ({ fd: 1 }),
   spawnImpl: () => ({ pid: 1, once() {}, unref() {} }),
@@ -162,6 +166,9 @@ describe('local symphony runner launch', () => {
       })
     ).resolves.toMatchObject({ state: 'running' });
 
+    expect(createDetachedProcessLauncher).toHaveBeenCalledWith(
+      expect.objectContaining({ pathModule: path, logDirSuffix: 'symphony' })
+    );
     await expect(
       launchSelectedRunnerLoop({
         status: { state: 'ready', currentBeadId: 'dadeto-defaults' },
