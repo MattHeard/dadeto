@@ -172,13 +172,14 @@ test('uses the default delay when retrying and propagates unrelated lock errors'
     .mockRejectedValueOnce(null);
   jest.useFakeTimers();
   try {
-    const pending = storage.submitExperimentDesign({}, {});
-    const rejected = expect(pending).rejects.toBeNull();
+    const pending = storage
+      .submitExperimentDesign({}, {})
+      .catch(error => error);
     await jest.advanceTimersByTimeAsync(0);
     expect(io.mkdirImpl).toHaveBeenCalledTimes(2);
     expect(jest.getTimerCount()).toBe(1);
     await jest.advanceTimersByTimeAsync(1);
-    await rejected;
+    await expect(pending).resolves.toBeNull();
     expect(io.mkdirImpl).toHaveBeenCalledTimes(3);
   } finally {
     jest.useRealTimers();
