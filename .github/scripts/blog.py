@@ -31,6 +31,10 @@ def cache(key):
     return "public,max-age=3600"
 
 
+def netlify_config(key):
+    return key.rsplit("/", 1)[-1] in ("_headers", "_redirects")
+
+
 def manifest():
     if not (ROOT / "index.html").is_file():
         raise ValueError("Missing home page")
@@ -39,7 +43,7 @@ def manifest():
         if path.is_symlink():
             raise ValueError(path)
         key = path.relative_to(ROOT).as_posix()
-        if path.is_file() and key not in ("_headers", "_redirects"):
+        if path.is_file() and not netlify_config(key):
             files[key] = hashlib.sha256(path.read_bytes()).hexdigest()
     return dict(commit=os.environ["GITHUB_SHA"], files=files)
 
@@ -96,7 +100,7 @@ def publish(host, release, bucket=None):
         blob = existing[key]
         metadata = blob.metadata or {}
         retired = metadata.get("retired")
-        if key.endswith(".html") or (retired and now - datetime.fromisoformat(retired) >= timedelta(days=30)):
+        if netlify_config(key) or key.endswith(".html") or (retired and now - datetime.fromisoformat(retired) >= timedelta(days=30)):
             bucket.delete_blob(key, if_generation_match=blob.generation)
         elif not retired:
             blob.metadata = {**metadata, "retired": now.isoformat()}
