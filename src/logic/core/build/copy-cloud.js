@@ -1,3 +1,4 @@
+import { sharedUtilityFiles, utilityIndexRewrites } from './cloud-utilities.js';
 import { createHeatPumpAssetCopies } from './heat-pump-assets.js';
 import { createWgs84AssetCopies } from './wgs84-assets.js';
 import { createCopyToInfraCore } from './copy.js';
@@ -1664,20 +1665,6 @@ function createCopyCloudSourcePaths(planValues) {
     ),
   }));
 
-  // Shared utility files that need to be copied to all function directories
-  const sharedUtilityFiles = [
-    'submit-shared.js',
-    'handler-utils.js',
-    'parallel-utils.js',
-    'response-utils.js',
-    'request-normalization.js',
-    'responder-utils.js',
-    'auth-helpers.js',
-    'allowed-origins.js',
-    'http-method-guard.js',
-    'firestore-helpers.js',
-  ];
-
   const sharedUtilityCopies = planValues.functionDirectories.flatMap(
     functionName =>
       sharedUtilityFiles.map(file => ({
@@ -2183,7 +2170,6 @@ export async function runCloudCopy(
     ['../response-utils.js', './response-utils.js'],
     ['../responder-utils.js', './responder-utils.js'],
     ['../allowed-origins.js', './allowed-origins.js'],
-    ['../handler-utils.js', './handler-utils.js'],
     ['../submit-shared.js', './submit-shared.js'],
     ['../allow-effects.js', './allow-effects.js'],
 
@@ -2266,7 +2252,7 @@ export async function runCloudCopy(
       './cloud/create-db.js'
     ),
     ...typedFunctionDirectories.flatMap(name =>
-      ['auth-helpers.js', 'handler-utils.js', 'submit-shared.js'].map(file =>
+      utilityIndexRewrites.map(file =>
         rewriteImport(
           join(infraFunctionsDir, name, file),
           "'../index.js'",

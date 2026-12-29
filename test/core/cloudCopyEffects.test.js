@@ -139,7 +139,7 @@ function projectAdminEffects(effects, index) {
     }
     if (key === 'reads' || index === 1) {
       const [stats, dirty, shared] = retiredAdmin[key];
-      const end = key === 'reads' ? rows.length - 81 : rows.length;
+      const end = key === 'reads' ? rows.length - 54 : rows.length;
       rows.splice(end - 1, 0, stats);
       rows.splice(end + 1, 0, dirty, shared);
     }
@@ -151,6 +151,37 @@ function projectAdminEffects(effects, index) {
     for (const entry of batch) {
       expect(entry[1]).toBe(retiredAdmin.currentDigest);
       entry[1] = retiredAdmin.priorDigest;
+    }
+  }
+}
+
+/**
+ * Restore the two removed utilities beside submit-shared for the original digest.
+ * @param {Awaited<ReturnType<typeof observeCloudCopyEffects>>} effects Recorded deployment effects.
+ * @param {number} index Immutable payload scenario.
+ */
+function projectRetiredUtilities(effects, index) {
+  expect(JSON.stringify(effects)).not.toMatch(/(?:parallel|handler)-utils\.js/);
+  const originalCount = effects.copies.length;
+  effects.copies = effects.copies.flatMap(pair => {
+    if (pair[0] !== '/reference/src/core/cloud/submit-shared.js') return [pair];
+    return [
+      pair,
+      ...['handler-utils.js', 'parallel-utils.js'].map(file =>
+        pair.map(value => value.replace('submit-shared.js', file))
+      ),
+    ];
+  });
+  expect(effects.copies).toHaveLength(originalCount + 108);
+  if (index === 1) {
+    // Nine shared imports per function in the mixed input now leave the retired specifier alone.
+    const batch = effects.writes.slice(27, 270);
+    expect(batch).toHaveLength(243);
+    for (const entry of batch) {
+      expect(entry[1]).toBe(
+        'e264d17c7871c6dc79ef36ed8d5ac9532df804ce63015005771a77bcb552774a'
+      );
+      entry[1] = retiredAdmin.currentDigest;
     }
   }
 }
@@ -202,7 +233,8 @@ it.each([0, 1, 2])(
         `/reference/infra/${target}/create-db.js`,
       ]);
     }
-    expect(effects.reads.splice(-82, 1)).toEqual([
+    projectRetiredUtilities(effects, index);
+    expect(effects.reads.splice(-55, 1)).toEqual([
       [
         '/reference/infra/cloud-functions/payment-webhook/startup-effect-adapter.js',
         'utf8',
@@ -275,11 +307,12 @@ it.each([0, 1, 2])(
           target.startsWith('/reference/infra/cloud-functions/')
       )
       .flatMap(([, target]) =>
-        ['auth-helpers.js', 'handler-utils.js', 'submit-shared.js'].map(
-          file => [target.replace('core/index.js', file), 'utf8']
-        )
+        ['auth-helpers.js', 'submit-shared.js'].map(file => [
+          target.replace('core/index.js', file),
+          'utf8',
+        ])
       );
-    expect(helperReads).toHaveLength(81);
+    expect(helperReads).toHaveLength(54);
     expect(effects.reads.slice(-helperReads.length)).toEqual(helperReads);
     const normalized = {
       ...effects,
