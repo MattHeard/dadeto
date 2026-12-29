@@ -25,7 +25,6 @@ await jest.unstable_mockModule(
   '../../../../src/core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js',
   () => ({
     createApplyCreditEvent: jest.fn(() => jest.fn()),
-    createFetchCredit: jest.fn(() => jest.fn()),
     createResolveApiKeyUuid: options => options.findApiKeyUuidByCustomerId,
   })
 );
@@ -300,6 +299,7 @@ async function runScenario135Part0(context) {
   context.handle = createPaymentWebhookIndexHandler({
     randomUUID: context.randomUUID,
     db: context.db,
+    fetchCredit: jest.fn(),
     writeRefundReconciliation: jest.fn(async () => {}),
     runBillingTransaction: jest.fn(async (_permission, update) => update({})),
     readDeferredPaymentEvents: jest.fn(async () => []),
@@ -320,6 +320,7 @@ async function runScenario135Part0(context) {
   createPaymentWebhookIndexHandler({
     randomUUID: () => 'generated-id',
     db: context.db,
+    fetchCredit: jest.fn(),
     writeRefundReconciliation: jest.fn(async () => {}),
     runBillingTransaction: jest.fn(async (_permission, update) => update({})),
     readDeferredPaymentEvents: jest.fn(async () => []),

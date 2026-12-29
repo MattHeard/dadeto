@@ -18,7 +18,8 @@ import { createGenerateStatsCore } from '../../core/cloud/generate-stats/generat
 import { createSubmitNewStoryResponder } from '../../core/cloud/submit-new-story/submit-new-story-core.js';
 import {
   createApplyCreditEvent,
-  createFetchCredit,
+  getApiKeyCreditDocument,
+  resolveCreditFromSnapshot,
   createFetchCreditEvents,
   createGetApiKeyCreditV2Handler,
   extractUuid,
@@ -39,7 +40,8 @@ export const cloudHandlers = {
   createGenerateStatsCore,
   createSubmitNewStoryResponder,
   createApplyCreditEvent,
-  createFetchCredit,
+  createFetchCredit: db => uuid =>
+    getApiKeyCreditDocument(db, uuid).get().then(resolveCreditFromSnapshot),
   createFetchCreditEvents,
   createGetApiKeyCreditV2Handler,
   extractUuid,

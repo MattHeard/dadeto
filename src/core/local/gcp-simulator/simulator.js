@@ -45,7 +45,7 @@ const LOCAL_ID_TOKEN = 'local-admin-token';
  * @property {typeof import('../../cloud/generate-stats/generate-stats-core.js').createGenerateStatsCore} createGenerateStatsCore Cloud handler dependency.
  * @property {typeof import('../../cloud/submit-new-story/submit-new-story-core.js').createSubmitNewStoryResponder} createSubmitNewStoryResponder Cloud handler dependency.
  * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').createApplyCreditEvent} createApplyCreditEvent Cloud handler dependency.
- * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').createFetchCredit} createFetchCredit Cloud handler dependency.
+ * @property {(db: import('@google-cloud/firestore').Firestore) => (uuid: string) => Promise<number>} createFetchCredit Cloud handler dependency.
  * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').createFetchCreditEvents} createFetchCreditEvents Cloud handler dependency.
  * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').createGetApiKeyCreditV2Handler} createGetApiKeyCreditV2Handler Cloud handler dependency.
  * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').extractUuid} extractUuid Cloud handler dependency.

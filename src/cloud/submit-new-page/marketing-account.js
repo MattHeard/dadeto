@@ -1,4 +1,4 @@
-import { createFetchCredit } from '../../core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
+import { createFetchCredit } from '../get-api-key-credit-v2/credit-reader.js';
 /**
  * Read eligibility from the verified Firebase UID and credit ledger.
  * @param {any} db Firestore database.

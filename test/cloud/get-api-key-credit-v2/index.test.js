@@ -50,6 +50,8 @@ describe('get-api-key-credit-v2 entry point', () => {
       await jest.unstable_mockModule(
         '../../../src/core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js',
         () => ({
+          getApiKeyCreditDocument: jest.fn(),
+          resolveCreditFromSnapshot: jest.fn(),
           createGetApiKeyCreditV2ExpressHandle: jest.fn(() => internalHandler),
         })
       );

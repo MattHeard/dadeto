@@ -1,5 +1,5 @@
 import { dailyPools } from '../../core/cloud/billing/funded-usage-ledger.js';
-import { createFetchCredit } from '../../core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
+import { createFetchCredit } from '../get-api-key-credit-v2/credit-reader.js';
 async function balance(db, uid) {
   if (!uid) return null;
   const owner = await db.collection('api-key-ownership').doc(uid).get();

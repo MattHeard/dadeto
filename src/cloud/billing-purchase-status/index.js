@@ -1,6 +1,6 @@
 import { bindBillingRead } from '../billing/read-funding.js';
 import { withBillingCors } from '../billing/http-cors.js';
-import { createFetchCredit } from '../../core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
+import { createFetchCredit } from '../get-api-key-credit-v2/credit-reader.js';
 import { verifyBillingIdToken } from '../billing/firebase-auth.js';
 import { Firestore } from '../get-api-key-credit-v2/get-api-key-credit-v2-gcf.js';
 import { createBillingRuntime } from '../billing/runtime-adapter.js';

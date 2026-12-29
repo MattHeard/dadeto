@@ -1,15 +1,14 @@
+import { createFetchCredit } from '../../../../src/cloud/get-api-key-credit-v2/credit-reader.js';
 import { createDb } from '../../../../src/cloud/create-db.js';
 import { describe, expect, it, jest } from '@jest/globals';
 import {
   createApplyCreditEvent,
-  createFetchCredit,
   createFetchCreditEvents,
   applyResponseHeaders,
   createGetApiKeyCreditV2ExpressHandle,
   createGetApiKeyCreditV2Handler,
   extractUuid,
 } from '../../../../src/core/cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js';
-import { getApiKeyCreditSnapshot } from '../../../../src/core/cloud/get-api-key-credit-v2/get-api-key-credit-snapshot.js';
 import { createFakeFirestore } from '../../../../src/core/local/gcp-simulator/fake-firestore.js';
 
 const allowEffects =
@@ -70,6 +69,7 @@ function createExpressEffects(database) {
 function createTestExpressHandle(database) {
   return createGetApiKeyCreditV2ExpressHandle({
     db: database,
+    fetchCredit: createFetchCredit(database),
     ...createExpressEffects(database),
   });
 }
@@ -980,17 +980,19 @@ describe('applyResponseHeaders', () => {
   });
 });
 
-describe('getApiKeyCreditSnapshot', () => {
+describe('Firestore balance lookup', () => {
   it('requests the document using the api-key-credit collection', async () => {
-    const get = jest.fn().mockResolvedValue('snapshot');
+    const get = jest
+      .fn()
+      .mockResolvedValue({ exists: true, data: () => ({ credit: 17 }) });
     const doc = jest.fn().mockReturnValue({ get });
     const collection = jest.fn().mockReturnValue({ doc });
     const database = { collection };
 
-    const promise = getApiKeyCreditSnapshot(database, 9876);
+    const promise = createFetchCredit(database)(9876);
 
     expect(collection).toHaveBeenCalledWith('api-key-credit');
     expect(doc).toHaveBeenCalledWith('9876');
-    await expect(promise).resolves.toBe('snapshot');
+    await expect(promise).resolves.toBe(17);
   });
 });
