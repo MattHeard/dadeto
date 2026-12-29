@@ -1,6 +1,9 @@
 import * as usageFunding from '../billing/dendrite-usage-funding.js';
 import { readIdempotencyKey } from './billable-operation.js';
-import { createAuthorUuidResponse } from './response.js';
+import {
+  operationResponse,
+  createAuthorUuidResponse,
+} from '../../../logic/core/cloud/author-response.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {Record<string, any>} Store */
@@ -22,9 +25,8 @@ export function createFundedAuthorUuidHandler(db, deps) {
   const resolveUuid = createTransactionalAuthorUuid(db, deps.randomUUID);
   return async (allowEffects, request, uid) => {
     const key = readIdempotencyKey(request);
-    if (!key)
-      return { status: 400, body: { error: 'idempotency_key_required' } };
-    const id = deps.attemptId(uid, key);
+    if (!key.ok) return { status: 400, body: { error: key.error } };
+    const id = deps.attemptId(uid, key.value);
     const attempt = await reserve(id, uid).catch(() => undefined);
     if (!attempt)
       return { status: 503, body: { error: 'pricing_unavailable' } };
@@ -38,8 +40,7 @@ export function createFundedAuthorUuidHandler(db, deps) {
       return { status: 503, body: { error: 'operation_outcome_unknown' } };
     if (attempt.status === 'reserved') {
       const result = await funding.resolve(id, 'settled').catch(() => null);
-      if (result?.status !== 'settled')
-        return { status: 503, body: { error: 'operation_settlement_pending' } };
+      return operationResponse(uuid, result?.status === 'settled');
     }
     return createAuthorUuidResponse(uuid);
   };

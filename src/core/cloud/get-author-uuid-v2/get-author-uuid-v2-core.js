@@ -1,7 +1,7 @@
 import { resolveAuthorIdFromHeader } from '../auth-helpers.js';
 import { getAuthorizationHeader } from '../submit-shared.js';
 import { handleBillableAuthorUuidRequest } from './billable-operation.js';
-import { createAuthorUuidResponse } from './response.js';
+import { createAuthorUuidResponse } from '../../../logic/core/cloud/author-response.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 

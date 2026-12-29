@@ -1,3 +1,4 @@
+import { parseIdempotencyKey } from '../../../logic/boundary/cloud/idempotency-key.js';
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 import * as operationBilling from '../billing/operation-billing-core.js';
 
@@ -91,15 +92,17 @@ async function handleAuthenticatedChat(deps, allowEffects, request, uid) {
   if (requestBytesTooLarge(request)) return response(413, 'request_too_large');
   const conversation = normalizeOpenAIChatRequest(request.body);
   if (!conversation) return response(400, 'invalid_request');
-  const idempotencyKey = readIdempotencyKey(request);
-  if (!idempotencyKey) return response(400, 'idempotency_key_required');
+  const idempotencyKey = parseIdempotencyKey(
+    readHeader(request, 'idempotency-key')
+  );
+  if (!idempotencyKey.ok) return response(400, idempotencyKey.error);
 
   const billingUuid = await resolveIdentity(deps, allowEffects, uid);
   if (billingUuid.response) return billingUuid.response;
   const context = {
     uid,
     billingUuid: billingUuid.value,
-    operationAttemptId: `${OPENAI_CHAT_OPERATION}:${idempotencyKey}`,
+    operationAttemptId: `${OPENAI_CHAT_OPERATION}:${idempotencyKey.value}`,
     requestHash: deps.hashRequest(conversation),
     messages: conversation.messages,
   };
@@ -430,18 +433,6 @@ function readBearerToken(request) {
   if (typeof authorization !== 'string') return null;
   const match = /^Bearer ([^\s]+)$/.exec(authorization);
   return match?.[1] ?? null;
-}
-
-/**
- * Read a bounded idempotency key.
- * @param {unknown} request Incoming request.
- * @returns {string|null} Valid key or null.
- */
-function readIdempotencyKey(request) {
-  const key = readHeader(request, 'idempotency-key');
-  if (typeof key !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(key.trim()))
-    return null;
-  return key.trim();
 }
 
 /**

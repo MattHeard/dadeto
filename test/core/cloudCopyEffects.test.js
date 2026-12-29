@@ -202,6 +202,8 @@ it.each([0, 1, 2])(
       'logic/boundary/cloud/database-id.js',
       'logic/core/cloud/billing/dendrite-charge-policy.js',
       'logic/boundary/cloud/observation-window.js',
+      'logic/core/cloud/author-response.js',
+      'logic/boundary/cloud/idempotency-key.js',
       'logic/core/cloud/observation-time.js',
     ]) {
       const sharedCopies = effects.copies.filter(([source]) =>
