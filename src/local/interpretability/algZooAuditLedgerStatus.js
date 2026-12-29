@@ -6,7 +6,7 @@ import {
 
 /**
  * Create a read-only command that reports verified AlgZoo ledger metadata.
- * @param {{readAll: () => Promise<import('../../core/local/interpretability/algZooAuditLedger.js').VerifiedRecord[]>, writeStdout: (text: string) => void, writeStderr: (text: string) => void, setExitCode: (code: number) => void}} dependencies Ledger reader and output effects.
+ * @param {{readAll: () => Promise<import('../../logic/core/local/algzoo-ledger.js').VerifiedRecord[]>, writeStdout: (text: string) => void, writeStderr: (text: string) => void, setExitCode: (code: number) => void}} dependencies Ledger reader and output effects.
  * @returns {(args?: string[]) => Promise<void>} Command handler.
  */
 export function createAlgZooAuditLedgerStatusCommand(dependencies) {

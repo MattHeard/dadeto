@@ -2,13 +2,13 @@ import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import { createAlgZooAuditLedgerCore } from '../../core/local/interpretability/algZooAuditLedger.js';
+import { createAuditLedger } from './create-audit-ledger.js';
 
 const auditDirectory = path.join(
   process.env.XDG_STATE_HOME ?? path.join(homedir(), '.local', 'state'),
   'dadeto'
 );
-const handle = createAlgZooAuditLedgerCore({
+const handle = createAuditLedger({
   appendFileImpl: appendFile,
   ledgerPath:
     process.env.ALGZOO_AUDIT_LEDGER ??
