@@ -309,3 +309,56 @@ it('requires sequential records, linked history and string digests before compar
     );
   }
 });
+
+it('reports missing path dependencies consistently before file access', () => {
+  const message =
+    'A ledger path and injected file/digest effects are required.';
+  expect(() => createAuditLedger(undefined)).toThrow(message);
+  expect(() => createLedgerHarness({ ledgerPath: 2 })).toThrow(message);
+  expect(() => createLedgerHarness({ pathModule: null })).toThrow(message);
+});
+
+it('preserves non-Error read failures', async () => {
+  const { ledger } = createLedgerHarness({
+    readFileImpl: () => Promise.reject(null),
+  });
+  await expect(ledger.readAll()).rejects.toBeNull();
+});
+
+it('rejects a non-string record hash before invoking the digest', async () => {
+  const { ledger, files } = createLedgerHarness({
+    sha256Impl: () => {
+      throw new Error('unexpected digest call');
+    },
+  });
+  files.set(
+    ledgerPath,
+    JSON.stringify({
+      eventType: 'run-failed',
+      payload: {},
+      sequence: 1,
+      previousHash: '0'.repeat(64),
+      hash: 3,
+    })
+  );
+  await expect(ledger.readAll()).rejects.toThrow(
+    'Audit ledger hash chain is invalid at record 1.'
+  );
+});
+
+it('includes extension metadata outside the payload in verification', async () => {
+  const { ledger, files } = createLedgerHarness();
+  const unsigned = {
+    eventType: 'run-failed',
+    heldOutCount: 0,
+    payload: {},
+    previousHash: '0'.repeat(64),
+    sequence: 1,
+  };
+  const hash = createHash('sha256')
+    .update(JSON.stringify(unsigned))
+    .digest('hex');
+  const record = { hash, ...unsigned };
+  files.set(ledgerPath, JSON.stringify(record));
+  await expect(ledger.readAll()).resolves.toEqual([record]);
+});

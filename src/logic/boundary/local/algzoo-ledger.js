@@ -21,12 +21,12 @@ const payloadError = 'Audit payload must be a record without held-out fields.';
 
 /**
  * @param {unknown} value Candidate JSON object.
- * @param {string} message Diagnostic for the current input.
+ * @param {Error} error Diagnostic for the current input.
  * @returns {Outcome<Record<string, unknown>>} Object fields or shape rejection.
  */
-function parseRecord(value, message) {
+function parseRecord(value, error) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    return { ok: false, error: new TypeError(message) };
+    return { ok: false, error };
   }
   return { ok: true, value: /** @type {Record<string, unknown>} */ (value) };
 }
@@ -74,7 +74,7 @@ export function parseAuditEvent(eventType, payload) {
       error: new TypeError('Audit event type is not supported.'),
     };
   }
-  const fields = parseRecord(payload, payloadError);
+  const fields = parseRecord(payload, new TypeError(payloadError));
   if (!fields.ok) return fields;
   try {
     const sorted = /** @type {Record<string, unknown>} */ (
@@ -94,7 +94,6 @@ export function parseAuditEvent(eventType, payload) {
  * @returns {Outcome<Record<string, unknown>[]>} JSONL objects or a file-level failure.
  */
 function parseLines(text) {
-  if (text === '') return { ok: true, value: [] };
   const lines = text.split('\n');
   if (lines.at(-1) === '') lines.pop();
   if (lines.some(line => line.trim() === '')) {
@@ -103,17 +102,17 @@ function parseLines(text) {
       error: new Error('Audit ledger contains an empty record.'),
     };
   }
-  const malformed = 'Audit ledger contains malformed JSON.';
+  const malformed = new Error('Audit ledger contains malformed JSON.');
+  let candidates;
+  try {
+    candidates = lines.map(line => JSON.parse(line));
+  } catch {
+    return { ok: false, error: malformed };
+  }
   const records = [];
-  for (const line of lines) {
-    let candidate;
-    try {
-      candidate = JSON.parse(line);
-    } catch {
-      return { ok: false, error: new Error(malformed) };
-    }
+  for (const candidate of candidates) {
     const record = parseRecord(candidate, malformed);
-    if (!record.ok) return { ok: false, error: new Error(malformed) };
+    if (!record.ok) return record;
     records.push(record.value);
   }
   return { ok: true, value: records };
@@ -138,12 +137,10 @@ export function parseAuditLedger(text, digest) {
       typeof hash !== 'string' ||
       hash !== digest(JSON.stringify(canonicalize(unsigned, false)))
     ) {
-      return {
-        ok: false,
-        error: new Error(
-          `Audit ledger hash chain is invalid at record ${index + 1}.`
-        ),
-      };
+      const error = new Error(
+        `Audit ledger hash chain is invalid at record ${index + 1}.`
+      );
+      return { ok: false, error };
     }
     previousHash = hash;
   }
