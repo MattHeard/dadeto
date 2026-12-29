@@ -136,15 +136,11 @@ async function readCompleteContext(service, allowEffects, mechanismId) {
   }
   const items = [...first.items];
   let cursor = first.nextCursor;
-  let pageCount = 1;
-  while (cursor) {
-    pageCount += 1;
-    if (pageCount > MAX_CONTEXT_PAGES) {
-      return {
-        valid: false,
-        errors: [{ code: 'context-page-limit-exceeded' }],
-      };
-    }
+  for (
+    let pageCount = 1;
+    cursor && pageCount < MAX_CONTEXT_PAGES;
+    pageCount += 1
+  ) {
     let page;
     try {
       page = await service.readContextSnapshot(allowEffects, {
@@ -167,6 +163,9 @@ async function readCompleteContext(service, allowEffects, mechanismId) {
     }
     items.push(...page.items);
     cursor = page.nextCursor;
+  }
+  if (cursor) {
+    return { valid: false, errors: [{ code: 'context-page-limit-exceeded' }] };
   }
   if (items.length !== first.totalItems) {
     return { valid: false, errors: [{ code: 'context-snapshot-incomplete' }] };

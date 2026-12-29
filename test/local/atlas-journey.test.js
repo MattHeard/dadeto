@@ -195,6 +195,9 @@ test('keeps ordered attempts when submission fails', async () => {
       )
     );
   }
+  expect(
+    await run({ proposeDesign: () => ({ valid: false, errors: [] }) })
+  ).toEqual(exhausted('design-refused'));
   expect(await run({ proposeDesign: () => refusal })).toEqual(
     exhausted('refused')
   );
