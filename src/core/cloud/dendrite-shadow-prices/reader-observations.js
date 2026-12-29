@@ -1,4 +1,4 @@
-import { observationStart } from './observation-date.js';
+import { parseObservationWindow } from '../../../logic/boundary/cloud/observation-window.js';
 
 /** @typedef {{requestMethod?: string, requestUrl?: string, status?: number, cacheLookup?: boolean, cacheFillBytes?: string, responseSize?: string}} ReaderRequest */
 /** @typedef {{timestamp: string, insertId: string, logName: string, httpRequest: ReaderRequest, jsonPayload?: {parentInsertId?: string, cacheId?: string, statusDetails?: string}}} ReaderLog */
@@ -11,8 +11,9 @@ import { observationStart } from './observation-date.js';
  * @returns {{dailyEntries: ReaderLog[], parents: Map<string, ReaderRequest | null>}} Windowed logs and their parent index.
  */
 function indexReaderLogs(entries, observationDate) {
-  const windowStart = observationStart(observationDate);
-  const windowEnd = new Date(Number(windowStart) + 86_400_000);
+  const result = parseObservationWindow(observationDate);
+  if (!result.ok) throw new TypeError(result.error);
+  const { windowStart, windowEnd } = result.value;
   if (!Array.isArray(entries))
     throw new TypeError('Expected a JSON array of load balancer logs');
 
