@@ -21,11 +21,8 @@ import {
 import { proposeAlgZooEvidenceSensitiveExperimentDesignV1 } from '../../../src/core/interpretability/experimentDesignProposal/index.js';
 import { calculateAlgZooM16x10Activation } from '../../../src/core/interpretability/algZooReplay.js';
 import { createAlgZooNormalSequence } from '../../../src/core/interpretability/algZooPilotHarness/index.js';
-import {
-  parseAtlasResearchJourneyArgs,
-  runAtlasResearchJourneyCli as runAtlasResearchJourneyCore,
-  runAtlasResearchJourneyV1,
-} from '../../../src/core/local/interpretability/atlasResearchJourney.js';
+import { parseAtlasResearchJourneyArgs } from '../../../src/logic/boundary/local/atlas-journey.js';
+import { runAtlasResearchJourneyV1 } from '../../../src/local/interpretability/atlas-journey-service.js';
 import { runAtlasResearchJourneyCli } from '../../../src/local/interpretability/atlasResearchJourney.js';
 import { createAtomicAtlasResearchStorage } from '../../../src/local/interpretability/atlasResearchStorage.js';
 import { createTestZod } from './testZod.js';
@@ -980,7 +977,7 @@ async function expectAtlasJourneyCliBranches(bundleJson, schemas) {
     result: { errors: [{ code: 'unknown-option' }] },
   });
   expect(
-    await runAtlasResearchJourneyCore(['--unknown', 'value'])
+    await runAtlasResearchJourneyCli(['--unknown', 'value'])
   ).toMatchObject({
     exitCode: 2,
     result: { errors: [{ code: 'unknown-option' }] },
