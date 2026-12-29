@@ -1,3 +1,4 @@
+import * as http from './http-response-effects.js';
 import { cloudHandlers } from './cloud-handlers.js';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -25,6 +26,7 @@ const generateUuid = permission => {
 export function createSimulatorPlatform() {
   return {
     cloud: cloudHandlers,
+    http,
     publicDir: path.resolve('public'),
     env: { ...process.env },
     createStorageRoot,
