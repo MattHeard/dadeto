@@ -1,20 +1,19 @@
-import fs from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { createAlgZooCoverageCostReportCommandHandle as coreFactory } from '../core/local/algZooCoverageCostReportCommand/index.js';
+import { analyzeAlgZooCoverageCostTrendV1 } from '../core/interpretability/algZooCoverageCostAnalysis/index.js';
+import { renderAlgZooCoverageCostReportV1 } from '../core/interpretability/algZooCoverageCostReport/index.js';
+import { coverageCostOutput } from '../logic/core/local/algzoo-report.js';
+import { createReportCommand, runReportCli } from './algzoo-report-command.js';
 
-const handle = coreFactory({
-  readFile: path => fs.readFileSync(path, 'utf8'),
-  writeStdout: text => process.stdout.write(text),
-  writeStderr: text => process.stderr.write(text),
-  setExitCode: code => {
-    process.exitCode = code;
-  },
-});
-
-if (
-  process.argv[1] &&
-  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
-) {
-  handle(process.argv.slice(2));
+/**
+ * @param {import('./algzoo-report-command.js').ReportIO & {renderReport?: typeof renderAlgZooCoverageCostReportV1}} io Report dependencies.
+ * @returns {(args: string[]) => void} Report command.
+ */
+export function createAlgZooCoverageCostReportCommandHandle(io) {
+  const render = io.renderReport ?? renderAlgZooCoverageCostReportV1;
+  return createReportCommand(io, {
+    usage: 'Usage: node src/local/render-algzoo-coverage-cost-report.js <locked-pairs.json>\n',
+    readError: 'Could not read or parse the locked pair JSON.\n',
+    decode: input => coverageCostOutput(analyzeAlgZooCoverageCostTrendV1(input), render),
+  });
 }
+
+runReportCli(import.meta.url, createAlgZooCoverageCostReportCommandHandle);

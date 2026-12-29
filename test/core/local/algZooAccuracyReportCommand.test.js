@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { evaluateAlgZooWholeModelAccuracyV1 } from '../../../src/core/interpretability/algZooPilotHarness/index.js';
-import { createAlgZooAccuracyReportCommandHandle } from '../../../src/core/local/algZooAccuracyReportCommand/index.js';
+import { createAlgZooAccuracyReportCommandHandle } from '../../../src/local/render-algzoo-accuracy-report.js';
 
 /**
  * Build a report from synthetic measurements for command tests.
