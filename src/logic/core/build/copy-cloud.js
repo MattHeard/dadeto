@@ -1708,6 +1708,7 @@ function createCopyCloudSourcePaths(planValues) {
   const sharedModules = [
     'logic/core/build/process-utils.js',
     'logic/boundary/build/process-inputs.js',
+    'logic/core/cloud/billing/dendrite-charge-policy.js',
     sessionConfig,
     'logic/boundary/cloud/database-id.js',
   ];

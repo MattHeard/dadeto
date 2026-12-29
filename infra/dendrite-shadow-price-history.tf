@@ -68,7 +68,7 @@ data "archive_file" "dendrite_shadow_price_publisher" {
       "src/core/cloud/dendrite-shadow-prices/dendrite-price-reconciliation.js" = "src/core/cloud/dendrite-shadow-prices/dendrite-price-reconciliation.js"
       "src/core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js"       = "src/core/cloud/dendrite-shadow-prices/dendrite-price-snapshot.js"
       "src/core/browser/cost-registry-core.js"                                 = "src/core/browser/cost-registry-core.js"
-      "src/core/cloud/billing/dendrite-charge-policy.js"                       = "src/core/cloud/billing/dendrite-charge-policy.js"
+      "src/logic/core/cloud/billing/dendrite-charge-policy.js"                 = "src/logic/core/cloud/billing/dendrite-charge-policy.js"
       "src/core/cloud/billing/marketing-quote-core.js"                         = "src/core/cloud/billing/marketing-quote-core.js"
       "src/core/cloud/dendrite-shadow-prices/collect-evidence.js"              = "src/core/cloud/dendrite-shadow-prices/collect-evidence.js"
       "src/core/cloud/dendrite-shadow-prices/writing-observations.js"          = "src/core/cloud/dendrite-shadow-prices/writing-observations.js"
