@@ -1,39 +1,35 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { createAtlasResearchStorageCore as coreFactory } from '../../core/local/interpretability/atlasResearchStorage.js';
+import { createHash } from 'node:crypto';
+import { createBundleFiles } from './atlas-bundle-files.js';
+import {
+  createAtlasStorage,
+  storageError,
+} from '../../logic/core/local/atlas-storage.js';
+import {
+  appendExperimentDesignV1,
+  exportInterpretabilityResearchBundleV7,
+  importInterpretabilityResearchBundleV2,
+} from '../../core/interpretability/index.js';
 
-const handle = options =>
-  coreFactory({
-    bundle: {
-      bundlePath: options.bundlePath,
-      schemas: options.schemas,
-      logic: options.logic,
-    },
-    fileSystem: {
-      pathModule: options.pathModule ?? path,
-      readFileImpl: options.readFileImpl ?? readFile,
-      mkdirImpl: options.mkdirImpl ?? mkdir,
-      writeFileImpl: options.writeFileImpl ?? writeFile,
-      renameImpl: options.renameImpl ?? rename,
-      rmImpl: options.rmImpl ?? rm,
-    },
-    lock: {
-      lockTimeoutMs: options.lockTimeoutMs,
-      retryDelayMs: options.retryDelayMs,
-      sleepImpl: options.sleepImpl ?? delay,
-      nowImpl: options.nowImpl ?? Date.now,
-    },
-    identity: {
-      randomIdImpl: options.randomIdImpl ?? randomUUID,
-      digestImpl:
-        options.digestImpl ??
-        (value => createHash('sha256').update(value).digest('hex')),
+export function createAtomicAtlasResearchStorage(options) {
+  const { schemas, logic = {} } = options;
+  const importBundle =
+    logic.importBundleV2 ?? importInterpretabilityResearchBundleV2;
+  const appendDesign = logic.appendDesignV1 ?? appendExperimentDesignV1;
+  const exportBundle =
+    logic.exportBundleV7 ?? exportInterpretabilityResearchBundleV7;
+  const storage = createAtlasStorage(createBundleFiles(options), {
+    digest:
+      options.digestImpl ??
+      (value => createHash('sha256').update(value).digest('hex')),
+    importBundle: json => importBundle(json, schemas),
+    appendDesign: (bundle, design) => appendDesign(bundle, design, schemas),
+    exportBundle: bundle => exportBundle(bundle, schemas),
+  });
+  return Object.freeze({
+    ...storage,
+    async saveBundle(permission, json) {
+      const result = await storage.saveBundle(permission, json);
+      if (!result.ok) throw storageError(result.error);
     },
   });
-
-export { handle as createAtomicAtlasResearchStorage };
-
-function delay(delayMs) {
-  return new Promise(resolve => setTimeout(resolve, delayMs));
 }
