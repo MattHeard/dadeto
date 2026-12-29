@@ -9,12 +9,6 @@ import { createObjectMinuteRentalSearch } from '../../object-minute-rental-searc
 import { DEFAULT_RUNNER_ID } from '../../../logic/core/object-minute-rental-search/search-config.js';
 import { createBrowserRunnerCommitmentsRepository } from '../../object-minute-rental-search/commitment-records/index.js';
 import { SOPHIE_CHARLOTTE_SERVICE_AREA } from '../../object-minute-rental-search/service-area/index.js';
-import {
-  createSimulatorSearchHttpResponseEffectAdapters,
-  setSimulatorHttpResponseHeader,
-  sendSimulatorHttpResponse,
-  createSimulatorRenderContentsErrorLogger,
-} from './http-response-effects.js';
 
 const LOCAL_RUNNER_SCHEDULE = [
   {
@@ -56,7 +50,15 @@ const LOCAL_ID_TOKEN = 'local-admin-token';
  * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').createGetApiKeyCreditV2Handler} createGetApiKeyCreditV2Handler Cloud handler dependency.
  * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').extractUuid} extractUuid Cloud handler dependency.
  */
-/** @typedef {import('../../../logic/core/local/gcp-simulator/storage-lifecycle.js').StorageLifecyclePlatform & {cloud: CloudHandlers, publicDir: string, env: Record<string, string | undefined>, randomUUID: import('../../../logic/core/local/gcp-simulator/randomness.js').SimulatorUuidProvider}} SimulatorPlatform */
+/** @typedef {Parameters<CloudHandlers['createRenderContents']>[0]} RenderOptions */
+/**
+ * @typedef {object} SimulatorHttp
+ * @property {RenderOptions['setHttpResponseHeader']} setHttpResponseHeader Write a response header.
+ * @property {RenderOptions['sendHttpResponse']} sendHttpResponse Send the rendered response.
+ * @property {(logger: SimulatorRuntimeConfig['consoleObj']) => RenderOptions['logError']} createErrorLogger Bind the renderer logger.
+ * @property {Parameters<typeof createSearchHttpHandler>[0]['createResponseEffects']} createResponseEffects Bind search response operations.
+ */
+/** @typedef {import('../../../logic/core/local/gcp-simulator/storage-lifecycle.js').StorageLifecyclePlatform & {cloud: CloudHandlers, http: SimulatorHttp, publicDir: string, env: Record<string, string | undefined>, randomUUID: import('../../../logic/core/local/gcp-simulator/randomness.js').SimulatorUuidProvider}} SimulatorPlatform */
 /** @typedef {import('../../../logic/core/local/gcp-simulator/fake-storage.js').StorageClient<Uint8Array>} SimulatorStorage */
 /** @typedef {ReturnType<typeof createFakeFirestore>} SimulatorDb */
 /** @typedef {Parameters<CloudHandlers['createApplyCreditEvent']>[1]} CreditEventEffects */
@@ -461,9 +463,9 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
     objectPrefix: '',
     projectId,
     bindEffectBoundary,
-    setHttpResponseHeader: setSimulatorHttpResponseHeader,
-    sendHttpResponse: sendSimulatorHttpResponse,
-    logError: createSimulatorRenderContentsErrorLogger(runtime.consoleObj),
+    setHttpResponseHeader: platform.http.setHttpResponseHeader,
+    sendHttpResponse: platform.http.sendHttpResponse,
+    logError: platform.http.createErrorLogger(runtime.consoleObj),
     effectFetchFn: (
       /** @type {import('../../../../types/allow-effects').AllowEffects} */ permission,
       /** @type {string} */ url,
@@ -594,7 +596,7 @@ async function buildSimulatorState(permission, platform, runtime, effects) {
         .filter(origin => origin.length > 0),
       defaultRunnerId: DEFAULT_RUNNER_ID,
     },
-    createResponseEffects: createSimulatorSearchHttpResponseEffectAdapters,
+    createResponseEffects: platform.http.createResponseEffects,
   });
   const objectMinuteRentalSearch = (/** @type {SimulatorRequest} */ request) =>
     bindEffectBoundary(permission =>
