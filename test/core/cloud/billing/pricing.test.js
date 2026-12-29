@@ -4,10 +4,10 @@ import {
   createPricingSnapshot,
   quoteCreditPackage,
   SCALE,
-} from '../../../../src/core/cloud/billing/pricing.js';
+} from '../../../../src/core/cloud/billing/pricing-core.js';
 
-describe('pricing facade', () => {
-  it('forwards pricing operations and constants', () => {
+describe('pricing snapshot', () => {
+  it('applies the same rate to quotes and packages', () => {
     const snapshot = createPricingSnapshot({
       snapshotId: 'snapshot',
       effectiveAt: '2026-01-01T00:00:00.000Z',

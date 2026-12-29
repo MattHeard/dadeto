@@ -48,7 +48,6 @@ const errorUrlPath = 'logic/boundary/error-reporting/url.js';
  *   preservedCommonCoreCopies: AssetCopy[],
  *   generateStatsCoreSource: string,
  *   submitNewPageCoreSource: string,
- *   submitNewPageHelpersSource: string,
  *   submitModerationRatingCoreSource: string,
  *   submitNewStoryCoreSource: string,
  *   getApiKeyCreditCoreSource: string,
@@ -63,7 +62,6 @@ const errorUrlPath = 'logic/boundary/error-reporting/url.js';
  *   processNewStoryGcfSource: string,
  *   updateVariantVisibilityCoreSource: string,
  *   updateVariantVisibilityGcfSource: string,
- *   getModerationVariantCorsSource: string,
  *   getModerationVariantCoreSource: string,
  *   getModerationVariantGcfSource: string,
  *   renderContentsCoreSource: string,
@@ -335,24 +333,6 @@ function createIndividualFileCopiesPart1(planValues) {
         planValues.infraFunctionsDir,
         'submit-new-page',
         'submit-new-page-core.js'
-      ),
-    },
-    {
-      source: planValues.submitNewPageHelpersSource,
-      target: planValues.join(
-        planValues.infraDir,
-        'core',
-        'cloud',
-        'submit-new-page',
-        'helpers.js'
-      ),
-    },
-    {
-      source: planValues.submitNewPageHelpersSource,
-      target: planValues.join(
-        planValues.infraFunctionsDir,
-        'submit-new-page',
-        'helpers.js'
       ),
     },
     {
@@ -818,14 +798,6 @@ function createIndividualFileCopiesPart41(planValues) {
         planValues.infraFunctionsDir,
         'get-moderation-variant',
         'get-moderation-variant-gcf.js'
-      ),
-    },
-    {
-      source: planValues.getModerationVariantCorsSource,
-      target: planValues.join(
-        planValues.infraFunctionsDir,
-        'get-moderation-variant',
-        'cors.js'
       ),
     },
     {
@@ -1322,7 +1294,6 @@ function createCopyCloudDirectoryPlan(planValues) {
  *   preservedCommonCoreCopies: typeof preservedCommonCoreCopies,
  *   generateStatsCoreSource: typeof generateStatsCoreSource,
  *   submitNewPageCoreSource: typeof submitNewPageCoreSource,
- *   submitNewPageHelpersSource: typeof submitNewPageHelpersSource,
  *   submitModerationRatingCoreSource: typeof submitModerationRatingCoreSource,
  *   submitNewStoryCoreSource: typeof submitNewStoryCoreSource,
  *   getApiKeyCreditCoreSource: typeof getApiKeyCreditCoreSource,
@@ -1431,12 +1402,6 @@ function createCopyCloudSourceCopies(planValues) {
     'submit-new-page-core.js'
   );
 
-  const submitNewPageHelpersSource = planValues.join(
-    planValues.srcCoreCloudDir,
-    'submit-new-page',
-    'helpers.js'
-  );
-
   const submitModerationRatingCoreSource = planValues.join(
     planValues.srcCoreCloudDir,
     'submit-moderation-rating',
@@ -1482,7 +1447,6 @@ function createCopyCloudSourceCopies(planValues) {
     preservedCommonCoreCopies,
     generateStatsCoreSource,
     submitNewPageCoreSource,
-    submitNewPageHelpersSource,
     submitModerationRatingCoreSource,
     submitNewStoryCoreSource,
     getApiKeyCreditCoreSource,
@@ -1504,7 +1468,6 @@ function createCopyCloudSourceCopies(planValues) {
  *   processNewStoryGcfSource: typeof processNewStoryGcfSource,
  *   updateVariantVisibilityCoreSource: typeof updateVariantVisibilityCoreSource,
  *   updateVariantVisibilityGcfSource: typeof updateVariantVisibilityGcfSource,
- *   getModerationVariantCorsSource: typeof getModerationVariantCorsSource,
  *   getModerationVariantCoreSource: typeof getModerationVariantCoreSource,
  *   getModerationVariantGcfSource: typeof getModerationVariantGcfSource,
  *   renderContentsCoreSource: typeof renderContentsCoreSource,
@@ -1568,11 +1531,6 @@ function createCopyCloudSourcePaths(planValues) {
     planValues.srcCloudDir,
     'update-variant-visibility',
     'update-variant-visibility-gcf.js'
-  );
-  const getModerationVariantCorsSource = planValues.join(
-    planValues.srcCoreCloudDir,
-    'get-moderation-variant',
-    'cors.js'
   );
   const getModerationVariantCoreSource = planValues.join(
     planValues.srcCoreCloudDir,
@@ -1708,7 +1666,6 @@ function createCopyCloudSourcePaths(planValues) {
     processNewStoryGcfSource,
     updateVariantVisibilityCoreSource,
     updateVariantVisibilityGcfSource,
-    getModerationVariantCorsSource,
     getModerationVariantCoreSource,
     getModerationVariantGcfSource,
     renderContentsCoreSource,
@@ -1821,7 +1778,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     preservedCommonCoreCopies,
     generateStatsCoreSource,
     submitNewPageCoreSource,
-    submitNewPageHelpersSource,
     submitModerationRatingCoreSource,
     submitNewStoryCoreSource,
     getApiKeyCreditCoreSource,
@@ -1847,7 +1803,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     processNewStoryGcfSource,
     updateVariantVisibilityCoreSource,
     updateVariantVisibilityGcfSource,
-    getModerationVariantCorsSource,
     getModerationVariantCoreSource,
     getModerationVariantGcfSource,
     renderContentsCoreSource,
@@ -1899,7 +1854,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     preservedCommonCoreCopies,
     generateStatsCoreSource,
     submitNewPageCoreSource,
-    submitNewPageHelpersSource,
     submitModerationRatingCoreSource,
     submitNewStoryCoreSource,
     getApiKeyCreditCoreSource,
@@ -1914,7 +1868,6 @@ function createCopyCloudPlan(deps, moduleUrl) {
     processNewStoryGcfSource,
     updateVariantVisibilityCoreSource,
     updateVariantVisibilityGcfSource,
-    getModerationVariantCorsSource,
     getModerationVariantCoreSource,
     getModerationVariantGcfSource,
     renderContentsCoreSource,
@@ -2169,7 +2122,6 @@ export async function runCloudCopy(
     functionDir => `${functionDir}-gcf.js`,
     () => 'common-gcf.js',
     () => 'common-core.js',
-    () => 'helpers.js',
     () => 'cloud-core.js',
     () => 'firebase-functions.js',
     () => 'cors-config.js',

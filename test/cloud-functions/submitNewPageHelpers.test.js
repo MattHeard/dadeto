@@ -3,7 +3,7 @@ import {
   parseIncomingOption,
   findExistingOption,
   findExistingPage,
-} from '../../src/cloud/submit-new-page/helpers.js';
+} from '../../src/core/cloud/submit-new-page/submit-new-page-core.js';
 
 describe('parseIncomingOption', () => {
   test('parses valid string', () => {

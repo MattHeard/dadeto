@@ -1,5 +1,5 @@
 import { describe, test, expect } from '@jest/globals';
-import { incrementVariantName } from '../../src/cloud/process-new-page/variantName.js';
+import { incrementVariantName } from '../../src/core/cloud/process-new-page/process-new-page-core.js';
 
 describe('incrementVariantName', () => {
   test('increments single letter', () => {

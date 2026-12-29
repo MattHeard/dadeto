@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import functions from './firebase-functions.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getFirestoreInstance } from './firestore.js';
-import { createProcessNewPageHandler } from './process-new-page-core.js';
+import { createProcessNewPageHandler } from '../../core/cloud/process-new-page/process-new-page-core.js';
 import {
   createEffectInvocationBoundary,
   createEffectStartupBoundary,
