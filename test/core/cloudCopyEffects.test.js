@@ -156,7 +156,7 @@ function projectAdminEffects(effects, index) {
 }
 
 it.each([0, 1, 2])(
-  'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump, process, Realtime and cloud forwarding deltas, scenario %s',
+  'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump, process, Realtime, billing and cloud forwarding deltas, scenario %s',
   async index => {
     expect(baseline.baseline).toBe('bde25b950cf237a1e0b65a4e4a6d2e7ef0f8e2b1');
     expect(baseline.sourceSha256).toBe(
@@ -167,22 +167,26 @@ it.each([0, 1, 2])(
       createCopyCloudHandle,
       scenario.payload
     );
-    const parser = 'logic/boundary/cloud/database-id.js';
-    const parserCopies = effects.copies.filter(([source]) =>
-      source.endsWith(parser)
-    );
-    const expectedParsers = effects.copies
-      .filter(([source]) => source.endsWith(sessionConfig))
-      .filter(([, target]) => !target.includes('/cloud/realtime-call/logic/'))
-      .map(([, target]) => [
-        `/reference/src/${parser}`,
-        target.replace(sessionConfig, parser),
-      ]);
-    expect(parserCopies).toHaveLength(27);
-    expect(parserCopies).toEqual(expectedParsers);
-    effects.copies = effects.copies.filter(
-      ([source]) => !source.endsWith(parser)
-    );
+    for (const sharedFile of [
+      'logic/boundary/cloud/database-id.js',
+      'logic/core/cloud/billing/dendrite-charge-policy.js',
+    ]) {
+      const sharedCopies = effects.copies.filter(([source]) =>
+        source.endsWith(sharedFile)
+      );
+      const expectedCopies = effects.copies
+        .filter(([source]) => source.endsWith(sessionConfig))
+        .filter(([, target]) => !target.includes('/cloud/realtime-call/logic/'))
+        .map(([, target]) => [
+          `/reference/src/${sharedFile}`,
+          target.replace(sessionConfig, sharedFile),
+        ]);
+      expect(sharedCopies).toHaveLength(27);
+      expect(sharedCopies).toEqual(expectedCopies);
+      effects.copies = effects.copies.filter(
+        ([source]) => !source.endsWith(sharedFile)
+      );
+    }
     const database = 'core/cloud/get-api-key-credit-v2/create-db.js';
     expect(effects.copies.some(([source]) => source.endsWith(database))).toBe(
       false

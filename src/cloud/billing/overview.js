@@ -1,5 +1,5 @@
 import { balance, remaining } from './overview-balances.js';
-import { minimumChargeCredits } from '../../core/cloud/billing/dendrite-charge-policy.js';
+import { minimumChargeCredits } from '../../logic/core/cloud/billing/dendrite-charge-policy.js';
 import { quoteDendriteUsage } from '../../core/cloud/billing/marketing-quote-core.js';
 
 // Only return the public quote. Evidence, customer identifiers and secret

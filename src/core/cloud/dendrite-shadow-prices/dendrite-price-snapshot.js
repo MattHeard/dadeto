@@ -1,18 +1,7 @@
-import { minimumChargeCredits } from '../billing/dendrite-charge-policy.js';
-
-/**
- * Decide whether the already rounded candidate price warrants a ledger entry.
- * @param {number|null} credits Rounded published candidate.
- * @returns {{mode: 'unpriced'|'free'|'per-use', credits: number|null}} Shadow charge decision.
- */
-function usageCharge(credits) {
-  if (credits === null || !Number.isSafeInteger(credits)) {
-    return { mode: 'unpriced', credits: null };
-  }
-  return credits < minimumChargeCredits
-    ? { mode: 'free', credits: 0 }
-    : { mode: 'per-use', credits };
-}
+import {
+  minimumChargeCredits,
+  usageCharge,
+} from '../../../logic/core/cloud/billing/dendrite-charge-policy.js';
 
 /**
  * Check the denominator when the observation claims complete coverage.

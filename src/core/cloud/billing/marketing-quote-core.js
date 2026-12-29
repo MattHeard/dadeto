@@ -1,4 +1,4 @@
-import { minimumChargeCredits } from './dendrite-charge-policy.js';
+import { minimumChargeCredits } from '../../../logic/core/cloud/billing/dendrite-charge-policy.js';
 
 /** @typedef {{snapshotId: string, priceCredits: number, costCredits: number}} PublishedQuote */
 
