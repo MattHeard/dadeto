@@ -6,7 +6,8 @@ import {
   createRecurrentNeuronComponentV2,
   exportInterpretabilityResearchBundleV3,
 } from '../interpretability/index.js';
-import { calculateAlgZooM16x10Activation } from '../interpretability/algZooReplay.js';
+import { calculateAlgZooM16x10ActivationTrace } from '../../logic/core/interpretability/algZooReplay.js';
+import { parseReplayInput } from '../../logic/boundary/interpretability/algZooReplay.js';
 import { createAlgZooNormalSequence } from '../interpretability/algZooPilotHarness/index.js';
 
 const HIDDEN_SIZE = 16;
@@ -192,20 +193,22 @@ export function createReplayObservations(
   const componentsById = new Map(
     components.map(component => [component.id, component])
   );
+  /** @type {number[][] | undefined} */
+  let trace;
   return activationPositions.map(position => {
     const component = componentsById.get(position.componentId);
     if (!component) {
       throw new Error(`Unknown AlgZoo component: ${position.componentId}`);
     }
+    if (!trace) {
+      const parsed = parseReplayInput(replay.input, replay.fixture);
+      if (!parsed.ok) throw new TypeError(parsed.error);
+      trace = calculateAlgZooM16x10ActivationTrace(parsed.value);
+    }
     return createActivationObservationV2(position.id, REPLAY_EXPERIMENT_ID, {
       inputSequenceId: replay.inputSequenceId,
       runId: REPLAY_RUN_ID,
-      value: calculateAlgZooM16x10Activation(
-        replay.input,
-        replay.fixture,
-        component.neuronIndex,
-        position.timeStepIndex
-      ),
+      value: trace[position.timeStepIndex][component.neuronIndex],
       numericPrecision: 'float32',
     });
   });

@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import {
-  calculateAlgZooM16x10Activation,
-  calculateAlgZooM16x10ActivationTrace,
-} from '../../../src/core/interpretability/algZooReplay.js';
+  replayAlgZooM16x10Activation,
+  replayAlgZooM16x10ActivationTrace,
+} from '../../../src/local/algZooReplay.js';
 
 const fixture = JSON.parse(
   readFileSync(
@@ -36,8 +37,8 @@ describe('pinned AlgZoo M16,10 activation replay', () => {
   });
 
   it('records the same layer, neuron, time step, and activation on replay', () => {
-    const first = calculateAlgZooM16x10Activation(input, fixture, 0, 9);
-    const second = calculateAlgZooM16x10Activation([...input], fixture, 0, 9);
+    const first = replayAlgZooM16x10Activation(input, fixture, 0, 9);
+    const second = replayAlgZooM16x10Activation([...input], fixture, 0, 9);
 
     expect(first).toBe(second);
     expect(first).toBe(2.1564955711364746);
@@ -47,15 +48,19 @@ describe('pinned AlgZoo M16,10 activation replay', () => {
   });
 
   it('exposes a deterministic time-major trace matching every scalar replay', () => {
-    const trace = calculateAlgZooM16x10ActivationTrace(input, fixture);
+    const trace = replayAlgZooM16x10ActivationTrace(input, fixture);
 
+    // Pin all 160 float32 values from the original replay implementation.
+    expect(
+      createHash('sha256').update(JSON.stringify(trace)).digest('hex')
+    ).toBe('81aefe2226671ae9e3a3042720f1311c83dc4d8e254be5dfd37d4955ff0974da');
     expect(trace).toHaveLength(10);
     expect(trace.every(step => step.length === 16)).toBe(true);
-    expect(calculateAlgZooM16x10ActivationTrace(input, fixture)).toEqual(trace);
+    expect(replayAlgZooM16x10ActivationTrace(input, fixture)).toEqual(trace);
     for (let timeStep = 0; timeStep < 10; timeStep += 1) {
       for (let neuronIndex = 0; neuronIndex < 16; neuronIndex += 1) {
         expect(
-          calculateAlgZooM16x10Activation(input, fixture, neuronIndex, timeStep)
+          replayAlgZooM16x10Activation(input, fixture, neuronIndex, timeStep)
         ).toBe(trace[timeStep][neuronIndex]);
       }
     }

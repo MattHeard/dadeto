@@ -120,4 +120,4 @@ Do not launch if any required manifest field, tool version, budget, access check
 
 - [ARC's AlgZoo report](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/) describes the 432-parameter `M_{16,10}` model, its reported 95.3% task accuracy, and the MSE-versus-compute comparison with sampling.
 - [Pinned AlgZoo source revision](https://github.com/alignment-research-center/alg-zoo/tree/4433f505a90e85a37d35d34f80f6cccf4a37cef4) documents the `example_2nd_argmax()` loader and the model source.
-- The local weight fixture and deterministic replay implementation are `test/fixtures/interpretability/alg-zoo-m16-10.json` and `src/core/interpretability/algZooReplay.js`.
+- The local weight fixture and deterministic replay implementation are `test/fixtures/interpretability/alg-zoo-m16-10.json` and `src/logic/core/interpretability/algZooReplay.js`.

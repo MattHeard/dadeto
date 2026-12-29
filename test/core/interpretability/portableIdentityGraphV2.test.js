@@ -13,7 +13,7 @@ import {
   importInterpretabilityIdentityGraphV2,
   validateInterpretabilityIdentityGraphV2,
 } from '../../../src/core/interpretability/index.js';
-import { calculateAlgZooM16x10Activation } from '../../../src/core/interpretability/algZooReplay.js';
+import { replayAlgZooM16x10Activation } from '../../../src/local/algZooReplay.js';
 import { createTestZod } from './testZod.js';
 
 const fixture = JSON.parse(
@@ -125,7 +125,7 @@ async function completeGraph() {
     {
       inputSequenceId: 'input-sequence-1',
       runId: 'run-1',
-      value: calculateAlgZooM16x10Activation(input, fixture, 0, 9),
+      value: replayAlgZooM16x10Activation(input, fixture, 0, 9),
       numericPrecision: 'float32',
     }
   );
@@ -285,7 +285,7 @@ describe('portable V2 interpretability identity graph', () => {
         {
           inputSequenceId: 'gaussian-sequence-1',
           runId: 'replay-run-1',
-          value: calculateAlgZooM16x10Activation(
+          value: replayAlgZooM16x10Activation(
             input,
             fixture,
             neuronIndex,
