@@ -112,6 +112,7 @@ it('rejects missing tensors and sparse or non-array sequences with precise diagn
     null,
     {},
     { parameters: {} },
+    { parameters: { recurrent: fixture.parameters.recurrent } },
     { parameters: { inputToHidden: fixture.parameters.inputToHidden } },
   ]) {
     expect(() => replayAlgZooM16x10ActivationTrace(input, bad)).toThrow(

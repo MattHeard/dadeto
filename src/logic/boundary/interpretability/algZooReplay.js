@@ -41,17 +41,14 @@ export function parseReplayInput(input, fixture) {
     /** @type {{parameters?:{inputToHidden?:{values?:unknown}, recurrent?:{values?:unknown}}}|null} */ (
       fixture
     )?.parameters;
+  const recurrent = parameters?.recurrent?.values;
   const inputWeights = finiteVector(
     parameters?.inputToHidden?.values,
     16,
     error
   );
   if (!inputWeights.ok) return inputWeights;
-  const recurrentWeights = finiteVector(
-    parameters?.recurrent?.values,
-    256,
-    error
-  );
+  const recurrentWeights = finiteVector(recurrent, 256, error);
   if (!recurrentWeights.ok) return recurrentWeights;
   return {
     ok: true,
