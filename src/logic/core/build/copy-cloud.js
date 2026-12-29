@@ -1667,8 +1667,6 @@ function createCopyCloudSourcePaths(planValues) {
   // Shared utility files that need to be copied to all function directories
   const sharedUtilityFiles = [
     'submit-shared.js',
-    'handler-utils.js',
-    'parallel-utils.js',
     'response-utils.js',
     'request-normalization.js',
     'responder-utils.js',
@@ -2183,7 +2181,6 @@ export async function runCloudCopy(
     ['../response-utils.js', './response-utils.js'],
     ['../responder-utils.js', './responder-utils.js'],
     ['../allowed-origins.js', './allowed-origins.js'],
-    ['../handler-utils.js', './handler-utils.js'],
     ['../submit-shared.js', './submit-shared.js'],
     ['../allow-effects.js', './allow-effects.js'],
 
@@ -2266,7 +2263,7 @@ export async function runCloudCopy(
       './cloud/create-db.js'
     ),
     ...typedFunctionDirectories.flatMap(name =>
-      ['auth-helpers.js', 'handler-utils.js', 'submit-shared.js'].map(file =>
+      ['auth-helpers.js', 'submit-shared.js'].map(file =>
         rewriteImport(
           join(infraFunctionsDir, name, file),
           "'../index.js'",
