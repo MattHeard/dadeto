@@ -5,7 +5,7 @@ import path from 'node:path';
 export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
-  mutate: ['src/core/local/gcp-simulator/storage-lifecycle.js'],
+  mutate: ['src/logic/core/local/gcp-simulator/storage-lifecycle.js'],
   ignorePatterns: [
     '**',
     '!src/core/**',

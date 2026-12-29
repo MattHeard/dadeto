@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { createSimulatorStorage } from '../../../../src/core/local/gcp-simulator/storage-lifecycle.js';
+import { createSimulatorStorage } from '../../../../src/logic/core/local/gcp-simulator/storage-lifecycle.js';
 import { createAllowEffects } from '../../../../src/cloud/allow-effects.js';
 
 test('allocation and each cleanup use their supplied permission and capture only the allocated root', async () => {

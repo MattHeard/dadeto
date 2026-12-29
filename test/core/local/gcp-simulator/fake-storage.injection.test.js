@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { createFakeStorageClass } from '../../../../src/core/local/gcp-simulator/fake-storage.js';
+import { createFakeStorageClass } from '../../../../src/logic/core/local/gcp-simulator/fake-storage.js';
 
 /**
  * Create storage without a native filesystem, path implementation or Buffer.

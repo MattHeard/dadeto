@@ -1,7 +1,7 @@
 import { createSimulatorPlatform } from './simulator-platform.js';
 import { FakeStorage } from './fake-storage.js';
 export * from '../../core/local/gcp-simulator/simulator.js';
-import { createSimulatorHandle } from '../../core/local/gcp-simulator/simulator-entrypoint.js';
+import { createSimulatorHandle } from '../../logic/core/local/gcp-simulator/simulator-entrypoint.js';
 import { createLocalGcpSimulator as createSimulator } from '../../core/local/gcp-simulator/simulator.js';
 import { bindEffectBoundary, bindEffectResponder } from '../allow-effects.js';
 import { createSubmissionBatch } from './process-new-page-effect-adapter.js';
@@ -27,12 +27,14 @@ const createCreditEventEffectAdapters = db => ({
   setTransactionDocument: (permission, transaction, reference, data) => { void permission; return transaction.set(reference, data); },
 });
 
-const handle = createSimulatorHandle((permission, options) => createSimulator(permission, createSimulatorPlatform(), options), {
+/** @type {NonNullable<Parameters<typeof createSimulator>[2]>} */
+const defaults = {
   createStorage: rootDir => new FakeStorage({ rootDir }),
   bindEffectBoundary, saveStorageFile, setFirestoreDocument,
   createCreditEventEffectAdapters, updateFirestoreDocument, createSubmissionBatch,
   consoleObj: console,
-}, bindEffectBoundary);
+};
+const handle = createSimulatorHandle((permission, options) => createSimulator(permission, createSimulatorPlatform(), options), defaults, bindEffectBoundary);
 /** @param {Parameters<typeof handle>[0]} [options] Simulator configuration. @returns {Promise<any>} Externally bound simulator. */
 export async function createLocalGcpSimulator(options) {
   const simulator = /** @type {any} */ (await handle(options));

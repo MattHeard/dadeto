@@ -1,7 +1,7 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Buffer } from 'node:buffer';
-import { createFakeStorageClass } from '../../core/local/gcp-simulator/fake-storage.js';
+import { createFakeStorageClass } from '../../logic/core/local/gcp-simulator/fake-storage.js';
 import { bindEffectBoundary } from '../allow-effects.js';
 
 const handle = createFakeStorageClass({

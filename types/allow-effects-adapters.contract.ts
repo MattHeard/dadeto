@@ -125,7 +125,7 @@ packageVerifier.main({
 packageVerifier.main(permission);
 
 // Storage keeps caller-supplied byte types without requiring the Node Buffer API.
-import { createFakeStorageClass } from '../src/core/local/gcp-simulator/fake-storage.js';
+import { createFakeStorageClass } from '../src/logic/core/local/gcp-simulator/fake-storage.js';
 class ContractStorageBytes extends Uint8Array {
   decode(): string {
     return 'decoded';
@@ -159,7 +159,7 @@ storagePorts.fileSystem.writeFile(permission, '/file', new Uint8Array([1]));
 storagePorts.fileSystem.writeFile('/file', new Uint8Array([1]));
 
 // The lazy simulator entrypoint also requires permission for its startup adapter.
-import { createSimulatorHandle } from '../src/core/local/gcp-simulator/simulator-entrypoint.js';
+import { createSimulatorHandle } from '../src/logic/core/local/gcp-simulator/simulator-entrypoint.js';
 declare const simulatorConstructor: Parameters<typeof createSimulatorHandle>[0];
 simulatorConstructor(permission, {});
 // @ts-expect-error Startup construction cannot omit its permission.
@@ -288,7 +288,7 @@ void nativeRunnerResult;
 
 
 // Simulator filesystem allocation and cleanup are explicit permission boundaries.
-import { createSimulatorStorage } from '../src/core/local/gcp-simulator/storage-lifecycle.js';
+import { createSimulatorStorage } from '../src/logic/core/local/gcp-simulator/storage-lifecycle.js';
 import { createLocalGcpSimulator as createCoreSimulator } from '../src/core/local/gcp-simulator/simulator.js';
 import { createSimulatorPlatform } from '../src/local/gcp-simulator/simulator-platform.js';
 declare const simulatorPlatform: import('../src/core/local/gcp-simulator/simulator.js').SimulatorPlatform;
@@ -313,8 +313,8 @@ concreteSimulatorPlatform.clearStorageRoot('test-root');
 
 
 // Simulator SDK callbacks bind one valid lifetime permission to the required UUID port.
-import { createSimulatorRandomness } from '../src/core/local/gcp-simulator/randomness.js';
-declare const simulatorUuidProvider: import('../src/core/local/gcp-simulator/randomness.js').SimulatorUuidProvider;
+import { createSimulatorRandomness } from '../src/logic/core/local/gcp-simulator/randomness.js';
+declare const simulatorUuidProvider: import('../src/logic/core/local/gcp-simulator/randomness.js').SimulatorUuidProvider;
 createSimulatorRandomness(permission, simulatorUuidProvider);
 // @ts-expect-error A UUID provider is required; there is no native fallback.
 createSimulatorRandomness(permission);

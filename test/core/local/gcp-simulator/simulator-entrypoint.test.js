@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { createSimulatorHandle } from '../../../../src/core/local/gcp-simulator/simulator-entrypoint.js';
+import { createSimulatorHandle } from '../../../../src/logic/core/local/gcp-simulator/simulator-entrypoint.js';
 
 const createSimulator = jest.fn();
 const permission = Object.freeze({});

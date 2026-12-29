@@ -1,4 +1,4 @@
-/** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
+/** @typedef {import('../../../../../types/allow-effects').AllowEffects} AllowEffects */
 /**
  * @template {Uint8Array} Bytes
  * @typedef {{bucketDir: string, filePath: string, absolutePath: string, save: (content: string | Uint8Array, options?: object) => Promise<void>, exists: () => Promise<boolean[]>, download: () => Promise<Bytes[]>}} StorageFile
@@ -24,7 +24,7 @@
  *   },
  *   paths: {join: (...parts: string[]) => string, dirname: (path: string) => string},
  *   toBytes: (content: string | Uint8Array) => Bytes,
- *   bindEffectBoundary: import('../../../../types/allow-effects').AllowEffectsBoundary,
+ *   bindEffectBoundary: import('../../../../../types/allow-effects').AllowEffectsBoundary,
  * }} dependencies Platform readers, permission-first writes and byte conversion.
  * @returns {new (options: {rootDir: string}) => StorageClient<Bytes>} Bound storage constructor.
  */
