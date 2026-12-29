@@ -12,8 +12,9 @@ try {
   await expect(page.locator('#signinButton iframe').first()).toBeVisible();
   await page.goto('/object-minute-rental-search/');
   const form = page.locator('#rental-search-form');
-  const endpoint = await form.getAttribute('data-search-endpoint');
-  expect(endpoint).toMatch(/^https:\/\//);
+  const rawEndpoint = await form.getAttribute('data-search-endpoint');
+  expect(rawEndpoint).toMatch(/^https:\/\//);
+  const endpoint = new URL(rawEndpoint).href;
   for (const [prefix, days] of [
     ['delivery', 2],
     ['pickup', 3],
