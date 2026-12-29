@@ -25,6 +25,15 @@ class BlogTest(unittest.TestCase):
         self.release = blog.manifest()
         Path("manifest.json").write_text(json.dumps(self.release))
 
+    def test_netlify_config_at_any_depth(self):
+        for folder in (blog.ROOT, blog.ROOT / "browser/assets"):
+            folder.mkdir(parents=True, exist_ok=True)
+            for name in ("_headers", "_redirects"):
+                (folder / name).write_text("Netlify only")
+        (blog.ROOT / "browser/assets/_headers.txt").write_text("public")
+        self.assertEqual(set(blog.manifest()["files"]),
+                         {"index.html", "app.js", "browser/assets/_headers.txt"})
+
     def test_hash_and_cache(self):
         self.assertEqual(set(self.release["files"]), {"index.html", "app.js"})
         self.assertIn("immutable", blog.cache("fonts/sarasa-gothic/v1.0.40/a.ttf"))
@@ -38,7 +47,10 @@ class BlogTest(unittest.TestCase):
         from base64 import b64encode
         from hashlib import md5
         bucket = Mock()
-        objects = {}
+        stale = Mock(metadata={}, generation=7)
+        stale.name = "browser/assets/_headers"
+        objects = {stale.name: stale}
+        bucket.delete_blob.side_effect = lambda key, **kwargs: objects.pop(key)
         uploaded = []
         bucket.list_blobs.side_effect = lambda: list(objects.values())
 
@@ -60,6 +72,7 @@ class BlogTest(unittest.TestCase):
             (blog.ROOT / "index.html").write_text(contents)
             Path("manifest.json").write_text(json.dumps(blog.manifest()))
             blog.publish(blog.APEX, blog.manifest(), bucket)
+        bucket.delete_blob.assert_called_once_with(stale.name, if_generation_match=7)
         self.assertEqual(uploaded[0], "app.js")
         self.assertCountEqual(uploaded[1:], ["index.html", "_staging/index.html"] * 3)
         self.assertEqual(blog.manifest(), self.release)
