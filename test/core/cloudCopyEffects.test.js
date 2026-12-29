@@ -201,6 +201,8 @@ it.each([0, 1, 2])(
     for (const sharedFile of [
       'logic/boundary/cloud/database-id.js',
       'logic/core/cloud/billing/dendrite-charge-policy.js',
+      'logic/boundary/cloud/observation-window.js',
+      'logic/core/cloud/observation-time.js',
     ]) {
       const sharedCopies = effects.copies.filter(([source]) =>
         source.endsWith(sharedFile)

@@ -1,4 +1,5 @@
-import { observationStart } from './observation-date.js';
+import { writingEventPeriod } from '../../../logic/core/cloud/observation-time.js';
+import { parseWritingWindow } from '../../../logic/boundary/cloud/observation-window.js';
 
 /** @typedef {{timestamp: string, jsonPayload: Record<string, any>}} WritingLog */
 const outputMeters = [
@@ -24,18 +25,11 @@ const isUuid = value =>
 
 /**
  * @param {WritingLog[]} entries Projected activity.
- * @param {Date} windowStart UTC cohort start.
- * @param {Date} cutoffTime Exclusive log cutoff.
+ * @param {import('../../../logic/core/cloud/observation-time.js').WritingWindow} period Parsed observation bounds.
  * @param {string} requestedIntent Writing intent.
  * @returns {Map<string, any>} Deduplicated attempts.
  */
-function indexWritingAttempts(
-  entries,
-  windowStart,
-  cutoffTime,
-  requestedIntent
-) {
-  const windowEnd = new Date(Number(windowStart) + 86_400_000);
+function indexWritingAttempts(entries, period, requestedIntent) {
   const stages = writingStages(requestedIntent);
   const attempts = new Map();
   for (const { timestamp, jsonPayload: event } of entries) {
@@ -43,7 +37,8 @@ function indexWritingAttempts(
     if (typeof timestamp !== 'string' || Number.isNaN(Number(loggedAt))) {
       throw new TypeError('Missing or invalid log timestamp');
     }
-    if (loggedAt < windowStart || loggedAt >= cutoffTime) continue;
+    const timing = writingEventPeriod(period, loggedAt);
+    if (timing === 'outside') continue;
     const {
       event: eventName,
       schemaVersion,
@@ -103,7 +98,7 @@ function indexWritingAttempts(
       readUsage: hasReadUsage ? readUsage : null,
       variantUsage: hasVariantUsage ? variantUsage : null,
       outputUsage: hasOutputUsage ? outputUsage : null,
-      inEnqueueWindow: stage === 'enqueue' && loggedAt < windowEnd,
+      inEnqueueWindow: stage === 'enqueue' && timing === 'day',
     };
     const existing = attempts.get(attemptId);
     if (existing && JSON.stringify(existing) !== JSON.stringify(observation)) {
@@ -141,31 +136,12 @@ export function summarizeWritingObservations(
   if (!['start-story', 'write-story-page'].includes(requestedIntent)) {
     throw new TypeError('Expected start-story or write-story-page');
   }
-  const windowStart = observationStart(observationDate);
-  const windowEnd = new Date(Number(windowStart) + 86_400_000);
-  const cutoffTime = new Date(cutoff);
-  if (
-    Number.isNaN(Number(cutoffTime)) ||
-    cutoffTime < windowEnd ||
-    cutoffTime.toISOString() !== cutoff
-  ) {
-    throw new TypeError(
-      'Expected a UTC ISO cutoff at or after the end of the observation day'
-    );
-  }
+  const result = parseWritingWindow(observationDate, cutoff);
+  if (!result.ok) throw new TypeError(result.error);
   if (!Array.isArray(entries))
     throw new TypeError('Expected a JSON array of log entries');
 
-  /**
-   * @param {unknown} value Logged integer.
-   * @returns {value is number} Whether the count is usable.
-   */
-  const attempts = indexWritingAttempts(
-    entries,
-    windowStart,
-    cutoffTime,
-    requestedIntent
-  );
+  const attempts = indexWritingAttempts(entries, result.value, requestedIntent);
   return summarizeWritingCohort(
     attempts,
     observationDate,

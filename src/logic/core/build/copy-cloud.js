@@ -1696,6 +1696,8 @@ function createCopyCloudSourcePaths(planValues) {
     'logic/core/build/process-utils.js',
     'logic/boundary/build/process-inputs.js',
     'logic/core/cloud/billing/dendrite-charge-policy.js',
+    'logic/boundary/cloud/observation-window.js',
+    'logic/core/cloud/observation-time.js',
     sessionConfig,
     'logic/boundary/cloud/database-id.js',
   ];
