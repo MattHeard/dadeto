@@ -1,9 +1,8 @@
-import { afterEach, describe, expect, jest, test } from '@jest/globals';
+import { afterEach, describe, expect, test } from '@jest/globals';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createJson1McpServerHandle } from '../../../src/core/local/json1-mcp-server.js';
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -33,56 +32,18 @@ afterEach(async () => {
 });
 
 describe('Dadeto JSON1 MCP server', () => {
-  test('wires the fixed tool through the shared capability factory', () => {
-    const registrations = [];
-    class FakeMcpServer {
-      constructor(metadata) {
-        this.metadata = metadata;
-      }
-
-      registerTool(name, config, handler) {
-        registrations.push({ name, config, handler });
-      }
-    }
-    const serveStdio = factory => factory();
-    const z = {
-      object: shape => ({ strict: () => ({ shape, strict: true }) }),
-      string: () => ({
-        describe: description => ({ type: 'string', description }),
-      }),
-    };
-    const invokeCapability = jest.fn(
-      ({ capabilityId, input }) => `${capabilityId}:${input}`
-    );
-    const handle = createJson1McpServerHandle({
-      McpServer: FakeMcpServer,
-      serveStdio,
-      z,
-      invokeCapability,
-    });
-    const server = handle();
-
-    expect(server.metadata).toEqual({ name: 'dadeto-json1', version: '1.0.0' });
-    expect(registrations).toHaveLength(1);
-    expect(registrations[0].name).toBe('dadeto_canonicalize_json');
-    expect(registrations[0].config.inputSchema.strict).toBe(true);
-    expect(registrations[0].handler({ input: '{}' })).toEqual({
-      content: [
-        { type: 'text', text: '{"capabilityId":"JSON1","output":"JSON1:{}"}' },
-      ],
-    });
-    expect(invokeCapability).toHaveBeenCalledWith({
-      capabilityId: 'JSON1',
-      input: '{}',
-    });
-  });
-
   test('publishes only the constrained JSON1 tool schema', async () => {
-    const tools = (await (await connectClient()).listTools()).tools;
+    const connected = await connectClient();
+    expect(connected.getServerVersion()).toMatchObject({
+      name: 'dadeto-json1',
+      version: '1.0.0',
+    });
+    const { tools } = await connected.listTools();
 
     expect(tools).toHaveLength(1);
     expect(tools[0]).toMatchObject({
       name: 'dadeto_canonicalize_json',
+      annotations: { readOnlyHint: true },
       description:
         'Canonicalize valid JSON by recursively sorting object keys while preserving array order.',
       inputSchema: {
