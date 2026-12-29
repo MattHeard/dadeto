@@ -1,5 +1,5 @@
 import { normalizeStringArray } from '../../../logic/boundary/local/values.js';
-import { DEFAULT_CODEX_RALPH_ARGS } from './launcherCodex.js';
+import { DEFAULT_CODEX_RALPH_ARGS } from '../../../logic/core/local/launcher.js';
 import {
   loadNormalizedLocalJsonConfig,
   normalizePositiveNumber,

@@ -1,6 +1,3 @@
-// Stryker disable all -- this module is the fixed Notion Codex prompt and
-// instruction-shaping boundary covered by the prompt contract suite.
-
 /**
  * @param {{
  *   config: {
@@ -14,9 +11,9 @@
  *       taskStatus: string,
  *       messageSearchQuery: string,
  *       inboxPageIds: string[],
- *       apiTokenEnvNames?: string[]
  *     }
  *   },
+ *   tokenNames: string[],
  *   repoRoot: string,
  *   runId: string,
  *   nowIso: string
@@ -55,7 +52,7 @@ export function buildNotionCodexPrompt(options) {
     '- Use Notion connector tools for reads, task updates, task comments, Symphony page updates, and idle child-page creation.',
     '- Use the local comment helper only if connector writes are unavailable:',
     '  node scripts/notion-codex-append-reply.js --page-id <page-id> --run-id <run-id> --message-file <file>',
-    `- The helper reads the Notion API token from ${formatTokenEnvNames(notion.apiTokenEnvNames)}.`,
+    `- The helper reads the Notion API token from ${options.tokenNames.join(' or ')}.`,
     '',
     'Outcome file:',
     '- Before stopping, write one JSON file at:',
@@ -74,24 +71,3 @@ export function buildNotionCodexPrompt(options) {
     `Poll time: ${options.nowIso}`,
   ].join('\n');
 }
-
-/**
- * @param {unknown} tokenEnvNames Environment variable names that may store a Notion API token.
- * @returns {boolean} True when at least one environment name is configured.
- */
-function hasTokenEnvNames(tokenEnvNames) {
-  return Array.isArray(tokenEnvNames) && tokenEnvNames.length > 0;
-}
-
-/**
- * @param {unknown} tokenEnvNames Environment variable names that may store a Notion API token.
- * @returns {string} Token environment names joined by "or", or default names when none are configured.
- */
-function formatTokenEnvNames(tokenEnvNames) {
-  if (!hasTokenEnvNames(tokenEnvNames)) {
-    return 'NOTION_API_KEY or NOTION_TOKEN';
-  }
-
-  return /** @type {string[]} */ (tokenEnvNames).join(' or ');
-}
-// Stryker restore all
