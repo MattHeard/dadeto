@@ -1,5 +1,7 @@
+import { interruptedSessions } from '../../../../src/logic/core/local/algzoo-audit.js';
+import { parseAuditSessions } from '../../../../src/logic/boundary/local/algzoo-audit.js';
 import { describe, expect, it, jest } from '@jest/globals';
-import { createAlgZooAuditLedgerStatusCommand } from '../../../../src/core/local/interpretability/algZooAuditLedgerStatus.js';
+import { createAlgZooAuditLedgerStatusCommand } from '../../../../src/local/interpretability/algZooAuditLedgerStatus.js';
 
 /**
  * @param {() => Promise<Array<Record<string, any>>>} readAll Synthetic ledger reader.
@@ -27,7 +29,7 @@ describe('AlgZoo audit ledger status command', () => {
     'rejects missing command dependencies: %p',
     dependencies => {
       expect(() => createAlgZooAuditLedgerStatusCommand(dependencies)).toThrow(
-        TypeError
+        new TypeError('Audit ledger status dependencies are required.')
       );
     }
   );
@@ -44,7 +46,7 @@ describe('AlgZoo audit ledger status command', () => {
         [field]: null,
       };
       expect(() => createAlgZooAuditLedgerStatusCommand(dependencies)).toThrow(
-        TypeError
+        new TypeError('Audit ledger status dependencies are required.')
       );
       expect(readAll).not.toHaveBeenCalled();
     }
@@ -77,6 +79,9 @@ describe('AlgZoo audit ledger status command', () => {
       headHash: 'b'.repeat(64),
       interruptedSessionCount: 1,
     });
+    expect(output.stdout).toBe(
+      `${JSON.stringify(JSON.parse(output.stdout), null, 2)}\n`
+    );
     expect(output.stdout).not.toContain('private-session-1');
     expect(output.stdout).not.toContain('never print this');
     expect(output.stderr).toBe('');
@@ -154,7 +159,25 @@ describe('AlgZoo audit ledger status command', () => {
     await command(['--payloads']);
 
     expect(readAll).not.toHaveBeenCalled();
-    expect(output.stderr).toContain('Usage:');
+    expect(output.stderr).toBe(
+      'Usage: npm run interpretability:algzoo:audit-ledger-status\n'
+    );
     expect(output.exitCode).toBe(2);
   });
+});
+
+it('keeps repeated starts in order and excludes unrelated and non-string IDs', () => {
+  const start = { eventType: 'session-started', payload: { sessionId: '' } };
+  const repeat = { ...start, sequence: 4 };
+  const records = [
+    start,
+    { eventType: 'pair-scored', payload: { sessionId: 'unrelated' } },
+    { eventType: 'session-started', payload: { sessionId: 33 } },
+    repeat,
+    { eventType: 'session-started', payload: { sessionId: 'done' } },
+    { eventType: 'session-finished', payload: { sessionId: 'done' } },
+  ];
+  const pending = interruptedSessions(parseAuditSessions(records));
+  expect(pending).toEqual([start, repeat]);
+  expect(pending[0]).toBe(start);
 });

@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createAlgZooAuditLedgerStatusCommand } from '../core/local/interpretability/algZooAuditLedgerStatus.js';
+import { createAlgZooAuditLedgerStatusCommand } from './interpretability/algZooAuditLedgerStatus.js';
 import ledger from './interpretability/algZooAuditLedger.js';
 
 const handle = createAlgZooAuditLedgerStatusCommand({
