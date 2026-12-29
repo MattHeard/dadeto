@@ -1,4 +1,4 @@
-/** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
+/** @typedef {import('../../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {{createStorageRoot: (permission: AllowEffects) => Promise<string>, clearStorageRoot: (permission: AllowEffects, storageRoot: string) => Promise<void>}} StorageLifecyclePlatform */
 /** @typedef {{storageRoot: string, clear: (permission: AllowEffects) => Promise<void>}} SimulatorStorageResource */
 

@@ -6,8 +6,8 @@ export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
   mutate: [
-    'src/core/local/gcp-simulator/fake-storage.js',
-    'src/core/local/gcp-simulator/simulator-entrypoint.js',
+    'src/logic/core/local/gcp-simulator/fake-storage.js',
+    'src/logic/core/local/gcp-simulator/simulator-entrypoint.js',
   ],
   ignorePatterns: [
     '**',

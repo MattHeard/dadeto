@@ -1,7 +1,7 @@
 // Stryker disable all -- this module is the fixed local GCP simulator
 // lifecycle and route orchestration boundary covered by focused suites.
-import { createSimulatorStorage } from './storage-lifecycle.js';
-import { createSimulatorRandomness } from './randomness.js';
+import { createSimulatorStorage } from '../../../logic/core/local/gcp-simulator/storage-lifecycle.js';
+import { createSimulatorRandomness } from '../../../logic/core/local/gcp-simulator/randomness.js';
 import { ADMIN_UID } from '../../index.js';
 import { createFakeFieldValue, createFakeFirestore } from './fake-firestore.js';
 import { createSearchHttpHandler } from '../../object-minute-rental-search/search-http.js';
@@ -56,8 +56,8 @@ const LOCAL_ID_TOKEN = 'local-admin-token';
  * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').createGetApiKeyCreditV2Handler} createGetApiKeyCreditV2Handler Cloud handler dependency.
  * @property {typeof import('../../cloud/get-api-key-credit-v2/get-api-key-credit-v2-core.js').extractUuid} extractUuid Cloud handler dependency.
  */
-/** @typedef {import('./storage-lifecycle.js').StorageLifecyclePlatform & {cloud: CloudHandlers, publicDir: string, env: Record<string, string | undefined>, randomUUID: import('./randomness.js').SimulatorUuidProvider}} SimulatorPlatform */
-/** @typedef {import('./fake-storage.js').StorageClient<Uint8Array>} SimulatorStorage */
+/** @typedef {import('../../../logic/core/local/gcp-simulator/storage-lifecycle.js').StorageLifecyclePlatform & {cloud: CloudHandlers, publicDir: string, env: Record<string, string | undefined>, randomUUID: import('../../../logic/core/local/gcp-simulator/randomness.js').SimulatorUuidProvider}} SimulatorPlatform */
+/** @typedef {import('../../../logic/core/local/gcp-simulator/fake-storage.js').StorageClient<Uint8Array>} SimulatorStorage */
 /** @typedef {ReturnType<typeof createFakeFirestore>} SimulatorDb */
 /** @typedef {Parameters<CloudHandlers['createApplyCreditEvent']>[1]} CreditEventEffects */
 /** @typedef {(db: Parameters<CloudHandlers['createFetchCredit']>[0]) => CreditEventEffects} CreditEventEffectAdapterFactory */

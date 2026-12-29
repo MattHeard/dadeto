@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { createSimulatorRandomness } from '../../../../src/core/local/gcp-simulator/randomness.js';
+import { createSimulatorRandomness } from '../../../../src/logic/core/local/gcp-simulator/randomness.js';
 import { createAllowEffects } from '../../../../src/cloud/allow-effects.js';
 
 const UUID = 'abcdef01-2345-4678-8123-456789abcdef';
