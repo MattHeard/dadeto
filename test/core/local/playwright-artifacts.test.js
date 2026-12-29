@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals';
 import path from 'node:path';
-import { createPlaywrightArtifactUploader } from '../../../src/core/local/playwright-artifacts/playwright-artifacts.js';
+import { createPlaywrightArtifactUploader } from '../../../src/local/report-upload.js';
 
 const permission = Object.freeze({});
 const secret = 'fixture-only-upload-secret';
@@ -155,4 +155,38 @@ test('fails closed on denied or already-existing objects without deleting or ove
     expect(f.fetchFn).toHaveBeenCalledTimes(1);
     expect(f.fetchFn.mock.calls[0][2].method).toBe('POST');
   }
+});
+
+test('preserves reserved characters and maps additional report types', async () => {
+  const f = fixture();
+  const names = ['chart.svg', 'demo.webm', 'data.zip', 'notes.txt'];
+  for (const name of names) f.files[name] = new Uint8Array();
+  await f.handle(permission, {
+    bucketName: 'a+b',
+    prefix: ' ///a/b/// ',
+    paths: names,
+  });
+  expect(f.fetchFn.mock.calls[0][1]).toBe(
+    'https://storage.googleapis.com/upload/storage/v1/b/a%2Bb/o?uploadType=media&name=a%2Fb%2Fchart.svg&ifGenerationMatch=0'
+  );
+  expect(
+    f.fetchFn.mock.calls.map(([, , request]) => request.headers['Content-Type'])
+  ).toEqual([
+    'image/svg+xml',
+    'video/webm',
+    'application/zip',
+    'text/plain; charset=utf-8',
+  ]);
+});
+
+test('requires a valid destination before a nonempty selection', async () => {
+  const f = fixture();
+  await expect(
+    f.handle(permission, { ...options, prefix: '///', paths: [] })
+  ).rejects.toThrow(
+    'Report upload requires a bucket and a unique nonempty prefix.'
+  );
+  await expect(f.handle(permission, { ...options, paths: [] })).rejects.toThrow(
+    'No report artifacts were selected.'
+  );
 });
