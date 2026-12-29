@@ -162,6 +162,7 @@ def verify(release):
             paths.add(path)
             if path != "/":
                 paths.add(path[:-1])
+    paths.update(quote(page.removesuffix(".html")) for page in pages)
     paths.add("/missing-blog-validation-404")
     def check(path):
         status, headers, body = request(STAGE, path)

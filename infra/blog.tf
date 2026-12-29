@@ -15,7 +15,14 @@ locals {
   certificate_hosts = local.blog_enabled ? toset(concat(values(local.blog_hosts), var.lb_cert_domains)) : toset([])
   blog_pages        = split("\n", chomp(file("${path.module}/blog-pages.txt")))
   blog_dirs         = [for page in local.blog_pages : trimsuffix(page, "/index.html") if endswith(page, "/index.html")]
-  blog_indexes      = { for dir in local.blog_dirs : "${dir}/" => "${dir}/index.html" }
+  blog_rewrites = merge(
+    { for dir in local.blog_dirs : "${dir}/" => "${dir}/index.html" },
+    { for page in local.blog_pages : trimsuffix(page, ".html") => page if !endswith(page, "/index.html") }
+  )
+  blog_redirects = merge(
+    { for dir in compact(local.blog_dirs) : dir => "${dir}/" },
+    { for dir in local.blog_dirs : "${dir}/index" => "${dir}/" }
+  )
 }
 
 resource "google_storage_bucket" "blog" {

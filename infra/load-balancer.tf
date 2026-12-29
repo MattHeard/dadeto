@@ -85,8 +85,8 @@ resource "google_compute_url_map" "dendrite" {
       dynamic "path_rule" {
         # The classic frontend cannot set a host-specific robots header.
         for_each = path_matcher.key == "staging" ? merge(
-          local.blog_indexes, { for page in local.blog_pages : page => page }
-        ) : tomap(local.blog_indexes)
+          local.blog_rewrites, { for page in local.blog_pages : page => page }
+        ) : tomap(local.blog_rewrites)
         content {
           paths   = [path_rule.key]
           service = google_compute_backend_bucket.blog["production"].id
@@ -98,11 +98,11 @@ resource "google_compute_url_map" "dendrite" {
         }
       }
       dynamic "path_rule" {
-        for_each = toset(compact(local.blog_dirs))
+        for_each = local.blog_redirects
         content {
-          paths = [path_rule.value]
+          paths = [path_rule.key]
           url_redirect {
-            path_redirect          = "${path_rule.value}/"
+            path_redirect          = path_rule.value
             strip_query            = false
             redirect_response_code = "MOVED_PERMANENTLY_DEFAULT"
           }
