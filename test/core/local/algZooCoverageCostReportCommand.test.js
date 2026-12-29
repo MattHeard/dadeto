@@ -1,4 +1,4 @@
-import { createAlgZooCoverageCostReportCommandHandle } from '../../../src/core/local/algZooCoverageCostReportCommand/index.js';
+import { createAlgZooCoverageCostReportCommandHandle } from '../../../src/local/render-algzoo-coverage-cost-report.js';
 import { createAlgZooCoverageCostInput } from '../../fixtures/interpretability/algZooCoverageCostInput.js';
 
 /**

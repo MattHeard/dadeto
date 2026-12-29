@@ -1,20 +1,17 @@
-import fs from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { createAlgZooAccuracyReportCommandHandle as coreFactory } from '../core/local/algZooAccuracyReportCommand/index.js';
+import { renderAlgZooWholeModelAccuracyReportV1 } from '../core/interpretability/algZooAccuracyReport/index.js';
+import { accuracyOutput } from '../logic/core/local/algzoo-report.js';
+import { createReportCommand, runReportCli } from './algzoo-report-command.js';
 
-const handle = coreFactory({
-  readFile: path => fs.readFileSync(path, 'utf8'),
-  writeStdout: text => process.stdout.write(text),
-  writeStderr: text => process.stderr.write(text),
-  setExitCode: code => {
-    process.exitCode = code;
-  },
-});
-
-if (
-  process.argv[1] &&
-  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
-) {
-  handle(process.argv.slice(2));
+/**
+ * @param {import('./algzoo-report-command.js').ReportIO} io Report dependencies.
+ * @returns {(args: string[]) => void} Report command.
+ */
+export function createAlgZooAccuracyReportCommandHandle(io) {
+  return createReportCommand(io, {
+    usage: 'Usage: node src/local/render-algzoo-accuracy-report.js <accuracy-report.json>\n',
+    readError: 'Could not read or parse the accuracy report JSON.\n',
+    decode: input => accuracyOutput(renderAlgZooWholeModelAccuracyReportV1(input)),
+  });
 }
+
+runReportCli(import.meta.url, createAlgZooAccuracyReportCommandHandle);
