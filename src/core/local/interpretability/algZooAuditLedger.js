@@ -1,9 +1,10 @@
-const TERMINAL_SESSION_EVENT_TYPES = new Set([
-  'session-finished',
-  'run-failed',
-  'budget-stopped',
-  'run-interrupted',
-]);
+import { parseAuditSessions } from '../../../logic/boundary/local/algzoo-audit.js';
+import {
+  interruptedSessions,
+  TERMINAL_SESSION_EVENT_TYPES,
+} from '../../../logic/core/local/algzoo-audit.js';
+
+/** @typedef {{eventType: string, hash: string, payload: Record<string, unknown>, sequence: number, previousHash: string}} VerifiedRecord */
 const AUDIT_EVENT_TYPES = new Set([
   'session-started',
   ...TERMINAL_SESSION_EVENT_TYPES,
@@ -15,7 +16,7 @@ const GENESIS_HASH = '0'.repeat(64);
 /**
  * Create an append-only JSONL audit ledger with a verifiable SHA-256 chain.
  * @param {{ledgerPath: string, pathModule: {dirname: (path: string) => string}, mkdirImpl: Function, readFileImpl: Function, appendFileImpl: Function, sha256Impl: (value: string) => string}} options Injected file and digest effects.
- * @returns {{append: (eventType: string, payload: Record<string, any>) => Promise<Record<string, any>>, readAll: () => Promise<Array<Record<string, any>>>, readInterruptedSessions: () => Promise<Array<Record<string, any>>>}} Ledger operations.
+ * @returns {{append: (eventType: string, payload: Record<string, any>) => Promise<Record<string, any>>, readAll: () => Promise<VerifiedRecord[]>, readInterruptedSessions: () => Promise<VerifiedRecord[]>}} Ledger operations.
  */
 export function createAlgZooAuditLedgerCore(options) {
   if (
@@ -43,7 +44,7 @@ export function createAlgZooAuditLedgerCore(options) {
     }
     const records = lines.map(parseLedgerLine);
     verifyAuditChain(records, options.sha256Impl);
-    return records;
+    return /** @type {VerifiedRecord[]} */ (records);
   };
   const append = (
     /** @type {string} */ eventType,
@@ -79,18 +80,7 @@ export function createAlgZooAuditLedgerCore(options) {
   };
   const readInterruptedSessions = async () => {
     const records = await readAll();
-    const completedSessionIds = new Set(
-      records
-        .filter(record => TERMINAL_SESSION_EVENT_TYPES.has(record.eventType))
-        .map(record => record.payload.sessionId)
-        .filter(sessionId => typeof sessionId === 'string')
-    );
-    return records.filter(
-      record =>
-        record.eventType === 'session-started' &&
-        typeof record.payload.sessionId === 'string' &&
-        !completedSessionIds.has(record.payload.sessionId)
-    );
+    return interruptedSessions(parseAuditSessions(records));
   };
   return Object.freeze({ append, readAll, readInterruptedSessions });
 }
