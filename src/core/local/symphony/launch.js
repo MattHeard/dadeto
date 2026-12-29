@@ -1,3 +1,4 @@
+import { createDetachedProcessLauncher } from '../process-launcher.js';
 import { DEFAULT_CODEX_RALPH_ARGS } from '../../../logic/core/local/launcher.js';
 // Stryker disable all: runner launch is an integration boundary coordinating
 // injected launcher, tracker status, and process-exit lifecycle dependencies.
@@ -8,7 +9,7 @@ import {
 } from '../symphony.js';
 import { getDefinedStrings, getRecordOrNull } from '../../index.js';
 import { normalizeOptionalString } from '../config-utils.js';
-import { createCodexRalphLauncher } from './launcherCodex.js';
+import { createCodexRalphLauncher } from '../../../logic/core/local/ralph-launcher.js';
 
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 
@@ -358,15 +359,18 @@ function createConfiguredLauncher(status, options) {
     );
   }
 
-  return createCodexRalphLauncher({
-    command: launcherConfig.command,
-    args: launcherConfig.args,
-    cwd: options.repoRoot ?? options.cwd?.() ?? '',
-    mkdirImpl: options.mkdirImpl,
-    openImpl: options.openImpl,
-    spawnImpl: options.spawnImpl,
-    bindEffectBoundary: options.bindEffectBoundary,
-  });
+  return createCodexRalphLauncher(
+    {
+      command: launcherConfig.command,
+      args: launcherConfig.args,
+      cwd: options.repoRoot ?? options.cwd?.() ?? '',
+      mkdirImpl: options.mkdirImpl,
+      openImpl: options.openImpl,
+      spawnImpl: options.spawnImpl,
+      bindEffectBoundary: options.bindEffectBoundary,
+    },
+    createDetachedProcessLauncher
+  );
 }
 
 /**

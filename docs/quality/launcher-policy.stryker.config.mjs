@@ -5,10 +5,14 @@ import base from '../../stryker.config.mjs';
 export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
-  mutate: ['src/logic/core/local/launcher.js'],
+  mutate: [
+    'src/logic/core/local/ralph-launcher.js',
+    'src/logic/core/local/launcher.js',
+  ],
   ignorePatterns: [
     '**',
     '!src/logic/core/local/launcher.js',
+    '!src/logic/core/local/ralph-launcher.js',
     '!src/logic/core/local/logic-source-paths.js',
     '!test/local/launcherPolicy.test.js',
     '!jest.config.mjs',

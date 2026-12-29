@@ -4,7 +4,7 @@ import path from 'node:path';
 import { jest } from '@jest/globals';
 
 await jest.unstable_mockModule(
-  '../../src/core/local/symphony/launcherCodex.js',
+  '../../src/logic/core/local/ralph-launcher.js',
   () => ({
     createCodexRalphLauncher: jest.fn(() => ({
       launchRunner: jest.fn(async () => ({

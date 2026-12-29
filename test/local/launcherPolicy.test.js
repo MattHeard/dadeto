@@ -1,3 +1,4 @@
+import { createCodexRalphLauncher } from '../../src/logic/core/local/ralph-launcher.js';
 import { expect, it } from '@jest/globals';
 import {
   DEFAULT_CODEX_ARGS,
@@ -63,4 +64,34 @@ it('uses Notion log paths and the default argument resolver', () => {
   expect(notionLaunchPolicy.exitErrorLabel(run)).toBe(
     'Failed to handle Notion Codex exit for run-1:'
   );
+});
+
+it('applies Symphony policy to each detached process and forwards the result', async () => {
+  const options = {
+    command: 'codex',
+    args: ['exec'],
+    logDirSuffix: 'override',
+  };
+  const payload = { ...run, repoRoot: '/repo' };
+  const result = { pid: 13 };
+  const { launchRunner } = createCodexRalphLauncher(options, config => {
+    expect(config).toEqual({
+      ...options,
+      logDirSuffix: 'symphony',
+      closeErrorLabel: 'Failed to close run log handle:',
+      exitErrorLabel: symphonyExitLabel,
+      resolveArgs: expect.any(Function),
+      buildExitPayload,
+    });
+    expect(config.resolveArgs(payload)).toEqual(
+      buildResolveArgs(options, payload)
+    );
+    return {
+      async launch(actual) {
+        expect(actual).toBe(payload);
+        return result;
+      },
+    };
+  });
+  await expect(launchRunner(payload)).resolves.toBe(result);
 });
