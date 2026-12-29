@@ -101,3 +101,35 @@ describe('validated pinned AlgZoo replay boundary', () => {
     );
   });
 });
+
+it('rejects missing tensors and sparse or non-array sequences with precise diagnostics', () => {
+  for (const bad of [Array(10), '1234567890', null, Array(11).fill(0)]) {
+    expect(() => replayAlgZooM16x10ActivationTrace(bad, fixture)).toThrow(
+      'A finite ten-value input sequence is required.'
+    );
+  }
+  for (const bad of [
+    null,
+    {},
+    { parameters: {} },
+    { parameters: { recurrent: fixture.parameters.recurrent } },
+    { parameters: { inputToHidden: fixture.parameters.inputToHidden } },
+  ]) {
+    expect(() => replayAlgZooM16x10ActivationTrace(input, bad)).toThrow(
+      'Pinned input and recurrent tensors are required.'
+    );
+  }
+});
+
+it('checks coordinates before tensors and rejects coercible and fractional indices', () => {
+  for (const bad of ['1', 1.5, -1, 16, NaN]) {
+    expect(() => replayAlgZooM16x10Activation(null, null, bad, 0)).toThrow(
+      'Neuron index must be between 0 and 15.'
+    );
+  }
+  for (const bad of ['1', 1.5, -1, 10, NaN]) {
+    expect(() => replayAlgZooM16x10Activation(null, null, 0, bad)).toThrow(
+      'Time step must be between 0 and 9.'
+    );
+  }
+});

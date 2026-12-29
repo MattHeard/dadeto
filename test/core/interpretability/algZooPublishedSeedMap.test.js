@@ -144,3 +144,13 @@ describe('portable ARC-published AlgZoo seed map', () => {
     );
   });
 });
+
+it('refuses malformed replay inputs before projecting a known component', () => {
+  expect(() =>
+    createReplayObservations(
+      { fixture: sourceFixture, input: [], inputSequenceId: 'test' },
+      [{ id: 'unit', neuronIndex: 0 }],
+      [{ id: 'p', componentId: 'unit', timeStepIndex: 0 }]
+    )
+  ).toThrow('A finite ten-value input sequence is required.');
+});

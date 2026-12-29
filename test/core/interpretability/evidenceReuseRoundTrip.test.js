@@ -19,7 +19,7 @@ import {
   importInterpretabilityResearchBundleV7,
 } from '../../../src/core/interpretability/index.js';
 import { proposeAlgZooEvidenceSensitiveExperimentDesignV1 } from '../../../src/core/interpretability/experimentDesignProposal/index.js';
-import { calculateAlgZooM16x10Activation } from '../../../src/core/interpretability/algZooReplay.js';
+import { replayAlgZooM16x10Activation } from '../../../src/local/algZooReplay.js';
 import { createAlgZooNormalSequence } from '../../../src/core/interpretability/algZooPilotHarness/index.js';
 import { parseAtlasResearchJourneyArgs } from '../../../src/logic/boundary/local/atlas-journey.js';
 import { runAtlasResearchJourneyV1 } from '../../../src/local/interpretability/atlas-journey-service.js';
@@ -578,7 +578,7 @@ function createFirstIdentityGraph(activation, inputSequenceId) {
  * @returns {Record<string, any>} Follow-up activation, experiment, and evidence.
  */
 function createFollowUpRecords(priorHypothesis) {
-  const secondActivation = calculateAlgZooM16x10Activation(
+  const secondActivation = replayAlgZooM16x10Activation(
     secondInput,
     fixture,
     0,
@@ -726,15 +726,15 @@ function expectInvestigatorRoundTrip({
 
 describe('offline AlgZoo evidence-reuse software fixture', () => {
   it('lets a second investigator retrieve, extend, and round-trip a replay record', async () => {
-    const firstActivation = calculateAlgZooM16x10Activation(
+    const firstActivation = replayAlgZooM16x10Activation(
       firstInput,
       fixture,
       0,
       9
     );
-    expect(
-      calculateAlgZooM16x10Activation([...firstInput], fixture, 0, 9)
-    ).toBe(firstActivation);
+    expect(replayAlgZooM16x10Activation([...firstInput], fixture, 0, 9)).toBe(
+      firstActivation
+    );
     const firstBundle = {
       evidenceGraph: createFirstInvestigation(
         firstActivation,

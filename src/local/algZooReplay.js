@@ -1,8 +1,8 @@
-import { calculateAlgZooM16x10ActivationTrace } from '../core/interpretability/algZooReplay.js';
+import { calculateAlgZooM16x10ActivationTrace } from '../logic/core/interpretability/algZooReplay.js';
 import {
-  validateAlgZooM16x10ActivationIndices,
-  validateAlgZooM16x10ActivationTraceInput,
-} from './algZooReplayValidation.js';
+  parseReplayIndices,
+  parseReplayInput,
+} from '../logic/boundary/interpretability/algZooReplay.js';
 
 /**
  * Validate and replay the full pinned M16,10 hidden-state trace.
@@ -11,8 +11,9 @@ import {
  * @returns {number[][]} Time-major activations, with ten rows of sixteen units.
  */
 export function replayAlgZooM16x10ActivationTrace(input, fixture) {
-  validateAlgZooM16x10ActivationTraceInput(input, fixture);
-  return calculateAlgZooM16x10ActivationTrace(input, fixture);
+  const parsed = parseReplayInput(input, fixture);
+  if (!parsed.ok) throw new TypeError(parsed.error);
+  return calculateAlgZooM16x10ActivationTrace(parsed.value);
 }
 
 /**
@@ -29,8 +30,9 @@ export function replayAlgZooM16x10Activation(
   neuronIndex,
   timeStep
 ) {
-  validateAlgZooM16x10ActivationIndices(neuronIndex, timeStep);
-  return replayAlgZooM16x10ActivationTrace(input, fixture)[timeStep][
-    neuronIndex
-  ];
+  const parsed = parseReplayIndices(neuronIndex, timeStep);
+  if (!parsed.ok) throw new RangeError(parsed.error);
+  return replayAlgZooM16x10ActivationTrace(input, fixture)[
+    parsed.value.timeStep
+  ][parsed.value.neuronIndex];
 }
