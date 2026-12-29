@@ -1,4 +1,5 @@
-import { buildNotionCodexPrompt } from './prompt.js';
+import { buildNotionCodexPrompt } from '../../../logic/core/local/notion-prompt.js';
+import { promptTokenNames } from '../../../logic/boundary/local/notion-prompt.js';
 import {
   parseBackoffBounds,
   parseIdlePoll,
@@ -132,6 +133,7 @@ export async function runNotionCodexPoll(options) {
 
   const runId = `${nowIso}--notion-codex`;
   const prompt = buildNotionCodexPrompt({
+    tokenNames: promptTokenNames(options.config.notion.apiTokenEnvNames),
     config: options.config,
     repoRoot: options.repoRoot,
     runId,

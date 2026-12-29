@@ -31,10 +31,10 @@ keep terminal usage terse and evidence-driven
 prefer focused rg/sed reads over broad scans or large file dumps
 if blocked or partial, leave bead evidence and stop instead of widening scope
 pop job-5`;
-  expect(buildResolveArgs({}, run)).toEqual([prompt + '\nrun id: run-1']);
+  expect(buildResolveArgs({}, run)).toEqual([`${prompt}\nrun id: run-1`]);
   expect(
     buildResolveArgs({ args: ['exec'] }, { ...run, beadTitle: 'Test' })
-  ).toEqual(['exec', prompt + '\nbead title: Test\nrun id: run-1']);
+  ).toEqual(['exec', `${prompt}\nbead title: Test\nrun id: run-1`]);
 });
 
 it('uses the completed process metadata with the original bead details', () => {
