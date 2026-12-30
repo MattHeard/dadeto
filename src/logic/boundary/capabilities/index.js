@@ -60,6 +60,11 @@ export function listCapabilities() {
  * @returns {{ok:true,value:CapabilityInvocation}|{ok:false,error:string}} Parsed invocation or failure message.
  */
 function parseInvocation(raw) {
+  const invalid = /** @type {const} */ ({
+    ok: false,
+    error:
+      'Capability invocation must include a capability ID and string input.',
+  });
   if (raw !== null && typeof raw === 'object') {
     const candidate = /** @type {Record<string,unknown>} */ (raw);
     if (
@@ -72,11 +77,7 @@ function parseInvocation(raw) {
       };
     }
   }
-  return {
-    ok: false,
-    error:
-      'Capability invocation must include a capability ID and string input.',
-  };
+  return invalid;
 }
 
 /**

@@ -5,7 +5,7 @@
  */
 export function jsonCanonicalizer(input) {
   try {
-    return JSON.stringify(JSON.parse(input), sortObjectKeys, 2);
+    return JSON.stringify(JSON.parse(input, sortObjectKeys), null, 2);
   } catch {
     return JSON.stringify({
       error: 'Invalid JSON input: malformed JSON',
@@ -14,8 +14,8 @@ export function jsonCanonicalizer(input) {
 }
 
 /**
- * Let the JSON serializer traverse nested values, retaining array order.
- * @param {string} _key Property name supplied by the serializer.
+ * Sort each object as the parser visits it, retaining array order.
+ * @param {string} _key Property name supplied by the parser.
  * @param {unknown} value Parsed JSON value.
  * @returns {unknown} Object with sorted keys or the original array or scalar.
  */
