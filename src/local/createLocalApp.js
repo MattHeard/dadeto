@@ -1,5 +1,5 @@
 import express from 'express';
-import { invokeCapability } from '../core/capabilities/index.js';
+import { invokeCapability } from '../logic/boundary/capabilities/index.js';
 import {
   createLocalAppCore,
   createRequestLogger,

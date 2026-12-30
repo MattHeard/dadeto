@@ -1739,7 +1739,7 @@
         "The calculation is pure and does not mutate the ledger, making it a small reusable billing primitive."
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-07-30/ledgerBalance.js",
+        "modulePath": "/logic/core/browser/toys/2026-07-30/ledgerBalance.js",
         "functionName": "ledgerBalance",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1762,7 +1762,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-07-04/jsonCanonicalizer.js",
+        "modulePath": "/logic/boundary/browser/toys/2026-07-04/jsonCanonicalizer.js",
         "functionName": "jsonCanonicalizer",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -1785,7 +1785,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-07-04/jsonParseErrorExplainer.js",
+        "modulePath": "/logic/boundary/browser/toys/2026-07-04/jsonParseErrorExplainer.js",
         "functionName": "jsonParseErrorExplainer",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"
@@ -2783,7 +2783,7 @@
         "altText": "a watercolor painting with four soft-edged rectangles in yellow, red, green, and blue arranged in a row, framed by a wavy red-orange line above and a straight line below, all set against a textured background blending beige, peach, and light blue tones"
       },
       "toy": {
-        "modulePath": "/core/browser/toys/2025-05-15/stringToJsonArray.js",
+        "modulePath": "/logic/boundary/browser/toys/2025-05-15/stringToJsonArray.js",
         "functionName": "stringToJsonArrayToy"
       },
       "tags": ["toy", "string", "json", "array"]

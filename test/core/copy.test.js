@@ -38,8 +38,14 @@ const createDirectories = () => {
       publicDir,
       'core/interpretability'
     ),
-    srcCoreCapabilitiesDir: posix.join(srcDir, 'core/capabilities'),
-    publicCoreCapabilitiesDir: posix.join(publicDir, 'core/capabilities'),
+    srcBoundaryCapabilitiesDir: posix.join(
+      srcDir,
+      'logic/boundary/capabilities'
+    ),
+    publicBoundaryCapabilitiesDir: posix.join(
+      publicDir,
+      'logic/boundary/capabilities'
+    ),
     srcCoreObjectMinuteRentalSearchDir: posix.join(
       srcDir,
       'core/object-minute-rental-search'
@@ -110,12 +116,12 @@ describe('createSharedDirectoryEntries', () => {
       posix.join(publicDir, 'core/interpretability'),
     ]);
     expect(entries).toContainEqual([
-      'srcCoreCapabilitiesDir',
-      posix.join(srcDir, 'core/capabilities'),
+      'srcBoundaryCapabilitiesDir',
+      posix.join(srcDir, 'logic/boundary/capabilities'),
     ]);
     expect(entries).toContainEqual([
-      'publicCoreCapabilitiesDir',
-      posix.join(publicDir, 'core/capabilities'),
+      'publicBoundaryCapabilitiesDir',
+      posix.join(publicDir, 'logic/boundary/capabilities'),
     ]);
     expect(entries).toContainEqual([
       'srcCoreObjectMinuteRentalSearchDir',
@@ -663,7 +669,7 @@ describe('createCopyCore directory traversal', () => {
         'Core interpretability files copied successfully!'
       );
       expect(consoleLike.log).toHaveBeenCalledWith(
-        'Core capabilities copied successfully!'
+        'Boundary capabilities copied successfully!'
       );
       expect(consoleLike.log).toHaveBeenCalledWith(
         'Pinned Zod v4 runtime copied successfully!'
@@ -814,6 +820,11 @@ const logicFiles = [
   'logic/core/object-minute-rental-search/timing.js',
   'logic/core/browser/toys/2024-10-02/hello.js',
   'logic/core/browser/toys/2025-03-19/identity.js',
+  'logic/boundary/browser/toys/2025-05-15/stringToJsonArray.js',
+  'logic/boundary/browser/toys/2026-07-04/jsonCanonicalizer.js',
+  'logic/boundary/browser/toys/2026-07-04/jsonParseErrorExplainer.js',
+  'logic/core/browser/toys/2026-05-28/memoryResult.js',
+  'logic/core/browser/toys/2026-07-30/ledgerBalance.js',
   'logic/boundary/browser/toys/2025-03-21/booleanCoercer.js',
   'logic/boundary/browser/toys/2025-04-16/colorPalette.js',
   'logic/boundary/browser/toys/environment.js',
@@ -869,7 +880,7 @@ describe('createCopyCore copy workflows', () => {
           'Warning: core/interpretability directory not found at src/core/interpretability',
         ],
         [
-          'Warning: core/capabilities directory not found at src/core/capabilities',
+          'Warning: logic/boundary/capabilities directory not found at src/logic/boundary/capabilities',
         ],
         [
           'Warning: core/object-minute-rental-search directory not found at src/core/object-minute-rental-search',
@@ -1062,7 +1073,7 @@ describe('createCopyCore copy workflows', () => {
           if (dir === directories.srcAdaptersDir) {
             return [createFileEntry('allow-effects.js')];
           }
-          if (dir === directories.srcCoreCapabilitiesDir) {
+          if (dir === directories.srcBoundaryCapabilitiesDir) {
             return [createFileEntry('index.js')];
           }
           return [];
@@ -1086,7 +1097,7 @@ describe('createCopyCore copy workflows', () => {
         'Core browser files copied successfully!'
       );
       expect(logger.info).toHaveBeenCalledWith(
-        'Core capabilities copied successfully!'
+        'Boundary capabilities copied successfully!'
       );
       expect(io.directoryExists).toHaveBeenCalledWith(
         directories.srcAdaptersDir
@@ -1098,7 +1109,7 @@ describe('createCopyCore copy workflows', () => {
         directories.srcCoreBrowserDir
       );
       expect(io.directoryExists).toHaveBeenCalledWith(
-        directories.srcCoreCapabilitiesDir
+        directories.srcBoundaryCapabilitiesDir
       );
       expect(io.directoryExists).toHaveBeenCalledWith(
         directories.srcCoreObjectMinuteRentalSearchDir
@@ -1108,8 +1119,8 @@ describe('createCopyCore copy workflows', () => {
         posix.join(directories.publicAdaptersDir, 'allow-effects.js')
       );
       expect(io.copyFile).toHaveBeenCalledWith(
-        posix.join(directories.srcCoreCapabilitiesDir, 'index.js'),
-        posix.join(directories.publicCoreCapabilitiesDir, 'index.js')
+        posix.join(directories.srcBoundaryCapabilitiesDir, 'index.js'),
+        posix.join(directories.publicBoundaryCapabilitiesDir, 'index.js')
       );
       expect(logger.info).toHaveBeenCalledWith(
         'Core object-minute rental search files copied successfully!'
@@ -1345,7 +1356,7 @@ it('copies every browser tree into its independently declared public directory',
       ['srcBrowserDir', 'publicBrowserDir'],
       ['srcCoreBrowserDir', 'publicCoreBrowserDir'],
       ['srcCoreInterpretabilityDir', 'publicCoreInterpretabilityDir'],
-      ['srcCoreCapabilitiesDir', 'publicCoreCapabilitiesDir'],
+      ['srcBoundaryCapabilitiesDir', 'publicBoundaryCapabilitiesDir'],
       [
         'srcCoreObjectMinuteRentalSearchDir',
         'publicCoreObjectMinuteRentalSearchDir',

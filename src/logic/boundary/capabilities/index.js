@@ -56,28 +56,46 @@ export function listCapabilities() {
 }
 
 /**
- * Invoke one explicitly registered capability.
- * @param {CapabilityInvocation} invocation Invocation request.
- * @returns {string} Capability output.
- * @throws {CapabilityInvocationError} For invalid requests and unknown IDs.
+ * @param {unknown} raw Untrusted invocation.
+ * @returns {{ok:true,value:CapabilityInvocation}|{ok:false,error:string}} Parsed invocation or failure message.
  */
-export function invokeCapability(invocation) {
-  if (
-    !invocation ||
-    typeof invocation !== 'object' ||
-    typeof invocation.capabilityId !== 'string' ||
-    typeof invocation.input !== 'string'
-  ) {
+function parseInvocation(raw) {
+  const invalid = /** @type {const} */ ({
+    ok: false,
+    error:
+      'Capability invocation must include a capability ID and string input.',
+  });
+  if (raw !== null && typeof raw === 'object') {
+    const candidate = /** @type {Record<string,unknown>} */ (raw);
+    if (
+      typeof candidate.capabilityId === 'string' &&
+      typeof candidate.input === 'string'
+    ) {
+      return {
+        ok: true,
+        value: { capabilityId: candidate.capabilityId, input: candidate.input },
+      };
+    }
+  }
+  return invalid;
+}
+
+/**
+ * @param {unknown} raw Untrusted invocation.
+ * @returns {{ok:true,value:string}|{ok:false,error:CapabilityInvocationError}} Result or structured invocation error.
+ */
+function runCapability(raw) {
+  const parsed = parseInvocation(raw);
+  if (!parsed.ok) {
     const error = /** @type {CapabilityInvocationError} */ (
-      new Error(
-        'Capability invocation must include a capability ID and string input.'
-      )
+      new Error(parsed.error)
     );
     error.name = 'CapabilityInvocationError';
     error.code = 'INVALID_INVOCATION';
-    throw error;
+    return { ok: false, error };
   }
 
+  const invocation = parsed.value;
   const capability = capabilityRegistry.get(invocation.capabilityId);
   if (!capability) {
     const error = /** @type {CapabilityInvocationError} */ (
@@ -85,8 +103,20 @@ export function invokeCapability(invocation) {
     );
     error.name = 'CapabilityInvocationError';
     error.code = 'UNKNOWN_CAPABILITY';
-    throw error;
+    return { ok: false, error };
   }
 
-  return capability.invoke(invocation.input);
+  return { ok: true, value: capability.invoke(invocation.input) };
+}
+
+/**
+ * Invoke one explicitly registered capability.
+ * @param {unknown} raw Invocation request.
+ * @returns {string} Capability output.
+ * @throws {CapabilityInvocationError} For invalid requests and unknown IDs.
+ */
+export function invokeCapability(raw) {
+  const result = runCapability(raw);
+  if (!result.ok) throw result.error;
+  return result.value;
 }

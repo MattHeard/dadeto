@@ -1,7 +1,7 @@
 import { deepClone } from '../../browser-core.js';
 import { isObjectRecord } from '../../validation.js';
 import { getOptionalEnvHelper, requireEnvHelper } from '../browserToysCore.js';
-import { createMemoryResult } from './memoryResult.js';
+import { createMemoryResult } from '../../../../logic/core/browser/toys/2026-05-28/memoryResult.js';
 import {
   runMemoryRequest,
   writeTemporaryMemoryRoot,

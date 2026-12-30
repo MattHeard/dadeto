@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   invokeCapability,
   listCapabilities,
-} from '../../../src/core/capabilities/index.js';
+} from '../../../src/logic/boundary/capabilities/index.js';
 
 describe('JSON1 capability registry', () => {
   it('lists JSON1 metadata without exposing its implementation', () => {
@@ -54,4 +54,23 @@ describe('JSON1 capability registry', () => {
       })
     );
   });
+});
+
+it.each([
+  null,
+  undefined,
+  7,
+  {},
+  { capabilityId: 5, input: '{}' },
+  { capabilityId: 'JSON1', input: false },
+  Object.assign(() => {}, { capabilityId: 'JSON1', input: '{}' }),
+])('distinguishes malformed invocation %# from an unknown capability', raw => {
+  expect(() => invokeCapability(raw)).toThrow(
+    expect.objectContaining({
+      name: 'CapabilityInvocationError',
+      code: 'INVALID_INVOCATION',
+      message:
+        'Capability invocation must include a capability ID and string input.',
+    })
+  );
 });

@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
-import { ledgerBalance } from '../../../src/core/browser/toys/2026-07-30/ledgerBalance.js';
+import { ledgerBalance } from '../../../src/logic/core/browser/toys/2026-07-30/ledgerBalance.js';
 
 describe('ledgerBalance', () => {
   test('returns the sum of signed transaction amounts', () => {

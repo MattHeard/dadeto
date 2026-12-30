@@ -1,4 +1,4 @@
-import { invokeCapability } from '../capabilities/index.js';
+import { invokeCapability } from '../../logic/boundary/capabilities/index.js';
 
 const MAX_OUTPUT_CHARACTERS = 1500;
 /** Shared schema and annotation for read-only tools with no arguments. */

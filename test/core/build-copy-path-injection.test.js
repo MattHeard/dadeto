@@ -124,7 +124,7 @@ const browserPairs = [
   ['srcBrowserDir', 'publicBrowserDir'],
   ['srcCoreBrowserDir', 'publicCoreBrowserDir'],
   ['srcCoreInterpretabilityDir', 'publicCoreInterpretabilityDir'],
-  ['srcCoreCapabilitiesDir', 'publicCoreCapabilitiesDir'],
+  ['srcBoundaryCapabilitiesDir', 'publicBoundaryCapabilitiesDir'],
   [
     'srcCoreObjectMinuteRentalSearchDir',
     'publicCoreObjectMinuteRentalSearchDir',

@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { invokeCapability } from '../../../src/core/capabilities/index.js';
+import { invokeCapability } from '../../../src/logic/boundary/capabilities/index.js';
 import {
   createJsonCapabilityTools,
   createWebMcpHandle,

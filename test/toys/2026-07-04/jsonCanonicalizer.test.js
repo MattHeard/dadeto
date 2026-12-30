@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
-import { jsonCanonicalizer } from '../../../src/core/browser/toys/2026-07-04/jsonCanonicalizer.js';
+import { jsonCanonicalizer } from '../../../src/logic/boundary/browser/toys/2026-07-04/jsonCanonicalizer.js';
 
 describe('jsonCanonicalizer', () => {
   test('pretty-prints sorted objects recursively', () => {
