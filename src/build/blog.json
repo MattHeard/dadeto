@@ -2148,7 +2148,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-05-07/realtimeVoicePrototype.js",
+        "modulePath": "/logic/boundary/browser/realtime-voice.js",
         "functionName": "realtimeVoicePrototype",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "realtime-voice"

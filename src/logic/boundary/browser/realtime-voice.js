@@ -1,5 +1,26 @@
-import { stringOr } from '../../../index.js';
-import { parseJsonObjectOrDefault } from '../../parseJsonObjectOrDefault.js';
+import { parseSectionRecord } from './section-input.js';
+
+/**
+ * @param {string} input JSON configuration.
+ * @returns {Record<string,unknown>} Configuration fields or an empty configuration.
+ */
+export function parseJsonObjectOrDefault(input) {
+  try {
+    return parseSectionRecord(JSON.parse(input)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * @param {unknown} value Optional configuration field.
+ * @param {string} fallback Default for missing or blank text.
+ * @returns {string} Original nonblank text or the default.
+ */
+function stringOr(value, fallback) {
+  return typeof value === 'string' && value.trim() ? value : fallback;
+}
+
 const DEFAULT_ENDPOINT = '/api/realtime/call';
 const DEFAULT_TITLE = 'Realtime Voice Prototype';
 const DEFAULT_DESCRIPTION =
@@ -79,12 +100,4 @@ function getCloudEndpointError(endpoint) {
   return 'Cloud server mode requires a cloudEndpoint URL.';
 }
 
-export const realtimeVoicePrototypeTestOnly = {
-  getEndpointError,
-};
-
-/**
- * Check whether a candidate is a non-empty string.
- * @param {unknown} candidate Candidate value.
- * @returns {candidate is string} True when candidate is a non-empty string.
- */
+export const realtimeVoicePrototypeTestOnly = { getEndpointError };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { parseJsonObjectOrDefault } from '../../../src/core/browser/parseJsonObjectOrDefault.js';
+import { parseJsonObjectOrDefault } from '../../../src/logic/boundary/browser/realtime-voice.js';
 
 describe('parseJsonObjectOrDefault', () => {
   it('returns parsed non-array objects', () => {

@@ -1,7 +1,7 @@
 import {
   realtimeVoicePrototype,
   realtimeVoicePrototypeTestOnly,
-} from '../../../src/core/browser/toys/2026-05-07/realtimeVoicePrototype.js';
+} from '../../../src/logic/boundary/browser/realtime-voice.js';
 
 const DEFAULT_DESCRIPTION =
   'Press Connect, grant microphone permission, speak, and listen for streamed OpenAI Realtime audio.';
@@ -117,6 +117,20 @@ describe('realtimeVoicePrototype toy', () => {
     });
   });
 
+  test('defaults whitespace-only fields and preserves surrounding spaces on valid text', () => {
+    expect(
+      JSON.parse(
+        realtimeVoicePrototype(
+          '{"title":"  Hello  ","description":"  ","localEndpoint":" "}'
+        )
+      )
+    ).toMatchObject({
+      title: '  Hello  ',
+      description: DEFAULT_DESCRIPTION,
+      endpoint: '/api/realtime/call',
+      endpointError: '',
+    });
+  });
   test('does not report a cloud error for a local empty endpoint', () => {
     expect(realtimeVoicePrototypeTestOnly.getEndpointError('local', '')).toBe(
       ''
