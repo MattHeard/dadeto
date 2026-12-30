@@ -257,6 +257,19 @@ function projectRetiredCloudHelpers(effects) {
  * @param {Awaited<ReturnType<typeof observeCloudCopyEffects>>} effects Recorded deployment effects.
  */
 function projectSharedLogic(effects) {
+  const commonReads = effects.copies
+    .filter(
+      ([source, target]) =>
+        source === '/reference/src/core/index.js' &&
+        target.endsWith('/core/index.js') &&
+        target.startsWith('/reference/infra/cloud-functions/')
+    )
+    .map(([, target]) => [
+      target.replace('core/index.js', 'commonCore.js'),
+      'utf8',
+    ]);
+  expect(commonReads).toHaveLength(27);
+  expect(effects.reads.splice(-commonReads.length)).toEqual(commonReads);
   for (const sharedFile of [
     'logic/boundary/cloud/database-id.js',
     'logic/core/cloud/billing/dendrite-charge-policy.js',

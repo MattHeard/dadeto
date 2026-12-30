@@ -2192,5 +2192,11 @@ export async function runCloudCopy(
         )
       )
     ),
+    ...typedFunctionDirectories.map(name =>
+      rewriteImports(join(infraFunctionsDir, name, 'commonCore.js'), [
+        ["'../logic/", "'./logic/"],
+        ["'./browser/validation.js'", "'./core/browser/validation.js'"],
+      ])
+    ),
   ]);
 }
