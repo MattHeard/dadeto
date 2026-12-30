@@ -270,6 +270,14 @@ function projectSharedLogic(effects) {
     ]);
   expect(commonReads).toHaveLength(27);
   expect(effects.reads.splice(-commonReads.length)).toEqual(commonReads);
+  for (const file of sharedPaths.slice(0, 2)) {
+    const target = `/reference/infra/${file}`;
+    const index = effects.copies.findIndex(([, path]) => path === target);
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(effects.copies.splice(index, 1)).toEqual([
+      [`/reference/src/${file}`, target],
+    ]);
+  }
   const sectionModules = [
     'logic/core/browser/section-data.js',
     'logic/boundary/browser/section-input.js',
