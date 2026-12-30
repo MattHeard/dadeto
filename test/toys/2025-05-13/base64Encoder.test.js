@@ -1,4 +1,4 @@
-import { encodeBase64 } from '../../../src/logic/core/browser/toys/2025-05-13/base64Encoder.js';
+import { encodeBase64 } from '../../../src/logic/boundary/browser/toys/environment.js';
 import { jest } from '@jest/globals';
 
 describe('encodeBase64', () => {
