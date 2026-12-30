@@ -1,3 +1,4 @@
+import { getAllowedOrigins } from '../cors-config.js';
 import { bindFundedRating } from './funding.js';
 import {
   functions,
@@ -26,6 +27,7 @@ const { submitModerationRating, handleSubmitModerationRating } =
   createSubmitModerationRatingStartup({
     ensureFirebaseApp,
     createEntrypoint: runSubmitModerationRating,
+    getAllowedOrigins,
     bindHttpBoundary: createEffectHttpBoundary,
     updateModeratorAssignment,
     bindFundedRating,

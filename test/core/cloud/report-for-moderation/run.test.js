@@ -1,3 +1,4 @@
+import { getAllowedOrigins } from '../../../../src/cloud/cors-config.js';
 import { jest } from '@jest/globals';
 import { runReportForModeration } from '../../../../src/core/cloud/report-for-moderation/run.js';
 import { registerHttpEndpoint } from '../../../../src/cloud/http-endpoint-effect-adapter.js';
@@ -33,6 +34,7 @@ describe('runReportForModeration', () => {
     });
     const observeReport = jest.fn();
     const result = runReportForModeration(startupPermission, {
+      getAllowedOrigins,
       bindFundedReportWriter,
       functions,
       express,

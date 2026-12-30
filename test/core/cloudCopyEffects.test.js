@@ -264,6 +264,8 @@ function projectSharedLogic(effects) {
     'logic/core/cloud/author-response.js',
     'logic/boundary/cloud/idempotency-key.js',
     'logic/boundary/cloud/credit-balance.js',
+    'logic/core/cloud/production-origins.js',
+    'logic/boundary/cloud/cors-config.js',
     'logic/core/cloud/observation-time.js',
   ]) {
     const sharedCopies = effects.copies.filter(([source]) =>

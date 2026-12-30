@@ -3,7 +3,6 @@ import {
   createHandleReportForModeration,
   createReportForModerationHandler,
 } from './report-for-moderation-core.js';
-import { getAllowedOrigins } from '../cors-config.js';
 /** @typedef {{status: number|null, lookupCompleted: boolean, writeCompleted: boolean, elapsedMs: number}} ReportObservation */
 /** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 
@@ -25,6 +24,7 @@ import { getAllowedOrigins } from '../cors-config.js';
  *   bindFundedReportWriter?: (db: import('firebase-admin/firestore').Firestore, request: object, environment: Record<string, unknown>) => import('./report-for-moderation-core.js').ModerationReportWriter|undefined,
  *   observeReport?: (observation: ReportObservation) => void,
  *   getEnvironmentVariables: () => Record<string, unknown>,
+ *   getAllowedOrigins: (environment: Record<string, unknown>) => string[],
  * }} deps Cloud wiring dependencies.
  * @returns {{ handle: unknown, handleReportForModeration: unknown }} Wired exports.
  */
@@ -89,7 +89,7 @@ export function runReportForModeration(startupAllowEffects, deps) {
   };
 
   const environmentVariables = deps.getEnvironmentVariables();
-  const allowedOrigins = getAllowedOrigins(environmentVariables);
+  const allowedOrigins = deps.getAllowedOrigins(environmentVariables);
   const corsOptions = createCorsOptions({ allowedOrigins, methods: ['POST'] });
 
   const endpoint = deps.registerHttpEndpoint(startupAllowEffects, {

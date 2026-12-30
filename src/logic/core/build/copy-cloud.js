@@ -1626,6 +1626,8 @@ function createCopyCloudSourcePaths(planValues) {
     'logic/core/cloud/author-response.js',
     'logic/boundary/cloud/idempotency-key.js',
     'logic/boundary/cloud/credit-balance.js',
+    'logic/core/cloud/production-origins.js',
+    'logic/boundary/cloud/cors-config.js',
     'logic/core/cloud/observation-time.js',
     sessionConfig,
     'logic/boundary/cloud/database-id.js',
@@ -2112,6 +2114,14 @@ export async function runCloudCopy(
     ],
 
     // Firebase and cors rewrites
+    [
+      '../../logic/core/cloud/production-origins.js',
+      './logic/core/cloud/production-origins.js',
+    ],
+    [
+      '../logic/boundary/cloud/cors-config.js',
+      './logic/boundary/cloud/cors-config.js',
+    ],
     ['../common-gcf.js', './common-gcf.js'],
     ['../firebase-functions.js', './firebase-functions.js'],
     ['../cors-config.js', './cors-config.js'],
