@@ -789,6 +789,8 @@ export function createCopyCore(options) {
       'logic/core/object-minute-rental-search/timing.js',
       'logic/core/browser/toys/2024-10-02/hello.js',
       'logic/core/browser/toys/2025-03-19/identity.js',
+      'logic/core/browser/toys/2026-05-28/memoryResult.js',
+      'logic/core/browser/toys/2026-07-30/ledgerBalance.js',
       'logic/boundary/browser/toys/2025-03-21/booleanCoercer.js',
       'logic/boundary/browser/toys/2025-04-16/colorPalette.js',
       'logic/boundary/browser/toys/environment.js',

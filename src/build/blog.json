@@ -1739,7 +1739,7 @@
         "The calculation is pure and does not mutate the ledger, making it a small reusable billing primitive."
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-07-30/ledgerBalance.js",
+        "modulePath": "/logic/core/browser/toys/2026-07-30/ledgerBalance.js",
         "functionName": "ledgerBalance",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "textarea"

@@ -1624,6 +1624,7 @@ function createCopyCloudSourcePaths(planValues) {
     'logic/core/browser/memoryStorageLens.js',
     'logic/boundary/browser/localStorageLens.js',
     'logic/core/browser/toyLayout.js',
+    'logic/core/browser/toys/2026-05-28/memoryResult.js',
     'logic/boundary/browser/section-input.js',
     'browser/section-setters.js',
     'logic/core/build/process-utils.js',

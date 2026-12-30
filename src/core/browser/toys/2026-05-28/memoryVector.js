@@ -1,6 +1,6 @@
 import { get } from '../2025-03-29/get.js';
 import { buildWhen } from '../../common.js';
-import { createMemoryResult } from './memoryResult.js';
+import { createMemoryResult } from '../../../../logic/core/browser/toys/2026-05-28/memoryResult.js';
 import {
   requireEnvHelper,
   runToyFailureBoundary,
