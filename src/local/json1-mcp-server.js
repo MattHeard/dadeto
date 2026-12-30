@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
-import { invokeCapability } from '../core/capabilities/index.js';
+import { invokeCapability } from '../logic/boundary/capabilities/index.js';
 import { createJson1Tool } from '../logic/core/local/json1-tool.js';
 
 /** @returns {McpServer} Server exposing only the read-only JSON1 tool. */

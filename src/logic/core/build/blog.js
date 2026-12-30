@@ -25,9 +25,9 @@ export const sharedDirectoryPairs = [
     publicRelativePath: 'core/interpretability',
   },
   {
-    key: 'CoreCapabilities',
-    relativePath: 'core/capabilities',
-    publicRelativePath: 'core/capabilities',
+    key: 'BoundaryCapabilities',
+    relativePath: 'logic/boundary/capabilities',
+    publicRelativePath: 'logic/boundary/capabilities',
   },
   {
     key: 'CoreObjectMinuteRentalSearch',
@@ -73,11 +73,11 @@ const DIRECTORY_TREE_DEFINITIONS = {
       missing: 'core/interpretability directory not found',
     },
     {
-      sourceKey: 'srcCoreCapabilitiesDir',
-      destinationKey: 'publicCoreCapabilitiesDir',
+      sourceKey: 'srcBoundaryCapabilitiesDir',
+      destinationKey: 'publicBoundaryCapabilitiesDir',
       suffix: '',
-      success: 'Core capabilities copied successfully!',
-      missing: 'core/capabilities directory not found',
+      success: 'Boundary capabilities copied successfully!',
+      missing: 'logic/boundary/capabilities directory not found',
     },
     {
       sourceKey: 'srcCoreObjectMinuteRentalSearchDir',
