@@ -5,7 +5,7 @@
  */
 export function jsonCanonicalizer(input) {
   try {
-    return JSON.stringify(canonicalizeValue(JSON.parse(input)), null, 2);
+    return JSON.stringify(JSON.parse(input), sortObjectKeys, 2);
   } catch {
     return JSON.stringify({
       error: 'Invalid JSON input: malformed JSON',
@@ -14,30 +14,26 @@ export function jsonCanonicalizer(input) {
 }
 
 /**
- * Canonicalize a parsed JSON value recursively.
+ * Let the JSON serializer traverse nested values, retaining array order.
+ * @param {string} _key Property name supplied by the serializer.
  * @param {unknown} value Parsed JSON value.
- * @returns {unknown} Canonicalized JSON value.
+ * @returns {unknown} Object with sorted keys or the original array or scalar.
  */
-function canonicalizeValue(value) {
-  if (Array.isArray(value)) {
-    return value.map(canonicalizeValue);
-  }
-
-  return value !== null && typeof value === 'object'
-    ? canonicalizeObject(/** @type {Record<string, unknown>} */ (value))
-    : value;
+function sortObjectKeys(_key, value) {
+  return value === null || typeof value !== 'object' || Array.isArray(value)
+    ? value
+    : sortedRecord(/** @type {Record<string, unknown>} */ (value));
 }
 
 /**
- * Canonicalize an object by sorting keys and recursively canonicalizing values.
- * @param {Record<string, unknown>} value Object to canonicalize.
- * @returns {Record<string, unknown>} Canonical object.
+ * @param {Record<string, unknown>} fields Parsed object.
+ * @returns {Record<string, unknown>} Fields in canonical order.
  */
-function canonicalizeObject(value) {
-  return Object.keys(value)
+function sortedRecord(fields) {
+  return Object.keys(fields)
     .sort()
-    .reduce((record, key) => {
-      record[key] = canonicalizeValue(value[key]);
+    .reduce((record, name) => {
+      record[name] = fields[name];
       return record;
     }, /** @type {Record<string, unknown>} */ ({}));
 }
