@@ -1,4 +1,4 @@
-import { createStorageLens, mapLens } from './storageLens.js';
+import { createStorageLens, mapLens } from '../../logic/core/browser/storageLens.js';
 import { isNullishOrEmptyString, whenOrNull } from './browser-core.js';
 
 /**
@@ -16,7 +16,7 @@ import { isNullishOrEmptyString, whenOrNull } from './browser-core.js';
 /**
  * Creates a localStorage lens with JSON serialization.
  * @param {LocalStorageLensOptions} options - Configuration options.
- * @returns {import('./storageLens.js').StorageLens<unknown>} A lens for localStorage.
+ * @returns {import('../../logic/core/browser/storageLens.js').StorageLens<unknown>} A lens for localStorage.
  */
 export function createLocalStorageLens({ storage, logError = () => {} }) {
   const baseLens = createRawLocalStorageLens(storage, logError);
@@ -28,7 +28,7 @@ export function createLocalStorageLens({ storage, logError = () => {} }) {
  * Creates a raw localStorage lens without JSON transformation.
  * @param {Storage | null} storage - Browser localStorage implementation.
  * @param {(message: string, ...args: unknown[]) => void} logError - Error logger.
- * @returns {import('./storageLens.js').StorageLens<string | null>} A lens for raw localStorage.
+ * @returns {import('../../logic/core/browser/storageLens.js').StorageLens<string | null>} A lens for raw localStorage.
  */
 function createRawLocalStorageLens(storage, logError) {
   return createStorageLens(

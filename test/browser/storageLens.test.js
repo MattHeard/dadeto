@@ -3,7 +3,7 @@ import {
   createStorageLens,
   focusLens,
   mapLens,
-} from '../../src/core/browser/storageLens.js';
+} from '../../src/logic/core/browser/storageLens.js';
 
 describe('createStorageLens', () => {
   it('returns a lens with the provided getter and setter', () => {
