@@ -803,6 +803,8 @@ const logicFiles = [
   'logic/core/browser/game/controllerActions.js',
   'logic/core/browser/game/the-commons-of-tomorrow/version.js',
   'logic/core/browser/inputHandlers/fileInputSettings.js',
+  'logic/core/browser/section-data.js',
+  'logic/boundary/browser/section-input.js',
   'logic/core/object-minute-rental-search/search-config.js',
   'logic/core/object-minute-rental-search/timing.js',
   'logic/core/browser/toys/2024-10-02/hello.js',

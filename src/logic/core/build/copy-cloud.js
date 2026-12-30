@@ -1618,7 +1618,12 @@ function createCopyCloudSourcePaths(planValues) {
   );
 
   const sessionConfig = 'logic/core/cloud/realtime-call/session-config.js';
+  const sectionModules = [
+    'logic/core/browser/section-data.js',
+    'logic/boundary/browser/section-input.js',
+  ];
   const sharedModules = [
+    ...sectionModules,
     'logic/core/build/process-utils.js',
     'logic/boundary/build/process-inputs.js',
     'logic/core/cloud/billing/dendrite-charge-policy.js',
@@ -1639,6 +1644,12 @@ function createCopyCloudSourcePaths(planValues) {
     }))
   );
 
+  functionCoreBuildCopies.push(
+    ...sectionModules.map(file => ({
+      source: planValues.join(planValues.srcDir, file),
+      target: planValues.join(planValues.infraDir, file),
+    }))
+  );
   functionCoreBuildCopies.push({
     source: planValues.join(planValues.srcDir, sessionConfig),
     target: planValues.join(

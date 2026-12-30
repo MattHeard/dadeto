@@ -1,10 +1,5 @@
 import { jest } from '@jest/globals';
 
-jest.unstable_mockModule('../../../src/core/browser/common.js', () => ({
-  isObject: value =>
-    value !== null && typeof value === 'object' && !Array.isArray(value),
-}));
-
 jest.unstable_mockModule('../../../src/core/browser/browser-core.js', () => ({
   safeJsonParse: input => {
     try {
@@ -14,12 +9,6 @@ jest.unstable_mockModule('../../../src/core/browser/browser-core.js', () => ({
     }
   },
   deepClone: value => structuredClone(value),
-  deepMerge: (target, source) => {
-    if (target === undefined) {
-      throw new Error('merge target is required');
-    }
-    return { ...target, ...source };
-  },
 }));
 
 const { createSectionSetter } = await import(
@@ -99,5 +88,35 @@ describe('createSectionSetter mutation contract', () => {
           : 'Error updating section data: An unexpected error occurred.'
       );
     }
+  );
+});
+
+it('replaces arrays and primitive fields while merging only records', () => {
+  const write = jest.fn();
+  const section = {
+    a: [1, 2],
+    b: { keep: true },
+    c: null,
+    d: { keep: true },
+    e: 'old',
+  };
+  const env = new Map([
+    ['getData', () => ({ section })],
+    ['setLocalTemporaryData', write],
+  ]);
+  expect(
+    createSectionSetter('section')(
+      '{"a":{"x":1},"b":[1],"c":{"x":1},"d":null,"e":{"x":1}}',
+      env
+    )
+  ).toBe('Success: Section data deep merged.');
+  expect(write).toHaveBeenCalledWith({
+    section: { a: { x: 1 }, b: [1], c: { x: 1 }, d: null, e: { x: 1 } },
+  });
+  expect(createSectionSetter('section')('[]', env)).toBe(
+    'Error: Input JSON must be a plain object.'
+  );
+  expect(createSectionSetter('section')('3', env)).toBe(
+    'Error: Input JSON must be a plain object.'
   );
 });
