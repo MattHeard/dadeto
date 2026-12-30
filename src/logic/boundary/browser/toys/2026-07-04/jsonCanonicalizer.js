@@ -23,7 +23,7 @@ function canonicalizeValue(value) {
     return value.map(canonicalizeValue);
   }
 
-  return isPlainObject(value)
+  return value !== null && typeof value === 'object'
     ? canonicalizeObject(/** @type {Record<string, unknown>} */ (value))
     : value;
 }
@@ -40,13 +40,4 @@ function canonicalizeObject(value) {
       record[key] = canonicalizeValue(value[key]);
       return record;
     }, /** @type {Record<string, unknown>} */ ({}));
-}
-
-/**
- * Check whether a value is a plain object.
- * @param {unknown} value Candidate value.
- * @returns {value is Record<string, unknown>} True when the value is a plain object.
- */
-function isPlainObject(value) {
-  return Object.prototype.toString.call(value) === '[object Object]';
 }

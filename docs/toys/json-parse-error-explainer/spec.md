@@ -39,7 +39,7 @@
 
 ## Dependencies
 - Internal dependencies:
-  - `src/core/browser/toys/2026-07-04/jsonParseErrorExplainer.js`
+  - `src/logic/boundary/browser/toys/2026-07-04/jsonParseErrorExplainer.js`
   - `test/toys/2026-07-04/jsonParseErrorExplainer.test.js`
 - External dependencies:
   - Native `JSON.parse` and `JSON.stringify`.

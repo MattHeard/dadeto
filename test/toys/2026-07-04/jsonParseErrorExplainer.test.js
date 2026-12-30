@@ -3,7 +3,7 @@ import {
   extractLocation,
   jsonParseErrorExplainer,
   toLineColumn,
-} from '../../../src/core/browser/toys/2026-07-04/jsonParseErrorExplainer.js';
+} from '../../../src/logic/boundary/browser/toys/2026-07-04/jsonParseErrorExplainer.js';
 
 describe('jsonParseErrorExplainer', () => {
   test('returns the parsed value for valid JSON', () => {

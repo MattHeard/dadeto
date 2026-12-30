@@ -1,4 +1,4 @@
-import { jsonCanonicalizer } from '../browser/toys/2026-07-04/jsonCanonicalizer.js';
+import { jsonCanonicalizer } from '../../logic/boundary/browser/toys/2026-07-04/jsonCanonicalizer.js';
 
 /**
  * @typedef {{ capabilityId: string, input: string }} CapabilityInvocation
