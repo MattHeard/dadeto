@@ -246,6 +246,27 @@ describe('cloud browser entrypoints', () => {
     expect(functionsV2Tf).not.toContain('entry_point = "getApiKeyCreditV2"');
   });
 
+  it('publishes the shared modules required by auth and billing at their import paths', async () => {
+    const copies = await observeCloudCopies();
+    for (const modulePath of [
+      'logic/boundary/error-reporting/url.js',
+      'logic/boundary/build/process-inputs.js',
+      'logic/core/build/process-utils.js',
+      'logic/boundary/browser/section-input.js',
+      'logic/core/browser/section-data.js',
+    ]) {
+      expect(copies).toContainEqual([
+        'copy',
+        `/project/src/${modulePath}`,
+        `/project/infra/${modulePath}`,
+      ]);
+    }
+    const mainTf = await readFile('infra/main.tf', 'utf8');
+    expect(mainTf).toContain('fileset(path.module, "logic/**/*.js")');
+    expect(mainTf).toContain('name         = module_path');
+    expect(mainTf).toContain('source       = "${path.module}/${module_path}"');
+  });
+
   it('copies and uploads the deep core browser module tree used by root wrappers', async () => {
     const [mainTf, loadBalancerTf] = await Promise.all([
       readFile('infra/main.tf', 'utf8'),

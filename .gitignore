@@ -65,6 +65,7 @@ reports/
 # Generated infra sources
 /infra/cloud-functions/
 /infra/core/
+/infra/logic/
 /infra/admin.js
 /infra/googleAuth.js
 /infra/loadStaticConfig.js
