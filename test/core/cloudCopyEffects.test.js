@@ -281,6 +281,7 @@ function projectSharedLogic(effects) {
   const sectionModules = [
     'logic/core/browser/section-data.js',
     'logic/boundary/browser/section-input.js',
+    'browser/section-setters.js',
   ];
   for (const sharedFile of [
     ...sectionModules,

@@ -1,5 +1,5 @@
 import { describe, it, expect, jest } from '@jest/globals';
-import { setOutput } from '../../src/core/browser/createSectionSetter.js';
+import { setOutput } from '../../src/browser/section-setters.js';
 
 describe('setOutput', () => {
   it('returns an error for invalid JSON', () => {

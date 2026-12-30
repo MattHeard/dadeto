@@ -13,7 +13,7 @@ jest.unstable_mockModule('../../../src/core/browser/browser-core.js', () => ({
 }));
 
 const { createSectionSetter } = await import(
-  '../../../src/core/browser/createSectionSetter.js'
+  '../../../src/browser/section-setters.js'
 );
 
 describe('createSectionSetter mutation contract', () => {

@@ -29,6 +29,7 @@ import { createRealHourlyWageReportElement } from './presenters/realHourlyWage.j
 import { createPrefixedLoggers } from './document.js';
 import {
   deepClone,
+  safeJsonParse,
   createElementRemover,
   createRemoveListener,
   defaultHandler,
@@ -1337,7 +1338,8 @@ export function parseJSONResult(result) {
  * @returns {ToyCallback} An event handler function.
  */
 
-import { setOutput } from './createSectionSetter.js';
+import { createSectionUpdater } from '../../logic/boundary/browser/section-input.js';
+const setOutput = createSectionUpdater('output', safeJsonParse, deepClone);
 
 // New wrapper function
 /**

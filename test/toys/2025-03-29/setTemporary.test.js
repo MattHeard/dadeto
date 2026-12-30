@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeEach, jest } from '@jest/globals';
-import { setTemporary } from '../../../src/core/browser/createSectionSetter.js';
+import { setTemporary } from '../../../src/browser/section-setters.js';
 
 describe('setTemporary function (getData -> merge -> setData)', () => {
   let mockGetData;
