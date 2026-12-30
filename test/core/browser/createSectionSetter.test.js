@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { createSectionSetter } from '../../../src/core/browser/createSectionSetter.js';
+import { createSectionSetter } from '../../../src/browser/section-setters.js';
 
 describe('createSectionSetter', () => {
   const getData = () => ({ some: 'value' });

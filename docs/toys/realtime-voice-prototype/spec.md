@@ -59,7 +59,7 @@ Optional browser-safe `title` and `description` strings override the presenter c
 
 ## Dependencies
 - Internal dependencies:
-  - `src/core/browser/toys/2026-05-07/realtimeVoicePrototype.js`
+  - `src/logic/boundary/browser/realtime-voice.js`
   - `src/browser/presenters/realtimeVoicePrototype.js`
   - `src/local/openaiRealtimeCalls.js`
   - `src/local/server.js`

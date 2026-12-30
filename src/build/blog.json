@@ -2148,7 +2148,7 @@
         }
       ],
       "toy": {
-        "modulePath": "/core/browser/toys/2026-05-07/realtimeVoicePrototype.js",
+        "modulePath": "/logic/boundary/browser/realtime-voice.js",
         "functionName": "realtimeVoicePrototype",
         "defaultInputMethod": "textarea",
         "defaultOutputMethod": "realtime-voice"
@@ -2940,7 +2940,7 @@
         "altText": "a flat-style digital illustration depicts a young woman with red-orange hair in a ponytail, wearing a yellow shirt, working at a laptop and placing a turquoise sticky note on a nearby calendar, with a warm, textured background and bold outlines"
       },
       "toy": {
-        "modulePath": "/core/browser/createSectionSetter.js",
+        "modulePath": "/browser/section-setters.js",
         "functionName": "setTemporary",
         "defaultInputMethod": "kv"
       },

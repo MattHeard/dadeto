@@ -1621,6 +1621,7 @@ function createCopyCloudSourcePaths(planValues) {
   const rootModules = [
     'logic/core/browser/section-data.js',
     'logic/boundary/browser/section-input.js',
+    'browser/section-setters.js',
     'logic/core/build/process-utils.js',
     'logic/boundary/build/process-inputs.js',
   ];

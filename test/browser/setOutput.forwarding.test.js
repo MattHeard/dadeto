@@ -1,7 +1,4 @@
-import {
-  setOutput,
-  setTemporary,
-} from '../../src/core/browser/createSectionSetter.js';
+import { setOutput, setTemporary } from '../../src/browser/section-setters.js';
 import { jest } from '@jest/globals';
 it('applies each setter only to its own section and preserves the original state', () => {
   const original = {

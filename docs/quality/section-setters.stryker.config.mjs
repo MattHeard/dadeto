@@ -6,7 +6,7 @@ export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
   mutate: [
-    'src/core/browser/createSectionSetter.js',
+    'src/browser/section-setters.js',
     'src/logic/core/browser/section-data.js',
     'src/logic/boundary/browser/section-input.js',
   ],
@@ -14,6 +14,7 @@ export default {
     '**',
     '!src/logic/**',
     '!src/core/**',
+    '!src/browser/section-setters.js',
     '!test/core/browser/createSectionSetter.mutation.test.js',
     '!src/logic/core/local/logic-source-paths.js',
     '!test/browser/setOutput.forwarding.test.js',

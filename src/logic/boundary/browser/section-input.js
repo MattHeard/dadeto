@@ -1,4 +1,7 @@
-import { mergeFields } from '../../core/browser/section-data.js';
+import {
+  mergeFields,
+  bindSectionSetter,
+} from '../../core/browser/section-data.js';
 /** @typedef {import('../../core/browser/section-data.js').SectionData} SectionData */
 
 /**
@@ -24,10 +27,25 @@ export function deepMerge(target, source) {
  * @param {{ok:true,data:unknown}|{ok:false,message:string}} parsed JSON decoder result.
  * @returns {{ok:true,value:SectionData}|{ok:false,error:string}} Valid patch or user-facing message.
  */
-export function parseSectionInput(parsed) {
+function parseSectionInput(parsed) {
   if (!parsed.ok) return { ok: false, error: parsed.message };
   const value = parseSectionRecord(parsed.data);
   if (!value)
     return { ok: false, error: 'Error: Input JSON must be a plain object.' };
   return { ok: true, value };
+}
+
+/**
+ * @param {string} section Name of the section being updated.
+ * @param {(text:string)=>{ok:true,data:unknown}|{ok:false,message:string}} decode JSON decoder.
+ * @param {(data:SectionData)=>SectionData} clone Isolate previously stored data.
+ * @returns {ReturnType<typeof bindSectionSetter>} Section updater.
+ */
+export function createSectionUpdater(section, decode, clone) {
+  return bindSectionSetter(section, {
+    parse: input => parseSectionInput(decode(input)),
+    clone,
+    merge: (current, patch) =>
+      deepMerge(parseSectionRecord(current) ?? {}, patch),
+  });
 }
