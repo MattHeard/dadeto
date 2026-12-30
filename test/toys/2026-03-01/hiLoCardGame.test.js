@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { createMemoryStorageLens } from '../../../src/core/browser/memoryStorageLens.js';
+import { createMemoryStorageLens } from '../../../src/logic/core/browser/memoryStorageLens.js';
 import {
   applyHiLoEvent,
   createInitialGameState,

@@ -1,7 +1,7 @@
 import { deepClone } from './browser-core.js';
 import { isNonNullObject } from '../index.js';
 import { guardThen } from './common.js';
-import * as localStorageLens from './localStorageLens.js';
+import * as localStorageLens from '../../logic/boundary/browser/localStorageLens.js';
 
 /**
  * Returns a Base64 encoding function using the provided helpers.
@@ -53,7 +53,7 @@ export function getEncodeBase64(btoa, encodeURIComponentFn) {
  * @property {import('../../../types/allow-effects').AllowEffectsBoundary} bindEffectBoundary Runtime permission boundary.
  * @property {BlogDataLoggers} loggers - Logger bundle injected by the entry layer.
  * @property {Storage | null | undefined} [storage] - Optional storage implementation for permanent state.
- * @property {import('./storageLens.js').StorageLens<BlogStateRecord> | null} [permanentLens] - Optional lens for permanent storage.
+ * @property {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord> | null} [permanentLens] - Optional lens for permanent storage.
  */
 
 /**
@@ -66,7 +66,7 @@ export function getEncodeBase64(btoa, encodeURIComponentFn) {
  *   logWarning: BlogLogFn,
  * }} loggers - Logger bundle with guaranteed callable members.
  * @property {Storage | null} storage - Storage implementation or null when unavailable.
- * @property {import('./storageLens.js').StorageLens<BlogStateRecord> | null} permanentLens - Lens for permanent storage or null.
+ * @property {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord> | null} permanentLens - Lens for permanent storage or null.
  */
 
 /**
@@ -452,12 +452,12 @@ export const setLocalTemporaryData = (state, loggers) => {
 
 /**
  * Load existing permanent data from storage.
- * @param {import('./storageLens.js').StorageLens<BlogStateRecord> | null} permanentLens - Lens for permanent storage.
+ * @param {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord> | null} permanentLens - Lens for permanent storage.
  * @returns {BlogStateRecord} Stored data object.
  */
 function loadPermanentData(permanentLens) {
   return loadDataFromLens(
-    /** @type {import('./storageLens.js').StorageLens<BlogStateRecord>} */ (
+    /** @type {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord>} */ (
       permanentLens
     )
   );
@@ -465,7 +465,7 @@ function loadPermanentData(permanentLens) {
 
 /**
  * Read the stored permanent data.
- * @param {import('./storageLens.js').StorageLens<BlogStateRecord> | null} permanentLens - Lens for permanent storage.
+ * @param {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord> | null} permanentLens - Lens for permanent storage.
  * @returns {BlogStateRecord} Stored permanent data (or empty object on failure).
  */
 function readLocalPermanentData(permanentLens) {
@@ -474,7 +474,7 @@ function readLocalPermanentData(permanentLens) {
 
 /**
  * Read data from a lens.
- * @param {import('./storageLens.js').StorageLens<BlogStateRecord>} lens - Storage lens.
+ * @param {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord>} lens - Storage lens.
  * @returns {BlogStateRecord} Stored data object.
  */
 function loadDataFromLens(lens) {
@@ -487,11 +487,11 @@ function loadDataFromLens(lens) {
 
 /**
  * Persist permanent data using a lens.
- * @param {import('./storageLens.js').StorageLens<BlogStateRecord> | null} permanentLens - Lens for permanent storage.
+ * @param {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord> | null} permanentLens - Lens for permanent storage.
  * @param {BlogStateRecord} data - Data to save.
  */
 function savePermanentData(permanentLens, data) {
-  /** @type {import('./storageLens.js').StorageLens<BlogStateRecord>} */ (
+  /** @type {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord>} */ (
     permanentLens
   ).set('permanentData', data);
 }
@@ -585,10 +585,10 @@ function getNormalizedStorage(storage) {
 
 /**
  * Resolve the permanent lens from provided dependencies.
- * @param {import('./storageLens.js').StorageLens<BlogStateRecord> | null | undefined} permanentLens - Permanent lens candidate.
+ * @param {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord> | null | undefined} permanentLens - Permanent lens candidate.
  * @param {Storage | null} storage - Normalized storage reference.
  * @param {BlogLogFn} logError - Error logger.
- * @returns {import('./storageLens.js').StorageLens<BlogStateRecord> | null} Permanent lens instance.
+ * @returns {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord> | null} Permanent lens instance.
  */
 function getPermanentLens(permanentLens, storage, logError) {
   if (permanentLens) {
@@ -602,10 +602,10 @@ function getPermanentLens(permanentLens, storage, logError) {
  * Creates a storage lens from a legacy storage object.
  * @param {Storage | null} storage - Browser storage implementation.
  * @param {BlogLogFn} logError - Error logger.
- * @returns {import('./storageLens.js').StorageLens<BlogStateRecord> | null} Storage lens or null.
+ * @returns {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord> | null} Storage lens or null.
  */
 function createLensFromStorage(storage, logError) {
-  return /** @type {import('./storageLens.js').StorageLens<BlogStateRecord>} */ (
+  return /** @type {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord>} */ (
     localStorageLens.createLocalStorageLens({ storage, logError })
   );
 }
@@ -786,7 +786,7 @@ function writeControllerPermanentData(getDependencies, desired) {
  * Persist the merged permanent state to storage.
  * @param {Record<string, unknown>} desired - Desired permanent state.
  * @param {BlogDataLoggers} loggers - Logging helpers.
- * @param {import('./storageLens.js').StorageLens<BlogStateRecord> | null} permanentLens - Lens for permanent storage.
+ * @param {import('../../logic/core/browser/storageLens.js').StorageLens<BlogStateRecord> | null} permanentLens - Lens for permanent storage.
  * @returns {object} Merged permanent state object.
  */
 const setLocalPermanentDataCore = (desired, loggers, permanentLens) => {

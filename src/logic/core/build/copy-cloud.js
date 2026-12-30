@@ -1620,6 +1620,10 @@ function createCopyCloudSourcePaths(planValues) {
   const sessionConfig = 'logic/core/cloud/realtime-call/session-config.js';
   const rootModules = [
     'logic/core/browser/section-data.js',
+    'logic/core/browser/storageLens.js',
+    'logic/core/browser/memoryStorageLens.js',
+    'logic/boundary/browser/localStorageLens.js',
+    'logic/core/browser/toyLayout.js',
     'logic/boundary/browser/section-input.js',
     'browser/section-setters.js',
     'logic/core/build/process-utils.js',

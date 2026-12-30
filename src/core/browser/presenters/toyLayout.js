@@ -1,4 +1,4 @@
-/** @typedef {import('../toyLayout.js').ToyLayout} ToyLayout */
+/** @typedef {import('../../../logic/core/browser/toyLayout.js').ToyLayout} ToyLayout */
 /** @typedef {import('../domHelpers.js').DOMHelpers} DOMHelpers */
 /** @typedef {{parent: HTMLElement, boundary: Node|null, button: HTMLElement, sections: Record<string, HTMLElement[]>}} ToyLayoutView */
 

@@ -516,12 +516,12 @@ export function renderHiLoState(gameState) {
 /**
  * Run the hi-lo card game toy.
  * @param {string} input - Serialized keyboard event payload.
- * @param {Map<string, ((...args: unknown[]) => unknown) | import('../../storageLens.js').StorageLens<unknown>>} env - Toy environment.
+ * @param {Map<string, ((...args: unknown[]) => unknown) | import('../../../../logic/core/browser/storageLens.js').StorageLens<unknown>>} env - Toy environment.
  * @returns {string} Rendered game state.
  */
 export function hiLoCardGameToy(input, env) {
   const memoryLens =
-    /** @type {import('../../storageLens.js').StorageLens<unknown>} */ (
+    /** @type {import('../../../../logic/core/browser/storageLens.js').StorageLens<unknown>} */ (
       env.get('memoryLens')
     );
   const getRandomNumber = /** @type {() => number} */ (

@@ -1,5 +1,5 @@
 import { describe, it, expect, jest } from '@jest/globals';
-import { createLocalStorageLens } from '../../src/core/browser/localStorageLens.js';
+import { createLocalStorageLens } from '../../src/logic/boundary/browser/localStorageLens.js';
 
 describe('createLocalStorageLens', () => {
   it('returns null when storage is missing', () => {
@@ -135,4 +135,31 @@ describe('createLocalStorageLens', () => {
     expect(storage.removeItem).toHaveBeenCalledWith('missing');
     expect(storage.setItem).not.toHaveBeenCalled();
   });
+});
+
+it.each([null, undefined, ''])(
+  'treats a missing stored value (%p) as absent without parsing',
+  text => {
+    const logError = jest.fn();
+    const storage = { getItem: () => text };
+    expect(
+      createLocalStorageLens({ storage, logError }).get('missing')
+    ).toBeNull();
+    expect(logError).not.toHaveBeenCalled();
+  }
+);
+
+it('round trips false and zero without removing the stored key', () => {
+  const entries = new Map();
+  const storage = {
+    getItem: key => entries.get(key),
+    setItem: (key, value) => entries.set(key, value),
+    removeItem: jest.fn(),
+  };
+  const lens = createLocalStorageLens({ storage });
+  for (const value of [false, 0, '']) {
+    lens.set('state', value);
+    expect(lens.get('state')).toBe(value);
+  }
+  expect(storage.removeItem).not.toHaveBeenCalled();
 });

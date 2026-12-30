@@ -27,31 +27,18 @@ export function createStorageLens(getter, setter) {
 }
 
 /**
- * Resolve the value argument from a storage-lens setter call.
- * @param {unknown[]} args Setter arguments.
- * @returns {unknown} Value argument from the call.
- */
-function getSetterValue(args) {
-  if (args.length >= 2) {
-    return args[1];
-  }
-
-  return args[0];
-}
-
-/**
  * Creates a lens that operates on a subset of data within a parent lens.
  * @template TValue
  * @param {StorageLens<TValue>} parentLens - The parent lens to compose with.
  * @param {string} key - The key to focus on within the parent data.
- * @returns {StorageLens<TValue>} A focused lens.
+ * @returns {{get:(key?:string)=>TValue, set:(...args:[TValue]|[string,TValue])=>void}} A focused lens.
  */
 export function focusLens(parentLens, key) {
-  return createStorageLens(
-    () => parentLens.get(key),
-    (...args) =>
-      parentLens.set(key, /** @type {TValue} */ (getSetterValue(args)))
-  );
+  return {
+    get: () => parentLens.get(key),
+    set: (...args) =>
+      parentLens.set(key, args.length === 1 ? args[0] : args[1]),
+  };
 }
 
 /**

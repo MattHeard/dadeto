@@ -112,13 +112,13 @@ jest.unstable_mockModule('../../../src/core/browser/beta.js', () => ({
   revealBetaArticles: mockRevealBetaArticles,
 }));
 jest.unstable_mockModule(
-  '../../../src/core/browser/memoryStorageLens.js',
+  '../../../src/logic/core/browser/memoryStorageLens.js',
   () => ({
     createMemoryStorageLens: () => new Map(),
   })
 );
 jest.unstable_mockModule(
-  '../../../src/core/browser/localStorageLens.js',
+  '../../../src/logic/boundary/browser/localStorageLens.js',
   () => ({
     createLocalStorageLens: options => {
       observedPermanentOptions = options;

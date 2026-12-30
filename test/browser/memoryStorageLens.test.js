@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { createMemoryStorageLens } from '../../src/core/browser/memoryStorageLens.js';
+import { createMemoryStorageLens } from '../../src/logic/core/browser/memoryStorageLens.js';
 
 describe('createMemoryStorageLens', () => {
   it('stores values in the default backing map', () => {

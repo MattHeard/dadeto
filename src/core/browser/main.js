@@ -34,8 +34,8 @@ import {
   createErrorBeaconReporter,
 } from './error-beacon.js';
 import { revealBetaArticles } from './beta.js';
-import { createMemoryStorageLens } from './memoryStorageLens.js';
-import { createLocalStorageLens } from './localStorageLens.js';
+import { createMemoryStorageLens } from '../../logic/core/browser/memoryStorageLens.js';
+import { createLocalStorageLens } from '../../logic/boundary/browser/localStorageLens.js';
 
 const globalState = {
   blog: null, // Holds the fetched blog data

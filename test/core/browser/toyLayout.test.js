@@ -5,7 +5,7 @@ import { toggleToyLayout } from '../../../src/core/browser/toys.js';
 import {
   createToyLayout,
   swapToySections,
-} from '../../../src/core/browser/toyLayout.js';
+} from '../../../src/logic/core/browser/toyLayout.js';
 import {
   createToyLayoutView,
   renderToyLayout,

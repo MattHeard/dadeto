@@ -19,7 +19,10 @@ import { createPaintElement } from './presenters/paint.js';
 import { createCanvasDoodleElement } from './presenters/canvasDoodle.js';
 import { createGraphPlotElement } from './presenters/graphPlot.js';
 import { createParagraphElement } from './presenters/browserPresentersCore.js';
-import { createToyLayout, swapToySections } from './toyLayout.js';
+import {
+  createToyLayout,
+  swapToySections,
+} from '../../logic/core/browser/toyLayout.js';
 import {
   createToyLayoutView,
   renderToyLayout,
