@@ -1,9 +1,9 @@
 import { safeJsonParse, deepClone } from './browser-core.js';
-import { parseSectionInput } from '../../logic/boundary/browser/section-input.js';
 import {
+  parseSectionInput,
   deepMerge,
-  isSectionRecord,
-} from '../../logic/core/browser/section-data.js';
+  parseSectionRecord,
+} from '../../logic/boundary/browser/section-input.js';
 
 /** @typedef {import('../../logic/core/browser/section-data.js').SectionData} SectionData */
 /** @typedef {Map<string, (...args: never[]) => unknown>} SectionSetterEnv */
@@ -24,7 +24,7 @@ export function createSectionSetter(section) {
       );
       const current = data[section];
       data[section] = deepMerge(
-        isSectionRecord(current) ? current : {},
+        parseSectionRecord(current) ?? {},
         parsed.value
       );
       if (typeof write === 'function')

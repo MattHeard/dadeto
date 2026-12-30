@@ -592,7 +592,7 @@ export function getInputValue(element) {
 
 export { setInputValue };
 
-export { deepMerge } from '../../logic/core/browser/section-data.js';
+export { deepMerge } from '../../logic/boundary/browser/section-input.js';
 
 /**
  * Extract the existingKeys array from a parsed object, defaulting to empty array.
