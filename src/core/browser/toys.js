@@ -1337,7 +1337,7 @@ export function parseJSONResult(result) {
  * @returns {ToyCallback} An event handler function.
  */
 
-import { setOutput } from './setOutput.js';
+import { setOutput } from './createSectionSetter.js';
 
 // New wrapper function
 /**

@@ -592,71 +592,7 @@ export function getInputValue(element) {
 
 export { setInputValue };
 
-/**
- * Ensure that the provided value is callable.
- * @param {unknown} value - Candidate value.
- * @param {string} name - Name reported in the error message.
- * @returns {void}
- */
-/**
- * Checks that two values are both not arrays.
- * @param {unknown} a - First value to inspect.
- * @param {unknown} b - Second value to inspect.
- * @returns {boolean} True when neither value is an array.
- */
-function bothAreNotArrays(a, b) {
-  return !Array.isArray(a) && !Array.isArray(b);
-}
-
-/**
- * Checks that two values are both non-null objects.
- * @param {unknown} a - First value to inspect.
- * @param {unknown} b - Second value to inspect.
- * @returns {boolean} True when both values are non-null objects.
- */
-function bothAreNonNullObjects(a, b) {
-  return isNonNullObject(a) && isNonNullObject(b);
-}
-
-/**
- * Determines whether two values should be merged recursively.
- * @param {unknown} targetValue - The destination value.
- * @param {unknown} sourceValue - The source value.
- * @returns {boolean} True when a deep merge should occur.
- */
-function shouldDeepMerge(targetValue, sourceValue) {
-  return (
-    bothAreNonNullObjects(targetValue, sourceValue) &&
-    bothAreNotArrays(targetValue, sourceValue)
-  );
-}
-
-/**
- * Deeply merges two objects, producing a new object.
- * @param {Record<string, unknown>} target - Destination object.
- * @param {Record<string, unknown>} source - Source object to merge.
- * @returns {Record<string, unknown>} The merged object.
- */
-export function deepMerge(target, source) {
-  const output = /** @type {Record<string, unknown>} */ ({ ...target });
-  /**
-   * @param {string} key - Key to merge from the source object.
-   */
-  const mergeKey = key => {
-    const targetValue = target[key];
-    const sourceValue = source[key];
-    if (shouldDeepMerge(targetValue, sourceValue)) {
-      output[key] = deepMerge(
-        /** @type {Record<string, unknown>} */ (targetValue),
-        /** @type {Record<string, unknown>} */ (sourceValue)
-      );
-    } else {
-      output[key] = sourceValue;
-    }
-  };
-  Object.keys(source).forEach(mergeKey);
-  return output;
-}
+export { deepMerge } from '../../logic/boundary/browser/section-input.js';
 
 /**
  * Extract the existingKeys array from a parsed object, defaulting to empty array.

@@ -270,7 +270,20 @@ function projectSharedLogic(effects) {
     ]);
   expect(commonReads).toHaveLength(27);
   expect(effects.reads.splice(-commonReads.length)).toEqual(commonReads);
+  for (const file of sharedPaths.slice(0, 2)) {
+    const target = `/reference/infra/${file}`;
+    const index = effects.copies.findIndex(([, path]) => path === target);
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(effects.copies.splice(index, 1)).toEqual([
+      [`/reference/src/${file}`, target],
+    ]);
+  }
+  const sectionModules = [
+    'logic/core/browser/section-data.js',
+    'logic/boundary/browser/section-input.js',
+  ];
   for (const sharedFile of [
+    ...sectionModules,
     'logic/boundary/cloud/database-id.js',
     'logic/core/cloud/billing/dendrite-charge-policy.js',
     'logic/boundary/cloud/observation-window.js',
@@ -291,7 +304,14 @@ function projectSharedLogic(effects) {
         `/reference/src/${sharedFile}`,
         target.replace(sessionConfig, sharedFile),
       ]);
-    expect(sharedCopies).toHaveLength(27);
+    if (sectionModules.includes(sharedFile))
+      expectedCopies.push([
+        `/reference/src/${sharedFile}`,
+        `/reference/infra/${sharedFile}`,
+      ]);
+    expect(sharedCopies).toHaveLength(
+      sectionModules.includes(sharedFile) ? 28 : 27
+    );
     expect(sharedCopies).toEqual(expectedCopies);
     effects.copies = effects.copies.filter(
       ([source]) => !source.endsWith(sharedFile)

@@ -1057,7 +1057,7 @@ export function parseJSONResult(result) {
  * @returns {Function} An event handler function.
  */
 
-import { setOutput } from './setOutput.js';
+import { setOutput } from '../core/browser/createSectionSetter.js';
 
 // New wrapper function
 /**
