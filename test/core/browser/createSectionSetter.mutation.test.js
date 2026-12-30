@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import { parseSectionRecord } from '../../../src/logic/boundary/browser/section-input.js';
 
 jest.unstable_mockModule('../../../src/core/browser/browser-core.js', () => ({
   safeJsonParse: input => {
@@ -119,4 +120,8 @@ it('replaces arrays and primitive fields while merging only records', () => {
   expect(createSectionSetter('section')('3', env)).toBe(
     'Error: Input JSON must be a plain object.'
   );
+});
+
+it('reports no mergeable fields for null', () => {
+  expect(parseSectionRecord(null)).toBeUndefined();
 });
