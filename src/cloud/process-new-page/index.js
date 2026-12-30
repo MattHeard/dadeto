@@ -5,9 +5,9 @@ import { observePageFunding } from './marketing-shadow.js';
 import { info, warn } from 'firebase-functions/logger';
 import { createObservedBatch, createObservedDocumentUpdate, createStoryProcessingObserver } from '../../core/cloud/process-new-story/shadow.js';
 import { randomUUID } from 'node:crypto';
-import functions from './firebase-functions.js';
+import functions from '../firebase-functions.js';
 import { FieldValue } from 'firebase-admin/firestore';
-import { getFirestoreInstance } from './firestore.js';
+import { getFirestoreInstance } from '../firestore.js';
 import { createProcessNewPageHandler } from '../../core/cloud/process-new-page/process-new-page-core.js';
 import {
   createEffectInvocationBoundary,
@@ -45,4 +45,4 @@ export const handle = functions
   .firestore.document('pageFormSubmissions/{subId}')
   .onCreate((snap, context) => handleProcessNewPage(snap, context));
 export { handleProcessNewPage };
-export * from './common-gcf.js';
+export * from '../common-gcf.js';

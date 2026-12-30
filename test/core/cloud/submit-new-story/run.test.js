@@ -13,7 +13,7 @@ import {
   bindSubmitNewStoryCorsErrorBoundary,
   ensureSubmitNewStoryFirebase,
 } from '../../../../src/cloud/submit-new-story/startup-effect-adapter.js';
-import { getAllowedOrigins as getCloudAllowedOrigins } from '../../../../src/cloud/submit-new-story/cors-config.js';
+import { getAllowedOrigins as getCloudAllowedOrigins } from '../../../../src/cloud/cors-config.js';
 import { jest } from '@jest/globals';
 import { runSubmitNewStory } from '../../../../src/core/cloud/submit-new-story/run.js';
 

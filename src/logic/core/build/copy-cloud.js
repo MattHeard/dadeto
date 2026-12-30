@@ -2112,6 +2112,7 @@ export async function runCloudCopy(
     ],
 
     // Firebase and cors rewrites
+    ['../common-gcf.js', './common-gcf.js'],
     ['../firebase-functions.js', './firebase-functions.js'],
     ['../cors-config.js', './cors-config.js'],
   ];

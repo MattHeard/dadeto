@@ -69,7 +69,7 @@ describe('cloud submit-new-page entrypoint', () => {
       () => ({ createSubmitNewPageRuntime })
     );
     await jest.unstable_mockModule(
-      '../../src/cloud/submit-new-page/cors-config.js',
+      '../../src/cloud/cors-config.js',
       () => ({ getAllowedOrigins: jest.fn(() => []) })
     );
     await jest.unstable_mockModule('firebase-admin/app', () => ({

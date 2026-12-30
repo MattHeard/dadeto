@@ -9,6 +9,7 @@ export default {
   ignorePatterns: [
     '**',
     '!src/cloud/submit-new-page/**',
+    '!src/cloud/cors-config.js',
     '!src/cloud/allow-effects.js',
     '!src/cloud/submit-new-story/shadow.js',
     '!src/core/cloud/submit-new-page/submit-new-page-core.js',

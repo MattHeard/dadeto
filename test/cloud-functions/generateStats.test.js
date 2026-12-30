@@ -33,7 +33,7 @@ describe('cloud generate-stats entrypoint', () => {
     });
 
     await jest.unstable_mockModule(
-      '../../src/cloud/generate-stats/firebase-functions.js',
+      '../../src/cloud/firebase-functions.js',
       () => ({
         default: {
           region: functions.region,
