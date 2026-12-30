@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
-import { coerceToBoolean } from '../../../src/core/browser/toys/2025-03-21/booleanCoercer.js';
+import { coerceToBoolean } from '../../../src/logic/boundary/browser/toys/2025-03-21/booleanCoercer.js';
 
 describe('coerceToBoolean', () => {
   test.each([
@@ -20,4 +20,8 @@ describe('coerceToBoolean', () => {
     // Then
     expect(result).toBe(expected);
   });
+});
+
+test.each(['', ' true ', 'yes', '0'])('rejects unsupported text %p', value => {
+  expect(coerceToBoolean(value)).toBe('{}');
 });
