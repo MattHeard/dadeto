@@ -118,7 +118,7 @@ jest.unstable_mockModule(
   })
 );
 jest.unstable_mockModule(
-  '../../../src/core/browser/localStorageLens.js',
+  '../../../src/logic/boundary/browser/localStorageLens.js',
   () => ({
     createLocalStorageLens: options => {
       observedPermanentOptions = options;

@@ -1,7 +1,7 @@
 import { deepClone } from './browser-core.js';
 import { isNonNullObject } from '../index.js';
 import { guardThen } from './common.js';
-import * as localStorageLens from './localStorageLens.js';
+import * as localStorageLens from '../../logic/boundary/browser/localStorageLens.js';
 
 /**
  * Returns a Base64 encoding function using the provided helpers.

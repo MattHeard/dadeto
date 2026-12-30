@@ -282,6 +282,7 @@ function projectSharedLogic(effects) {
     'logic/core/browser/section-data.js',
     'logic/core/browser/storageLens.js',
     'logic/core/browser/memoryStorageLens.js',
+    'logic/boundary/browser/localStorageLens.js',
     'logic/core/browser/toyLayout.js',
     'logic/boundary/browser/section-input.js',
     'browser/section-setters.js',
