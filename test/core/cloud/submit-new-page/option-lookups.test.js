@@ -2,10 +2,10 @@ import {
   findExistingOption,
   findExistingPage,
   parseIncomingOption,
-} from '../../../../src/core/cloud/submit-new-page/helpers.js';
+} from '../../../../src/core/cloud/submit-new-page/submit-new-page-core.js';
 
-describe('submit new page helpers facade', () => {
-  it('forwards parsing and database lookup helpers', async () => {
+describe('submission helpers', () => {
+  it('parses options and handles absent lookup inputs', async () => {
     expect(parseIncomingOption('12-Alpha-34')).toEqual({
       pageNumber: 12,
       variantName: 'Alpha',

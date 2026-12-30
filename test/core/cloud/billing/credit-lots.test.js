@@ -2,10 +2,10 @@ import {
   calculateRefundUsdMinor,
   consumeCreditLots,
   isUntouchedLot,
-} from '../../../../src/core/cloud/billing/credit-lots.js';
+} from '../../../../src/core/cloud/billing/credit-lots-core.js';
 
-describe('credit lots facade', () => {
-  it('forwards all credit-lot operations', () => {
+describe('credit lots', () => {
+  it('calculates refunds and consumes issued credits', () => {
     const lot = {
       purchaseId: 'purchase',
       issuedCredits: 10,

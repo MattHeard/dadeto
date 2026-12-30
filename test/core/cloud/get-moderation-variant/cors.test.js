@@ -1,4 +1,4 @@
-import { isAllowedOrigin } from '../../../../src/core/cloud/get-moderation-variant/cors.js';
+import { isAllowedOrigin } from '../../../../src/core/cloud/get-moderation-variant/get-moderation-variant-core.js';
 
 describe('isAllowedOrigin', () => {
   it('allows requests without an origin', () => {

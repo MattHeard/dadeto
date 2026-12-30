@@ -209,6 +209,81 @@ function projectCreditCopies(effects) {
   }
 }
 
+/**
+ * Check removal of moderation and page helper copies and rewrites before the original digest.
+ * @param {Awaited<ReturnType<typeof observeCloudCopyEffects>>} effects Recorded deployment effects.
+ */
+function projectRetiredCloudHelpers(effects) {
+  const moderation = '/reference/infra/cloud-functions/get-moderation-variant/';
+  const anchor = effects.copies.findIndex(
+    ([, target]) => target === `${moderation}get-moderation-variant-gcf.js`
+  );
+  expect(anchor).toBeGreaterThan(-1);
+  expect(
+    effects.copies.some(([, target]) => target === `${moderation}cors.js`)
+  ).toBe(false);
+  effects.copies.splice(anchor + 1, 0, [
+    '/reference/src/core/cloud/get-moderation-variant/cors.js',
+    `${moderation}cors.js`,
+  ]);
+  expect(JSON.stringify(effects)).not.toContain('/helpers.js');
+  const end = effects.copies.findIndex(
+    ([, target]) =>
+      target ===
+      '/reference/infra/cloud-functions/submit-new-page/submit-new-page-core.js'
+  );
+  expect(end).toBeGreaterThan(-1);
+  const source = '/reference/src/core/cloud/submit-new-page/helpers.js';
+  effects.copies.splice(
+    end + 1,
+    0,
+    [source, '/reference/infra/core/cloud/submit-new-page/helpers.js'],
+    [source, '/reference/infra/cloud-functions/submit-new-page/helpers.js']
+  );
+  for (const key of ['reads', 'writes', 'rewrites']) {
+    const rows = effects[key];
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const row = rows[i];
+      const file = key === 'rewrites' ? row : row[0];
+      if (!file.includes('/common-core.js')) continue;
+      const helper = file.replace('/common-core.js', '/helpers.js');
+      rows.splice(i + 1, 0, key === 'rewrites' ? helper : [helper, row[1]]);
+    }
+  }
+}
+
+/**
+ * Verify every shared logic copy before comparing the historical plan.
+ * @param {Awaited<ReturnType<typeof observeCloudCopyEffects>>} effects Recorded deployment effects.
+ */
+function projectSharedLogic(effects) {
+  for (const sharedFile of [
+    'logic/boundary/cloud/database-id.js',
+    'logic/core/cloud/billing/dendrite-charge-policy.js',
+    'logic/boundary/cloud/observation-window.js',
+    'logic/core/cloud/author-response.js',
+    'logic/boundary/cloud/idempotency-key.js',
+    'logic/boundary/cloud/credit-balance.js',
+    'logic/core/cloud/observation-time.js',
+  ]) {
+    const sharedCopies = effects.copies.filter(([source]) =>
+      source.endsWith(sharedFile)
+    );
+    const expectedCopies = effects.copies
+      .filter(([source]) => source.endsWith(sessionConfig))
+      .filter(([, target]) => !target.includes('/cloud/realtime-call/logic/'))
+      .map(([, target]) => [
+        `/reference/src/${sharedFile}`,
+        target.replace(sessionConfig, sharedFile),
+      ]);
+    expect(sharedCopies).toHaveLength(27);
+    expect(sharedCopies).toEqual(expectedCopies);
+    effects.copies = effects.copies.filter(
+      ([source]) => !source.endsWith(sharedFile)
+    );
+  }
+}
+
 it.each([0, 1, 2])(
   'preserves the complete immutable deployment effects with only the explicit WGS84, heat-pump, process, Realtime, billing and cloud forwarding deltas, scenario %s',
   async index => {
@@ -221,31 +296,8 @@ it.each([0, 1, 2])(
       createCopyCloudHandle,
       scenario.payload
     );
-    for (const sharedFile of [
-      'logic/boundary/cloud/database-id.js',
-      'logic/core/cloud/billing/dendrite-charge-policy.js',
-      'logic/boundary/cloud/observation-window.js',
-      'logic/core/cloud/author-response.js',
-      'logic/boundary/cloud/idempotency-key.js',
-      'logic/boundary/cloud/credit-balance.js',
-      'logic/core/cloud/observation-time.js',
-    ]) {
-      const sharedCopies = effects.copies.filter(([source]) =>
-        source.endsWith(sharedFile)
-      );
-      const expectedCopies = effects.copies
-        .filter(([source]) => source.endsWith(sessionConfig))
-        .filter(([, target]) => !target.includes('/cloud/realtime-call/logic/'))
-        .map(([, target]) => [
-          `/reference/src/${sharedFile}`,
-          target.replace(sessionConfig, sharedFile),
-        ]);
-      expect(sharedCopies).toHaveLength(27);
-      expect(sharedCopies).toEqual(expectedCopies);
-      effects.copies = effects.copies.filter(
-        ([source]) => !source.endsWith(sharedFile)
-      );
-    }
+    projectSharedLogic(effects);
+    projectRetiredCloudHelpers(effects);
     projectCreditCopies(effects);
     const database = 'core/cloud/get-api-key-credit-v2/create-db.js';
     expect(effects.copies.some(([source]) => source.endsWith(database))).toBe(

@@ -6,8 +6,7 @@ import { createEffectHttpBoundary } from '../allow-effects.js';
 import { getAllowedOrigins } from './cors-config.js';
 import { createSubmitNewPageRuntime } from './runtime.js';
 import * as cloud from './submit-new-page-gcf.js';
-import * as core from './submit-new-page-core.js';
-import * as helpers from './helpers.js';
+import * as core from '../../core/cloud/submit-new-page/submit-new-page-core.js';
 import {
   ensureSubmitNewPageFirebase,
   registerSubmitNewPageEndpoint,
@@ -15,13 +14,14 @@ import {
   useSubmitNewPageMiddleware,
 } from './effect-adapters.js';
 import { sendSubmitNewPageResponse } from './request-effect-adapter.js';
-
 /** @param {import('../../types/allow-effects').AllowEffects} allowEffects Startup capability. */
 export function createSubmitNewPageStartup(allowEffects) {
   const environment = cloud.getEnvironmentVariables();
   const handleSubmitCore = createSubmitNewPageRuntime(allowEffects, {
     ...cloud,
-    ...helpers,
+    parseIncomingOption: core.parseIncomingOption,
+    findExistingOption: core.findExistingOption,
+    findExistingPage: core.findExistingPage,
     createHandleSubmit: core.createHandleSubmit,
     initializeApp,
     ...(environment.DENDRITE_USAGE_CHARGING_ENABLED === 'true' && {
