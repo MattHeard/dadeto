@@ -2725,7 +2725,7 @@
         "altText": "a black fingerprint with spiral-like ridges is centered on an off-white square background, intersected by minimal black wireframe lines and a solid black dot anchoring one corner of the composition"
       },
       "toy": {
-        "modulePath": "/core/browser/toys/2025-06-09/uuid.js",
+        "modulePath": "/logic/core/browser/toys/2025-06-09/uuid.js",
         "functionName": "uuidToy"
       },
       "tags": ["toy", "uuid", "unique", "random"]
@@ -2800,7 +2800,7 @@
         "altText": "a stylized terminal window with the phrase 'Base64 Encoder', a text input, and an output box, all in a minimal, modern design"
       },
       "toy": {
-        "modulePath": "/core/browser/toys/2025-05-13/base64Encoder.js",
+        "modulePath": "/logic/core/browser/toys/2025-05-13/base64Encoder.js",
         "functionName": "encodeBase64"
       },
       "tags": ["toy", "base64", "encoding", "string"]
@@ -2894,7 +2894,7 @@
       },
       "content": ["Sends a GET request and prints the response."],
       "toy": {
-        "modulePath": "/core/browser/toys/2025-04-05/httpRequest.js",
+        "modulePath": "/logic/core/browser/toys/2025-04-05/httpRequest.js",
         "functionName": "httpRequest"
       },
       "tags": ["toy", "http", "web"]
@@ -2987,7 +2987,7 @@
       },
       "content": ["Produces random numbers."],
       "toy": {
-        "modulePath": "/core/browser/toys/2025-03-28/rand.js",
+        "modulePath": "/logic/core/browser/toys/2025-03-28/rand.js",
         "functionName": "rand"
       },
       "relatedLinks": [

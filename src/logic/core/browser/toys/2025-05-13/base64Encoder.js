@@ -4,7 +4,7 @@
 /**
  * Encodes a string to Base64 using the environment helper.
  * @param {string} input - String to encode.
- * @param {Map<string, (value: string) => string>} env - Environment map with `encodeBase64`.
+ * @param {ReadonlyMap<string, (value: string) => string>} env - Environment map with `encodeBase64`.
  * @returns {string} The Base64 encoded string.
  */
 export function encodeBase64(input, env) {

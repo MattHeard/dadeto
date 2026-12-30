@@ -3,7 +3,7 @@
 /**
  * Returns a UUID string using the provided environment accessor.
  * @param {unknown} input - Unused input value.
- * @param {Map<string, () => string>} env - Environment with a `getUuid` method.
+ * @param {ReadonlyMap<string, () => string>} env - Environment with a `getUuid` method.
  * @returns {string} Generated UUID.
  */
 export function uuidToy(input, env) {
