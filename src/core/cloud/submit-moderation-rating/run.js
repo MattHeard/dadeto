@@ -1,4 +1,3 @@
-import { getAllowedOrigins } from '../cors-config.js';
 import {
   createHandleSubmitModerationRating,
   createSubmitModerationRatingMiddleware,
@@ -22,6 +21,7 @@ import { createModerationRatingDependencies } from './dependencies.js';
  *   db: { collection: (name: string) => { doc: (id: string) => { path: string, get: () => Promise<{ exists: boolean, data: () => unknown }> } }, doc: (path: string) => { path: string, get: () => Promise<{ exists: boolean, data: () => unknown }> } },
  *   crypto: { randomUUID: () => string },
  *   getEnvironmentVariables: () => Record<string, unknown>,
+ *   getAllowedOrigins: (environment: Record<string, unknown>) => string[],
  *   updateModeratorAssignment: typeof import('../../../cloud/submit-moderation-rating/firestore-effect-adapters.js').updateModeratorAssignment,
  *   recordRating: typeof import('../../../cloud/submit-moderation-rating/firestore-effect-adapters.js').recordRating,
  *   registerHttpEndpoint: typeof import('../../../cloud/http-endpoint-effect-adapter.js').registerHttpEndpoint,
@@ -58,7 +58,7 @@ export function runSubmitModerationRating(startupAllowEffects, deps) {
   const middleware = createSubmitModerationRatingMiddleware({
     express: deps.express,
     cors: deps.cors,
-    allowedOrigins: getAllowedOrigins(deps.getEnvironmentVariables()),
+    allowedOrigins: deps.getAllowedOrigins(deps.getEnvironmentVariables()),
   });
   const publicHandler = deps.bindHttpBoundary(handleSubmitModerationRating);
   const endpoint = deps.registerHttpEndpoint(startupAllowEffects, {

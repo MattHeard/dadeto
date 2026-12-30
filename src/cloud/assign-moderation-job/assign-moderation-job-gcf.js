@@ -1,4 +1,4 @@
-import functions from './firebase-functions.js';
+import functions from '../firebase-functions.js';
 
 export { functions };
 export { default as express } from 'express';
@@ -6,4 +6,4 @@ export { default as cors } from 'cors';
 export { initializeApp } from 'firebase-admin/app';
 export { getAuth } from 'firebase-admin/auth';
 export { getFirestore } from 'firebase-admin/firestore';
-export * from './common-gcf.js';
+export * from '../common-gcf.js';

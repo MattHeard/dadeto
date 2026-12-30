@@ -1,3 +1,4 @@
+import { getAllowedOrigins } from '../../../../src/cloud/cors-config.js';
 import { jest } from '@jest/globals';
 import { runReportForModeration } from '../../../../src/core/cloud/report-for-moderation/run.js';
 import { registerHttpEndpoint } from '../../../../src/cloud/http-endpoint-effect-adapter.js';
@@ -18,6 +19,7 @@ test('registers a report endpoint with explicit startup and request permissions'
   const functions = { region: jest.fn(() => ({ https: { onRequest } })) };
   const sendResponse = jest.fn();
   const handler = runReportForModeration(startupPermission, {
+    getAllowedOrigins,
     functions,
     express: Object.assign(
       jest.fn(() => app),

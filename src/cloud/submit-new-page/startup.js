@@ -3,7 +3,7 @@ import { info } from 'firebase-functions/logger';
 import { createObservedSaveSubmission } from '../submit-new-story/shadow.js';
 import { initializeApp } from 'firebase-admin/app';
 import { createEffectHttpBoundary } from '../allow-effects.js';
-import { getAllowedOrigins } from './cors-config.js';
+import { getAllowedOrigins } from '../cors-config.js';
 import { createSubmitNewPageRuntime } from './runtime.js';
 import * as cloud from './submit-new-page-gcf.js';
 import * as core from '../../core/cloud/submit-new-page/submit-new-page-core.js';

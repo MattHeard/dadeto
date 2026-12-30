@@ -9,7 +9,7 @@ import {
   whenOrNull,
   whenTruthy,
 } from '../index.js';
-import { productionOrigins } from './cors-config.js';
+import { productionOrigins } from '../../logic/core/cloud/production-origins.js';
 export { productionOrigins };
 export const DEFAULT_BUCKET_NAME = 'www.dendritestories.co.nz';
 export {

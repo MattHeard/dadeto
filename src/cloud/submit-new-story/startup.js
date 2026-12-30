@@ -6,7 +6,7 @@ import * as cloud from './submit-new-story-gcf.js';
 import { createStorySubmissionFunding } from './funding.js';
 import { createObservedSaveSubmission } from './shadow.js';
 import { runSubmitNewStory } from '../../core/cloud/submit-new-story/run.js';
-import { getAllowedOrigins } from './cors-config.js';
+import { getAllowedOrigins } from '../cors-config.js';
 import {
   forwardSubmitNewStoryCorsError,
   logSubmitNewStory,

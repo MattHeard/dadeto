@@ -1,11 +1,11 @@
 import { jest } from '@jest/globals';
 
 await jest.unstable_mockModule(
-  '../../../src/cloud/render-contents/firebase-functions.js',
+  '../../../src/cloud/firebase-functions.js',
   () => ({ default: {} })
 );
 await jest.unstable_mockModule(
-  '../../../src/cloud/render-contents/common-gcf.js',
+  '../../../src/cloud/common-gcf.js',
   () => ({
     ensureFirebaseApp: jest.fn(),
     fetchFn: jest.fn(),
@@ -24,7 +24,7 @@ await jest.unstable_mockModule('firebase-admin/auth', () => ({
   getAuth: jest.fn(),
 }));
 await jest.unstable_mockModule(
-  '../../../src/cloud/render-contents/firestore.js',
+  '../../../src/cloud/firestore.js',
   () => ({
     getFirestoreInstance: jest.fn(),
   })

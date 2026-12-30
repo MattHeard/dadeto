@@ -1,3 +1,4 @@
+import { getAllowedOrigins } from '../../../../src/cloud/cors-config.js';
 import { jest } from '@jest/globals';
 import { runSubmitModerationRating } from '../../../../src/core/cloud/submit-moderation-rating/run.js';
 import { registerHttpEndpoint } from '../../../../src/cloud/http-endpoint-effect-adapter.js';
@@ -28,6 +29,7 @@ describe('runSubmitModerationRating', () => {
     const auth = { verifyIdToken: jest.fn() };
 
     const result = runSubmitModerationRating(permission, {
+      getAllowedOrigins,
       functions,
       express,
       cors,

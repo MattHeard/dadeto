@@ -16,13 +16,19 @@ describe('createCopyCloudHandle', () => {
         mkdir: async () => undefined,
         copyFile: async (source, target) => copied.push({ source, target }),
         readFile: async () =>
-          "../create-db.js ../cloud-core.js ../allow-effects.js '../index.js' '../../index.js' '../../core/index.js' '../other/index.js'",
+          "../create-db.js ../cloud-core.js ../allow-effects.js '../index.js' '../../index.js' '../../core/index.js' '../other/index.js' '../logic/core/build/process-utils.js' './browser/validation.js'",
         writeFile: async (filePath, contents) =>
           written.push({ filePath, contents }),
       },
       logger,
     });
 
+    expect(written).toContainEqual({
+      filePath: '/repo/infra/cloud-functions/submit-new-story/commonCore.js',
+      contents: expect.stringContaining(
+        "'./logic/core/build/process-utils.js' './core/browser/validation.js'"
+      ),
+    });
     expect(handle).toBeUndefined();
     expect(written).toContainEqual({
       filePath:

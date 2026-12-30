@@ -26,7 +26,7 @@ import { stringOrNull } from '../../index.js';
  *   FieldValue: typeof import('../../../../src/cloud/submit-new-story/submit-new-story-gcf.js').FieldValue,
  *   functions: typeof import('../../../../src/cloud/submit-new-story/submit-new-story-gcf.js').functions,
  *   getEnvironmentVariables: typeof import('../../../../src/cloud/submit-new-story/submit-new-story-gcf.js').getEnvironmentVariables,
- *   getAllowedOrigins: typeof import('../../../../src/cloud/submit-new-story/cors-config.js').getAllowedOrigins,
+ *   getAllowedOrigins: typeof import('../../../../src/cloud/cors-config.js').getAllowedOrigins,
  *   hashUsageRequest?: (value: string) => string,
  *   saveSubmission: (allowEffects: AllowEffects, db: unknown, id: string, data: unknown) => Promise<void>,
  *   sendResponse: (allowEffects: AllowEffects, res: unknown, status: number, body: unknown) => unknown,

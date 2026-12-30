@@ -1,3 +1,4 @@
+import { getAllowedOrigins } from '../cors-config.js';
 import { randomUUID } from 'node:crypto';
 import { info } from 'firebase-functions/logger';
 import {
@@ -19,6 +20,7 @@ import { addModerationReport, sendReportResponse } from './effect-adapters.js';
 const { handle, handleReportForModeration } = createReportModerationStartup({
   ensureFirebaseApp,
   createEntrypoint: runReportForModeration,
+  getAllowedOrigins,
   createHttpBoundary: createEffectHttpBoundary,
   addModerationReport,
   registerHttpEndpoint,
