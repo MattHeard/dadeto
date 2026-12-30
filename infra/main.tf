@@ -397,7 +397,14 @@ data "google_storage_bucket" "dendrite_static_test" {
 }
 
 resource "google_storage_bucket_object" "dendrite_static_files" {
-  for_each = local.static_site_objects
+  # build:cloud stages browser dependencies under logic/ alongside core/.
+  for_each = merge(local.static_site_objects, {
+    for module_path in fileset(path.module, "logic/**/*.js") : module_path => {
+      name         = module_path
+      source       = "${path.module}/${module_path}"
+      content_type = "application/javascript"
+    }
+  })
 
   name          = "${local.static_object_prefix}${each.value.name}"
   bucket        = local.dendrite_static_bucket_name
