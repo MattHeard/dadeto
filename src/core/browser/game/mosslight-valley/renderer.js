@@ -1,7 +1,7 @@
 import { cameraFor } from '../../../../logic/core/browser/game/mosslight-valley/world.js';
-import { generateBackgroundTile } from './tileGenerator.js';
-import { spriteShapes } from './sprites.js';
-import { crossingPixels } from './scenery.js';
+import { generateBackgroundTile } from '../../../../logic/core/browser/game/mosslight-valley/tileGenerator.js';
+import { spriteShapes } from '../../../../logic/core/browser/game/mosslight-valley/sprites.js';
+import { crossingPixels } from '../../../../logic/core/browser/game/mosslight-valley/scenery.js';
 import { drawPixelText } from '../../pixelFont.js';
 import { menuLines } from './controls.js';
 import { createRectShapeFromBounds } from '../../../../logic/core/browser/canvasShapes.js';

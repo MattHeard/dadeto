@@ -80,13 +80,14 @@ function parseSpriteRows(rows) {
  * @returns {Array<{type: string,x: number,y: number,width: number,height: number,fill: string}>} Pixel shapes.
  */
 export function spriteShapes(actor, camera, tick) {
-  const identity = actor.id || 'player';
+  const identity = actor.id;
   const art =
     actor.art ||
     (actor.kind
       ? PROPS[actor.kind] || PROPS.memory
-      : ACTORS[identity] || ACTORS.player);
-  const colours = actor.colours || COLOURS[identity] || COLOURS.player;
+      : (identity && ACTORS[identity]) || ACTORS.player);
+  const colours =
+    actor.colours || (identity && COLOURS[identity]) || COLOURS.player;
   /** @type {Record<string, string>} */
   const palette = {
     k: '#172c34',
