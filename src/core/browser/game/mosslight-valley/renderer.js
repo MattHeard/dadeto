@@ -4,7 +4,7 @@ import { spriteShapes } from './sprites.js';
 import { crossingPixels } from './scenery.js';
 import { drawPixelText } from '../../pixelFont.js';
 import { menuLines } from './controls.js';
-import { createRectShapeFromBounds } from '../../canvasShapes.js';
+import { createRectShapeFromBounds } from '../../../../logic/core/browser/canvasShapes.js';
 /** @type {Record<string, string[]>} */
 const PALETTES = {
   village: ['#182f36', '#315744', '#bfd77c', '#e9d88d'],

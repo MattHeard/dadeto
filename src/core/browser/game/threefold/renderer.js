@@ -6,7 +6,7 @@ import {
   createThreefoldPressureNetwork,
   getThreefoldNurseryWaterDepthMeters,
 } from './pressure-network.js';
-import { createRectShapeFromBounds } from '../../canvasShapes.js';
+import { createRectShapeFromBounds } from '../../../../logic/core/browser/canvasShapes.js';
 import { toFramePayload } from '../mosslight-valley/renderer.js';
 import { spriteShapes } from '../mosslight-valley/sprites.js';
 import {

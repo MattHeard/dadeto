@@ -33,7 +33,7 @@ import {
   createErrorBeaconHandlers,
   createErrorBeaconReporter,
 } from './error-beacon.js';
-import { revealBetaArticles } from './beta.js';
+import { revealBetaArticles } from '../../logic/core/browser/beta.js';
 import { createMemoryStorageLens } from '../../logic/core/browser/memoryStorageLens.js';
 import { createLocalStorageLens } from '../../logic/boundary/browser/localStorageLens.js';
 

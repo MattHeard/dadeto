@@ -1,5 +1,5 @@
 import { objectOrEmpty } from '../../../index.js';
-import { createRectShapeFromBounds } from '../../canvasShapes.js';
+import { createRectShapeFromBounds } from '../../../../logic/core/browser/canvasShapes.js';
 
 const DEFAULT_WIDTH = 360;
 const DEFAULT_HEIGHT = 240;

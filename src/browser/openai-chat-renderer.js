@@ -1,11 +1,12 @@
+import { chatView } from '../logic/core/browser/chat-view.js';
 /** @typedef {{messages: Array<{role: string, content: string}>, pending: boolean, error: string}} ChatState */
 
 /**
  * Render an in-memory chat state into the page's message and status controls.
  * @param {ChatState} state Current controller state.
- * @param {any} messagesNode Message list element.
- * @param {any} statusNode Status element.
- * @param {any} sendButton Submit button.
+ * @param {HTMLElement} messagesNode Message list element.
+ * @param {HTMLElement} statusNode Status element.
+ * @param {HTMLButtonElement} sendButton Submit button.
  * @returns {void} Updates visible chat state.
  */
 export function renderOpenAIChatState(
@@ -22,9 +23,8 @@ export function renderOpenAIChatState(
       return item;
     })
   );
-  statusNode.textContent = state.pending
-    ? 'Waiting for the reply…'
-    : state.error || 'Messages stay in this page until you leave.';
-  statusNode.dataset.error = state.error ? 'true' : 'false';
-  sendButton.disabled = state.pending;
+  const view = chatView(state);
+  statusNode.textContent = view.text;
+  statusNode.dataset.error = view.error;
+  sendButton.disabled = view.disabled;
 }

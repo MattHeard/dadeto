@@ -1,5 +1,5 @@
 import { parseObjectRecord as parseRecord } from '../validation.js';
-import { createRectShape } from '../canvasShapes.js';
+import { createRectShape } from '../../../logic/core/browser/canvasShapes.js';
 
 export { createRectShape };
 

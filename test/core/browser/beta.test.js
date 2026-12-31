@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { revealBetaArticles } from '../../../src/core/browser/beta.js';
+import { revealBetaArticles } from '../../../src/logic/core/browser/beta.js';
 
 describe('revealBetaArticles', () => {
   test('reveals every beta article when the URL has the beta flag', () => {

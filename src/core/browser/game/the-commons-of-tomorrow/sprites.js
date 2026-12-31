@@ -165,4 +165,4 @@ function playerSilhouette(facing) {
 function pixel(x, y, fill) {
   return createRectShapeFromBounds([x, y, 1, 1], fill);
 }
-import { createRectShapeFromBounds } from '../../canvasShapes.js';
+import { createRectShapeFromBounds } from '../../../../logic/core/browser/canvasShapes.js';

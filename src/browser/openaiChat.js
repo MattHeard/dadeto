@@ -1,5 +1,5 @@
 import { createOpenAIChatController } from '../core/browser/openai-chat-core.js';
-import { renderOpenAIChatState } from '../core/browser/openai-chat-renderer-core.js';
+import { renderOpenAIChatState } from './openai-chat-renderer.js';
 import { bindEffectBoundary, createEffectFetchFn } from './allow-effects.js';
 import { getIdToken, initGoogleSignIn } from './googleAuth.js';
 import { loadStaticConfig } from './loadStaticConfig.js';
