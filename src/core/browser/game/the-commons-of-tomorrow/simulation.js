@@ -1,4 +1,7 @@
-import { scheduleActors, targetInFront } from '../mosslight-valley/actors.js';
+import {
+  scheduleActors,
+  targetInFront,
+} from '../../../../logic/core/browser/game/mosslight-valley/actors.js';
 import {
   advanceDialogue,
   moveDialogueChoice,
@@ -347,7 +350,7 @@ function stepWorld(state, pressed, content) {
           : 'Resident ahead · face them and press A.',
       };
     }
-    const { actor, object } = targetInFront(moved);
+    const { actor, object } = targetInFront({ world: moved.world });
     if (actor)
       return {
         ...moved,
@@ -440,7 +443,7 @@ function actionGuide(action) {
  * @returns {Record<string, any>} Updated game state.
  */
 function interact(state, content) {
-  const { actor, object } = targetInFront(state);
+  const { actor, object } = targetInFront({ world: state.world });
   if (actor) {
     const person = /** @type {Record<string, any>} */ (actor);
     if (person.id === 'tomas')
@@ -715,7 +718,7 @@ function stabilizeFootbridge(state) {
  */
 function performFieldAction(state, action, content) {
   if (action === 'charter') return openCharter(state, content);
-  const { actor, object } = targetInFront(state);
+  const { actor, object } = targetInFront({ world: state.world });
   if (action === 'survey') {
     if (object?.id === 'old-gauge') return interact(state, content);
     if (object?.id === 'reed-island') return interact(state, content);

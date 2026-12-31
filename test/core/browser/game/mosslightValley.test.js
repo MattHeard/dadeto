@@ -33,7 +33,7 @@ import {
   animateActor,
   actorAt,
   targetInFront,
-} from '../../../../src/core/browser/game/mosslight-valley/actors.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/actors.js';
 import {
   questJournal,
   questAvailable,

@@ -26,7 +26,7 @@ import {
   createSaveAdapter,
   parseSave,
 } from '../../../../src/core/browser/game/mosslight-valley/save.js';
-import { actorAt } from '../../../../src/core/browser/game/mosslight-valley/actors.js';
+import { actorAt } from '../../../../src/logic/core/browser/game/mosslight-valley/actors.js';
 
 const tap = (state, action) => stepGame(stepGame(state, []), [action]);
 

@@ -3,7 +3,7 @@ import {
   movePlayer,
 } from '../../../../logic/core/browser/game/mosslight-valley/world.js';
 import { CONTROLLER_ACTIONS } from '../../../../logic/core/browser/game/controllerActions.js';
-import { targetInFront } from '../mosslight-valley/actors.js';
+import { targetInFront } from '../../../../logic/core/browser/game/mosslight-valley/actors.js';
 import {
   openDialogue,
   advanceDialogue,
@@ -712,7 +712,7 @@ export function stepNeon(
   else if (pressed.includes('b'))
     next.menu = { page: state.quickAction, selected: 0 };
   else if (pressed.includes('a')) {
-    const { actor, object } = targetInFront(next);
+    const { actor, object } = targetInFront({ world: next.world });
     if (actor) {
       const lines = readableLabPages(
         [
