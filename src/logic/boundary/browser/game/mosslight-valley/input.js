@@ -62,23 +62,24 @@ export function actionsFromInput(state) {
 
 /**
  * Translate browser Gamepad API snapshots to stable game actions.
- * @param {Array<{axes?: number[], buttons?: Array<{pressed: boolean}>}|null|undefined>} gamepads Gamepad snapshots.
+ * @param {Array<{axes?: number[], buttons?: Array<{pressed: boolean}>}|null|undefined>} [gamepads] Gamepad snapshots.
  * @returns {string[]} Gamepad actions for the current frame.
  */
-export function gamepadActions(gamepads = []) {
-  const pad = gamepads.find(Boolean);
+export function gamepadActions(gamepads) {
+  const pad = gamepads?.find(Boolean);
   if (!pad) return [];
   const actions = [];
-  const axes = pad.axes || [];
-  const buttons = pad.buttons || [];
-  if (buttons[12]?.pressed || axes[1] < -0.55) actions.push('up');
-  if (buttons[13]?.pressed || axes[1] > 0.55) actions.push('down');
-  if (buttons[14]?.pressed || axes[0] < -0.55) actions.push('left');
-  if (buttons[15]?.pressed || axes[0] > 0.55) actions.push('right');
-  if (buttons[0]?.pressed) actions.push('a');
-  if (buttons[1]?.pressed) actions.push('b');
-  if (buttons[2]?.pressed) actions.push('x');
-  if (buttons[3]?.pressed) actions.push('y');
-  if (buttons[4]?.pressed) actions.push('interact');
+  const horizontal = pad.axes?.[0] ?? 0;
+  const vertical = pad.axes?.[1] ?? 0;
+  const buttons = pad.buttons;
+  if (buttons?.[12]?.pressed || vertical < -0.55) actions.push('up');
+  if (buttons?.[13]?.pressed || vertical > 0.55) actions.push('down');
+  if (buttons?.[14]?.pressed || horizontal < -0.55) actions.push('left');
+  if (buttons?.[15]?.pressed || horizontal > 0.55) actions.push('right');
+  if (buttons?.[0]?.pressed) actions.push('a');
+  if (buttons?.[1]?.pressed) actions.push('b');
+  if (buttons?.[2]?.pressed) actions.push('x');
+  if (buttons?.[3]?.pressed) actions.push('y');
+  if (buttons?.[4]?.pressed) actions.push('interact');
   return actions;
 }
