@@ -44,4 +44,4 @@ export function mosslightValley(
 }
 
 export { createMosslightRuntime } from './runtime.js';
-export { CONTENT } from './content.js';
+export { CONTENT } from '../../../../logic/core/browser/game/mosslight-valley/content.js';

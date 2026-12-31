@@ -3,7 +3,7 @@ import { generateBackgroundTile } from '../../../../logic/core/browser/game/moss
 import { spriteShapes } from '../../../../logic/core/browser/game/mosslight-valley/sprites.js';
 import { crossingPixels } from '../../../../logic/core/browser/game/mosslight-valley/scenery.js';
 import { drawPixelText } from '../../pixelFont.js';
-import { menuLines } from './controls.js';
+import { menuLines } from '../../../../logic/core/browser/game/mosslight-valley/controls.js';
 import { createRectShapeFromBounds } from '../../../../logic/core/browser/canvasShapes.js';
 /** @type {Record<string, string[]>} */
 const PALETTES = {
@@ -316,7 +316,17 @@ function controllerShapes(frame) {
   ];
   return textPanel(
     background,
-    wrapMenuRows(frame.presentation?.menuRows || menuLines(frame)),
+    wrapMenuRows(
+      frame.presentation?.menuRows ||
+        menuLines({
+          menu: frame.menu,
+          world: frame.world,
+          journal: frame.journal,
+          inventory: frame.inventory,
+          battle: frame.battle,
+          quickAction: frame.quickAction,
+        })
+    ),
     { x: 6, y: 13, fill: '#e9d88d', font: '7px monospace' }
   );
 }

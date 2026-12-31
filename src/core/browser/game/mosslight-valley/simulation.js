@@ -1,4 +1,4 @@
-import { CONTENT } from './content.js';
+import { CONTENT } from '../../../../logic/core/browser/game/mosslight-valley/content.js';
 import {
   targetInFront,
   scheduleActors,
@@ -29,7 +29,7 @@ import {
   startBattle,
   battleAction,
 } from '../../../../logic/core/browser/game/mosslight-valley/combat.js';
-import { controllerMenu } from './controls.js';
+import { controllerMenu } from '../../../../logic/core/browser/game/mosslight-valley/controls.js';
 import * as simulationCore from '../../../../logic/core/browser/game/simulationCore.js';
 
 /**
