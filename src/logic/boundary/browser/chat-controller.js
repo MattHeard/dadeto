@@ -49,11 +49,12 @@ export function createOpenAIChatController(deps) {
       return 'rejected';
     }
 
-    const access = await resolveAccess(deps);
-    if (!access?.endpoint) {
-      publish({ error: 'The chat service is not configured.' });
+    const resolved = await resolveAccess(deps);
+    if (!resolved.ok) {
+      publish({ error: resolved.error });
       return 'failed';
     }
+    const access = resolved.value;
     if (!access.token) {
       await deps.signIn();
       publish({ error: 'Sign in to send a message.' });
@@ -117,7 +118,7 @@ export function createOpenAIChatController(deps) {
   /**
    * Resolve the current endpoint and signed-in identity.
    * @param {typeof deps} dependencies Browser dependencies.
-   * @returns {Promise<{endpoint: string, token: string}|null>} Endpoint and current identity token.
+   * @returns {Promise<{ok:true,value:{endpoint:string,token:string}}|{ok:false,error:string}>} Endpoint and current identity token.
    */
   async function resolveAccess(dependencies) {
     try {
@@ -125,13 +126,16 @@ export function createOpenAIChatController(deps) {
         dependencies.getEndpoint(),
         dependencies.getIdToken(),
       ]);
-      return {
-        endpoint: typeof endpoint === 'string' ? endpoint : '',
-        token: typeof token === 'string' ? token : '',
-      };
+      if (typeof endpoint === 'string' && endpoint) {
+        return {
+          ok: true,
+          value: { endpoint, token: typeof token === 'string' ? token : '' },
+        };
+      }
     } catch {
-      return null;
+      // Lookup failures and missing configuration share the same public message.
     }
+    return { ok: false, error: 'The chat service is not configured.' };
   }
 
   /**
