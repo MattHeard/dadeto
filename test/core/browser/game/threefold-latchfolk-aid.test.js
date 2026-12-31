@@ -1,5 +1,5 @@
 import { createBrokenGateScene } from '../../../../src/core/browser/game/threefold/gatehouse.js';
-import { THREEFOLD_GATE_REPAIR_GEOMETRY_IDS } from '../../../../src/core/browser/game/threefold/episode.js';
+import { THREEFOLD_GATE_REPAIR_GEOMETRY_IDS } from '../../../../src/logic/core/browser/game/threefold/outcome.js';
 import { createThreefoldSluiceScene } from '../../../../src/core/browser/game/threefold/sluice-scene.js';
 import {
   restoreThreefoldSimulation,

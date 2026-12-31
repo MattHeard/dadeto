@@ -1,8 +1,11 @@
-import { THREEFOLD_GATE_REPAIR_GEOMETRY_IDS } from './episode.js';
+export const THREEFOLD_GATE_REPAIR_GEOMETRY_IDS = [
+  'gate-counterweight',
+  'relief-gate',
+];
 
 /**
  * Derive the first irreversible gate outcome from canonical rubble and crisis time.
- * @param {ReturnType<import('./simulation.js').createThreefoldSimulation>} state Current simulation state.
+ * @param {{episode: {gateRepaired?: boolean, gateRepairedBeforeSurge?: boolean}, player: {destroyedGeometryIds: readonly string[]}, crisis: {stage: 'rising'|'urgent'|'surge'|'aftermath'}}} state Current simulation state.
  * @returns {{gateState: 'held'|'forced-open'|'repaired', drainageState: 'dry'|'at-risk'|'flooded'|'receded'}} Gate and lower-channel outcome.
  */
 export function getThreefoldGateOutcome(state) {

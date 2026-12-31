@@ -1,4 +1,4 @@
-import { getThreefoldGateOutcome } from './outcome.js';
+import { getThreefoldGateOutcome } from '../../../../logic/core/browser/game/threefold/outcome.js';
 import { hasThreefoldQuayIriDeath } from './quay-regulator.js';
 import * as outcomes from './campaign-outcomes.js';
 import {

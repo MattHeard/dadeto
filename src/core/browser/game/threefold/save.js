@@ -1,3 +1,4 @@
+import { THREEFOLD_GATE_REPAIR_GEOMETRY_IDS } from '../../../../logic/core/browser/game/threefold/outcome.js';
 import { attachThreefoldReturnTideScene } from './return-tide-world.js';
 import {
   createThreefoldCampaignStorage,
@@ -72,7 +73,6 @@ import {
   createThreefoldEpisodeState,
   normalizeThreefoldEpisodeState,
   THREEFOLD_SIGNAL_STATION_GEOMETRY_ID,
-  THREEFOLD_GATE_REPAIR_GEOMETRY_IDS,
 } from './episode.js';
 import { normalizeThreefoldSluicePuzzle } from './water-puzzle.js';
 import {
