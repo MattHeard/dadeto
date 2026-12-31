@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { createFluidState } from '../../../../src/core/browser/game/chronoflow/chronoflow.js';
-import { getCellReadout } from '../../../../src/core/browser/game/chronoflow/cellReadout.js';
+import { getCellReadout } from '../../../../src/logic/boundary/browser/game/chronoflow/cellReadout.js';
 
 describe('Chronoflow selected-cell readout', () => {
   it('reports depth, solver-consistent hydraulic head, velocity, and terrain', () => {
@@ -42,4 +42,12 @@ describe('Chronoflow selected-cell readout', () => {
     expect(() => getCellReadout(fluid, 4)).toThrow(RangeError);
     expect(() => getCellReadout(fluid, 1.2)).toThrow(RangeError);
   });
+});
+
+it('uses both dimensions when checking a rectangular grid', () => {
+  const fluid = createFluidState({ width: 3, height: 2 });
+  expect(getCellReadout(fluid, 5)).toMatchObject({ cell: 6, row: 1 });
+  expect(() => getCellReadout(fluid, 6)).toThrow(
+    'Inspected cell must be inside the fluid grid.'
+  );
 });

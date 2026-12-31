@@ -2,7 +2,7 @@
  * Project a solver snapshot into readable measurements for one cell.
  * Hydraulic head follows the solver's normalized convention: water volume
  * plus row depth, where positive vertical direction points down.
- * @param {import('./chronoflow.js').FluidState} fluid Current solver snapshot.
+ * @param {{width:number,height:number,volume:readonly number[],velocityX:readonly number[],velocityY:readonly number[],solids:readonly boolean[]}} fluid Current solver snapshot.
  * @param {number} cell Zero-based cell index.
  * @returns {{cell: number, row: number, depth: number, hydraulicHead: number, velocityX: number, velocityY: number, solid: boolean}} Selected-cell measurements.
  */

@@ -16,10 +16,10 @@ export function getFlowVisual(velocityX, velocityY) {
   }
   const direction =
     Math.abs(velocityX) > Math.abs(velocityY)
-      ? velocityX > 0
+      ? Math.sign(velocityX) === 1
         ? 'right'
         : 'left'
-      : velocityY > 0
+      : Math.sign(velocityY) === 1
         ? 'down'
         : 'up';
   const glyphs = { right: '→', left: '←', down: '↓', up: '↑' };

@@ -284,6 +284,8 @@ function projectSharedLogic(effects) {
     'logic/core/browser/memoryStorageLens.js',
     'logic/boundary/browser/localStorageLens.js',
     'logic/core/browser/toyLayout.js',
+    'logic/boundary/browser/game/chronoflow/flowVisual.js',
+    'logic/boundary/browser/game/chronoflow/cellReadout.js',
     'logic/core/browser/game/threefold/episode-values.js',
     'logic/core/browser/game/neon-covenant/recordFromKeys.js',
     'logic/boundary/browser/chat-controller.js',

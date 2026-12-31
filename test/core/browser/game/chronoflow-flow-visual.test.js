@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { getFlowVisual } from '../../../../src/core/browser/game/chronoflow/flowVisual.js';
+import { getFlowVisual } from '../../../../src/logic/boundary/browser/game/chronoflow/flowVisual.js';
 
 describe('Chronoflow flow visual mapping', () => {
   it('keeps still and sub-threshold water quiet', () => {
@@ -28,4 +28,20 @@ describe('Chronoflow flow visual mapping', () => {
     expect(() => getFlowVisual(Number.NaN, 0)).toThrow(TypeError);
     expect(() => getFlowVisual(0, Number.POSITIVE_INFINITY)).toThrow(TypeError);
   });
+});
+
+it('includes the threshold and measures diagonal speed before capping', () => {
+  expect(getFlowVisual(0.02, 0)).toEqual({
+    direction: 'right',
+    glyph: '→',
+    strength: 0.02,
+  });
+  expect(getFlowVisual(-0.3, -0.4)).toEqual({
+    direction: 'up',
+    glyph: '↑',
+    strength: 0.5,
+  });
+  expect(() => getFlowVisual(Infinity, 1)).toThrow(
+    'Flow velocity components must be finite numbers.'
+  );
 });
