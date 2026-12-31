@@ -1,4 +1,4 @@
-import { createOpenAIChatController } from '../../openai-chat-core.js';
+import { createOpenAIChatController } from '../../../../logic/boundary/browser/chat-controller.js';
 
 /** @typedef {import('../../../../../types/allow-effects').AllowEffects} AllowEffects */
 /** @typedef {{ok: boolean, status: number, json: () => Promise<unknown>}} ProviderResponse */

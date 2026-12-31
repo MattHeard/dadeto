@@ -1,4 +1,6 @@
-/** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
+import { chatFailure } from '../../core/browser/chat-failure.js';
+
+/** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 
 /** @typedef {{role: 'user'|'assistant', content: string}} OpenAIChatMessage */
 /** @typedef {{messages: OpenAIChatMessage[], pending: boolean, error: string}} OpenAIChatState */
@@ -47,11 +49,12 @@ export function createOpenAIChatController(deps) {
       return 'rejected';
     }
 
-    const access = await resolveAccess(deps);
-    if (!access.endpoint) {
-      publish({ error: 'The chat service is not configured.' });
+    const resolved = await resolveAccess(deps);
+    if (!resolved.ok) {
+      publish({ error: resolved.error });
       return 'failed';
     }
+    const access = resolved.value;
     if (!access.token) {
       await deps.signIn();
       publish({ error: 'Sign in to send a message.' });
@@ -87,8 +90,9 @@ export function createOpenAIChatController(deps) {
       );
       const body = await response.json();
       if (!response.ok) return handleChatError(body, response.status, update);
-      const reply = readReply(body);
-      if (!reply) {
+      const reply = responseField(body, 'reply');
+      const content = typeof reply === 'string' ? reply.trim() : '';
+      if (!content) {
         update({
           pending: false,
           error: 'The chat response was incomplete. Retry it.',
@@ -97,7 +101,7 @@ export function createOpenAIChatController(deps) {
       }
       retryAttempt = null;
       update({
-        messages: [...attempt.messages, { role: 'assistant', content: reply }],
+        messages: [...attempt.messages, { role: 'assistant', content }],
         pending: false,
         error: '',
       });
@@ -114,7 +118,7 @@ export function createOpenAIChatController(deps) {
   /**
    * Resolve the current endpoint and signed-in identity.
    * @param {typeof deps} dependencies Browser dependencies.
-   * @returns {Promise<{endpoint: string, token: string, error: string}>} Endpoint and current identity token.
+   * @returns {Promise<{ok:true,value:{endpoint:string,token:string}}|{ok:false,error:string}>} Endpoint and current identity token.
    */
   async function resolveAccess(dependencies) {
     try {
@@ -122,20 +126,16 @@ export function createOpenAIChatController(deps) {
         dependencies.getEndpoint(),
         dependencies.getIdToken(),
       ]);
-      return {
-        endpoint: typeof endpoint === 'string' ? endpoint : '',
-        token: typeof token === 'string' && token ? token : '',
-        error: !endpoint
-          ? 'The chat service is not configured.'
-          : 'Sign in to send a message.',
-      };
+      if (typeof endpoint === 'string' && endpoint) {
+        return {
+          ok: true,
+          value: { endpoint, token: typeof token === 'string' ? token : '' },
+        };
+      }
     } catch {
-      return {
-        endpoint: '',
-        token: '',
-        error: 'The chat service is unavailable.',
-      };
+      // Lookup failures and missing configuration share the same public message.
     }
+    return { ok: false, error: 'The chat service is not configured.' };
   }
 
   /**
@@ -146,12 +146,11 @@ export function createOpenAIChatController(deps) {
    * @returns {'failed'} Error result.
    */
   function handleChatError(body, status, update) {
-    const errorCode =
-      isRecord(body) && typeof body.error === 'string'
-        ? body.error
-        : 'chat_unavailable';
-    if (isDefiniteFailure(status, errorCode)) retryAttempt = null;
-    update({ pending: false, error: describeChatError(errorCode) });
+    const code = responseField(body, 'error');
+    const errorCode = typeof code === 'string' ? code : 'chat_unavailable';
+    const failure = chatFailure(status, errorCode);
+    if (failure.resetAttempt) retryAttempt = null;
+    update({ pending: false, error: failure.message });
     return 'failed';
   }
 
@@ -159,59 +158,12 @@ export function createOpenAIChatController(deps) {
 }
 
 /**
- * Read the bounded assistant text from an API response.
- * @param {unknown} body Response body.
- * @returns {string|null} Assistant reply.
+ * @param {unknown} body Decoded service response.
+ * @param {'reply'|'error'} field Requested property.
+ * @returns {unknown} Field from an object response, absent for non-records.
  */
-function readReply(body) {
-  return isRecord(body) && typeof body.reply === 'string' && body.reply.trim()
-    ? body.reply.trim()
-    : null;
-}
-
-/**
- * Check whether a value is a non-array object record.
- * @param {unknown} value Candidate value.
- * @returns {value is Record<string, unknown>} Whether value is a record.
- */
-function isRecord(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-/**
- * Identify failures known to have no provider side effect.
- * @param {number} status HTTP status.
- * @param {string} error Error code.
- * @returns {boolean} Whether retry can safely use a new key.
- */
-function isDefiniteFailure(status, error) {
-  return (
-    [400, 401, 403, 413, 429].includes(status) ||
-    (status === 409 &&
-      ['insufficient_credit', 'idempotency_key_conflict'].includes(error)) ||
-    (status === 503 &&
-      [
-        'chat_unavailable',
-        'pricing_unavailable',
-        'billing_identity_unavailable',
-        'rate_limit_unavailable',
-      ].includes(error))
-  );
-}
-
-/**
- * Map a stable server error code to a user-facing message.
- * @param {string} error Stable server error code.
- * @returns {string} User-facing explanation.
- */
-function describeChatError(error) {
-  if (error === 'insufficient_credit')
-    return 'There are not enough credits for this message.';
-  if (error === 'rate_limited')
-    return 'You have reached the short-term message limit. Try again shortly.';
-  if (error === 'operation_pending')
-    return 'The previous reply is still being confirmed. Retry this message later.';
-  if (error === 'unauthorized') return 'Sign in again to send a message.';
-  if (error === 'chat_unavailable') return 'Chat is temporarily unavailable.';
-  return 'The reply could not be confirmed. Retry the same message.';
+function responseField(body, field) {
+  return body !== null && typeof body === 'object' && !Array.isArray(body)
+    ? /** @type {Record<string,unknown>} */ (body)[field]
+    : undefined;
 }
