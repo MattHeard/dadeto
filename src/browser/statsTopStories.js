@@ -1,4 +1,4 @@
-import { buildTopStoriesGraph } from '../core/browser/statsTopStories.js';
+import { buildTopStoriesGraph } from '../logic/core/browser/statsTopStories.js';
 
 /** @param {Array<{ title: string, variantCount: number }>} data */
 export function renderTopStories(data) {

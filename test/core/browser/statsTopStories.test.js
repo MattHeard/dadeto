@@ -1,4 +1,4 @@
-import { buildTopStoriesGraph } from '../../../src/core/browser/statsTopStories.js';
+import { buildTopStoriesGraph } from '../../../src/logic/core/browser/statsTopStories.js';
 
 describe('buildTopStoriesGraph', () => {
   test('builds sankey-ready data for the stats chart', () => {

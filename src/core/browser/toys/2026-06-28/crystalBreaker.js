@@ -281,7 +281,7 @@ function createInitialInputState() {
  * Creates a HUD text shape.
  * @param {number} x - x value
  * @param {string} text - text value
- * @returns {ReturnType<typeof createRectShape>} - result
+ * @returns {{type:'text',x:number,y:number,text:string,fill:string,font:string,align:'left',baseline:'alphabetic'}} HUD text payload.
  */
 function createHudTextShape(x, text) {
   return {

@@ -814,6 +814,8 @@ const logicFiles = [
   'logic/core/browser/memoryStorageLens.js',
   'logic/boundary/browser/localStorageLens.js',
   'logic/core/browser/toyLayout.js',
+  'logic/core/browser/statsTopStories.js',
+  'logic/core/browser/canvasShapes.js',
   'logic/boundary/browser/section-input.js',
   'logic/boundary/browser/realtime-voice.js',
   'logic/core/object-minute-rental-search/search-config.js',

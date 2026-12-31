@@ -1,6 +1,6 @@
 import * as plotShared from './plotShared.js';
 import { drawPixelText } from './pixelFont.js';
-import { createRectShapeFromBounds } from './canvasShapes.js';
+import { createRectShapeFromBounds } from '../../logic/core/browser/canvasShapes.js';
 
 const CANVAS_WIDTH = 320;
 const CANVAS_HEIGHT = 180;
