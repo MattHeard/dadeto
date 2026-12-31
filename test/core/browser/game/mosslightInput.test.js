@@ -64,3 +64,10 @@ test.each([
   }));
   expect(gamepadActions([null, { buttons }])).toEqual([action]);
 });
+
+test('accepts empty and sparse controller button lists', () => {
+  expect(gamepadActions([{ buttons: [] }])).toEqual([]);
+  const buttons = [];
+  buttons[4] = { pressed: true };
+  expect(gamepadActions([{ buttons }])).toEqual(['interact']);
+});
