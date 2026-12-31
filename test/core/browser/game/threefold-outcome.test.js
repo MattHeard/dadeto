@@ -2,7 +2,7 @@ import {
   restoreThreefoldSimulation,
   serializeThreefoldSimulation,
 } from '../../../../src/core/browser/game/threefold/save.js';
-import { getThreefoldGateOutcome } from '../../../../src/core/browser/game/threefold/outcome.js';
+import { getThreefoldGateOutcome } from '../../../../src/logic/core/browser/game/threefold/outcome.js';
 import { attemptThreefoldGateRepair } from '../../../../src/core/browser/game/threefold/episode.js';
 import {
   createThreefoldSimulation,

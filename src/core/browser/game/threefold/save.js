@@ -1,3 +1,4 @@
+import { THREEFOLD_GATE_REPAIR_GEOMETRY_IDS } from '../../../../logic/core/browser/game/threefold/outcome.js';
 import { attachThreefoldReturnTideScene } from './return-tide-world.js';
 import {
   createThreefoldCampaignStorage,
@@ -9,7 +10,10 @@ import {
   serializeThreefoldPressureNetwork,
 } from './pressure-network.js';
 import { parseJsonOrNull } from '../../validation.js';
-import { advanceCrisisClock, createCrisisClock } from './crisis.js';
+import {
+  advanceCrisisClock,
+  createCrisisClock,
+} from '../../../../logic/boundary/browser/game/threefold/crisis.js';
 import { createBrokenGateScene } from './gatehouse.js';
 import { isThreefoldHighWorldSceneId } from './high-world-scenes.js';
 import {
@@ -72,7 +76,6 @@ import {
   createThreefoldEpisodeState,
   normalizeThreefoldEpisodeState,
   THREEFOLD_SIGNAL_STATION_GEOMETRY_ID,
-  THREEFOLD_GATE_REPAIR_GEOMETRY_IDS,
 } from './episode.js';
 import { normalizeThreefoldSluicePuzzle } from './water-puzzle.js';
 import {

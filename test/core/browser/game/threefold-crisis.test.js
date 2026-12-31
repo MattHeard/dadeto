@@ -1,7 +1,7 @@
 import {
   advanceCrisisClock,
   createCrisisClock,
-} from '../../../../src/core/browser/game/threefold/crisis.js';
+} from '../../../../src/logic/boundary/browser/game/threefold/crisis.js';
 
 const THRESHOLDS = {
   urgentAtMinutes: 4,
@@ -103,13 +103,55 @@ describe('THREEFOLD deterministic crisis clock', () => {
 
   test.each([
     null,
-    { ...createCrisisClock(THRESHOLDS), elapsedMinutes: -1 },
-    { ...createCrisisClock(THRESHOLDS), elapsedMinutes: 16 },
-    { ...createCrisisClock(THRESHOLDS), elapsedMinutes: 5 },
-    { ...createCrisisClock(THRESHOLDS), stage: 'urgent' },
+    { thresholds: THRESHOLDS, stage: 'rising', elapsedMinutes: -1 },
+    { thresholds: THRESHOLDS, stage: 'rising', elapsedMinutes: 16 },
+    { thresholds: THRESHOLDS, stage: 'rising', elapsedMinutes: 5 },
+    { thresholds: THRESHOLDS, elapsedMinutes: 0, stage: 'urgent' },
   ])('rejects inconsistent clock state %p', clock => {
     expect(() =>
       advanceCrisisClock(clock, { type: 'wait', elapsedGameMinutes: 1 })
     ).toThrow();
   });
+});
+
+test('caps long world actions and preserves extra state', () => {
+  const clock = { ...createCrisisClock({ ...THRESHOLDS, tag: 1 }), tag: 2 };
+  expect(
+    advanceCrisisClock(clock, { type: 'travel', elapsedGameMinutes: 30 })
+  ).toEqual({ ...clock, stage: 'aftermath', elapsedMinutes: 15 });
+});
+
+test('rejects invalid saved thresholds before interpreting actions', () => {
+  expect(() => createCrisisClock(1)).toThrow(
+    'Crisis stage thresholds are required.'
+  );
+  expect(() => advanceCrisisClock(null, null)).toThrow(
+    'A crisis clock is required.'
+  );
+  expect(() => advanceCrisisClock({}, null)).toThrow(
+    'Crisis stage thresholds are required.'
+  );
+  for (const thresholds of [
+    { urgentAtMinutes: NaN },
+    { surgeAtMinutes: NaN },
+    { aftermathAtMinutes: Infinity },
+    { urgentAtMinutes: 0 },
+  ]) {
+    expect(() =>
+      advanceCrisisClock({ thresholds: { ...THRESHOLDS, ...thresholds } }, null)
+    ).toThrow('Crisis thresholds must be positive and strictly increasing.');
+  }
+  for (const [elapsedMinutes, stage] of [
+    [NaN, 'rising'],
+    [16, 'aftermath'],
+    [-1, 'rising'],
+    [9, 'urgent'],
+  ]) {
+    expect(() =>
+      advanceCrisisClock(
+        { thresholds: THRESHOLDS, elapsedMinutes, stage },
+        null
+      )
+    ).toThrow('Crisis clock state is inconsistent.');
+  }
 });

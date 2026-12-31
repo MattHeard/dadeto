@@ -1,5 +1,8 @@
 import { attachThreefoldReturnTideScene } from './return-tide-world.js';
-import { createCrisisClock, advanceCrisisClock } from './crisis.js';
+import {
+  createCrisisClock,
+  advanceCrisisClock,
+} from '../../../../logic/boundary/browser/game/threefold/crisis.js';
 import {
   getThreefoldActionDurationSeconds,
   THREEFOLD_ACTION_GAME_SECONDS,
@@ -15,7 +18,6 @@ import {
   attemptThreefoldReport,
   attemptThreefoldWithdrawal,
   createThreefoldEpisodeState,
-  THREEFOLD_GATE_REPAIR_GEOMETRY_IDS,
   THREEFOLD_LATCHFOLK_INTERACTABLE_ID,
 } from './episode.js';
 import { createBrokenGateScene } from './gatehouse.js';
@@ -61,7 +63,10 @@ import {
   recordThreefoldGrowthDeaths,
   resolveGatehouseRat,
 } from './encounter.js';
-import { getThreefoldGateOutcome } from './outcome.js';
+import {
+  getThreefoldGateOutcome,
+  THREEFOLD_GATE_REPAIR_GEOMETRY_IDS,
+} from '../../../../logic/core/browser/game/threefold/outcome.js';
 import { appendThreefoldWitnessEntry } from './witness-ledger.js';
 import {
   changeScale,

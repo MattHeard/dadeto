@@ -1,3 +1,4 @@
+import { THREEFOLD_GATE_REPAIR_GEOMETRY_IDS } from '../../../../logic/core/browser/game/threefold/outcome.js';
 import { isThreefoldInteractableInReach } from './scene-utils.js';
 import { createHierarchyActionReducer } from './logical-grid.js';
 import {
@@ -15,10 +16,6 @@ export {
 } from './gatehouse.js';
 /** Stable identifier for the authored Latchfolk watchkeeper interactable. */
 export const THREEFOLD_LATCHFOLK_INTERACTABLE_ID = 'latchfolk-watchkeeper';
-export const THREEFOLD_GATE_REPAIR_GEOMETRY_IDS = [
-  'gate-counterweight',
-  'relief-gate',
-];
 const MOORING_ID = 'ferry-mooring-line';
 const UPLAND_ROAD_ID = 'upland-road-exit';
 const GATE_REPAIR_ID = 'relief-gate-locking-pawl';
@@ -227,7 +224,7 @@ export function attemptThreefoldGateRepair(state) {
 /**
  * Resolve ferry and settlement outcomes while retaining successful warnings.
  * @param {ReturnType<typeof createThreefoldEpisodeState>} episode Current episode outcomes.
- * @param {ReturnType<import('./crisis.js').createCrisisClock>} crisis Current deterministic crisis clock.
+ * @param {ReturnType<import('../../../../logic/boundary/browser/game/threefold/crisis.js').createCrisisClock>} crisis Current deterministic crisis clock.
  * @returns {ReturnType<typeof createThreefoldEpisodeState>} Updated or unchanged episode state.
  */
 export function advanceThreefoldEpisode(episode, crisis) {

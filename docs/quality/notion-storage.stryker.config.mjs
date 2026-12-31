@@ -9,6 +9,7 @@ export default {
   ignorePatterns: [
     '**',
     '!src/logic/boundary/local/values.js',
+    '!src/logic/boundary/nullableObject.js',
     '!src/logic/boundary/local/notion-storage.js',
     '!src/logic/core/local/logic-source-paths.js',
     '!test/local/notionStorage.test.js',

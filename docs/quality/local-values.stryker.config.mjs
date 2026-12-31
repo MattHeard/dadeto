@@ -5,10 +5,14 @@ import base from '../../stryker.config.mjs';
 export default {
   ...base,
   plugins: ['@stryker-mutator/jest-runner'],
-  mutate: ['src/logic/boundary/local/values.js'],
+  mutate: [
+    'src/logic/boundary/local/values.js',
+    'src/logic/boundary/nullableObject.js',
+  ],
   ignorePatterns: [
     '**',
     '!src/logic/boundary/local/values.js',
+    '!src/logic/boundary/nullableObject.js',
     '!src/logic/core/local/logic-source-paths.js',
     '!test/core/local/notion-codex/valueHelpers.test.js',
     '!jest.config.mjs',
@@ -18,7 +22,9 @@ export default {
   jest: {
     ...base.jest,
     config: {
-      testMatch: ['<rootDir>/test/core/local/notion-codex/valueHelpers.test.js'],
+      testMatch: [
+        '<rootDir>/test/core/local/notion-codex/valueHelpers.test.js',
+      ],
     },
   },
   reporters: ['progress', 'json'],

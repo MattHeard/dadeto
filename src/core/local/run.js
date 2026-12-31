@@ -1,7 +1,5 @@
-import {
-  asNullableString,
-  asNullableObject,
-} from '../../logic/boundary/local/values.js';
+import { asNullableObject } from '../../logic/boundary/nullableObject.js';
+import { asNullableString } from '../../logic/boundary/local/values.js';
 
 /**
  * Build the local writer runtime and startup handlers.

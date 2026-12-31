@@ -39,7 +39,7 @@ import {
 import * as weftways from './weftways.js';
 import * as grainlands from './grainlands.js';
 import { getThreefoldSiltMarginWaterStatus } from './silt-margin-water.js';
-import { getThreefoldGateOutcome } from './outcome.js';
+import { getThreefoldGateOutcome } from '../../../../logic/core/browser/game/threefold/outcome.js';
 import { presentThreefoldWitnessEntry } from './witness-ledger.js';
 import { presentThreefoldTestimony } from './testimony.js';
 import {
