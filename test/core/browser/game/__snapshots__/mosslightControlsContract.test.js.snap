@@ -1,0 +1,376 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`battle actions, unassigned shortcuts and blank journal values 1`] = `
+[
+  {
+    "command": "action:strike",
+    "label": "Attack",
+  },
+  {
+    "command": "action:sing",
+    "label": "Sing",
+  },
+  {
+    "command": "action:guard",
+    "label": "Guard",
+  },
+  {
+    "command": "action:remember",
+    "label": "Remember",
+  },
+  {
+    "command": "action:tea",
+    "label": "Drink tea",
+  },
+]
+`;
+
+exports[`battle actions, unassigned shortcuts and blank journal values 2`] = `
+[
+  {
+    "command": "assign:fish",
+    "label": "Fish",
+  },
+  {
+    "command": "assign:farm",
+    "label": "Tend crop",
+  },
+  {
+    "command": "assign:wait",
+    "label": "Wait one hour",
+  },
+  {
+    "command": "assign:rest",
+    "label": "Rest until morning",
+  },
+  {
+    "command": "assign:craft",
+    "label": "Craft reed flute",
+  },
+  {
+    "command": "assign:tea",
+    "label": "Drink tea",
+  },
+  {
+    "command": "assign:sing",
+    "label": "Sing",
+  },
+  {
+    "command": "assign:guard",
+    "label": "Guard",
+  },
+  {
+    "command": "assign:remember",
+    "label": "Remember",
+  },
+]
+`;
+
+exports[`battle actions, unassigned shortcuts and blank journal values 3`] = `
+[
+  "FIELD JOURNAL",
+  "Memories 0/3",
+  "Mira bond 0",
+  "> Back",
+  "A choose  B back  X close",
+  "Y assign B",
+]
+`;
+
+exports[`battle actions, unassigned shortcuts and blank journal values 4`] = `
+[
+  "VALLEY MENU",
+  "  Inventory",
+  "  Save options",
+  "  Pause",
+  "> Fullscreen",
+  "  Return to game",
+  "A choose  B back  X close",
+  "Y assign B",
+]
+`;
+
+exports[`page actions lists its commands and visible rows 1`] = `
+[
+  {
+    "command": "action:fish",
+    "label": "Fish",
+  },
+  {
+    "command": "action:farm",
+    "label": "Tend crop",
+  },
+  {
+    "command": "action:wait",
+    "label": "Wait one hour",
+  },
+  {
+    "command": "action:rest",
+    "label": "Rest until morning",
+  },
+  {
+    "command": "action:craft",
+    "label": "Craft reed flute",
+  },
+  {
+    "command": "action:tea",
+    "label": "Drink tea",
+  },
+]
+`;
+
+exports[`page actions lists its commands and visible rows 2`] = `
+[
+  "ACTIONS",
+  "> Fish",
+  "  Tend crop",
+  "  Wait one hour",
+  "  Rest until morning",
+  "  Craft reed flute",
+  "  Drink tea",
+  "A choose  B back  X close",
+  "Y assign B",
+]
+`;
+
+exports[`page assign lists its commands and visible rows 1`] = `
+[
+  {
+    "command": "assign:fish",
+    "label": "Fish",
+  },
+  {
+    "command": "assign:farm",
+    "label": "* Tend crop",
+  },
+  {
+    "command": "assign:wait",
+    "label": "Wait one hour",
+  },
+  {
+    "command": "assign:rest",
+    "label": "Rest until morning",
+  },
+  {
+    "command": "assign:craft",
+    "label": "Craft reed flute",
+  },
+  {
+    "command": "assign:tea",
+    "label": "Drink tea",
+  },
+  {
+    "command": "assign:sing",
+    "label": "Sing",
+  },
+  {
+    "command": "assign:guard",
+    "label": "Guard",
+  },
+  {
+    "command": "assign:remember",
+    "label": "Remember",
+  },
+]
+`;
+
+exports[`page assign lists its commands and visible rows 2`] = `
+[
+  "ASSIGN B",
+  "> Fish",
+  "  * Tend crop",
+  "  Wait one hour",
+  "  Rest until morning",
+  "  Craft reed flute",
+  "  Drink tea",
+  "A choose  B back  X close",
+  "Y assign B",
+]
+`;
+
+exports[`page inventory lists its commands and visible rows 1`] = `
+[
+  {
+    "command": "page:main",
+    "label": "Back",
+  },
+]
+`;
+
+exports[`page inventory lists its commands and visible rows 2`] = `
+[
+  "INVENTORY",
+  "tea: 3",
+  "seed: 1",
+  "fruit: 2",
+  "> Back",
+  "A choose  B back  X close",
+  "Y assign B",
+]
+`;
+
+exports[`page journal lists its commands and visible rows 1`] = `
+[
+  {
+    "command": "page:main",
+    "label": "Back",
+  },
+]
+`;
+
+exports[`page journal lists its commands and visible rows 2`] = `
+[
+  "FIELD JOURNAL",
+  "Memories 2/3",
+  "Mira bond 4",
+  "active: Help",
+  "> Back",
+  "A choose  B back  X close",
+  "Y assign B",
+]
+`;
+
+exports[`page main lists its commands and visible rows 1`] = `
+[
+  {
+    "command": "page:actions",
+    "label": "Actions",
+  },
+  {
+    "command": "page:assign",
+    "label": "Assign B",
+  },
+  {
+    "command": "page:journal",
+    "label": "Field journal",
+  },
+  {
+    "command": "guide",
+    "label": "Story and help",
+  },
+  {
+    "command": "page:inventory",
+    "label": "Inventory",
+  },
+  {
+    "command": "page:saves",
+    "label": "Save options",
+  },
+  {
+    "command": "page:paused",
+    "label": "Pause",
+  },
+  {
+    "command": "fullscreen",
+    "label": "Fullscreen",
+  },
+  {
+    "command": "close",
+    "label": "Return to game",
+  },
+]
+`;
+
+exports[`page main lists its commands and visible rows 2`] = `
+[
+  "VALLEY MENU",
+  "> Actions",
+  "  Assign B",
+  "  Field journal",
+  "  Story and help",
+  "  Inventory",
+  "  Save options",
+  "A choose  B back  X close",
+  "Y assign B",
+]
+`;
+
+exports[`page paused lists its commands and visible rows 1`] = `
+[
+  {
+    "command": "page:main",
+    "label": "Back",
+  },
+]
+`;
+
+exports[`page paused lists its commands and visible rows 2`] = `
+[
+  "PAUSED",
+  "> Back",
+  "A choose  B back  X close",
+  "Y assign B",
+]
+`;
+
+exports[`page reset lists its commands and visible rows 1`] = `
+[
+  {
+    "command": "page:main",
+    "label": "Keep my progress",
+  },
+  {
+    "command": "reset",
+    "label": "Erase this slot",
+  },
+]
+`;
+
+exports[`page reset lists its commands and visible rows 2`] = `
+[
+  "ERASE THIS SLOT?",
+  "All progress will be erased.",
+  "Other slots remain safe.",
+  "> Keep my progress",
+  "  Erase this slot",
+  "A choose  B back  X close",
+  "Y assign B",
+]
+`;
+
+exports[`page saves lists its commands and visible rows 1`] = `
+[
+  {
+    "command": "save",
+    "label": "Save now",
+  },
+  {
+    "command": "slot:0",
+    "label": "Load slot 1",
+  },
+  {
+    "command": "slot:1",
+    "label": "Load slot 2",
+  },
+  {
+    "command": "slot:2",
+    "label": "Load slot 3",
+  },
+  {
+    "command": "export",
+    "label": "Export save",
+  },
+  {
+    "command": "import",
+    "label": "Import save",
+  },
+  {
+    "command": "page:reset",
+    "label": "Reset current slot",
+  },
+]
+`;
+
+exports[`page saves lists its commands and visible rows 2`] = `
+[
+  "SAVE OPTIONS",
+  "> Save now",
+  "  Load slot 1",
+  "  Load slot 2",
+  "  Load slot 3",
+  "  Export save",
+  "  Import save",
+  "A choose  B back  X close",
+  "Y assign B",
+]
+`;
