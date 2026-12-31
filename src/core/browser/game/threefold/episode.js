@@ -5,7 +5,7 @@ import {
   FERRY_OUTCOMES,
   LATCHFOLK_OUTCOMES,
   PASSENGER_OUTCOMES,
-} from './episode-values.js';
+} from '../../../../logic/core/browser/game/threefold/episode-values.js';
 import { normalizeThreefoldWitnessLedger } from './witness-ledger.js';
 import { createThreefoldTestimony } from './testimony.js';
 import { THREEFOLD_SIGNAL_STATION_GEOMETRY_ID } from './gatehouse.js';

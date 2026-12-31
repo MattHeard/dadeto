@@ -2,7 +2,7 @@ import {
   FERRY_OUTCOMES,
   LATCHFOLK_OUTCOMES,
   PASSENGER_OUTCOMES,
-} from './episode-values.js';
+} from '../../../../logic/core/browser/game/threefold/episode-values.js';
 
 const EVENT_TYPES = new Set(['choice', 'observation', 'repair']);
 const CRISIS_STAGES = new Set(['rising', 'urgent', 'surge', 'aftermath']);

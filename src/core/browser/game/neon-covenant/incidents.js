@@ -1,6 +1,6 @@
 import { LAB_CONTENT } from './content.js';
 import { evaluationComplete } from './evaluation.js';
-import { recordFromKeys } from './recordFromKeys.js';
+import { recordFromKeys } from '../../../../logic/core/browser/game/neon-covenant/recordFromKeys.js';
 const INCIDENTS = LAB_CONTENT.incidents;
 
 /**
