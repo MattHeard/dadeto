@@ -6,7 +6,7 @@ import { toFramePayload } from '../../../../src/core/browser/game/mosslight-vall
 import {
   createInputState,
   updateInput,
-} from '../../../../src/core/browser/game/mosslight-valley/input.js';
+} from '../../../../src/logic/boundary/browser/game/mosslight-valley/input.js';
 
 test('uppercase X dismisses a journal through keyboard normalization', () => {
   const input = updateInput(createInputState(), { type: 'keydown', key: 'X' });

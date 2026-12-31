@@ -1,4 +1,4 @@
-import { copyGameInputState } from '../../../../logic/core/browser/game/simulationCore.js';
+import { copyGameInputState } from '../../../../core/browser/game/simulationCore.js';
 
 /** @typedef {{held: Set<string>, pressed: Set<string>}} GameInputState */
 
@@ -30,8 +30,8 @@ export function createInputState() {
  */
 export function updateInput(state, event) {
   const key = event?.key;
-  const normalizedKey = typeof key === 'string' ? key : '';
-  const action = KEYS[normalizedKey] || KEYS[normalizedKey.toLowerCase()];
+  const action =
+    typeof key === 'string' ? KEYS[key] || KEYS[key.toLowerCase()] : undefined;
   if (!action) return state;
   const next = copyGameInputState(state);
   if (event.type === 'keydown') {
@@ -71,10 +71,10 @@ export function gamepadActions(gamepads = []) {
   const actions = [];
   const axes = pad.axes || [];
   const buttons = pad.buttons || [];
-  if (buttons[12]?.pressed || (axes[1] || 0) < -0.55) actions.push('up');
-  if (buttons[13]?.pressed || (axes[1] || 0) > 0.55) actions.push('down');
-  if (buttons[14]?.pressed || (axes[0] || 0) < -0.55) actions.push('left');
-  if (buttons[15]?.pressed || (axes[0] || 0) > 0.55) actions.push('right');
+  if (buttons[12]?.pressed || axes[1] < -0.55) actions.push('up');
+  if (buttons[13]?.pressed || axes[1] > 0.55) actions.push('down');
+  if (buttons[14]?.pressed || axes[0] < -0.55) actions.push('left');
+  if (buttons[15]?.pressed || axes[0] > 0.55) actions.push('right');
   if (buttons[0]?.pressed) actions.push('a');
   if (buttons[1]?.pressed) actions.push('b');
   if (buttons[2]?.pressed) actions.push('x');

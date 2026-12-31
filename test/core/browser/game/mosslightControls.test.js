@@ -11,7 +11,7 @@ import {
   createInputState,
   updateInput,
   gamepadActions,
-} from '../../../../src/core/browser/game/mosslight-valley/input.js';
+} from '../../../../src/logic/boundary/browser/game/mosslight-valley/input.js';
 import {
   toFramePayload,
   drawGameFrame,

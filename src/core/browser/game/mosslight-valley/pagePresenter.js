@@ -1,5 +1,8 @@
 import { createMosslightRuntime } from './runtime.js';
-import { updateInput, gamepadActions } from './input.js';
+import {
+  updateInput,
+  gamepadActions,
+} from '../../../../logic/boundary/browser/game/mosslight-valley/input.js';
 import { drawGameFrame } from './renderer.js';
 import { registerMosslightTools } from './webmcp.js';
 import { resetSavePrompt } from './save.js';
