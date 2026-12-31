@@ -1629,6 +1629,7 @@ function createCopyCloudSourcePaths(planValues) {
     'logic/boundary/browser/game/mosslight-valley/audio.js',
     'logic/boundary/browser/game/mosslight-valley/input.js',
     'logic/core/browser/game/controllerActions.js',
+    'logic/core/browser/game/the-commons-of-tomorrow/version.js',
     'logic/core/browser/game/simulationCore.js',
     'logic/boundary/nullableObject.js',
     'logic/core/browser/game/threefold/crisisTime.js',
