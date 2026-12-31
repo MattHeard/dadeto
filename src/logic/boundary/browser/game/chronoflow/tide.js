@@ -33,10 +33,8 @@ export function isTideWindowOpen(clockReading, options = {}) {
   const periodMs = options.periodMs ?? 120000;
   if (
     status !== 'synchronized' ||
-    typeof epochMs !== 'number' ||
-    !Number.isFinite(epochMs) ||
-    typeof uncertaintyMs !== 'number' ||
-    !Number.isFinite(uncertaintyMs) ||
+    !isFiniteTime(epochMs) ||
+    !isFiniteTime(uncertaintyMs) ||
     uncertaintyMs < 0
   ) {
     return false;
@@ -56,4 +54,12 @@ export function isTideWindowOpen(clockReading, options = {}) {
     phaseAt(epochMs - uncertaintyMs) === requiredPhase &&
     phaseAt(epochMs + uncertaintyMs) === requiredPhase
   );
+}
+
+/**
+ * @param {number|null} value Clock measurement.
+ * @returns {value is number} Whether the measurement is finite.
+ */
+function isFiniteTime(value) {
+  return Number.isFinite(value);
 }

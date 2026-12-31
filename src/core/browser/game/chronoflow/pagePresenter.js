@@ -13,7 +13,7 @@ import {
   readNetworkClock,
   sampleNetworkClock,
 } from '../../../../logic/boundary/browser/game/chronoflow/networkClock.js';
-import { getTidePhase, isTideWindowOpen } from './tide.js';
+import { getTidePhase, isTideWindowOpen } from '../../../../logic/boundary/browser/game/chronoflow/tide.js';
 import { getFlowVisual } from '../../../../logic/boundary/browser/game/chronoflow/flowVisual.js';
 import { getCellReadout } from '../../../../logic/boundary/browser/game/chronoflow/cellReadout.js';
 import { createChronoflowSaveStore } from './save.js';
