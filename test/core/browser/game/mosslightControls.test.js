@@ -6,7 +6,7 @@ import {
   controllerMenu,
   menuEntries,
   menuLines,
-} from '../../../../src/core/browser/game/mosslight-valley/controls.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/controls.js';
 import {
   createInputState,
   updateInput,
@@ -21,7 +21,7 @@ import {
   startBattle,
   battleAction,
 } from '../../../../src/logic/core/browser/game/mosslight-valley/combat.js';
-import { CONTENT } from '../../../../src/core/browser/game/mosslight-valley/content.js';
+import { CONTENT } from '../../../../src/logic/core/browser/game/mosslight-valley/content.js';
 import {
   createSaveAdapter,
   parseSave,

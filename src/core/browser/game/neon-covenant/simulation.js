@@ -31,7 +31,7 @@ import { orientationOrder, orientationStage } from './orientation.js';
 import {
   controllerSelection,
   withControllerSelection,
-} from '../mosslight-valley/controls.js';
+} from '../../../../logic/core/browser/game/mosslight-valley/controls.js';
 import { toFramePayload } from '../mosslight-valley/renderer.js';
 import { actForShift, availableChapterScenes } from './campaign.js';
 import { rescueConsequence } from './distress.js';
