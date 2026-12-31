@@ -1,4 +1,4 @@
-import { CONTENT } from './content.js';
+import { CONTENT } from '../../../../logic/core/browser/game/mosslight-valley/content.js';
 import {
   targetInFront,
   scheduleActors,
