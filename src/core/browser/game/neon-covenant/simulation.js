@@ -1,4 +1,7 @@
-import { createWorld, movePlayer } from '../mosslight-valley/world.js';
+import {
+  createWorld,
+  movePlayer,
+} from '../../../../logic/core/browser/game/mosslight-valley/world.js';
 import { CONTROLLER_ACTIONS } from '../../../../logic/core/browser/game/controllerActions.js';
 import { targetInFront } from '../mosslight-valley/actors.js';
 import {
@@ -734,7 +737,7 @@ export function stepNeon(
       buttons.includes(button)
     );
     if (direction && !next.moveCooldown) {
-      next.world = movePlayer(next.world, direction, content);
+      next.world = movePlayer(next.world, direction, { maps: content.maps });
       next.moveCooldown = 125;
     }
   }

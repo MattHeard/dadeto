@@ -8,7 +8,7 @@ import {
   stepGame,
 } from '../../../../src/core/browser/game/mosslight-valley/simulation.js';
 import { toFramePayload } from '../../../../src/core/browser/game/mosslight-valley/renderer.js';
-import { movePlayer } from '../../../../src/core/browser/game/mosslight-valley/world.js';
+import { movePlayer } from '../../../../src/logic/core/browser/game/mosslight-valley/world.js';
 import {
   createNeonState,
   renderNeon,

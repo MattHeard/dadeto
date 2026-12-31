@@ -8,7 +8,7 @@ import {
   createWorld,
   isBlocked,
   movePlayer,
-} from '../mosslight-valley/world.js';
+} from '../../../../logic/core/browser/game/mosslight-valley/world.js';
 import { COMMONS_CONTENT } from './content.js';
 import {
   advanceWaterPuzzle,
@@ -320,7 +320,7 @@ function stepWorld(state, pressed, content) {
   if (direction) {
     const before = next.world.player;
     const beforeMapId = next.world.mapId;
-    const world = movePlayer(next.world, direction, content);
+    const world = movePlayer(next.world, direction, { maps: content.maps });
     world.npcs = scheduleActors(content.npcs, world);
     const moved = { ...next, world };
     if (world.mapId !== beforeMapId)
