@@ -57,7 +57,7 @@ import {
   moveDialogueChoice,
   openDialogue,
 } from '../../../../src/core/browser/game/mosslight-valley/dialogue.js';
-import { createAudioAdapter } from '../../../../src/core/browser/game/mosslight-valley/audio.js';
+import { createAudioAdapter } from '../../../../src/logic/boundary/browser/game/mosslight-valley/audio.js';
 
 /** Verify the core movement and frame contract. */
 test('world entry lookup preserves order, identity, callback arguments and null absence', () => {
