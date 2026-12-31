@@ -24,7 +24,7 @@ import {
   fishAction,
   craftItem,
   addInventoryItem,
-} from './activities.js';
+} from '../../../../logic/core/browser/game/mosslight-valley/activities.js';
 import { startBattle, battleAction } from './combat.js';
 import { controllerMenu } from './controls.js';
 import * as simulationCore from '../../../../logic/core/browser/game/simulationCore.js';

@@ -45,7 +45,7 @@ import {
   fishAction,
   craftItem,
   dawnActivities,
-} from '../../../../src/core/browser/game/mosslight-valley/activities.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/activities.js';
 import {
   startBattle,
   battleAction,

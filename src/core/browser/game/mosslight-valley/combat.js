@@ -1,4 +1,4 @@
-import { addInventoryItem } from './activities.js';
+import { addInventoryItem } from '../../../../logic/core/browser/game/mosslight-valley/activities.js';
 
 /** @typedef {{id: string, name: string, hp: number, power: number, weakness: string, intent: string[]}} CombatCreature */
 /** @typedef {{creatureId: string, name: string, hp: number, maxHp: number, playerHp: number, turn: number, intent: string, status: string | null, guarding: boolean}} BattleState */
