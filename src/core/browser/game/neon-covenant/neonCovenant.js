@@ -7,7 +7,7 @@ import {
   startMosslightPage,
 } from '../mosslight-valley/pagePresenter.js';
 import { registerMosslightTools as registerGameTools } from '../mosslight-valley/webmcp.js';
-import { LAB_CONTENT } from './content.js';
+import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { migratePersonnel, validPersonnel } from './personnel.js';
 import { validIncidentChains } from './incidents.js';
 import { migratePrograms, validPrograms, researchOptions } from './research.js';

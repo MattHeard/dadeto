@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import {
   LAB_CONTENT,
   ART,
-} from '../../../../src/core/browser/game/neon-covenant/content.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/content.js';
 import {
   createLab,
   forecast,

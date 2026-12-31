@@ -11,7 +11,7 @@ import {
 import { createLab, manageLab, endShift, forecast } from './management.js';
 import { labEntries, labMenuRows } from './controls.js';
 import { availableContractPackages } from './contracts.js';
-import { LAB_CONTENT } from './content.js';
+import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { employeeThoughts } from './personnel.js';
 import {
   forecastShift,
@@ -35,7 +35,7 @@ import {
 import { toFramePayload } from '../mosslight-valley/renderer.js';
 import { actForShift, availableChapterScenes } from './campaign.js';
 import { rescueConsequence } from './distress.js';
-import { campaignEpilogue } from './epilogue.js';
+import { campaignEpilogue } from '../../../../logic/core/browser/game/neon-covenant/epilogue.js';
 import {
   applyPlanningOrder,
   clearPlanningOrders,
@@ -612,7 +612,7 @@ function lessonCommand(state, command) {
 /**
  * Describe consequences of the management resolution.
  * @param {string} outcome Resolution identity.
- * @param {Record<string, any>} lab Final campaign ledger.
+ * @param {Parameters<typeof campaignEpilogue>[1]} lab Final campaign ledger.
  * @returns {string} Epilogue text.
  */
 function endingText(outcome, lab) {

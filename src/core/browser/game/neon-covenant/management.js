@@ -1,4 +1,4 @@
-import { LAB_CONTENT } from './content.js';
+import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import {
   createInfrastructure,
   infrastructureEffects,

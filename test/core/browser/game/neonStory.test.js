@@ -2,8 +2,8 @@ import { expect, test } from '@jest/globals';
 import {
   ART,
   LAB_CONTENT,
-} from '../../../../src/core/browser/game/neon-covenant/content.js';
-import { campaignEpilogue } from '../../../../src/core/browser/game/neon-covenant/epilogue.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/content.js';
+import { campaignEpilogue } from '../../../../src/logic/core/browser/game/neon-covenant/epilogue.js';
 
 test('preserves the lab map, artwork, commercial terms and chapter text', () => {
   expect({ ART, LAB_CONTENT }).toMatchSnapshot();

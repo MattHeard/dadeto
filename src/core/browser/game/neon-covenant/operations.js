@@ -1,4 +1,4 @@
-import { LAB_CONTENT } from './content.js';
+import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { researchEffects, validPrograms } from './research.js';
 import { validEvaluations } from './evaluation.js';
 import { DEPLOYMENT_PROFILES, OPERATING_RULES } from './operationsContent.js';

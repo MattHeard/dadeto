@@ -1650,6 +1650,8 @@ function createCopyCloudSourcePaths(planValues) {
     'logic/boundary/browser/game/chronoflow/cellReadout.js',
     'logic/core/browser/game/threefold/episode-values.js',
     'logic/core/browser/game/neon-covenant/recordFromKeys.js',
+    'logic/core/browser/game/neon-covenant/content.js',
+    'logic/core/browser/game/neon-covenant/epilogue.js',
     'logic/boundary/browser/chat-controller.js',
     'logic/core/browser/chat-failure.js',
     'logic/core/browser/beta.js',
