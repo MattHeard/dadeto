@@ -1,7 +1,7 @@
 import { LAB_CONTENT } from './content.js';
 import { researchEffects, validPrograms } from './research.js';
 import { validEvaluations } from './evaluation.js';
-import { DEPLOYMENT_PROFILES, OPERATING_RULES } from './operationsContent.js';
+import { DEPLOYMENT_PROFILES, OPERATING_RULES } from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
 import { clampNumber } from '../../../index.js';
 import { infrastructureEffects } from './infrastructure.js';
 import { contractTerms as invoiceTerms } from './contracts.js';

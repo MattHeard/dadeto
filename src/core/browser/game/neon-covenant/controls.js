@@ -1,17 +1,17 @@
 import {
   RELATIONSHIP_CONTENT,
   RELATIONSHIP_RULES,
-} from './relationshipContent.js';
+} from '../../../../logic/core/browser/game/neon-covenant/relationshipContent.js';
 import { LAB_CONTENT } from './content.js';
 import { forecast } from './management.js';
 import { PERSONNEL } from './personnel.js';
 import { forecastShift, labReportLines } from './forecast.js';
 import { orientationEntries, orientationRows } from './orientation.js';
 import { researchOptions } from './research.js';
-import { EVALUATION_CASES } from './evaluationContent.js';
+import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
 import { evaluationStatus } from './evaluation.js';
 import { INFRASTRUCTURE, infrastructureEffects } from './infrastructure.js';
-import { DEPLOYMENT_PROFILES, OPERATING_RULES } from './operationsContent.js';
+import { DEPLOYMENT_PROFILES, OPERATING_RULES } from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
 import { availableContractPackages, contractTerms } from './contracts.js';
 import {
   actForShift,

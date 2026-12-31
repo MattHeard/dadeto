@@ -25,7 +25,7 @@ import { researchOptions, researchPages } from './research.js';
 import { evaluationPages } from './evaluation.js';
 import { deploymentPages } from './operations.js';
 import { relationshipPages, relationshipScene } from './relationships.js';
-import { RELATIONSHIP_CONTENT } from './relationshipContent.js';
+import { RELATIONSHIP_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/relationshipContent.js';
 import { INFRASTRUCTURE } from './infrastructure.js';
 import { orientationOrder, orientationStage } from './orientation.js';
 import {

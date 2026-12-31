@@ -1,4 +1,4 @@
-/** @type {Record<string, Record<string, number>>} Authored service profiles; financial amounts are thousands of credits. */
+/** @type {Record<string, {users: number, start: number, growth: number, inference: number, support: number, maintenanceCost: number}>} Authored service profiles; financial amounts are thousands of credits. */
 export const DEPLOYMENT_PROFILES = {
   atlas: {
     users: 200,
