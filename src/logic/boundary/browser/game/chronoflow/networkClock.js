@@ -11,8 +11,7 @@ const DEFAULT_MAX_AGE_MS = 30000;
 export function estimateNetworkClock(sample) {
   const { serverEpochMs, requestStartMs, responseEndMs } = sample;
   if (
-    typeof serverEpochMs !== 'number' ||
-    !Number.isFinite(serverEpochMs) ||
+    !isFiniteEpoch(serverEpochMs) ||
     serverEpochMs <= 0 ||
     !Number.isFinite(requestStartMs) ||
     !Number.isFinite(responseEndMs) ||
@@ -99,4 +98,12 @@ export async function sampleNetworkClock({
     requestStartMs,
     responseEndMs,
   });
+}
+
+/**
+ * @param {unknown} value Epoch supplied by the clock endpoint.
+ * @returns {value is number} Whether the epoch is a finite number.
+ */
+function isFiniteEpoch(value) {
+  return Number.isFinite(value);
 }
