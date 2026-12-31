@@ -82,3 +82,11 @@ test('missing conversations or choices do not change state', () => {
     expect(chooseDialogue(before, 0)).toBe(before);
   }
 });
+
+test('an absent line clears the preceding choices without ending the conversation', () => {
+  const first = openDialogue(state, 'iris', [lines[1], undefined, lines[2]]);
+  const gap = advanceDialogue(first);
+  expect(currentLine(gap)).toBeNull();
+  expect(gap.dialogue.choices).toEqual([]);
+  expect(currentLine(advanceDialogue(gap))).toBe(lines[2]);
+});
