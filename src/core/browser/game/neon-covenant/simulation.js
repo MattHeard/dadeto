@@ -1,7 +1,10 @@
 import { createWorld, movePlayer } from '../mosslight-valley/world.js';
 import { CONTROLLER_ACTIONS } from '../../../../logic/core/browser/game/controllerActions.js';
 import { targetInFront } from '../mosslight-valley/actors.js';
-import { openDialogue, advanceDialogue } from '../mosslight-valley/dialogue.js';
+import {
+  openDialogue,
+  advanceDialogue,
+} from '../../../../logic/core/browser/game/mosslight-valley/dialogue.js';
 import { createLab, manageLab, endShift, forecast } from './management.js';
 import { labEntries, labMenuRows } from './controls.js';
 import { availableContractPackages } from './contracts.js';

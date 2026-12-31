@@ -5,7 +5,7 @@ import {
   advanceDialogue,
   chooseDialogue,
   moveDialogueChoice,
-} from './dialogue.js';
+} from '../../../../logic/core/browser/game/mosslight-valley/dialogue.js';
 import { movePlayer, createWorld, advanceClock } from './world.js';
 import {
   recordEvent,

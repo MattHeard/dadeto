@@ -3,7 +3,7 @@ import {
   advanceDialogue,
   moveDialogueChoice,
   openDialogue,
-} from '../mosslight-valley/dialogue.js';
+} from '../../../../logic/core/browser/game/mosslight-valley/dialogue.js';
 import {
   createWorld,
   isBlocked,
