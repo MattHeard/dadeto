@@ -1,0 +1,647 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`preserves the authored chapter, schedules, map geometry and dialogue 1`] = `
+{
+  "creatures": [
+    {
+      "hp": 12,
+      "id": "mossmurmur",
+      "intent": [
+        "Nuzzle",
+        "Spore cloud",
+        "Listen",
+      ],
+      "name": "Mossmurmur",
+      "power": 2,
+      "weakness": "song",
+    },
+    {
+      "hp": 18,
+      "id": "bellwether",
+      "intent": [
+        "Ring out",
+        "Borrow a beat",
+        "Wait",
+      ],
+      "name": "Bellwether",
+      "power": 3,
+      "weakness": "memory",
+    },
+  ],
+  "crops": {
+    "moonTurnip": {
+      "days": 2,
+      "item": "moonTurnip",
+      "seasons": [
+        "spring",
+        "summer",
+      ],
+    },
+  },
+  "dialogue": {
+    "juniper": {
+      "default": [
+        {
+          "text": "I make bells for doors that have not been built yet.",
+        },
+        {
+          "text": "This one rings when someone forgets a name. It has been very busy.",
+        },
+      ],
+    },
+    "mira": {
+      "default": [
+        {
+          "text": "The valley has been humming in its sleep. I can hear it through the ferry rope.",
+        },
+        {
+          "choices": [
+            {
+              "bond": 1,
+              "label": "I will listen.",
+              "set": {
+                "miraTrust": 1,
+              },
+            },
+            {
+              "bond": 1,
+              "label": "Maybe it needs a lullaby.",
+              "set": {
+                "miraSong": 1,
+              },
+            },
+          ],
+          "text": "If you listen at the old well, tell it we are still here.",
+        },
+      ],
+      "wellOpen": [
+        {
+          "text": "You went below? Then it has started remembering us.",
+        },
+        {
+          "text": "Please bring back something that belongs to nobody.",
+        },
+      ],
+    },
+    "moth": {
+      "default": [
+        {
+          "text": "I am not a saint. I am a moth with excellent posture.",
+        },
+        {
+          "choices": [
+            {
+              "label": "A home with open windows.",
+              "set": {
+                "ending": "gentle",
+                "valleyKindness": 2,
+              },
+            },
+            {
+              "label": "A road that keeps going.",
+              "set": {
+                "ending": "wandering",
+                "valleyFreedom": 2,
+              },
+            },
+            {
+              "label": "A name it chose itself.",
+              "set": {
+                "ending": "awake",
+                "valleyIdentity": 2,
+              },
+            },
+          ],
+          "text": "The valley is dreaming of a door. What should it dream when it wakes?",
+        },
+      ],
+    },
+    "pip": {
+      "default": [
+        {
+          "text": "The fox told me the moon is a seed.",
+        },
+        {
+          "text": "Adults say the fox is imaginary. The fox says adults are imaginary.",
+        },
+      ],
+    },
+    "uncle-vale": {
+      "default": [
+        {
+          "text": "I planted turnips. The turnips planted a rumor.",
+        },
+        {
+          "text": "Water the plot, then let one day pass. Farming is mostly faith and damp shoes.",
+        },
+      ],
+    },
+  },
+  "endings": {
+    "awake": "The valley speaks its chosen name, and every villager remembers their own.",
+    "gentle": "The valley wakes slowly, keeping a little moss over its old scars.",
+    "wandering": "The valley opens its paths and carries the village toward the coast.",
+  },
+  "fish": {
+    "lanternFish": {
+      "hours": [
+        17,
+        24,
+      ],
+      "item": "lanternFish",
+      "weather": [
+        "breeze",
+        "mist",
+        "dream",
+      ],
+    },
+  },
+  "items": {
+    "dreamFragment": {
+      "kind": "memory",
+      "name": "Dream Fragment",
+    },
+    "hearthTea": {
+      "kind": "healing",
+      "name": "Hearth Tea",
+    },
+    "lanternFish": {
+      "kind": "gift",
+      "name": "Lantern Fish",
+    },
+    "moonSeed": {
+      "kind": "seed",
+      "name": "Moon Seed",
+    },
+    "moonTurnip": {
+      "kind": "gift",
+      "name": "Moon Turnip",
+    },
+    "reedFlute": {
+      "kind": "key",
+      "name": "Reed Flute",
+    },
+  },
+  "maps": {
+    "hollow": {
+      "blocked": [
+        "2,2",
+        "3,2",
+        "12,2",
+        "13,2",
+        "2,9",
+        "13,9",
+      ],
+      "exits": [
+        {
+          "map": "village",
+          "to": [
+            8,
+            1,
+          ],
+          "x": 8,
+          "y": 11,
+        },
+        {
+          "map": "orchard",
+          "to": [
+            14,
+            6,
+          ],
+          "x": 0,
+          "y": 6,
+        },
+      ],
+      "height": 12,
+      "name": "The Listening Hollow",
+      "objects": [
+        {
+          "id": "echo",
+          "kind": "memory",
+          "x": 8,
+          "y": 5,
+        },
+        {
+          "id": "heartdoor",
+          "kind": "heartdoor",
+          "x": 8,
+          "y": 2,
+        },
+        {
+          "id": "altar",
+          "kind": "crafting",
+          "x": 6,
+          "y": 5,
+        },
+        {
+          "creature": "mossmurmur",
+          "id": "guardian",
+          "kind": "encounter",
+          "x": 8,
+          "y": 8,
+        },
+      ],
+      "palette": "hollow",
+      "weather": "dream",
+      "width": 16,
+    },
+    "orchard": {
+      "blocked": [
+        "3,3",
+        "4,3",
+        "10,4",
+        "11,4",
+        "5,8",
+        "6,8",
+        "12,8",
+      ],
+      "exits": [
+        {
+          "map": "village",
+          "to": [
+            14,
+            6,
+          ],
+          "x": 0,
+          "y": 6,
+        },
+        {
+          "map": "hollow",
+          "to": [
+            1,
+            6,
+          ],
+          "x": 15,
+          "y": 6,
+        },
+      ],
+      "height": 12,
+      "name": "Old Orchard",
+      "objects": [
+        {
+          "id": "orchardplot",
+          "kind": "farm",
+          "x": 5,
+          "y": 6,
+        },
+        {
+          "id": "fox",
+          "kind": "memory",
+          "x": 10,
+          "y": 6,
+        },
+      ],
+      "palette": "orchard",
+      "weather": "sun",
+      "width": 16,
+    },
+    "shore": {
+      "blocked": [
+        "0,0",
+        "1,0",
+        "2,0",
+        "3,0",
+        "4,0",
+        "5,0",
+        "6,0",
+        "7,0",
+        "8,0",
+        "9,0",
+        "10,0",
+        "11,0",
+        "12,0",
+        "13,0",
+        "14,0",
+        "15,0",
+        "0,11",
+        "1,11",
+        "2,11",
+        "3,11",
+        "4,11",
+        "5,11",
+        "6,11",
+        "7,11",
+        "8,11",
+        "9,11",
+        "10,11",
+        "11,11",
+        "12,11",
+        "13,11",
+        "14,11",
+        "15,11",
+        "8,2",
+        "8,3",
+        "8,4",
+        "8,5",
+        "8,6",
+        "8,7",
+        "8,8",
+      ],
+      "exits": [
+        {
+          "map": "village",
+          "to": [
+            1,
+            6,
+          ],
+          "x": 15,
+          "y": 6,
+        },
+      ],
+      "height": 12,
+      "name": "Glasswater Shore",
+      "objects": [
+        {
+          "id": "fishing",
+          "kind": "fishing",
+          "x": 6,
+          "y": 6,
+        },
+        {
+          "id": "shells",
+          "kind": "memory",
+          "x": 11,
+          "y": 8,
+        },
+      ],
+      "palette": "shore",
+      "weather": "breeze",
+      "width": 16,
+    },
+    "village": {
+      "blocked": [
+        "3,2",
+        "4,2",
+        "5,2",
+        "10,2",
+        "11,2",
+        "12,2",
+        "3,3",
+        "12,3",
+        "3,4",
+        "12,4",
+        "2,8",
+        "3,8",
+        "12,8",
+        "13,8",
+        "2,9",
+        "3,9",
+        "12,9",
+        "13,9",
+      ],
+      "exits": [
+        {
+          "map": "shore",
+          "to": [
+            14,
+            6,
+          ],
+          "x": 0,
+          "y": 6,
+        },
+        {
+          "map": "orchard",
+          "to": [
+            1,
+            6,
+          ],
+          "x": 15,
+          "y": 6,
+        },
+        {
+          "map": "hollow",
+          "requires": "wellOpen",
+          "to": [
+            8,
+            10,
+          ],
+          "x": 8,
+          "y": 0,
+        },
+      ],
+      "height": 12,
+      "name": "Mosslight Village",
+      "objects": [
+        {
+          "id": "well",
+          "kind": "well",
+          "x": 8,
+          "y": 5,
+        },
+        {
+          "id": "noticeboard",
+          "kind": "noticeboard",
+          "x": 6,
+          "y": 3,
+        },
+        {
+          "id": "garden",
+          "kind": "farm",
+          "x": 5,
+          "y": 9,
+        },
+        {
+          "id": "bed",
+          "kind": "rest",
+          "x": 7,
+          "y": 7,
+        },
+      ],
+      "palette": "village",
+      "weather": "mist",
+      "width": 16,
+    },
+  },
+  "npcs": [
+    {
+      "bond": 0,
+      "id": "mira",
+      "map": "village",
+      "name": "Mira Fen",
+      "role": "ferryperson",
+      "schedule": {
+        "afternoon": [
+          "shore",
+          5,
+          5,
+        ],
+        "evening": [
+          "village",
+          8,
+          6,
+        ],
+        "morning": [
+          "village",
+          7,
+          5,
+        ],
+      },
+      "scheduleAfter": {
+        "miraTrust": {
+          "evening": [
+            "village",
+            7,
+            6,
+          ],
+        },
+      },
+      "x": 7,
+      "y": 5,
+    },
+    {
+      "bond": 0,
+      "id": "uncle-vale",
+      "map": "village",
+      "name": "Uncle Vale",
+      "role": "farmer",
+      "schedule": {
+        "afternoon": [
+          "orchard",
+          5,
+          5,
+        ],
+        "evening": [
+          "village",
+          5,
+          6,
+        ],
+        "morning": [
+          "village",
+          5,
+          6,
+        ],
+      },
+      "scheduleAfter": {
+        "gardenShared": {
+          "afternoon": [
+            "village",
+            6,
+            6,
+          ],
+        },
+      },
+      "x": 5,
+      "y": 6,
+    },
+    {
+      "bond": 0,
+      "id": "juniper",
+      "map": "village",
+      "name": "Juniper Bell",
+      "role": "bellmaker",
+      "schedule": {
+        "afternoon": [
+          "village",
+          11,
+          6,
+        ],
+        "evening": [
+          "village",
+          10,
+          7,
+        ],
+        "morning": [
+          "village",
+          10,
+          6,
+        ],
+      },
+      "x": 10,
+      "y": 6,
+    },
+    {
+      "bond": 0,
+      "id": "pip",
+      "map": "village",
+      "name": "Pip",
+      "role": "child",
+      "schedule": {
+        "afternoon": [
+          "shore",
+          7,
+          8,
+        ],
+        "evening": [
+          "village",
+          9,
+          7,
+        ],
+        "morning": [
+          "village",
+          9,
+          7,
+        ],
+      },
+      "x": 9,
+      "y": 7,
+    },
+    {
+      "bond": 0,
+      "id": "moth",
+      "map": "hollow",
+      "name": "The Moth Saint",
+      "role": "dream-guide",
+      "schedule": {
+        "afternoon": [
+          "hollow",
+          7,
+          7,
+        ],
+        "evening": [
+          "hollow",
+          8,
+          7,
+        ],
+        "morning": [
+          "hollow",
+          8,
+          7,
+        ],
+      },
+      "x": 8,
+      "y": 7,
+    },
+  ],
+  "quests": {
+    "firstListen": {
+      "description": "Visit the old well and answer Mira honestly.",
+      "goal": "wellHeard",
+      "requires": [],
+      "title": "A Noise Under the Well",
+    },
+    "gardenSong": {
+      "description": "Grow a moon turnip and bring a lantern fish to Vale.",
+      "goal": "gardenShared",
+      "requires": [
+        "wellHeard",
+      ],
+      "title": "A Garden for the Dreaming",
+    },
+    "hollowMemory": {
+      "description": "Find three dream fragments across the valley.",
+      "goal": "memoryCount:3",
+      "requires": [
+        "wellOpen",
+      ],
+      "title": "The Borrowed Memory",
+    },
+    "valleyWake": {
+      "description": "Carry the villagers’ answer to the heart door.",
+      "goal": "ending",
+      "requires": [
+        "wellOpen",
+        "gardenShared",
+        "heartOpen",
+      ],
+      "title": "What Wakes a Valley?",
+    },
+  },
+  "start": {
+    "facing": "up",
+    "map": "village",
+    "name": "Aster",
+    "x": 6,
+    "y": 6,
+  },
+}
+`;
