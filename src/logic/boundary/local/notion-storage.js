@@ -1,7 +1,7 @@
+import { asNullableObject } from '../nullableObject.js';
 import {
   asNullableString,
   asStringWithFallback,
-  asNullableObject,
   asNullableInteger,
   toSourceObject,
 } from './values.js';

@@ -1,5 +1,5 @@
 import { normalizeNotionCodexState } from '../../../../src/logic/boundary/local/notion-storage.js';
-import { asNullableObject } from '../../../../src/logic/boundary/local/values.js';
+import { asNullableObject } from '../../../../src/logic/boundary/nullableObject.js';
 import { jest } from '@jest/globals';
 import path from 'node:path';
 import { createNotionCodexStateStore } from '../../../../src/local/notion-codex/stores.js';

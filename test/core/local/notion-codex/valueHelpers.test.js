@@ -1,7 +1,7 @@
+import { asNullableObject } from '../../../../src/logic/boundary/nullableObject.js';
 import {
   asNullableString,
   asStringWithFallback,
-  asNullableObject,
   asNullableInteger,
   normalizeStringArray,
   toSourceObject,

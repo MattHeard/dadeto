@@ -1,4 +1,4 @@
-import { asNullableObject } from '../../../local/values.js';
+import { asNullableObject } from '../../../nullableObject.js';
 import {
   advanceWorldTime,
   stageAt,
