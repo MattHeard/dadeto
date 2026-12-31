@@ -1,7 +1,7 @@
-import { LAB_CONTENT } from './content.js';
+import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { researchEffects, validPrograms } from './research.js';
 import { validEvaluations } from './evaluation.js';
-import { DEPLOYMENT_PROFILES, OPERATING_RULES } from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
+import * as serviceTerms from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
 import { clampNumber } from '../../../index.js';
 import { infrastructureEffects } from './infrastructure.js';
 import { contractTerms as invoiceTerms } from './contracts.js';
@@ -14,7 +14,7 @@ import { contractTerms as invoiceTerms } from './contracts.js';
 export function createDeployments(lab) {
   /** @type {Record<string, any>} */
   const records = {};
-  for (const id of Object.keys(DEPLOYMENT_PROFILES))
+  for (const id of Object.keys(serviceTerms.DEPLOYMENT_PROFILES))
     records[id] = freshService(lab.deployed.includes(id) ? 100 : 0);
   return records;
 }
@@ -26,7 +26,9 @@ export function createDeployments(lab) {
  * @returns {void} Records the cohort, never advances a shift.
  */
 export function launchDeployment(lab, id) {
-  lab.deployments[id] = freshService(DEPLOYMENT_PROFILES[id].start);
+  lab.deployments[id] = freshService(
+    serviceTerms.DEPLOYMENT_PROFILES[id].start
+  );
 }
 
 /**
@@ -45,7 +47,7 @@ function freshService(adoption) {
  * @returns {Record<string, any>} Demand and maximum contracted revenue.
  */
 function demandFor(lab, id) {
-  const profile = DEPLOYMENT_PROFILES[id];
+  const profile = serviceTerms.DEPLOYMENT_PROFILES[id];
   const service = lab.deployments[id];
   const fraction = service.adoption / 100;
   const contractRevenue = lab.contracts
@@ -111,7 +113,7 @@ export function deploymentForecast(lab, training = 0) {
     Math.min(lab.compute, lab.cooling) - training
   );
   const supportCapacity =
-    lab.teams.service * OPERATING_RULES.supportPerEmployee;
+    lab.teams.service * serviceTerms.OPERATING_RULES.supportPerEmployee;
   const inferenceRatio =
     inferenceAvailable > 0 ? supplied(inferenceAvailable, inferenceDemand) : 0;
   const supportRatio =
@@ -122,7 +124,7 @@ export function deploymentForecast(lab, training = 0) {
         Math.min(
           inferenceRatio,
           supportRatio,
-          row.maintenance / OPERATING_RULES.healthyMaintenance
+          row.maintenance / serviceTerms.OPERATING_RULES.healthyMaintenance
         )
     );
     return {
@@ -131,7 +133,7 @@ export function deploymentForecast(lab, training = 0) {
       bottleneck: serviceConstraint(
         inferenceRatio,
         supportRatio,
-        row.maintenance / OPERATING_RULES.healthyMaintenance,
+        row.maintenance / serviceTerms.OPERATING_RULES.healthyMaintenance,
         row.adoption
       ),
       supported: Math.floor(row.support * supportRatio),
@@ -210,8 +212,8 @@ export function deploymentDelivers(flow, project) {
   );
   return Boolean(
     row &&
-      row.adoption >= OPERATING_RULES.deliveryAdoption &&
-      row.reliability >= OPERATING_RULES.deliveryReliability
+      row.adoption >= serviceTerms.OPERATING_RULES.deliveryAdoption &&
+      row.reliability >= serviceTerms.OPERATING_RULES.deliveryReliability
   );
 }
 
@@ -225,16 +227,16 @@ export function deploymentDelivers(flow, project) {
 export function settleDeployments(lab, flow, report) {
   for (const row of flow.projects) {
     const service = lab.deployments[row.id];
-    const profile = DEPLOYMENT_PROFILES[row.id];
+    const profile = serviceTerms.DEPLOYMENT_PROFILES[row.id];
     const change =
-      row.reliability >= OPERATING_RULES.deliveryReliability
+      row.reliability >= serviceTerms.OPERATING_RULES.deliveryReliability
         ? Math.floor((profile.growth * row.reliability) / 100)
         : -10;
     service.adoption = clampNumber(service.adoption + change, 0, 100);
     service.backlog = clampNumber(
       service.backlog + row.baseSupport - row.supported,
       0,
-      OPERATING_RULES.backlogLimit
+      serviceTerms.OPERATING_RULES.backlogLimit
     );
     service.maintenance = Math.max(
       0,
@@ -258,7 +260,7 @@ export function deploymentOrder(lab, command) {
     kind !== 'service' ||
     extra !== undefined ||
     !['maintain', 'triage'].includes(verb) ||
-    !Object.hasOwn(DEPLOYMENT_PROFILES, id)
+    !Object.hasOwn(serviceTerms.DEPLOYMENT_PROFILES, id)
   )
     return 'Unknown service operation.';
   if (!lab.deployed.includes(id))
@@ -271,15 +273,15 @@ export function deploymentOrder(lab, command) {
     return 'No service work is needed. Credits and attention unchanged.';
   const cost =
     verb === 'maintain'
-      ? DEPLOYMENT_PROFILES[id].maintenanceCost
-      : OPERATING_RULES.triageCost;
+      ? serviceTerms.DEPLOYMENT_PROFILES[id].maintenanceCost
+      : serviceTerms.OPERATING_RULES.triageCost;
   if (lab.cash < cost) return `Need ${cost}k credits. Service order rejected.`;
   lab.cash -= cost;
   if (verb === 'maintain') service.maintenance = 100;
   else
     service.backlog = Math.max(
       0,
-      service.backlog - OPERATING_RULES.triageTickets
+      service.backlog - serviceTerms.OPERATING_RULES.triageTickets
     );
   return `${id}: ${verb} completed for ${cost}k. Inspect tomorrow's users, reliability and invoice; no shift ended.`;
 }
@@ -295,11 +297,14 @@ export function validDeployments(lab) {
       new Set(lab.deployed).size === lab.deployed.length &&
       lab.deployed.every(
         (/** @type {any} */ id) =>
-          typeof id === 'string' && Object.hasOwn(DEPLOYMENT_PROFILES, id)
+          typeof id === 'string' &&
+          Object.hasOwn(serviceTerms.DEPLOYMENT_PROFILES, id)
       ) &&
       lab.deployments &&
       Object.keys(lab.deployments).length === 3 &&
-      Object.keys(DEPLOYMENT_PROFILES).every(id => validService(lab, id))
+      Object.keys(serviceTerms.DEPLOYMENT_PROFILES).every(id =>
+        validService(lab, id)
+      )
   );
 }
 
@@ -318,7 +323,7 @@ function validService(lab, id) {
       ) &&
       service.adoption <= 100 &&
       service.maintenance <= 100 &&
-      service.backlog <= OPERATING_RULES.backlogLimit &&
+      service.backlog <= serviceTerms.OPERATING_RULES.backlogLimit &&
       (lab.deployed.includes(id) ||
         (service.adoption === 0 &&
           service.maintenance === 100 &&
@@ -371,7 +376,7 @@ export function deploymentPages(lab, training) {
       text: `Atlas/Ghost/Lumen reach 200/80/400 users at full adoption. Good service grows adoption by 20/15/25 points per shift, scaled by reliability. Reliability below 70% loses ten adoption points. Each service worker supplies four support work; old queue adds one work per four tickets. Maintenance wears by two plus half inference demand rounded up each shift.`,
     },
     {
-      text: `Contracts need ${OPERATING_RULES.deliveryAdoption}% adoption and ${OPERATING_RULES.deliveryReliability}% reliability for delivery. Paid daily amounts are maxima, scaled by actual adoption and reliability. Inspect cases and retain release evidence. Maintenance costs Atlas6k/Ghost10k/Lumen8k and restores100%; triage costs4k and clears12 tickets. Both use one attention, neither ends a shift. Rejected or unnecessary work is free.`,
+      text: `Contracts need ${serviceTerms.OPERATING_RULES.deliveryAdoption}% adoption and ${serviceTerms.OPERATING_RULES.deliveryReliability}% reliability for delivery. Paid daily amounts are maxima, scaled by actual adoption and reliability. Inspect cases and retain release evidence. Maintenance costs Atlas6k/Ghost10k/Lumen8k and restores100%; triage costs4k and clears12 tickets. Both use one attention, neither ends a shift. Rejected or unnecessary work is free.`,
     },
   ];
 }

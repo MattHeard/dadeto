@@ -18,7 +18,7 @@ export const ART = {
  * @param {string} id Terminal identity.
  * @param {number} x Grid column.
  * @param {number} y Grid row.
- * @returns {object} Shared engine prop.
+ * @returns {{id: string, x: number, y: number, kind: string, art: string[], colours: string[]}} Shared engine prop.
  */
 function terminal(id, x, y) {
   return {
@@ -34,9 +34,9 @@ function terminal(id, x, y) {
 /**
  * Construct an authored room with visible connecting doors.
  * @param {string} name Room name.
- * @param {object[]} exits Connections.
- * @param {object[]} objects Interactables.
- * @returns {object} Shared engine map.
+ * @param {{x: number, y: number, map: string, to: number[]}[]} exits Connections.
+ * @param {ReturnType<typeof terminal>[]} objects Interactables.
+ * @returns {{name: string, width: number, height: number, palette: string, weather: string, blocked: string[], exits: {x: number, y: number, map: string, to: number[]}[], objects: ReturnType<typeof terminal>[]}} Complete room definition.
  */
 function room(name, exits, objects) {
   return {
@@ -56,7 +56,7 @@ function room(name, exits, objects) {
  * @param {string} name Handheld label.
  * @param {Record<string, number>} effects Non-default operating effects.
  * @param {string} detail Disclosed tradeoffs.
- * @returns {Record<string, any>} Complete immutable setting definition.
+ * @returns {{name: string, compute: number, pace: number, hazard: number, fee: number, cost: number, detail: string}} Complete setting definition.
  */
 function setting(name, effects, detail) {
   return {
@@ -73,8 +73,8 @@ function setting(name, effects, detail) {
 
 /**
  * Build one complete offer from its authored commercial terms.
- * @param {Record<string, any>} authored Partner-facing terms and clauses.
- * @returns {Record<string, any>} Immutable-by-convention authored package.
+ * @param {{name: string, advance: number, deadline: number, daily: number, exclusive?: boolean, attribution?: boolean, oversight?: string, serviceCost?: number, impact?: Record<string, number>}} authored Partner-facing terms and clauses.
+ * @returns {{name: string, advance: number, deadline: number, daily: number, exclusive: boolean, attribution: boolean, oversight: string, serviceCost: number, impact: Record<string, number>}} Complete contractOffer definition.
  */
 function contractOffer(authored) {
   const { impact = {}, ...terms } = authored;
@@ -100,16 +100,16 @@ function contractOffer(authored) {
  * @param {string} name Partner or client identity.
  * @param {string} project Required model.
  * @param {number} trust Existing general-trust effect at signing.
- * @param {Record<string, Record<string, any>>} packages Negotiated packages.
- * @returns {Record<string, any>} Authored contract.
+ * @param {Record<string, ReturnType<typeof contractOffer>>} packages Negotiated packages.
+ * @returns {{name: string, project: string, trust: number, advance: number, deadline: number, daily: number, packages: Record<string, ReturnType<typeof contractOffer>>}} Complete contract definition.
  */
 function contract(name, project, trust, packages) {
   const { advance, deadline, daily } = packages.balanced;
   return { name, project, trust, advance, deadline, daily, packages };
 }
 
-/** @type {Record<string, any>} Immutable chapter content; economic units are thousands of credits. */
-export const LAB_CONTENT = {
+/** Immutable chapter content; economic units are thousands of credits. */
+const chapter = {
   rescueOffers: {
     heliosBridge: {
       name: 'Helios bridge note',
@@ -614,3 +614,28 @@ export const LAB_CONTENT = {
     },
   ],
 };
+
+/**
+ * @template T
+ * @typedef {Record<string, T[keyof T]>} Catalog
+ */
+
+/**
+ * @typedef {object} Chapter
+ * @property {Catalog<typeof chapter.rescueOffers>} rescueOffers Available financing terms.
+ * @property {typeof chapter.acts} acts Calendar of campaign phases.
+ * @property {Catalog<typeof chapter.chapterScenes>} chapterScenes Archive text by milestone.
+ * @property {Record<string, Catalog<typeof chapter.incidents>[string] & {responseDetail?: string}>} incidents Possible failures and responses.
+ * @property {typeof chapter.start} start Initial player position.
+ * @property {Catalog<typeof chapter.maps>} maps Rooms and their connections.
+ * @property {typeof chapter.npcs} npcs Staff locations.
+ * @property {Catalog<typeof chapter.projects>} projects Model goals and specializations.
+ * @property {Record<string, Record<string, ReturnType<typeof setting>>>} researchSettings Choices by research category.
+ * @property {Catalog<typeof chapter.contracts>} contracts Partner packages.
+ * @property {Catalog<typeof chapter.stakeholders>} stakeholders Initial standing by group.
+ * @property {Catalog<typeof chapter.staffStories>} staffStories Personal callbacks by employee.
+ * @property {typeof chapter.introduction} introduction Opening dialogue.
+ */
+
+/** @type {Chapter} */
+export const LAB_CONTENT = chapter;

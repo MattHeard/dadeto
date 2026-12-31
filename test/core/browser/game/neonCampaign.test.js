@@ -26,7 +26,7 @@ import {
   labEntries,
   labMenuRows,
 } from '../../../../src/core/browser/game/neon-covenant/controls.js';
-import { LAB_CONTENT } from '../../../../src/core/browser/game/neon-covenant/content.js';
+import { LAB_CONTENT } from '../../../../src/logic/core/browser/game/neon-covenant/content.js';
 
 /**
  * Open the campaign board on a fresh world with a chosen calendar shift.

@@ -807,6 +807,8 @@ export function createCopyCore(options) {
       'logic/boundary/browser/game/chronoflow/cellReadout.js',
       'logic/core/browser/game/threefold/episode-values.js',
       'logic/core/browser/game/neon-covenant/recordFromKeys.js',
+      'logic/core/browser/game/neon-covenant/content.js',
+      'logic/core/browser/game/neon-covenant/epilogue.js',
       'logic/core/browser/game/neon-covenant/relationshipContent.js',
       'logic/core/browser/game/neon-covenant/operationsContent.js',
       'logic/core/browser/game/neon-covenant/evaluationContent.js',

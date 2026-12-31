@@ -2,7 +2,7 @@ import {
   RELATIONSHIP_CONTENT,
   RELATIONSHIP_RULES,
 } from '../../../../logic/core/browser/game/neon-covenant/relationshipContent.js';
-import { LAB_CONTENT } from './content.js';
+import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { forecast } from './management.js';
 import { PERSONNEL } from './personnel.js';
 import { forecastShift, labReportLines } from './forecast.js';
@@ -11,7 +11,10 @@ import { researchOptions } from './research.js';
 import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
 import { evaluationStatus } from './evaluation.js';
 import { INFRASTRUCTURE, infrastructureEffects } from './infrastructure.js';
-import { DEPLOYMENT_PROFILES, OPERATING_RULES } from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
+import {
+  DEPLOYMENT_PROFILES,
+  OPERATING_RULES,
+} from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
 import { availableContractPackages, contractTerms } from './contracts.js';
 import {
   actForShift,
