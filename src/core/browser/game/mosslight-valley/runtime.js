@@ -3,7 +3,7 @@ import { createAudioAdapter } from '../../../../logic/boundary/browser/game/moss
 import { createSimulation, stepGame, finishChapter } from './simulation.js';
 import { createSaveAdapter } from './save.js';
 import { toFramePayload } from './renderer.js';
-import { questJournal } from './quests.js';
+import { questJournal } from '../../../../logic/core/browser/game/mosslight-valley/quests.js';
 
 /**
  * Compose episode systems behind one lifecycle and deterministic step API.

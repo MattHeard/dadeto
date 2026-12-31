@@ -9,7 +9,7 @@ import {
 } from '../../../../src/core/browser/game/mosslight-valley/renderer.js';
 import { startBattle } from '../../../../src/core/browser/game/mosslight-valley/combat.js';
 import { openDialogue } from '../../../../src/core/browser/game/mosslight-valley/dialogue.js';
-import { selectEnding } from '../../../../src/core/browser/game/mosslight-valley/quests.js';
+import { selectEnding } from '../../../../src/logic/core/browser/game/mosslight-valley/quests.js';
 import { drawPixelText } from '../../../../src/core/browser/pixelFont.js';
 import { drawCanvasDoodle } from '../../../../src/core/browser/canvasDoodleCore.js';
 

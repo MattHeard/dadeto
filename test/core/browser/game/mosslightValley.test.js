@@ -39,7 +39,7 @@ import {
   questAvailable,
   selectEnding,
   recordEvent,
-} from '../../../../src/core/browser/game/mosslight-valley/quests.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/quests.js';
 import {
   farmAction,
   fishAction,
