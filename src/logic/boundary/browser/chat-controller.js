@@ -1,6 +1,6 @@
-import { chatFailure } from '../../logic/core/browser/chat-failure.js';
+import { chatFailure } from '../../core/browser/chat-failure.js';
 
-/** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
+/** @typedef {import('../../../../types/allow-effects').AllowEffects} AllowEffects */
 
 /** @typedef {{role: 'user'|'assistant', content: string}} OpenAIChatMessage */
 /** @typedef {{messages: OpenAIChatMessage[], pending: boolean, error: string}} OpenAIChatState */
@@ -89,8 +89,9 @@ export function createOpenAIChatController(deps) {
       );
       const body = await response.json();
       if (!response.ok) return handleChatError(body, response.status, update);
-      const reply = readReply(body);
-      if (!reply) {
+      const reply = responseField(body, 'reply');
+      const content = typeof reply === 'string' ? reply.trim() : '';
+      if (!content) {
         update({
           pending: false,
           error: 'The chat response was incomplete. Retry it.',
@@ -99,7 +100,7 @@ export function createOpenAIChatController(deps) {
       }
       retryAttempt = null;
       update({
-        messages: [...attempt.messages, { role: 'assistant', content: reply }],
+        messages: [...attempt.messages, { role: 'assistant', content }],
         pending: false,
         error: '',
       });
@@ -116,7 +117,7 @@ export function createOpenAIChatController(deps) {
   /**
    * Resolve the current endpoint and signed-in identity.
    * @param {typeof deps} dependencies Browser dependencies.
-   * @returns {Promise<{endpoint: string, token: string, error: string}>} Endpoint and current identity token.
+   * @returns {Promise<{endpoint: string, token: string}>} Endpoint and current identity token.
    */
   async function resolveAccess(dependencies) {
     try {
@@ -126,17 +127,10 @@ export function createOpenAIChatController(deps) {
       ]);
       return {
         endpoint: typeof endpoint === 'string' ? endpoint : '',
-        token: typeof token === 'string' && token ? token : '',
-        error: !endpoint
-          ? 'The chat service is not configured.'
-          : 'Sign in to send a message.',
+        token: typeof token === 'string' ? token : '',
       };
     } catch {
-      return {
-        endpoint: '',
-        token: '',
-        error: 'The chat service is unavailable.',
-      };
+      return { endpoint: '', token: '' };
     }
   }
 
@@ -148,10 +142,8 @@ export function createOpenAIChatController(deps) {
    * @returns {'failed'} Error result.
    */
   function handleChatError(body, status, update) {
-    const errorCode =
-      isRecord(body) && typeof body.error === 'string'
-        ? body.error
-        : 'chat_unavailable';
+    const code = responseField(body, 'error');
+    const errorCode = typeof code === 'string' ? code : 'chat_unavailable';
     const failure = chatFailure(status, errorCode);
     if (failure.resetAttempt) retryAttempt = null;
     update({ pending: false, error: failure.message });
@@ -162,21 +154,12 @@ export function createOpenAIChatController(deps) {
 }
 
 /**
- * Read the bounded assistant text from an API response.
- * @param {unknown} body Response body.
- * @returns {string|null} Assistant reply.
+ * @param {unknown} body Decoded service response.
+ * @param {'reply'|'error'} field Requested property.
+ * @returns {unknown} Field from an object response, absent for non-records.
  */
-function readReply(body) {
-  return isRecord(body) && typeof body.reply === 'string' && body.reply.trim()
-    ? body.reply.trim()
-    : null;
-}
-
-/**
- * Check whether a value is a non-array object record.
- * @param {unknown} value Candidate value.
- * @returns {value is Record<string, unknown>} Whether value is a record.
- */
-function isRecord(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
+function responseField(body, field) {
+  return body !== null && typeof body === 'object' && !Array.isArray(body)
+    ? /** @type {Record<string,unknown>} */ (body)[field]
+    : undefined;
 }

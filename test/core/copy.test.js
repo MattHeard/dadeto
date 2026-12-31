@@ -814,6 +814,7 @@ const logicFiles = [
   'logic/core/browser/memoryStorageLens.js',
   'logic/boundary/browser/localStorageLens.js',
   'logic/core/browser/toyLayout.js',
+  'logic/boundary/browser/chat-controller.js',
   'logic/core/browser/chat-failure.js',
   'logic/core/browser/beta.js',
   'logic/core/browser/chat-view.js',

@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { createOpenAIChatController } from '../../../src/core/browser/openai-chat-core.js';
+import { createOpenAIChatController } from '../../../src/logic/boundary/browser/chat-controller.js';
 
 const allowEffects = Object.freeze({ request: true });
 
@@ -341,13 +341,11 @@ it.each([
   'for %i and %s the next send resets the attempt only when definite (%s)',
   async (status, error, reset) => {
     const deps = createDependencies({
-      postMessage: jest
-        .fn()
-        .mockResolvedValue({
-          ok: false,
-          status,
-          json: async () => ({ error }),
-        }),
+      postMessage: jest.fn().mockResolvedValue({
+        ok: false,
+        status,
+        json: async () => ({ error }),
+      }),
     });
     const controller = createOpenAIChatController(deps);
     await controller.send('message');
@@ -355,3 +353,48 @@ it.each([
     expect(deps.createIdempotencyKey).toHaveBeenCalledTimes(reset ? 2 : 1);
   }
 );
+
+it('retains the last ten messages, trims replies and isolates state snapshots', async () => {
+  const postMessage = jest
+    .fn()
+    .mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ reply: '  ok  ' }),
+    });
+  const controller = createOpenAIChatController(
+    createDependencies({ postMessage })
+  );
+  for (let i = 0; i < 7; i++)
+    expect(await controller.send(String(i))).toBe('sent');
+  const history = postMessage.mock.calls[6][4];
+  expect(history).toHaveLength(11);
+  expect(history[0]).toEqual({ role: 'user', content: '1' });
+  const snapshot = controller.getState();
+  expect(snapshot.messages.at(-1)).toEqual({
+    role: 'assistant',
+    content: 'ok',
+  });
+  snapshot.messages[0].content = 'changed';
+  expect(controller.getState().messages[0].content).toBe('1');
+});
+
+it.each([
+  Object.assign([], { reply: 'bad' }),
+  Object.assign(() => {}, { reply: 'bad' }),
+  { reply: 7 },
+])('rejects invalid reply shape %#', async body => {
+  const controller = createOpenAIChatController(
+    createDependencies({
+      postMessage: async () => ({
+        ok: true,
+        status: 200,
+        json: async () => body,
+      }),
+    })
+  );
+  expect(await controller.send('test')).toBe('failed');
+  expect(controller.getState().error).toBe(
+    'The chat response was incomplete. Retry it.'
+  );
+});
