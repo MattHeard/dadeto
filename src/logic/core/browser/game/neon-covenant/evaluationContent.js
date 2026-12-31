@@ -4,13 +4,13 @@
  * @param {string} scene Sable's concrete test scenario.
  * @param {string[]} dependencies Relevant mutable research inputs.
  * @param {string} failure Actionable finding description.
- * @returns {Record<string, any>} Immutable test definition.
+ * @returns {{name: string, scene: string, dependencies: string[], failure: string, cost: number, capacity: number}} Immutable test definition.
  */
 function probe(name, scene, dependencies, failure) {
   return { name, scene, dependencies, failure, cost: 2, capacity: 2 };
 }
 
-/** @type {Record<string, Record<string, any>>} Authored representative cases; money is thousands of credits. */
+/** @type {Record<string, Record<string, ReturnType<typeof probe>>>} Authored representative cases; money is thousands of credits. */
 export const EVALUATION_CASES = {
   atlas: {
     reliability: probe(

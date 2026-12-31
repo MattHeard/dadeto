@@ -12,9 +12,9 @@ import { migratePersonnel, validPersonnel } from './personnel.js';
 import { validIncidentChains } from './incidents.js';
 import { migratePrograms, validPrograms, researchOptions } from './research.js';
 import { migrateEvaluations, validEvaluations } from './evaluation.js';
-import { EVALUATION_CASES } from './evaluationContent.js';
+import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
 import { migrateDeployments, validDeployments } from './operations.js';
-import { DEPLOYMENT_PROFILES } from './operationsContent.js';
+import { DEPLOYMENT_PROFILES } from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
 import { labReportLines, readableLabPages } from './forecast.js';
 import { migrateRelationships, validRelationships } from './relationships.js';
 import {
@@ -22,7 +22,7 @@ import {
   migrateInfrastructure,
   validInfrastructure,
 } from './infrastructure.js';
-import { RELATIONSHIP_CONTENT } from './relationshipContent.js';
+import { RELATIONSHIP_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/relationshipContent.js';
 import { neonAudio } from './audio.js';
 import {
   availableContractPackages,

@@ -1,13 +1,13 @@
 import { expect, test } from '@jest/globals';
-import { EVALUATION_CASES } from '../../../../src/core/browser/game/neon-covenant/evaluationContent.js';
+import { EVALUATION_CASES } from '../../../../src/logic/core/browser/game/neon-covenant/evaluationContent.js';
 import {
   DEPLOYMENT_PROFILES,
   OPERATING_RULES,
-} from '../../../../src/core/browser/game/neon-covenant/operationsContent.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/operationsContent.js';
 import {
   RELATIONSHIP_CONTENT,
   RELATIONSHIP_RULES,
-} from '../../../../src/core/browser/game/neon-covenant/relationshipContent.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/relationshipContent.js';
 
 test('preserves evaluation scenarios, dependencies and findings', () => {
   expect(EVALUATION_CASES).toMatchSnapshot();

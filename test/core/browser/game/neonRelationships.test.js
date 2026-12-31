@@ -33,7 +33,7 @@ import { migrateContracts } from '../../../../src/core/browser/game/neon-covenan
 import { migrateCampaignAct } from '../../../../src/core/browser/game/neon-covenant/campaign.js';
 import { migrateDistress } from '../../../../src/core/browser/game/neon-covenant/distress.js';
 import { migratePlanning } from '../../../../src/core/browser/game/neon-covenant/planning.js';
-import { RELATIONSHIP_CONTENT } from '../../../../src/core/browser/game/neon-covenant/relationshipContent.js';
+import { RELATIONSHIP_CONTENT } from '../../../../src/logic/core/browser/game/neon-covenant/relationshipContent.js';
 import { createDeployments } from '../../../../src/core/browser/game/neon-covenant/operations.js';
 
 /**

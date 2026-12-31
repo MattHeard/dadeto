@@ -1,4 +1,4 @@
-/** @type {Record<string, Record<string, any>>} Authored commitments and personal callbacks, separate from saved records. */
+/** @type {Record<string, {name: string, promise: string, condition: string, repairCost: number, scenes: Record<string, string>}>} Authored commitments and personal callbacks, separate from saved records. */
 export const RELATIONSHIP_CONTENT = {
   ada: {
     name: 'Ada',
