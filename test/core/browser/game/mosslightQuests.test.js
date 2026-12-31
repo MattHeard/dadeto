@@ -32,7 +32,8 @@ test('events keep journal order, deduplicate names and count every fragment', ()
     dreamFragment: true,
     memoryCount: 1,
   });
-  const second = recordEvent(first, 'gate_is_open', false);
+  const event = 'gate_is_open';
+  const second = recordEvent(first, event, false);
   expect(second.toast).toBe('gate is open');
   const last = recordEvent(second, 'dreamFragment');
   expect(last).toEqual({
@@ -41,7 +42,7 @@ test('events keep journal order, deduplicate names and count every fragment', ()
       time: 4,
       flags: {
         met: true,
-        gate_is_open: false,
+        [event]: false,
         dreamFragment: true,
         memoryCount: 2,
       },
