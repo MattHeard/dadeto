@@ -27,13 +27,13 @@ import {
   isBlocked,
   findExit,
   findWorldEntry,
-} from '../../../../src/core/browser/game/mosslight-valley/world.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/world.js';
 import {
   scheduleActors,
   animateActor,
   actorAt,
   targetInFront,
-} from '../../../../src/core/browser/game/mosslight-valley/actors.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/actors.js';
 import {
   questJournal,
   questAvailable,

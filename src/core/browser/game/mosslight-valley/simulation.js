@@ -1,12 +1,19 @@
 import { CONTENT } from './content.js';
-import { targetInFront, scheduleActors } from './actors.js';
+import {
+  targetInFront,
+  scheduleActors,
+} from '../../../../logic/core/browser/game/mosslight-valley/actors.js';
 import {
   openDialogue,
   advanceDialogue,
   chooseDialogue,
   moveDialogueChoice,
 } from '../../../../logic/core/browser/game/mosslight-valley/dialogue.js';
-import { movePlayer, createWorld, advanceClock } from './world.js';
+import {
+  movePlayer,
+  createWorld,
+  advanceClock,
+} from '../../../../logic/core/browser/game/mosslight-valley/world.js';
 import {
   recordEvent,
   selectEnding,
@@ -147,7 +154,10 @@ export function stepGame(
     }
     if (pressed.includes('interact') || pressed.includes('confirm'))
       next = interact(next, content);
-    if (pressed.includes('farm') && targetInFront(next).object?.kind === 'farm')
+    if (
+      pressed.includes('farm') &&
+      targetInFront({ world: next.world }).object?.kind === 'farm'
+    )
       next = farmAction(next, content);
     if (pressed.includes('fish')) next = fishAction(next, content);
     if (pressed.includes('craft'))
@@ -266,7 +276,7 @@ function openGuide(state, content) {
  * @returns {Record<string, any>} State after interaction.
  */
 function interact(state, content) {
-  const { actor, object } = targetInFront(state);
+  const { actor, object } = targetInFront({ world: state.world });
   if (actor) {
     const node = content.dialogue[actor.id]?.[
       state.world.flags.wellOpen ? 'wellOpen' : 'default'

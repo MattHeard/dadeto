@@ -1,4 +1,4 @@
-import { cameraFor } from './world.js';
+import { cameraFor } from '../../../../logic/core/browser/game/mosslight-valley/world.js';
 import { generateBackgroundTile } from './tileGenerator.js';
 import { spriteShapes } from './sprites.js';
 import { crossingPixels } from './scenery.js';

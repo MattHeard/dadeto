@@ -1,8 +1,8 @@
 /** @typedef {{x: number, y: number, requires?: string, map: string, to: [number, number]}} MapExit */
 /** @typedef {{width: number, height: number, blocked: string[], exits: MapExit[], objects?: {x: number, y: number, id?: string, kind?: string}[]}} WorldMap */
 /** @typedef {{x: number, y: number, facing: string}} WorldPlayer */
-/** @typedef {{mapId: string, map: WorldMap, player: WorldPlayer, time: number, day: number, flags: Record<string, any>, npcs?: {id: string, map: string, x: number, y: number}[], [key: string]: any}} WorldState */
-/** @typedef {Record<string, any> & {start: {map: string, x: number, y: number, facing: string}, maps: Record<string, WorldMap>, npcs: {id: string}[]}} WorldContent */
+/** @typedef {{mapId: string, map: WorldMap, player: WorldPlayer, time: number, day: number, flags: Record<string, boolean | string | number>, npcs?: {id: string, map: string, x: number, y: number}[], location: string, season: string, weather: string, relationships: Record<string, number>, transition: number}} WorldState */
+/** @typedef {{start: {map: string, x: number, y: number, facing: string}, maps: Record<string, WorldMap>, npcs: {id: string}[]}} WorldContent */
 /**
  * Find the first eligible world entry, with null representing absence.
  * @template T
@@ -14,6 +14,15 @@ export function findWorldEntry(entries, eligible) {
   return entries.find(eligible) ?? null;
 }
 /**
+ * @param {WorldMap} map Tile bounds.
+ * @param {number} x Horizontal coordinate.
+ * @param {number} y Vertical coordinate.
+ * @returns {boolean} Whether the tile lies beyond the map.
+ */
+function outsideMap(map, x, y) {
+  return x < 0 || y < 0 || x >= map.width || y >= map.height;
+}
+/**
  * Whether a tile is outside, explicitly blocked, or occupied by a world object.
  * @param {WorldMap} map Map geometry and blocked tiles.
  * @param {number} x Horizontal tile coordinate.
@@ -21,13 +30,11 @@ export function findWorldEntry(entries, eligible) {
  * @returns {boolean} Whether movement is blocked.
  */
 export function isBlocked(map, x, y) {
+  const tile = `${x},${y}`;
   return (
-    x < 0 ||
-    y < 0 ||
-    x >= map.width ||
-    y >= map.height ||
-    map.blocked.includes(`${x},${y}`) ||
-    Boolean(map.objects?.some(object => object.x === x && object.y === y))
+    outsideMap(map, x, y) ||
+    map.blocked.some(blocked => blocked === tile) ||
+    (map.objects?.some(object => object.x === x && object.y === y) ?? false)
   );
 }
 /**
@@ -35,7 +42,7 @@ export function isBlocked(map, x, y) {
  * @param {WorldMap} map Map exits.
  * @param {number} x Horizontal tile coordinate.
  * @param {number} y Vertical tile coordinate.
- * @param {Record<string, any>} flags Current story flags.
+ * @param {WorldState['flags']} flags Current story flags.
  * @returns {MapExit | null} Eligible exit at the coordinate.
  */
 export function findExit(map, x, y, flags) {
@@ -49,7 +56,7 @@ export function findExit(map, x, y, flags) {
  * Move in one grid direction and transition maps when crossing an exit.
  * @param {WorldState} world Current world state.
  * @param {string} direction Movement direction.
- * @param {Record<string, any>} content Authored world maps and NPCs.
+ * @param {Pick<WorldContent, 'maps'>} content Authored world maps and NPCs.
  * @returns {WorldState} Updated world state.
  */
 export function movePlayer(world, direction, content) {
@@ -60,8 +67,7 @@ export function movePlayer(world, direction, content) {
   const player = { ...world.player, facing: direction };
   const x = player.x + delta[0];
   const y = player.y + delta[1];
-  const outside =
-    x < 0 || y < 0 || x >= world.map.width || y >= world.map.height;
+  const outside = outsideMap(world.map, x, y);
   const exit =
     findExit(world.map, x, y, world.flags) ||
     (outside ? findExit(world.map, player.x, player.y, world.flags) : null);
