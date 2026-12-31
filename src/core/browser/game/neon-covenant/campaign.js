@@ -1,4 +1,4 @@
-import { LAB_CONTENT } from './content.js';
+import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 
 /** @type {Record<string, (lab: Record<string, any>, shift: number) => boolean>} */
 const CHAPTER_SCENES = {

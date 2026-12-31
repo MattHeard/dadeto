@@ -1,5 +1,5 @@
 import { manageLab } from './management.js';
-import { LAB_CONTENT } from './content.js';
+import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 
 /**
  * Read the first-shift curriculum without inventing history for older saves.

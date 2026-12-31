@@ -1,5 +1,5 @@
 import { createLab } from '../../../../src/core/browser/game/neon-covenant/management.js';
-import { campaignEpilogue } from '../../../../src/core/browser/game/neon-covenant/epilogue.js';
+import { campaignEpilogue } from '../../../../src/logic/core/browser/game/neon-covenant/epilogue.js';
 
 const CLOSINGS = [
   ['insolvent', [], 'creditors take control'],

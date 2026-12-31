@@ -1,5 +1,5 @@
 import { clampNumber } from '../../../index.js';
-import { LAB_CONTENT } from './content.js';
+import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { validInfrastructure } from './infrastructure.js';
 import { evaluationComplete } from './evaluation.js';
 

@@ -1,6 +1,16 @@
 import { LAB_CONTENT } from './content.js';
 
-/** @typedef {Record<string, any>} EpilogueCampaign */
+/**
+ * @typedef {object} EpilogueCampaign
+ * @property {string[]} deployed Released project identifiers.
+ * @property {Record<string, {settings: {specialization: string, size: string, hosting: string, oversight: string}}>} programs Final settings.
+ * @property {{name: string, role: string}[]} employees Closing roster.
+ * @property {Record<string, number>} stakeholderStanding Closing scores.
+ * @property {number} morale Team morale.
+ * @property {number} incidents Recorded incidents.
+ * @property {number} debt Outstanding debt.
+ * @property {{id: string} | null} [rescueFinancing] Signed financing.
+ */
 
 /**
  * Summarize the actual people, operating choices and obligations at closing.
@@ -11,7 +21,7 @@ import { LAB_CONTENT } from './content.js';
 export function campaignEpilogue(outcome, lab) {
   const releases = lab.deployed.length
     ? lab.deployed
-        .map((/** @type {string} */ id) => {
+        .map(id => {
           const project = LAB_CONTENT.projects[id];
           const settings = lab.programs[id].settings;
           return `${project.name.split(' / ')[0]} / ${settings.specialization} / ${settings.size} / ${settings.hosting} / ${settings.oversight}`;
@@ -19,10 +29,7 @@ export function campaignEpilogue(outcome, lab) {
         .join('; ')
     : 'no model released';
   const people = lab.employees
-    .map(
-      (/** @type {{name: string, role: string}} */ person) =>
-        `${person.name} / ${person.role}`
-    )
+    .map(person => `${person.name} / ${person.role}`)
     .join(', ');
   const strongest = Object.keys(LAB_CONTENT.stakeholders).reduce(
     (best, id) =>

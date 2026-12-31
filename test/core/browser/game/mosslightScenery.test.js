@@ -13,7 +13,7 @@ import {
   createNeonState,
   renderNeon,
 } from '../../../../src/core/browser/game/neon-covenant/simulation.js';
-import { LAB_CONTENT } from '../../../../src/core/browser/game/neon-covenant/content.js';
+import { LAB_CONTENT } from '../../../../src/logic/core/browser/game/neon-covenant/content.js';
 
 const palette = ['#182f36', '#315744', '#bfd77c', '#e9d88d'];
 

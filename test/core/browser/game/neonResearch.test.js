@@ -1,4 +1,4 @@
-import { LAB_CONTENT } from '../../../../src/core/browser/game/neon-covenant/content.js';
+import { LAB_CONTENT } from '../../../../src/logic/core/browser/game/neon-covenant/content.js';
 import {
   createLab,
   manageLab,
