@@ -1,4 +1,4 @@
-import { renderOpenAIChatState } from '../../../src/core/browser/openai-chat-renderer-core.js';
+import { renderOpenAIChatState } from '../../../src/browser/openai-chat-renderer.js';
 
 test('renders an idle chat with its default status and enabled send control', () => {
   const renderedMessages = [];
@@ -52,4 +52,22 @@ test('renders an idle chat with its default status and enabled send control', ()
 
   expect(statusNode.textContent).toBe('The message could not be sent.');
   expect(statusNode.dataset.error).toBe('true');
+});
+
+test('shows pending status and disables submission while replacing stale messages', () => {
+  const messages = {
+    replaceChildren(...items) {
+      expect(items).toEqual([]);
+    },
+  };
+  const status = { dataset: {} };
+  const button = { disabled: false };
+  renderOpenAIChatState(
+    { messages: [], pending: true, error: '' },
+    messages,
+    status,
+    button
+  );
+  expect(status.textContent).toBe('Waiting for the reply…');
+  expect(button.disabled).toBe(true);
 });

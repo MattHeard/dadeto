@@ -108,7 +108,7 @@ jest.unstable_mockModule('../../../src/core/browser/error-beacon.js', () => ({
   },
   createErrorBeaconReporter: mockCreateErrorBeaconReporter,
 }));
-jest.unstable_mockModule('../../../src/core/browser/beta.js', () => ({
+jest.unstable_mockModule('../../../src/logic/core/browser/beta.js', () => ({
   revealBetaArticles: mockRevealBetaArticles,
 }));
 jest.unstable_mockModule(
