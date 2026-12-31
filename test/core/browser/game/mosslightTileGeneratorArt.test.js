@@ -15,7 +15,7 @@ test.each(['lab', 'shore', 'orchard', 'hollow', 'village'])(
   }
 );
 test('blocked tiles preserve the ground under roof and wall pixels', () => {
-  for (const roof of [true, false]) {
+  for (const roof of [true, false, undefined]) {
     const surface = { region: 'village', palette };
     const [bed, ...obstacle] = generateBackgroundTile({ x: 1, y: 2 }, surface, {
       blocked: true,
