@@ -7,7 +7,7 @@ import {
   wrapDialogueText,
   wrapMenuRows,
 } from '../../../../src/core/browser/game/mosslight-valley/renderer.js';
-import { startBattle } from '../../../../src/core/browser/game/mosslight-valley/combat.js';
+import { startBattle } from '../../../../src/logic/core/browser/game/mosslight-valley/combat.js';
 import { openDialogue } from '../../../../src/logic/core/browser/game/mosslight-valley/dialogue.js';
 import { selectEnding } from '../../../../src/logic/core/browser/game/mosslight-valley/quests.js';
 import { drawPixelText } from '../../../../src/core/browser/pixelFont.js';

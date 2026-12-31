@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import { CONTENT } from '../../../../src/core/browser/game/mosslight-valley/content.js';
 import { createSimulation } from '../../../../src/core/browser/game/mosslight-valley/simulation.js';
-import { startBattle } from '../../../../src/core/browser/game/mosslight-valley/combat.js';
+import { startBattle } from '../../../../src/logic/core/browser/game/mosslight-valley/combat.js';
 import { serializeSave } from '../../../../src/core/browser/game/mosslight-valley/save.js';
 import {
   createMosslightPageEnvironment,

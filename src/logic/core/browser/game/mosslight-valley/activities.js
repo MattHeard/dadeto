@@ -1,5 +1,5 @@
 /** @typedef {{crop: string | null, plantedDay: number | null, wateredDay: number | null}} FarmPlot */
-/** @typedef {Record<string, any> & {farm: FarmPlot, inventory: Record<string, number>, world: {day: number, season: string, mapId: string, weather: string, time: number}}} ActivityState */
+/** @typedef {{toast?: string, farm: FarmPlot, inventory: Record<string, number>, world: {day: number, season: string, mapId: string, weather: string, time: number}}} ActivityState */
 /** @typedef {{days: number, seasons: string[], item: string}} CropDefinition */
 /** @typedef {{weather: string[], hours: [number, number], item: string}} FishDefinition */
 /** @typedef {{crops: Record<string, CropDefinition>, fish: Record<string, FishDefinition>}} ActivityContent */
@@ -46,14 +46,11 @@ export function farmAction(state, content) {
   if (
     plot.plantedDay !== null &&
     state.world.day - plot.plantedDay >= crop.days &&
-    crop.seasons.includes(state.world.season)
+    crop.seasons.some(season => season === state.world.season)
   )
     return {
       ...state,
-      inventory: {
-        ...state.inventory,
-        [crop.item]: (state.inventory[crop.item] || 0) + 1,
-      },
+      inventory: addInventoryItem(state.inventory, crop.item),
       farm: { crop: null, plantedDay: null, wateredDay: null },
       toast: 'A moon turnip glows in your hands.',
     };
@@ -76,17 +73,14 @@ export function fishAction(state, content) {
     return { ...state, toast: 'The fishing line needs water.' };
   const found = Object.values(content.fish).find(
     fish =>
-      fish.weather.includes(state.world.weather) &&
+      fish.weather.some(weather => weather === state.world.weather) &&
       state.world.time >= fish.hours[0] &&
       state.world.time < fish.hours[1]
   );
   if (!found) return { ...state, toast: 'Only your reflection bites.' };
   return {
     ...state,
-    inventory: {
-      ...state.inventory,
-      [found.item]: (state.inventory[found.item] || 0) + 1,
-    },
+    inventory: addInventoryItem(state.inventory, found.item),
     toast: 'A lantern fish hums softly in the bucket.',
     world: { ...state.world, time: (state.world.time + 0.25) % 24 },
   };
@@ -118,10 +112,9 @@ export function craftItem(state, recipe) {
     return { ...state, toast: 'You are missing something.' };
   const inventory = { ...state.inventory };
   for (const [id, count] of recipe.ingredients) inventory[id] -= count;
-  inventory[recipe.output] = (inventory[recipe.output] || 0) + 1;
   return {
     ...state,
-    inventory,
+    inventory: addInventoryItem(inventory, recipe.output),
     toast: `Made ${recipe.output.replaceAll('_', ' ')}.`,
   };
 }

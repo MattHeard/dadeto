@@ -284,6 +284,8 @@ function projectSharedLogic(effects) {
     'logic/core/browser/memoryStorageLens.js',
     'logic/boundary/browser/localStorageLens.js',
     'logic/core/browser/toyLayout.js',
+    'logic/core/browser/game/mosslight-valley/combat.js',
+    'logic/core/browser/game/mosslight-valley/activities.js',
     'logic/core/browser/game/mosslight-valley/actors.js',
     'logic/core/browser/game/mosslight-valley/world.js',
     'logic/core/browser/game/mosslight-valley/dialogue.js',
