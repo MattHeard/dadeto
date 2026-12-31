@@ -815,6 +815,7 @@ const logicFiles = [
   'logic/boundary/browser/localStorageLens.js',
   'logic/core/browser/toyLayout.js',
   'logic/core/browser/game/mosslight-valley/combat.js',
+  'logic/core/browser/game/mosslight-valley/controls.js',
   'logic/core/browser/game/mosslight-valley/content.js',
   'logic/core/browser/game/mosslight-valley/tileGenerator.js',
   'logic/core/browser/game/mosslight-valley/scenery.js',

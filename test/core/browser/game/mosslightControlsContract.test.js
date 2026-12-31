@@ -4,7 +4,7 @@ import {
   controllerMenu,
   menuEntries,
   menuLines,
-} from '../../../../src/core/browser/game/mosslight-valley/controls.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/controls.js';
 const state = { tick: 12, mode: 'world', quickAction: 'farm' };
 const frame = {
   ...state,
