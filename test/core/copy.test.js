@@ -814,6 +814,7 @@ const logicFiles = [
   'logic/core/browser/memoryStorageLens.js',
   'logic/boundary/browser/localStorageLens.js',
   'logic/core/browser/toyLayout.js',
+  'logic/boundary/browser/game/chronoflow/networkClock.js',
   'logic/boundary/browser/game/chronoflow/flowVisual.js',
   'logic/boundary/browser/game/chronoflow/cellReadout.js',
   'logic/core/browser/game/threefold/episode-values.js',

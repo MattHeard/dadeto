@@ -1,16 +1,17 @@
 const MAX_ROUND_TRIP_MS = 5000;
 const DEFAULT_MAX_AGE_MS = 30000;
 
-/** @typedef {import('../../../../../types/allow-effects').AllowEffects} AllowEffects */
+/** @typedef {import('../../../../../../types/allow-effects').AllowEffects} AllowEffects */
 
 /**
  * Estimate Internet epoch time from an authoritative response and monotonic samples.
- * @param {{serverEpochMs: number, requestStartMs: number, responseEndMs: number}} sample Clock sample.
+ * @param {{serverEpochMs: unknown, requestStartMs: number, responseEndMs: number}} sample Clock sample.
  * @returns {{serverEpochMs: number, offsetMs: number, uncertaintyMs: number, sampledAtMonotonicMs: number}} Network clock estimate.
  */
 export function estimateNetworkClock(sample) {
   const { serverEpochMs, requestStartMs, responseEndMs } = sample;
   if (
+    typeof serverEpochMs !== 'number' ||
     !Number.isFinite(serverEpochMs) ||
     serverEpochMs <= 0 ||
     !Number.isFinite(requestStartMs) ||
@@ -69,7 +70,7 @@ export function readNetworkClock(
 
 /**
  * Request an authoritative epoch sample without reading browser wall time.
- * @param {{fetchImpl: (permission: AllowEffects, ...args: Parameters<typeof globalThis.fetch>) => ReturnType<typeof globalThis.fetch>, bindEffectBoundary: import('../../../../../types/allow-effects').AllowEffectsBoundary, monotonicNow: () => number, endpoint?: string}} options Injected effects.
+ * @param {{fetchImpl: (permission: AllowEffects, endpoint: string, options: {cache: 'no-store'}) => Promise<{ok: boolean, status: number, json: () => Promise<unknown>}>, bindEffectBoundary: import('../../../../../../types/allow-effects').AllowEffectsBoundary, monotonicNow: () => number, endpoint?: string}} options Injected effects.
  * @returns {Promise<ReturnType<typeof estimateNetworkClock>>} Trusted clock estimate.
  */
 export async function sampleNetworkClock({
@@ -86,11 +87,15 @@ export async function sampleNetworkClock({
     throw new Error(`Clock endpoint returned HTTP ${response.status}.`);
   const payload = await response.json();
   const responseEndMs = monotonicNow();
-  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+  if (
+    payload === null ||
+    typeof payload !== 'object' ||
+    Array.isArray(payload)
+  ) {
     throw new TypeError('Clock endpoint response must be an object.');
   }
   return estimateNetworkClock({
-    serverEpochMs: payload.epochMs,
+    serverEpochMs: /** @type {Record<string, unknown>} */ (payload).epochMs,
     requestStartMs,
     responseEndMs,
   });

@@ -3,7 +3,7 @@ import {
   estimateNetworkClock,
   readNetworkClock,
   sampleNetworkClock,
-} from '../../../../src/core/browser/game/chronoflow/networkClock.js';
+} from '../../../../src/logic/boundary/browser/game/chronoflow/networkClock.js';
 
 const permission = Object.freeze({});
 const sample = options =>
@@ -128,4 +128,67 @@ describe('Chronoflow Internet clock adapter', () => {
       })
     ).rejects.toThrow(RangeError);
   });
+});
+
+it('includes the round-trip and freshness limits', () => {
+  const estimate = estimateNetworkClock({
+    serverEpochMs: 1,
+    requestStartMs: 0,
+    responseEndMs: 5000,
+  });
+  expect(readNetworkClock(estimate, 35000).epochMs).toBe(32501);
+  expect(readNetworkClock(estimate, 35001).status).toBe('stale');
+  expect(readNetworkClock(estimate, 5000, 0).epochMs).toBe(2501);
+  expect(() => readNetworkClock(estimate, NaN)).toThrow(
+    'Monotonic time must not precede the clock sample.'
+  );
+  expect(() => readNetworkClock(estimate, 5000, Infinity)).toThrow(
+    'Maximum clock age must be a non-negative finite number.'
+  );
+  expect(() =>
+    estimateNetworkClock({
+      serverEpochMs: 1,
+      requestStartMs: 0,
+      responseEndMs: 5001,
+    })
+  ).toThrow('Clock sample round trip exceeds the 5000 ms limit.');
+});
+
+it.each([
+  [0, 0, 0],
+  [Infinity, 0, 0],
+  [1, NaN, 1],
+  [1, 0, NaN],
+  [1, 0, Infinity],
+])(
+  'rejects invalid clock values %p %p %p',
+  (serverEpochMs, requestStartMs, responseEndMs) => {
+    expect(() =>
+      estimateNetworkClock({ serverEpochMs, requestStartMs, responseEndMs })
+    ).toThrow('Clock sample values must be finite and ordered.');
+  }
+);
+
+it.each([null, false, 'time', [[]]])(
+  'rejects malformed payload %p',
+  async payload => {
+    await expect(
+      sample({
+        monotonicNow: () => 0,
+        fetchImpl: async () => ({ ok: true, json: async () => payload }),
+      })
+    ).rejects.toThrow('Clock endpoint response must be an object.');
+  }
+);
+
+it('accepts a zero-duration sample at a custom endpoint', async () => {
+  const fetchImpl = jest.fn(async () => ({
+    ok: true,
+    json: async () => ({ epochMs: 1 }),
+  }));
+  expect(
+    (await sample({ monotonicNow: () => 0, endpoint: '/clock', fetchImpl }))
+      .uncertaintyMs
+  ).toBe(0);
+  expect(fetchImpl).toHaveBeenCalledWith('/clock', { cache: 'no-store' });
 });
