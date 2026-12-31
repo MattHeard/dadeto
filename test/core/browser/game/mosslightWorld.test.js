@@ -1,4 +1,4 @@
-import { expect, test } from '@jest/globals';
+import { beforeEach, expect, test } from '@jest/globals';
 import {
   createWorld,
   advanceClock,
@@ -10,14 +10,17 @@ import {
 } from '../../../../src/logic/core/browser/game/mosslight-valley/world.js';
 
 const start = { map: 'town', x: 2, y: 3, facing: 'up' };
-const town = { width: 21, height: 17, blocked: ['3,3'], exits: [] };
+const town = { width: 21, height: 17, blocked: ['6,5', '3,3'], exits: [] };
 const farm = { width: 4, height: 3, blocked: [], exits: [] };
 const content = {
   maps: { town, farm },
   start,
   npcs: [{ id: 'iris' }, { id: 'bee' }],
 };
-const world = createWorld(content);
+let world;
+beforeEach(() => {
+  world = createWorld(content);
+});
 
 test('starts with an independent player and a neutral relationship for every actor', () => {
   expect(createWorld(content)).toEqual({
@@ -52,7 +55,13 @@ test.each([
   expect(isBlocked(town, x, y)).toBe(blocked);
 });
 test('objects occupy only their exact coordinates', () => {
-  const map = { ...town, objects: [{ x: 1, y: 2 }] };
+  const map = {
+    ...town,
+    objects: [
+      { x: 7, y: 8 },
+      { x: 1, y: 2 },
+    ],
+  };
   expect(isBlocked(map, 1, 2)).toBe(true);
   expect(isBlocked(map, 1, 1)).toBe(false);
   expect(isBlocked(map, 2, 2)).toBe(false);
@@ -71,7 +80,7 @@ test.each([
 });
 test('only actors on the destination tile of this map stop movement', () => {
   const npc = { map: 'town', x: 2, y: 4 };
-  const before = { ...world, transition: 7, npcs: [npc] };
+  const before = { ...world, transition: 7, npcs: [{ ...npc, x: 7 }, npc] };
   expect(movePlayer(before, 'down', content)).toEqual({
     ...before,
     player: { ...start, facing: 'down' },
