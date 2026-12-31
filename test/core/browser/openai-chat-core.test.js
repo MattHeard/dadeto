@@ -29,6 +29,11 @@ describe('createOpenAIChatController', () => {
     const onStateChange = jest.fn();
     const deps = createDependencies({ onStateChange });
     const controller = createOpenAIChatController(deps);
+    expect(controller.getState()).toEqual({
+      messages: [],
+      pending: false,
+      error: '',
+    });
     await expect(controller.send('  Hello  ')).resolves.toBe('sent');
     expect(deps.bindEffectBoundary).toHaveBeenCalledTimes(1);
     expect(deps.postMessage).toHaveBeenCalledWith(
@@ -47,7 +52,7 @@ describe('createOpenAIChatController', () => {
       error: '',
     });
     expect(onStateChange).toHaveBeenCalledWith(
-      expect.objectContaining({ pending: true })
+      expect.objectContaining({ pending: true, error: '' })
     );
   });
 
@@ -69,6 +74,9 @@ describe('createOpenAIChatController', () => {
     await expect(controller.send('same message')).resolves.toBe('failed');
     await expect(controller.send('different message')).resolves.toBe(
       'rejected'
+    );
+    expect(controller.getState().error).toBe(
+      'Retry the previous message before sending another.'
     );
     await expect(controller.send('same message')).resolves.toBe('sent');
     expect(deps.createIdempotencyKey).toHaveBeenCalledTimes(1);
@@ -124,16 +132,19 @@ describe('createOpenAIChatController', () => {
     ]);
   });
 
-  it('prompts sign-in and does not call the endpoint without an identity token', async () => {
-    const deps = createDependencies({
-      getIdToken: jest.fn().mockResolvedValue(null),
-    });
-    const controller = createOpenAIChatController(deps);
-    await expect(controller.send('Hello')).resolves.toBe('failed');
-    expect(deps.signIn).toHaveBeenCalledTimes(1);
-    expect(deps.postMessage).not.toHaveBeenCalled();
-    expect(controller.getState().error).toBe('Sign in to send a message.');
-  });
+  it.each([null, 42, ''])(
+    'prompts sign-in without a usable identity token (%p)',
+    async token => {
+      const deps = createDependencies({
+        getIdToken: jest.fn().mockResolvedValue(token),
+      });
+      const controller = createOpenAIChatController(deps);
+      await expect(controller.send('Hello')).resolves.toBe('failed');
+      expect(deps.signIn).toHaveBeenCalledTimes(1);
+      expect(deps.postMessage).not.toHaveBeenCalled();
+      expect(controller.getState().error).toBe('Sign in to send a message.');
+    }
+  );
 
   it('rejects empty text without changing state or making a request', async () => {
     const deps = createDependencies();
@@ -355,13 +366,11 @@ it.each([
 );
 
 it('retains the last ten messages, trims replies and isolates state snapshots', async () => {
-  const postMessage = jest
-    .fn()
-    .mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({ reply: '  ok  ' }),
-    });
+  const postMessage = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({ reply: '  ok  ' }),
+  });
   const controller = createOpenAIChatController(
     createDependencies({ postMessage })
   );
