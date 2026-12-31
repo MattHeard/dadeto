@@ -1,4 +1,4 @@
-import { EVALUATION_CASES } from '../../../../src/core/browser/game/neon-covenant/evaluationContent.js';
+import { EVALUATION_CASES } from '../../../../src/logic/core/browser/game/neon-covenant/evaluationContent.js';
 import { migrateDeployments } from '../../../../src/core/browser/game/neon-covenant/operations.js';
 import { migrateRelationships } from '../../../../src/core/browser/game/neon-covenant/relationships.js';
 import { migrateInfrastructure } from '../../../../src/core/browser/game/neon-covenant/infrastructure.js';

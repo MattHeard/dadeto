@@ -6,7 +6,7 @@ import { validPersonnel } from './personnel.js';
 import {
   RELATIONSHIP_CONTENT,
   RELATIONSHIP_RULES,
-} from './relationshipContent.js';
+} from '../../../../logic/core/browser/game/neon-covenant/relationshipContent.js';
 
 const STAGES = [
   'none',

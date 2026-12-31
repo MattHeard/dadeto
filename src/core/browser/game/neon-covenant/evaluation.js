@@ -1,5 +1,5 @@
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
-import { EVALUATION_CASES } from './evaluationContent.js';
+import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
 import { researchOptions, validPrograms } from './research.js';
 import { recordFromKeys } from '../../../../logic/core/browser/game/neon-covenant/recordFromKeys.js';
 

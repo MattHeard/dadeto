@@ -1,7 +1,7 @@
 import {
   DEPLOYMENT_PROFILES,
   OPERATING_RULES,
-} from '../../../../src/core/browser/game/neon-covenant/operationsContent.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/operationsContent.js';
 import {
   createDeployments,
   launchDeployment,
