@@ -39,7 +39,7 @@ import {
   questAvailable,
   selectEnding,
   recordEvent,
-} from '../../../../src/core/browser/game/mosslight-valley/quests.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/quests.js';
 import {
   farmAction,
   fishAction,
@@ -56,7 +56,7 @@ import {
   currentLine,
   moveDialogueChoice,
   openDialogue,
-} from '../../../../src/core/browser/game/mosslight-valley/dialogue.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/dialogue.js';
 import { createAudioAdapter } from '../../../../src/logic/boundary/browser/game/mosslight-valley/audio.js';
 
 /** Verify the core movement and frame contract. */

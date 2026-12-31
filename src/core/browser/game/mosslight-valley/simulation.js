@@ -5,9 +5,13 @@ import {
   advanceDialogue,
   chooseDialogue,
   moveDialogueChoice,
-} from './dialogue.js';
+} from '../../../../logic/core/browser/game/mosslight-valley/dialogue.js';
 import { movePlayer, createWorld, advanceClock } from './world.js';
-import { recordEvent, selectEnding, questJournal } from './quests.js';
+import {
+  recordEvent,
+  selectEnding,
+  questJournal,
+} from '../../../../logic/core/browser/game/mosslight-valley/quests.js';
 import {
   farmAction,
   fishAction,

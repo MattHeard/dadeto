@@ -1,16 +1,15 @@
-/** @typedef {Record<string, any> & {label?: string, set?: Record<string, boolean>, bond?: number}} DialogueChoice */
+/** @typedef {{label?: string, command?: string, set?: Record<string, boolean>, bond?: number}} DialogueChoice */
 /** @typedef {{text?: string, choices?: DialogueChoice[]}} DialogueLine */
 /** @typedef {{actorId: string, lines: DialogueLine[], index: number, choices: DialogueChoice[], selected?: number}} Dialogue */
-/** @typedef {Record<string, any> & {dialogue?: Dialogue | null}} DialogueState */
+/** @typedef {Record<string, unknown> & {dialogue?: Dialogue | null}} DialogueState */
 /**
  * Start a dialogue node and preserve its choice list.
  * @param {DialogueState} state Current game state.
  * @param {string} actorId Character or event identifier.
- * @param {DialogueLine[]} node Authored dialogue lines.
+ * @param {DialogueLine[]} lines Authored dialogue lines.
  * @returns {DialogueState} State with a conversation attached.
  */
-export function openDialogue(state, actorId, node) {
-  const lines = Array.isArray(node) ? node : node;
+export function openDialogue(state, actorId, lines) {
   return {
     ...state,
     dialogue: { actorId, lines, index: 0, choices: lines[0]?.choices || [] },
@@ -36,7 +35,7 @@ export function advanceDialogue(state) {
 }
 /**
  * Commit one authored dialogue choice to persistent story state.
- * @param {DialogueState & {world: {flags: Record<string, any>, relationships: Record<string, number>}}} state Current game state.
+ * @param {DialogueState & {world: {flags: Record<string, unknown>, relationships: Record<string, number>}}} state Current game state.
  * @param {number} choice Choice index.
  * @returns {DialogueState} State after applying the selected choice.
  */

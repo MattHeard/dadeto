@@ -1,5 +1,6 @@
 /** @typedef {{goal: string, requires: string[], [key: string]: unknown}} QuestDefinition */
-/** @typedef {{world: {flags: Record<string, any>}, journal?: string[], [key: string]: any}} QuestState */
+/** @typedef {Record<string, boolean | string | number | undefined> & {memoryCount?: number}} StoryFlags */
+/** @typedef {{world: {flags: StoryFlags}, journal?: string[], dialogue?: object | null, toast?: string, ending?: {id:string,text:string} | null}} QuestState */
 /** @typedef {{quests: Record<string, QuestDefinition>, endings: Record<string, string>}} QuestContent */
 /**
  * Build journal entries from authored quest data and current state.
@@ -13,7 +14,7 @@ export function questJournal(state, content) {
     ...quest,
     status: state.world.flags[quest.goal]
       ? 'complete'
-      : quest.requires.every(flag => state.world.flags[flag])
+      : questAvailable(quest, state.world.flags)
         ? 'active'
         : 'rumor',
   }));
@@ -32,18 +33,18 @@ export function recordEvent(state, event, value = true) {
   return {
     ...state,
     world: { ...state.world, flags },
-    journal: [...new Set([...(state.journal || []), event])],
+    journal: [...new Set([...(state.journal ?? []), event])],
     toast: event.replaceAll('_', ' '),
   };
 }
 /**
  * Determine whether a quest can be revealed.
  * @param {Pick<QuestDefinition, 'requires'>} quest Quest requirement data.
- * @param {Record<string, any>} flags Current story flags.
+ * @param {StoryFlags} flags Current story flags.
  * @returns {boolean} Whether every prerequisite flag is set.
  */
 export function questAvailable(quest, flags) {
-  return quest.requires.every(flag => Boolean(flags[flag]));
+  return quest.requires.every(flag => flags[flag]);
 }
 /**
  * Resolve chapter ending from a committed player choice.
