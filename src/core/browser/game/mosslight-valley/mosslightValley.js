@@ -1,5 +1,9 @@
 import { createMosslightRuntime } from './runtime.js';
-import { actionsFromInput, createInputState, updateInput } from './input.js';
+import {
+  actionsFromInput,
+  createInputState,
+  updateInput,
+} from '../../../../logic/boundary/browser/game/mosslight-valley/input.js';
 
 /**
  * Run one synchronous embedded-game step and return a serialized frame payload.

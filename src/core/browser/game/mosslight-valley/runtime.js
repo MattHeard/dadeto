@@ -1,5 +1,5 @@
 import { CONTENT } from './content.js';
-import { createAudioAdapter } from './audio.js';
+import { createAudioAdapter } from '../../../../logic/boundary/browser/game/mosslight-valley/audio.js';
 import { createSimulation, stepGame, finishChapter } from './simulation.js';
 import { createSaveAdapter } from './save.js';
 import { toFramePayload } from './renderer.js';
