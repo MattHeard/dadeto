@@ -783,6 +783,7 @@ export function createCopyCore(options) {
       'logic/core/browser/memoryStorageLens.js',
       'logic/boundary/browser/localStorageLens.js',
       'logic/core/browser/toyLayout.js',
+      'logic/core/browser/game/simulationCore.js',
       'logic/boundary/nullableObject.js',
       'logic/core/browser/game/threefold/crisisTime.js',
       'logic/boundary/browser/game/threefold/crisis.js',

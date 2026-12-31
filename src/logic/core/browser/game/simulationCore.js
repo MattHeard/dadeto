@@ -13,9 +13,10 @@ export function createSimulationClockState() {
 
 /**
  * Advance the shared tick and movement cooldown for one game frame.
- * @param {Record<string, any>} state Current game state.
+ * @template {{tick:number,moveCooldown:number}} State
+ * @param {State} state Current game state.
  * @param {number} deltaMs Elapsed time in milliseconds.
- * @returns {any} State with frame counters advanced.
+ * @returns {State} State with frame counters advanced.
  */
 export function advanceSimulationFrame(state, deltaMs) {
   return {
@@ -36,9 +37,11 @@ export function copyGameInputState(state) {
 
 /**
  * Apply trusted restored fields over a saved game snapshot.
- * @param {Record<string, any>} state Saved game state.
- * @param {Record<string, any>} restoredFields Recomputed fields.
- * @returns {Record<string, any>} Restored state snapshot.
+ * @template {object} State
+ * @template {object} Fields
+ * @param {State} state Saved game state.
+ * @param {Fields} restoredFields Recomputed fields.
+ * @returns {Omit<State, keyof Fields> & Fields} Restored state snapshot.
  */
 export function mergeRestoredGameState(state, restoredFields) {
   return { ...state, ...restoredFields };

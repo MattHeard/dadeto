@@ -16,7 +16,7 @@ import {
 } from './activities.js';
 import { startBattle, battleAction } from './combat.js';
 import { controllerMenu } from './controls.js';
-import * as simulationCore from '../simulationCore.js';
+import * as simulationCore from '../../../../logic/core/browser/game/simulationCore.js';
 
 /**
  * Create the complete starting state for a new save.

@@ -1,5 +1,5 @@
 import { createMosslightRuntime } from '../mosslight-valley/runtime.js';
-import { mergeRestoredGameState } from '../simulationCore.js';
+import { mergeRestoredGameState } from '../../../../logic/core/browser/game/simulationCore.js';
 import { createSaveAdapter } from '../mosslight-valley/save.js';
 import { mosslightValley } from '../mosslight-valley/mosslightValley.js';
 import {
@@ -306,7 +306,7 @@ export function createNeonRuntime(options = {}) {
       systems: {
         create: createNeonState,
         step: (
-          /** @type {Record<string, any>} */ state,
+          /** @type {Parameters<typeof stepNeon>[0]} */ state,
           /** @type {string[]} */ actions
         ) => {
           const next = stepNeon(state, actions);

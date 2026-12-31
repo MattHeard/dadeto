@@ -1,5 +1,5 @@
 import { parseJsonOrNull } from '../../validation.js';
-import { mergeRestoredGameState } from '../simulationCore.js';
+import { mergeRestoredGameState } from '../../../../logic/core/browser/game/simulationCore.js';
 const KEY = 'mosslight-valley-saves-v2';
 /** @typedef {Record<string, any>} SaveState */
 /** @typedef {{game?: string, key?: string, migrate?: (state: SaveState) => SaveState, validate?: (state: SaveState) => boolean, restore?: (state: SaveState) => SaveState}} SaveProfile */

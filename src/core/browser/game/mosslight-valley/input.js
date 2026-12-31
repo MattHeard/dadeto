@@ -1,4 +1,4 @@
-import { copyGameInputState } from '../simulationCore.js';
+import { copyGameInputState } from '../../../../logic/core/browser/game/simulationCore.js';
 
 /** @typedef {{held: Set<string>, pressed: Set<string>}} GameInputState */
 

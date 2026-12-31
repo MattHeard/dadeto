@@ -39,7 +39,7 @@ import { SCENARIOS, startScenario } from './scenarios.js';
 import {
   advanceSimulationFrame,
   createSimulationClockState,
-} from '../simulationCore.js';
+} from '../../../../logic/core/browser/game/simulationCore.js';
 /**
  * Recompute derived UI after every load rather than trusting saved presentation.
  * @param {Record<string, any>} state Campaign snapshot.
@@ -680,7 +680,7 @@ function stepConversation(state, pressed) {
 
 /**
  * Step the lab using exactly the shared eight-button controller alphabet.
- * @param {Record<string, any>} state Campaign snapshot.
+ * @param {Record<string, any> & {tick:number, moveCooldown:number}} state Campaign snapshot.
  * @param {string[]} actions Held or submitted buttons.
  * @param {Record<string, any>} content Authored rooms and cast.
  * @param {number} deltaMs Simulation interval.
@@ -694,6 +694,7 @@ export function stepNeon(
 ) {
   const buttons = actions.filter(action => CONTROLLER_ACTIONS.includes(action));
   const pressed = buttons.filter(action => !state.lastActions.includes(action));
+  /** @type {Record<string, any>} */
   let next = advanceSimulationFrame(state, deltaMs);
   if (state.menu) next = stepMenu(next, pressed);
   else if (pressed.includes('x') || pressed.includes('y'))
