@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals';
 import { drawPixelText } from '../../../../src/core/browser/pixelFont.js';
-import { spriteShapes } from '../../../../src/core/browser/game/mosslight-valley/sprites.js';
+import { spriteShapes } from '../../../../src/logic/core/browser/game/mosslight-valley/sprites.js';
 import { CONTENT } from '../../../../src/core/browser/game/mosslight-valley/content.js';
 
 test('bitmap glyphs use only solid integer pixels, fixed advance and visible fallback', () => {

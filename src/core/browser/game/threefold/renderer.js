@@ -8,7 +8,7 @@ import {
 } from './pressure-network.js';
 import { createRectShapeFromBounds } from '../../../../logic/core/browser/canvasShapes.js';
 import { toFramePayload } from '../mosslight-valley/renderer.js';
-import { spriteShapes } from '../mosslight-valley/sprites.js';
+import { spriteShapes } from '../../../../logic/core/browser/game/mosslight-valley/sprites.js';
 import {
   canHelpThreefoldDisplacedLatchfolk,
   canHearThreefoldLatchfolkLead,

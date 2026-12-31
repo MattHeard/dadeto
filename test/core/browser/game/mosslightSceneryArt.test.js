@@ -2,7 +2,7 @@ import { test, expect } from '@jest/globals';
 import {
   obstaclePixels,
   crossingPixels,
-} from '../../../../src/core/browser/game/mosslight-valley/scenery.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/scenery.js';
 import { pixelGrid } from './pixelGrid.js';
 const palette = ['dark', 'ground', 'light', 'shine'];
 test.each(['lab', 'village', 'orchard', 'shore', 'hollow', 'unknown'])(

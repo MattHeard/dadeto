@@ -1,7 +1,7 @@
 import {
   obstaclePixels,
   crossingPixels,
-} from '../../../../src/core/browser/game/mosslight-valley/scenery.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/scenery.js';
 import { CONTENT } from '../../../../src/core/browser/game/mosslight-valley/content.js';
 import {
   createSimulation,

@@ -1,5 +1,5 @@
 import { test, expect } from '@jest/globals';
-import { spriteShapes } from '../../../../src/core/browser/game/mosslight-valley/sprites.js';
+import { spriteShapes } from '../../../../src/logic/core/browser/game/mosslight-valley/sprites.js';
 import { pixelGrid } from './pixelGrid.js';
 
 const camera = { x: 2, y: 3 };
