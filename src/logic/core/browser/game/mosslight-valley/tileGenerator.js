@@ -1,4 +1,4 @@
-import { obstaclePixels } from '../../../../logic/core/browser/game/mosslight-valley/scenery.js';
+import { obstaclePixels } from './scenery.js';
 const TILE_SIZE = 12;
 
 /** @typedef {'shadow' | 'ground' | 'light' | 'glimmer'} PaletteColor */

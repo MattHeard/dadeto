@@ -1,4 +1,4 @@
-import { generateBackgroundTile } from '../../../../src/core/browser/game/mosslight-valley/tileGenerator.js';
+import { generateBackgroundTile } from '../../../../src/logic/core/browser/game/mosslight-valley/tileGenerator.js';
 
 const palette = ['#182f36', '#315744', '#bfd77c', '#e9d88d'];
 

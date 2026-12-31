@@ -1,5 +1,5 @@
 import { test, expect } from '@jest/globals';
-import { generateBackgroundTile } from '../../../../src/core/browser/game/mosslight-valley/tileGenerator.js';
+import { generateBackgroundTile } from '../../../../src/logic/core/browser/game/mosslight-valley/tileGenerator.js';
 const palette = ['shadow', 'ground', 'light', 'glimmer'];
 test.each(['lab', 'shore', 'orchard', 'hollow', 'village'])(
   'terrain rectangles for %s',
