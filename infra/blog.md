@@ -68,7 +68,7 @@ assets before HTML and uses generation checks. Obsolete assets remain for
 30 days and archived generations are retained for 30 days. Revert the bad
 source change before resuming automation.
 
-Production traffic changes require a separate manual dispatch. Retirement remains deferred.
+Production traffic changes follow the DNS procedure below. Retirement remains deferred.
 
 ## Blue-green traffic switch
 
@@ -81,7 +81,53 @@ Both providers continue
 receiving builds regardless of the active DNS destination. A traffic rollback
 cannot undo a faulty build already deployed to both providers.
 
-### One-time preparation
+### Choose the procedure from the Netlify DNS zone
+
+The saved zone export shows `NETLIFY` and `NETLIFYv6` for both
+`mattheard.net` and `www.mattheard.net` with a 3600-second TTL.
+If any managed record remains, **stop before running Switch blog traffic**
+in either direction. A successful blog-prod verification checks the release.
+It does not prove DNS rollback works. Never populate `BLOG_BLUE_DNS` with
+temporary addresses returned by public resolvers.
+
+### Managed records and manual recovery
+
+Before cutover, export the current zone and record the primary domain,
+www redirect, IPv6 setting and certificate status. Preserve the Netlify
+project, DNS zone, nameservers, MX, TXT, ACME and staging records.
+Keep both providers publishing for at least 14 days after cutover and
+renew any deployment token that expires during that window.
+
+Confirm the replacement sequence with Netlify and rehearse recovery on a
+disposable hostname before changing production. Verify both production
+hostnames directly against the reserved Google IP with valid TLS and check
+the www redirect. Coordinate replacement of only the four managed records
+with an A record per hostname pointing to the verified `BLOG_EDGE_IP`.
+Leaving Netlify IPv6 records in place can split traffic. Keep the domains
+assigned during cutover. Stop if the provider requires detaching them.
+Allow for cached answers and run the public checks in step 3 below.
+
+**Manual rollback if managed records are missing.** This procedure has
+not been rehearsed on this site. DNS gaps and TLS reprovisioning can cause
+downtime. Keep Google serving cached clients throughout recovery.
+
+1. Pause releases and verify the intended deploy on `mattheard.netlify.app`.
+   Inspect the live zone against the export. If the state is ambiguous,
+   contact Netlify Support before removing any working route.
+2. Follow [Netlify’s recovery guide](https://answers.netlify.com/t/17430).
+   Have the original project open before clearing conflicting Google A
+   records for the affected names. In **Domain management → Production
+   domains**, remove and immediately re-add the affected custom domains
+   on that same project. Netlify generates the managed records automatically.
+   The DNS editor cannot recreate them from the CSV.
+3. Restore the apex as primary and check the www redirect. Confirm both
+   managed record types for each name, including IPv6, and valid HTTPS
+   for both hosts. If records or certificates fail to return, contact
+   Netlify Support and restore the verified Google route if healthy and
+   free of conflicting records. Repeat the public checks in step 3 below
+   before changing the shared load balancer.
+
+### One-time preparation for automated switching
 
 - Confirm Netlify DNS is authoritative. Save an independent export of the
   original records including TTLs. Keep both Netlify custom domains and their
@@ -106,7 +152,7 @@ cannot undo a faulty build already deployed to both providers.
   Confirm the verify job passes. It uses Netlify directly and records the
   Google frontend address and home page digest in a 30-day artifact.
 
-### Promote or roll back
+### Promote or roll back with unmanaged records
 
 1. Open Actions → Switch blog traffic. Select main. Choose green for Google
    or blue for Netlify. Leave Apply unchecked and inspect the address changes.
