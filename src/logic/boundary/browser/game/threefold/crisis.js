@@ -1,3 +1,4 @@
+import { asNullableObject } from '../../../local/values.js';
 import {
   advanceWorldTime,
   stageAt,
@@ -38,21 +39,11 @@ export function createCrisisClock(thresholds) {
 export function advanceCrisisClock(clock, event) {
   const parsed = parseClock(clock);
   if (!parsed.ok) throw parsed.error;
-  const action = clockRecord(event);
+  const action = asNullableObject(event);
   if (!action || !WORLD_ACTIONS.has(action.type)) return parsed.value;
   const duration = action.elapsedGameMinutes;
   if (!finite(duration) || duration <= 0) return parsed.value;
   return advanceWorldTime(parsed.value, duration);
-}
-
-/**
- * @param {unknown} value Candidate input.
- * @returns {Record<string, unknown>|null} Object input or null for a missing record.
- */
-function clockRecord(value) {
-  return typeof value === 'object'
-    ? /** @type {Record<string,unknown>|null} */ (value)
-    : null;
 }
 
 /**
@@ -69,7 +60,7 @@ function finite(value) {
  * @returns {{ok:true,value:CrisisThresholds}|{ok:false,error:Error}} Ordered thresholds or a configuration error.
  */
 function parseThresholds(input) {
-  const value = clockRecord(input);
+  const value = asNullableObject(input);
   if (!value)
     return {
       ok: false,
@@ -103,7 +94,7 @@ function parseThresholds(input) {
  * @returns {{ok:true,value:CrisisClock}|{ok:false,error:Error}} Consistent clock or a state error.
  */
 function parseClock(input) {
-  const value = clockRecord(input);
+  const value = asNullableObject(input);
   if (!value)
     return { ok: false, error: new TypeError('A crisis clock is required.') };
   const thresholds = parseThresholds(value.thresholds);
