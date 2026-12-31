@@ -1,5 +1,5 @@
 import { createFluidState, stepFluid } from './chronoflow.js';
-import { isTideWindowOpen } from './tide.js';
+import { isTideWindowOpen } from '../../../../logic/boundary/browser/game/chronoflow/tide.js';
 
 const WIDTH = 5;
 const HEIGHT = 4;

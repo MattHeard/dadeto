@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   getTidePhase,
   isTideWindowOpen,
-} from '../../../../src/core/browser/game/chronoflow/tide.js';
+} from '../../../../src/logic/boundary/browser/game/chronoflow/tide.js';
 
 describe('Chronoflow trusted tide phase', () => {
   it('uses explicit Internet epoch input and cycles through four stable phases', () => {
@@ -70,4 +70,36 @@ describe('Chronoflow trusted tide phase', () => {
       })
     ).toBe(false);
   });
+});
+
+it('classifies the minimum period and the default cycle', () => {
+  expect(getTidePhase(7, 4)).toBe('low');
+  expect(getTidePhase(30000)).toBe('high');
+  expect(() => getTidePhase(Infinity)).toThrow(
+    'Tide epoch must be a non-negative finite number.'
+  );
+  expect(() => getTidePhase(1, 0)).toThrow(
+    'Tide period must be a safe integer of at least 4 ms.'
+  );
+});
+
+it('checks both ends of a custom phase and rejects excessive uncertainty', () => {
+  const rising = (epochMs, uncertaintyMs, periodMs = 40) =>
+    isTideWindowOpen(
+      { status: 'synchronized', epochMs, uncertaintyMs },
+      { requiredPhase: 'rising', periodMs }
+    );
+  expect(rising(42, 2)).toBe(true);
+  expect(rising(48, 2)).toBe(false);
+  expect(rising(1, 2)).toBe(false);
+  expect(rising(5, 40)).toBe(false);
+  // At this magnitude both endpoints round back to the same instant.
+  expect(rising(2 ** 60, 0.5, 4)).toBe(false);
+  expect(rising(null, 0)).toBe(false);
+  expect(rising(NaN, 0)).toBe(false);
+  expect(rising(-1, NaN)).toBe(false);
+  expect(rising(-1, null)).toBe(false);
+  expect(rising(-1, -1)).toBe(false);
+  expect(() => rising(-1, 0)).toThrow(RangeError);
+  expect(() => rising(1, 100, 3)).toThrow(RangeError);
 });
