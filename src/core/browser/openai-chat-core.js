@@ -1,3 +1,5 @@
+import { chatFailure } from '../../logic/core/browser/chat-failure.js';
+
 /** @typedef {import('../../../types/allow-effects').AllowEffects} AllowEffects */
 
 /** @typedef {{role: 'user'|'assistant', content: string}} OpenAIChatMessage */
@@ -150,8 +152,9 @@ export function createOpenAIChatController(deps) {
       isRecord(body) && typeof body.error === 'string'
         ? body.error
         : 'chat_unavailable';
-    if (isDefiniteFailure(status, errorCode)) retryAttempt = null;
-    update({ pending: false, error: describeChatError(errorCode) });
+    const failure = chatFailure(status, errorCode);
+    if (failure.resetAttempt) retryAttempt = null;
+    update({ pending: false, error: failure.message });
     return 'failed';
   }
 
@@ -176,42 +179,4 @@ function readReply(body) {
  */
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-/**
- * Identify failures known to have no provider side effect.
- * @param {number} status HTTP status.
- * @param {string} error Error code.
- * @returns {boolean} Whether retry can safely use a new key.
- */
-function isDefiniteFailure(status, error) {
-  return (
-    [400, 401, 403, 413, 429].includes(status) ||
-    (status === 409 &&
-      ['insufficient_credit', 'idempotency_key_conflict'].includes(error)) ||
-    (status === 503 &&
-      [
-        'chat_unavailable',
-        'pricing_unavailable',
-        'billing_identity_unavailable',
-        'rate_limit_unavailable',
-      ].includes(error))
-  );
-}
-
-/**
- * Map a stable server error code to a user-facing message.
- * @param {string} error Stable server error code.
- * @returns {string} User-facing explanation.
- */
-function describeChatError(error) {
-  if (error === 'insufficient_credit')
-    return 'There are not enough credits for this message.';
-  if (error === 'rate_limited')
-    return 'You have reached the short-term message limit. Try again shortly.';
-  if (error === 'operation_pending')
-    return 'The previous reply is still being confirmed. Retry this message later.';
-  if (error === 'unauthorized') return 'Sign in again to send a message.';
-  if (error === 'chat_unavailable') return 'Chat is temporarily unavailable.';
-  return 'The reply could not be confirmed. Retry the same message.';
 }

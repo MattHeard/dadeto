@@ -321,3 +321,37 @@ describe('createOpenAIChatController', () => {
     );
   });
 });
+
+it.each([
+  ...[400, 401, 403, 413, 429].map(status => [status, 'unknown', true]),
+  [409, 'insufficient_credit', true],
+  [409, 'idempotency_key_conflict', true],
+  ...[
+    'chat_unavailable',
+    'pricing_unavailable',
+    'billing_identity_unavailable',
+    'rate_limit_unavailable',
+  ].map(code => [503, code, true]),
+  [409, 'operation_pending', false],
+  [503, 'operation_pending', false],
+  [500, 'chat_unavailable', false],
+  [500, 'insufficient_credit', false],
+  [502, 'unknown', false],
+])(
+  'for %i and %s the next send resets the attempt only when definite (%s)',
+  async (status, error, reset) => {
+    const deps = createDependencies({
+      postMessage: jest
+        .fn()
+        .mockResolvedValue({
+          ok: false,
+          status,
+          json: async () => ({ error }),
+        }),
+    });
+    const controller = createOpenAIChatController(deps);
+    await controller.send('message');
+    await controller.send('message');
+    expect(deps.createIdempotencyKey).toHaveBeenCalledTimes(reset ? 2 : 1);
+  }
+);
