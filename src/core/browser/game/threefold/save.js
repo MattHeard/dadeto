@@ -10,7 +10,10 @@ import {
   serializeThreefoldPressureNetwork,
 } from './pressure-network.js';
 import { parseJsonOrNull } from '../../validation.js';
-import { advanceCrisisClock, createCrisisClock } from './crisis.js';
+import {
+  advanceCrisisClock,
+  createCrisisClock,
+} from '../../../../logic/boundary/browser/game/threefold/crisis.js';
 import { createBrokenGateScene } from './gatehouse.js';
 import { isThreefoldHighWorldSceneId } from './high-world-scenes.js';
 import {

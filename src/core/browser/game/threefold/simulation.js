@@ -1,5 +1,8 @@
 import { attachThreefoldReturnTideScene } from './return-tide-world.js';
-import { createCrisisClock, advanceCrisisClock } from './crisis.js';
+import {
+  createCrisisClock,
+  advanceCrisisClock,
+} from '../../../../logic/boundary/browser/game/threefold/crisis.js';
 import {
   getThreefoldActionDurationSeconds,
   THREEFOLD_ACTION_GAME_SECONDS,

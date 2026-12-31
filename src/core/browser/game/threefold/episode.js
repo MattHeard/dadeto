@@ -224,7 +224,7 @@ export function attemptThreefoldGateRepair(state) {
 /**
  * Resolve ferry and settlement outcomes while retaining successful warnings.
  * @param {ReturnType<typeof createThreefoldEpisodeState>} episode Current episode outcomes.
- * @param {ReturnType<import('./crisis.js').createCrisisClock>} crisis Current deterministic crisis clock.
+ * @param {ReturnType<import('../../../../logic/boundary/browser/game/threefold/crisis.js').createCrisisClock>} crisis Current deterministic crisis clock.
  * @returns {ReturnType<typeof createThreefoldEpisodeState>} Updated or unchanged episode state.
  */
 export function advanceThreefoldEpisode(episode, crisis) {
