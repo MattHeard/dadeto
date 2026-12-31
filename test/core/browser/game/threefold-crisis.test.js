@@ -103,10 +103,10 @@ describe('THREEFOLD deterministic crisis clock', () => {
 
   test.each([
     null,
-    { ...createCrisisClock(THRESHOLDS), elapsedMinutes: -1 },
-    { ...createCrisisClock(THRESHOLDS), elapsedMinutes: 16 },
-    { ...createCrisisClock(THRESHOLDS), elapsedMinutes: 5 },
-    { ...createCrisisClock(THRESHOLDS), stage: 'urgent' },
+    { thresholds: THRESHOLDS, stage: 'rising', elapsedMinutes: -1 },
+    { thresholds: THRESHOLDS, stage: 'rising', elapsedMinutes: 16 },
+    { thresholds: THRESHOLDS, stage: 'rising', elapsedMinutes: 5 },
+    { thresholds: THRESHOLDS, elapsedMinutes: 0, stage: 'urgent' },
   ])('rejects inconsistent clock state %p', clock => {
     expect(() =>
       advanceCrisisClock(clock, { type: 'wait', elapsedGameMinutes: 1 })
