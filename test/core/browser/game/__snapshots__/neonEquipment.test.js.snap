@@ -1,0 +1,212 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`orders accelerator up to its limit at the exact price 1`] = `"Need 36k credits. Order rejected."`;
+
+exports[`orders accelerator up to its limit at the exact price 2`] = `"Specialized accelerator installed. Adds four compute and saves 2k power per shift, but precision cooling and support cost 3k per shift; reliability -2."`;
+
+exports[`orders accelerator up to its limit at the exact price 3`] = `"Specialized accelerator installation limit reached."`;
+
+exports[`orders accelerator up to its limit at the exact price 4`] = `
+{
+  "effects": {
+    "power": -2,
+    "recurring": 3,
+    "reliability": -2,
+  },
+  "lab": {
+    "cash": 0,
+    "compute": 11,
+    "cooling": 3,
+    "infrastructure": {
+      "accelerator": 1,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+  },
+}
+`;
+
+exports[`orders backupPower up to its limit at the exact price 1`] = `"Need 16k credits. Order rejected."`;
+
+exports[`orders backupPower up to its limit at the exact price 2`] = `"Backup power installed. A 16k battery avoids 2k power cost each shift and improves service reliability by 5 points."`;
+
+exports[`orders backupPower up to its limit at the exact price 3`] = `"Backup power installation limit reached."`;
+
+exports[`orders backupPower up to its limit at the exact price 4`] = `
+{
+  "effects": {
+    "power": -2,
+    "recurring": 0,
+    "reliability": 5,
+  },
+  "lab": {
+    "cash": 0,
+    "compute": 7,
+    "cooling": 3,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 1,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+  },
+}
+`;
+
+exports[`orders heatRecovery up to its limit at the exact price 1`] = `"Need 22k credits. Order rejected."`;
+
+exports[`orders heatRecovery up to its limit at the exact price 2`] = `"Heat recovery loop installed. Costs 22k and recovers three cooling units from waste heat, improving service reliability by 3 points."`;
+
+exports[`orders heatRecovery up to its limit at the exact price 3`] = `"Heat recovery loop installation limit reached."`;
+
+exports[`orders heatRecovery up to its limit at the exact price 4`] = `
+{
+  "effects": {
+    "power": 0,
+    "recurring": 0,
+    "reliability": 3,
+  },
+  "lab": {
+    "cash": 0,
+    "compute": 7,
+    "cooling": 6,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 1,
+      "leased": 0,
+      "refurbished": 0,
+    },
+  },
+}
+`;
+
+exports[`orders leased up to its limit at the exact price 1`] = `"Need 8k credits. Order rejected."`;
+
+exports[`orders leased up to its limit at the exact price 2`] = `"Leased compute block installed. Adds four compute for 8k up front and 6k per shift. Provider outages lower service reliability by 5 points."`;
+
+exports[`orders leased up to its limit at the exact price 3`] = `"Leased compute block installation limit reached."`;
+
+exports[`orders leased up to its limit at the exact price 4`] = `
+{
+  "effects": {
+    "power": 0,
+    "recurring": 6,
+    "reliability": -5,
+  },
+  "lab": {
+    "cash": 0,
+    "compute": 11,
+    "cooling": 3,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 1,
+      "refurbished": 0,
+    },
+  },
+}
+`;
+
+exports[`orders refurbished up to its limit at the exact price 1`] = `"Need 18k credits. Order rejected."`;
+
+exports[`orders refurbished up to its limit at the exact price 2`] = `"Refurbished compute installed. Adds two compute for 18k. Older parts lower service reliability by 6 points per unit; no recurring bill."`;
+
+exports[`orders refurbished up to its limit at the exact price 3`] = `"Refurbished compute installed. Adds two compute for 18k. Older parts lower service reliability by 6 points per unit; no recurring bill."`;
+
+exports[`orders refurbished up to its limit at the exact price 4`] = `"Refurbished compute installation limit reached."`;
+
+exports[`orders refurbished up to its limit at the exact price 5`] = `
+{
+  "effects": {
+    "power": 0,
+    "recurring": 0,
+    "reliability": -12,
+  },
+  "lab": {
+    "cash": 0,
+    "compute": 11,
+    "cooling": 3,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 2,
+    },
+  },
+}
+`;
+
+exports[`preserves equipment prices, effects and starting counts 1`] = `
+{
+  "INFRASTRUCTURE": {
+    "accelerator": {
+      "compute": 4,
+      "cooling": 0,
+      "cost": 36,
+      "detail": "Adds four compute and saves 2k power per shift, but precision cooling and support cost 3k per shift; reliability -2.",
+      "limit": 1,
+      "name": "Specialized accelerator",
+      "power": -2,
+      "recurring": 3,
+      "reliability": -2,
+    },
+    "backupPower": {
+      "compute": 0,
+      "cooling": 0,
+      "cost": 16,
+      "detail": "A 16k battery avoids 2k power cost each shift and improves service reliability by 5 points.",
+      "limit": 1,
+      "name": "Backup power",
+      "power": -2,
+      "recurring": 0,
+      "reliability": 5,
+    },
+    "heatRecovery": {
+      "compute": 0,
+      "cooling": 3,
+      "cost": 22,
+      "detail": "Costs 22k and recovers three cooling units from waste heat, improving service reliability by 3 points.",
+      "limit": 1,
+      "name": "Heat recovery loop",
+      "power": 0,
+      "recurring": 0,
+      "reliability": 3,
+    },
+    "leased": {
+      "compute": 4,
+      "cooling": 0,
+      "cost": 8,
+      "detail": "Adds four compute for 8k up front and 6k per shift. Provider outages lower service reliability by 5 points.",
+      "limit": 1,
+      "name": "Leased compute block",
+      "power": 0,
+      "recurring": 6,
+      "reliability": -5,
+    },
+    "refurbished": {
+      "compute": 2,
+      "cooling": 0,
+      "cost": 18,
+      "detail": "Adds two compute for 18k. Older parts lower service reliability by 6 points per unit; no recurring bill.",
+      "limit": 2,
+      "name": "Refurbished compute",
+      "power": 0,
+      "recurring": 0,
+      "reliability": -6,
+    },
+  },
+  "stock": {
+    "accelerator": 0,
+    "backupPower": 0,
+    "heatRecovery": 0,
+    "leased": 0,
+    "refurbished": 0,
+  },
+}
+`;
