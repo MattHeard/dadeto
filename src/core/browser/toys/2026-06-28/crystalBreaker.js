@@ -1,8 +1,4 @@
-import {
-  createBackgroundShape,
-  createRectShape,
-  runToy,
-} from '../toyPersistence.js';
+import { createBackgroundShape, runToy } from '../toyPersistence.js';
 import { normalizePositiveInteger } from '../../common.js';
 
 /**
