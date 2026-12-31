@@ -20,7 +20,7 @@ import { createMosslightRuntime } from '../../../../src/core/browser/game/mossli
 import {
   startBattle,
   battleAction,
-} from '../../../../src/core/browser/game/mosslight-valley/combat.js';
+} from '../../../../src/logic/core/browser/game/mosslight-valley/combat.js';
 import { CONTENT } from '../../../../src/core/browser/game/mosslight-valley/content.js';
 import {
   createSaveAdapter,

@@ -1,8 +1,8 @@
-import { addInventoryItem } from '../../../../logic/core/browser/game/mosslight-valley/activities.js';
+import { addInventoryItem } from './activities.js';
 
 /** @typedef {{id: string, name: string, hp: number, power: number, weakness: string, intent: string[]}} CombatCreature */
 /** @typedef {{creatureId: string, name: string, hp: number, maxHp: number, playerHp: number, turn: number, intent: string, status: string | null, guarding: boolean}} BattleState */
-/** @typedef {Record<string, any> & {battle?: BattleState | null}} CombatState */
+/** @typedef {{battle?: BattleState | null, mode: string, toast?: string, inventory: Record<string, number>, world: {flags: import('./quests.js').StoryFlags}}} CombatState */
 /** @typedef {{creatures: CombatCreature[]}} CombatContent */
 /**
  * Start an authored encounter.
@@ -59,11 +59,6 @@ export function battleAction(state, action, content) {
           : 4;
   if (action === 'guard') damage = 0;
   const hp = Math.max(0, battle.hp - damage);
-  let playerHp =
-    action === 'herb' ? Math.min(18, battle.playerHp + 8) : battle.playerHp;
-  if (hp > 0 && action !== 'guard')
-    playerHp = Math.max(1, playerHp - enemy.power);
-  const turn = battle.turn + 1;
   if (hp === 0)
     return {
       ...state,
@@ -73,6 +68,11 @@ export function battleAction(state, action, content) {
       world: recordBattleVictory(state.world),
       toast: `${enemy.name} leaves a dream fragment.`,
     };
+  let playerHp =
+    action === 'herb' ? Math.min(18, battle.playerHp + 8) : battle.playerHp;
+  if (action !== 'guard') playerHp = Math.max(1, playerHp - enemy.power);
+  const turn = battle.turn + 1;
+  const intent = enemy.intent[turn % enemy.intent.length];
   return {
     ...state,
     battle: {
@@ -80,18 +80,18 @@ export function battleAction(state, action, content) {
       hp,
       playerHp,
       turn,
-      intent: enemy.intent[turn % enemy.intent.length],
+      intent,
       status: action === 'sing' ? 'soothed' : battle.status,
       guarding: action === 'guard',
     },
-    toast: `${enemy.name}: ${enemy.intent[turn % enemy.intent.length]}.`,
+    toast: `${enemy.name}: ${intent}.`,
   };
 }
 
 /**
  * Record a battle victory in world flags.
- * @param {Record<string, any>} world Current world state.
- * @returns {Record<string, any>} World with victory progress recorded.
+ * @param {CombatState['world']} world Current world state.
+ * @returns {CombatState['world']} World with victory progress recorded.
  */
 function recordBattleVictory(world) {
   return {
