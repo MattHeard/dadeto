@@ -1,0 +1,276 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`preserves permanent spending through plan:clear on a mixed draft 1`] = `
+[
+  {
+    "cash": 172,
+    "decisions": 5,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+    "morale": 93,
+    "planning": {
+      "orders": [],
+    },
+    "size": "standard",
+    "teams": {
+      "research": 2,
+      "safety": 1,
+      "service": 1,
+    },
+    "toast": "Cleared 4 draft orders; their prices and attention were returned.",
+  },
+  {
+    "cash": 172,
+    "decisions": 5,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+    "morale": 93,
+    "planning": {
+      "orders": [],
+    },
+    "size": "standard",
+    "teams": {
+      "research": 2,
+      "safety": 1,
+      "service": 1,
+    },
+    "toast": "The planning draft is empty.",
+  },
+  {
+    "cash": 172,
+    "decisions": 5,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+    "morale": 93,
+    "planning": {
+      "orders": [],
+    },
+    "size": "standard",
+    "teams": {
+      "research": 2,
+      "safety": 1,
+      "service": 1,
+    },
+    "toast": "The planning draft is empty.",
+  },
+  {
+    "cash": 172,
+    "decisions": 5,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+    "morale": 93,
+    "planning": {
+      "orders": [],
+    },
+    "size": "standard",
+    "teams": {
+      "research": 2,
+      "safety": 1,
+      "service": 1,
+    },
+    "toast": "The planning draft is empty.",
+  },
+  {
+    "cash": 172,
+    "decisions": 5,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+    "morale": 93,
+    "planning": {
+      "orders": [],
+    },
+    "size": "standard",
+    "teams": {
+      "research": 2,
+      "safety": 1,
+      "service": 1,
+    },
+    "toast": "The planning draft is empty.",
+  },
+]
+`;
+
+exports[`preserves permanent spending through plan:undo on a mixed draft 1`] = `
+[
+  {
+    "cash": 148,
+    "decisions": 2,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+    "morale": 93,
+    "planning": {
+      "orders": [
+        {
+          "employee": "ada",
+          "from": "research",
+          "kind": "assignment",
+          "to": "service",
+        },
+        {
+          "axis": "size",
+          "from": "standard",
+          "kind": "configuration",
+          "previousEvaluation": 0,
+          "project": "atlas",
+          "to": "compact",
+        },
+        {
+          "axis": "size",
+          "from": "compact",
+          "kind": "configuration",
+          "previousEvaluation": 0,
+          "project": "atlas",
+          "to": "frontier",
+        },
+      ],
+    },
+    "size": "frontier",
+    "teams": {
+      "research": 1,
+      "safety": 1,
+      "service": 2,
+    },
+    "toast": "Undid infrastructure order. Its price and attention were returned.",
+  },
+  {
+    "cash": 166,
+    "decisions": 3,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+    "morale": 93,
+    "planning": {
+      "orders": [
+        {
+          "employee": "ada",
+          "from": "research",
+          "kind": "assignment",
+          "to": "service",
+        },
+        {
+          "axis": "size",
+          "from": "standard",
+          "kind": "configuration",
+          "previousEvaluation": 0,
+          "project": "atlas",
+          "to": "compact",
+        },
+      ],
+    },
+    "size": "compact",
+    "teams": {
+      "research": 1,
+      "safety": 1,
+      "service": 2,
+    },
+    "toast": "Undid configuration order. Its price and attention were returned.",
+  },
+  {
+    "cash": 172,
+    "decisions": 4,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+    "morale": 93,
+    "planning": {
+      "orders": [
+        {
+          "employee": "ada",
+          "from": "research",
+          "kind": "assignment",
+          "to": "service",
+        },
+      ],
+    },
+    "size": "standard",
+    "teams": {
+      "research": 1,
+      "safety": 1,
+      "service": 2,
+    },
+    "toast": "Undid configuration order. Its price and attention were returned.",
+  },
+  {
+    "cash": 172,
+    "decisions": 5,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+    "morale": 93,
+    "planning": {
+      "orders": [],
+    },
+    "size": "standard",
+    "teams": {
+      "research": 2,
+      "safety": 1,
+      "service": 1,
+    },
+    "toast": "Undid assignment order. Its price and attention were returned.",
+  },
+  {
+    "cash": 172,
+    "decisions": 5,
+    "infrastructure": {
+      "accelerator": 0,
+      "backupPower": 0,
+      "heatRecovery": 0,
+      "leased": 0,
+      "refurbished": 0,
+    },
+    "morale": 93,
+    "planning": {
+      "orders": [],
+    },
+    "size": "standard",
+    "teams": {
+      "research": 2,
+      "safety": 1,
+      "service": 1,
+    },
+    "toast": "No draft order to undo.",
+  },
+]
+`;
