@@ -125,3 +125,103 @@ test('rejects malformed or unknown work without accepting trailing arguments', (
       error: 'Unknown service operation.',
     });
 });
+
+test('parses only complete service histories and detaches the saved records', () => {
+  const deployed = ['atlas'];
+  const deployments = createDeployments({ deployed });
+  const ledger = { deployed, deployments };
+  const result = parseDeployments(ledger);
+  expect(result).toEqual({ ok: true, value: ledger });
+  expect(result.value.deployments.atlas).not.toBe(deployments.atlas);
+  for (const raw of [
+    null,
+    { deployed },
+    { ...ledger, deployments: { ...deployments, extra: {} } },
+    { ...ledger, deployments: { ...deployments, atlas: null } },
+  ])
+    expect(parseDeployments(raw)).toEqual({ ok: false, error: 'deployment' });
+});
+
+test('delivery requires the named project to meet both thresholds', () => {
+  const row = { id: 'atlas', adoption: 20, reliability: 70 };
+  expect(deploymentDelivers({ projects: [row] }, 'atlas')).toBe(true);
+  for (const change of [{ adoption: 19 }, { reliability: 69 }, { id: 'ghost' }])
+    expect(
+      deploymentDelivers({ projects: [{ ...row, ...change }] }, 'atlas')
+    ).toBe(false);
+});
+
+test('idle capacity earns consulting and queue wear is bounded at settlement', () => {
+  const deployed = ['atlas'];
+  const lab = {
+    deployed,
+    deployments: createDeployments({ deployed }),
+    teams: { service: 1 },
+    infrastructure: createInfrastructure(),
+    programs: createPrograms({ research: { atlas: 38, ghost: 0, lumen: 0 } }),
+    compute: 10,
+    cooling: 10,
+    contracts: [],
+  };
+  const service = lab.deployments.atlas;
+  service.adoption = 0;
+  const idle = deploymentForecast(lab);
+  expect(idle.consulting).toBe(4);
+  expect(idle.projects[0].reliability).toBe(100);
+  lab.teams.service = 0;
+  lab.compute = 0;
+  expect(deploymentForecast(lab).projects[0].reliability).toBe(0);
+  Object.assign(service, { adoption: 5, maintenance: 1, backlog: 30 });
+  settleDeployments(lab, deploymentForecast(lab), []);
+  expect(service).toEqual({ adoption: 0, maintenance: 0, backlog: 30 });
+});
+
+test('rejects unknown releases even with unused records and handles idle hardware independently', () => {
+  const deployed = ['atlas'];
+  const lab = {
+    deployed,
+    deployments: createDeployments({ deployed }),
+    teams: { service: 1 },
+    infrastructure: createInfrastructure(),
+    programs: createPrograms({ research: { atlas: 38, ghost: 0, lumen: 0 } }),
+    compute: 10,
+    cooling: 10,
+    contracts: [],
+  };
+  for (const id of ['unknown', ['atlas']])
+    expect(parseDeployments({ ...lab, deployed: [id, 'atlas'] }).ok).toBe(
+      false
+    );
+  expect(parseDeployments({ ...lab, deployed: [['atlas']] }).ok).toBe(false);
+  const service = lab.deployments.atlas;
+  service.adoption = 0;
+  for (const [compute, staff] of [
+    [0, 1],
+    [10, 0],
+  ]) {
+    lab.compute = compute;
+    lab.teams.service = staff;
+    expect(deploymentForecast(lab).projects[0].reliability).toBe(0);
+  }
+  lab.teams.service = 1;
+  lab.programs.atlas.settings.size = 'compact';
+  lab.infrastructure.refurbished = 1;
+  service.adoption = 100;
+  service.maintenance = 60;
+  const flow = deploymentForecast(lab);
+  expect(flow.projects[0]).toMatchObject({
+    inference: 3,
+    reliability: 94,
+    bottleneck: {
+      kind: 'none',
+      advice: 'Service can earn its full contracted maximum this shift.',
+    },
+  });
+  service.maintenance = 45;
+  lab.compute = 1;
+  expect(deploymentForecast(lab).projects[0].bottleneck.kind).toBe('inference');
+  service.adoption = 20;
+  flow.projects[0].reliability = 70;
+  settleDeployments(lab, flow, []);
+  expect(service.adoption).toBe(34);
+});

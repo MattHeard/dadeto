@@ -57,3 +57,44 @@ test.each([0, 12])(
     }).toMatchSnapshot();
   }
 );
+
+test('upgrades only intact rules-four releases and never replays their income', () => {
+  const research = { atlas: 38, ghost: 0, lumen: 0 };
+  const { lab } = migrateEvaluations({
+    lab: {
+      research,
+      evaluated: { ...research },
+      programs: createPrograms({ research }),
+      data: 'licensed',
+      deployed: ['atlas'],
+      cash: 12,
+      rulesVersion: 3,
+    },
+  });
+  const result = migrateDeployments({ lab });
+  expect(result).toEqual({
+    lab: {
+      ...lab,
+      rulesVersion: 5,
+      deployments: {
+        atlas: { adoption: 100, maintenance: 100, backlog: 0 },
+        ghost: { adoption: 0, maintenance: 100, backlog: 0 },
+        lumen: { adoption: 0, maintenance: 100, backlog: 0 },
+      },
+    },
+    toast:
+      'Operating ledger upgraded. Existing releases retain full adoption; balances and original backup are preserved. New service requires capacity and maintenance.',
+  });
+  expect(migrateDeployments(result)).toBe(result);
+  for (const state of [
+    {},
+    ...[
+      { programs: null },
+      { evaluations: null },
+      { deployed: null },
+      { deployed: ['unknown'] },
+      { deployed: ['atlas', 'atlas'] },
+    ].map(changes => ({ lab: { ...lab, ...changes } })),
+  ])
+    expect(migrateDeployments(state)).toBe(state);
+});

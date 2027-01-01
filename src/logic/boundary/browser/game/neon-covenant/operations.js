@@ -11,28 +11,6 @@ import { parseEvaluations } from './evaluation.js';
 /** @typedef {{lab?:{rulesVersion:number,deployed:string[],deployments?:Fleet['deployments']},toast?:string}} Campaign */
 
 /**
- * Decode an authored service operation before charging credits.
- * @param {unknown} command Controller command.
- * @returns {{ok:true,value:ServiceOrder}|{ok:false,error:string}} Parsed operation or rejection.
- */
-export function parseDeploymentOrder(command) {
-  const failure = /** @type {const} */ ({
-    ok: false,
-    error: 'Unknown service operation.',
-  });
-  if (typeof command !== 'string') return failure;
-  const [kind, verb, id, extra] = command.split(':');
-  if (
-    kind !== 'service' ||
-    extra !== undefined ||
-    (verb !== 'maintain' && verb !== 'triage') ||
-    !Object.hasOwn(DEPLOYMENT_PROFILES, id)
-  )
-    return failure;
-  return { ok: true, value: { verb, id } };
-}
-
-/**
  * Rebuild service records without granting users to unreleased programs.
  * @param {unknown} raw Portable campaign ledger.
  * @returns {{ok:true,value:Fleet}|{ok:false,error:'deployment'}} Parsed cohorts or invalid release history.
@@ -101,4 +79,26 @@ export function migrateDeployments(state) {
     },
   };
   return parseDeployments(upgraded.lab).ok ? upgraded : state;
+}
+
+/**
+ * Decode an authored service operation before charging credits.
+ * @param {unknown} command Controller command.
+ * @returns {{ok:true,value:ServiceOrder}|{ok:false,error:string}} Parsed operation or rejection.
+ */
+export function parseDeploymentOrder(command) {
+  const failure = /** @type {const} */ ({
+    ok: false,
+    error: 'Unknown service operation.',
+  });
+  if (typeof command !== 'string') return failure;
+  const [kind, verb, id, extra] = command.split(':');
+  if (
+    kind !== 'service' ||
+    extra !== undefined ||
+    (verb !== 'maintain' && verb !== 'triage') ||
+    !Object.hasOwn(DEPLOYMENT_PROFILES, id)
+  )
+    return failure;
+  return { ok: true, value: { verb, id } };
 }
