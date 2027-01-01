@@ -47,7 +47,7 @@ for (const game of ['mosslight-valley', 'neon-covenant']) {
                 ).state;
                 if (!state.menu) return null;
                 const { menuLines } = await import(
-                  '/core/browser/game/mosslight-valley/controls.js'
+                  '/logic/core/browser/game/mosslight-valley/controls.js'
                 );
                 const rows = state.presentation?.menuRows || menuLines(state);
                 const row = rows.findIndex((text: string) =>
@@ -104,7 +104,8 @@ for (const game of ['mosslight-valley', 'neon-covenant']) {
         for (let step = 0; step < 6; step++) await press('right');
         await press('up');
         await press('right');
-        await press('right');
+        // The embedded keypad holds direction across frames and approaches Ion from above.
+        await press(embedded ? 'down' : 'right');
         const coveredPixels = await page.evaluate(
           async ({ embedded, toy }) => {
             const { drawPixelText } = await import(

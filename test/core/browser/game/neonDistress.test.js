@@ -21,7 +21,7 @@ import {
   labMenuRows,
 } from '../../../../src/core/browser/game/neon-covenant/controls.js';
 import { validLabSave } from '../../../../src/core/browser/game/neon-covenant/neonCovenant.js';
-import { migrateCampaignAct } from '../../../../src/core/browser/game/neon-covenant/campaign.js';
+import { migrateCampaignAct } from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';
 import { migratePlanning } from '../../../../src/core/browser/game/neon-covenant/planning.js';
 
 /**

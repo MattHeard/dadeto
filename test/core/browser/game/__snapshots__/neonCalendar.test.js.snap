@@ -1,0 +1,330 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`preserves calendar boundaries, shift transitions and the closing day 1`] = `
+[
+  [
+    0,
+    "survival",
+    {
+      "enteredShift": 1,
+      "id": "survival",
+    },
+    false,
+  ],
+  [
+    1,
+    "survival",
+    {
+      "enteredShift": 1,
+      "id": "survival",
+    },
+    false,
+  ],
+  [
+    2,
+    "survival",
+    {
+      "enteredShift": 1,
+      "id": "survival",
+    },
+    false,
+  ],
+  [
+    3,
+    "survival",
+    {
+      "enteredShift": 1,
+      "id": "survival",
+    },
+    false,
+  ],
+  [
+    4,
+    "survival",
+    {
+      "enteredShift": 1,
+      "id": "survival",
+    },
+    false,
+  ],
+  [
+    5,
+    "survival",
+    {
+      "enteredShift": 1,
+      "id": "survival",
+    },
+    false,
+  ],
+  [
+    6,
+    "survival",
+    {
+      "enteredShift": 1,
+      "id": "survival",
+    },
+    false,
+  ],
+  [
+    7,
+    "launch",
+    {
+      "enteredShift": 7,
+      "id": "launch",
+    },
+    true,
+  ],
+  [
+    8,
+    "launch",
+    {
+      "enteredShift": 7,
+      "id": "launch",
+    },
+    false,
+  ],
+  [
+    9,
+    "launch",
+    {
+      "enteredShift": 7,
+      "id": "launch",
+    },
+    false,
+  ],
+  [
+    10,
+    "launch",
+    {
+      "enteredShift": 7,
+      "id": "launch",
+    },
+    false,
+  ],
+  [
+    11,
+    "launch",
+    {
+      "enteredShift": 7,
+      "id": "launch",
+    },
+    false,
+  ],
+  [
+    12,
+    "launch",
+    {
+      "enteredShift": 7,
+      "id": "launch",
+    },
+    false,
+  ],
+  [
+    13,
+    "launch",
+    {
+      "enteredShift": 7,
+      "id": "launch",
+    },
+    false,
+  ],
+  [
+    14,
+    "expansion",
+    {
+      "enteredShift": 14,
+      "id": "expansion",
+    },
+    true,
+  ],
+  [
+    15,
+    "expansion",
+    {
+      "enteredShift": 14,
+      "id": "expansion",
+    },
+    false,
+  ],
+  [
+    16,
+    "expansion",
+    {
+      "enteredShift": 14,
+      "id": "expansion",
+    },
+    false,
+  ],
+  [
+    17,
+    "expansion",
+    {
+      "enteredShift": 14,
+      "id": "expansion",
+    },
+    false,
+  ],
+  [
+    18,
+    "expansion",
+    {
+      "enteredShift": 14,
+      "id": "expansion",
+    },
+    false,
+  ],
+  [
+    19,
+    "expansion",
+    {
+      "enteredShift": 14,
+      "id": "expansion",
+    },
+    false,
+  ],
+  [
+    20,
+    "expansion",
+    {
+      "enteredShift": 14,
+      "id": "expansion",
+    },
+    false,
+  ],
+  [
+    21,
+    "expansion",
+    {
+      "enteredShift": 14,
+      "id": "expansion",
+    },
+    false,
+  ],
+  [
+    22,
+    "ownership",
+    {
+      "enteredShift": 22,
+      "id": "ownership",
+    },
+    true,
+  ],
+  [
+    23,
+    "ownership",
+    {
+      "enteredShift": 22,
+      "id": "ownership",
+    },
+    false,
+  ],
+  [
+    24,
+    "ownership",
+    {
+      "enteredShift": 22,
+      "id": "ownership",
+    },
+    false,
+  ],
+  [
+    25,
+    "ownership",
+    {
+      "enteredShift": 22,
+      "id": "ownership",
+    },
+    false,
+  ],
+  [
+    26,
+    "ownership",
+    {
+      "enteredShift": 22,
+      "id": "ownership",
+    },
+    false,
+  ],
+  [
+    27,
+    "ownership",
+    {
+      "enteredShift": 22,
+      "id": "ownership",
+    },
+    false,
+  ],
+  [
+    28,
+    "ownership",
+    {
+      "enteredShift": 22,
+      "id": "ownership",
+    },
+    false,
+  ],
+  [
+    29,
+    "ownership",
+    {
+      "enteredShift": 22,
+      "id": "ownership",
+    },
+    false,
+  ],
+  [
+    30,
+    "ownership",
+    {
+      "enteredShift": 22,
+      "id": "ownership",
+    },
+    false,
+  ],
+]
+`;
+
+exports[`preserves earned scene order and labels 1`] = `
+[
+  "Ada / first prototype",
+  "Mae / first users",
+  "Archive / ownership register",
+  "Unknown chapter scene",
+]
+`;
+
+exports[`upgrades rules eight on day 1 without changing the source 1`] = `
+{
+  "lab": {
+    "campaignAct": {
+      "enteredShift": 1,
+      "id": "survival",
+    },
+    "cash": 31,
+    "rulesVersion": 9,
+  },
+  "slot": 2,
+  "toast": "Campaign chapters unlocked. Your current shift and every prior ledger entry are preserved.",
+  "world": {
+    "day": 1,
+  },
+}
+`;
+
+exports[`upgrades rules eight on day 29 without changing the source 1`] = `
+{
+  "lab": {
+    "campaignAct": {
+      "enteredShift": 22,
+      "id": "ownership",
+    },
+    "cash": 31,
+    "rulesVersion": 9,
+  },
+  "slot": 2,
+  "toast": "Campaign chapters unlocked. Your current shift and every prior ledger entry are preserved.",
+  "world": {
+    "day": 29,
+  },
+}
+`;

@@ -33,7 +33,10 @@ import {
   withControllerSelection,
 } from '../../../../logic/core/browser/game/mosslight-valley/controls.js';
 import { toFramePayload } from '../mosslight-valley/renderer.js';
-import { actForShift, availableChapterScenes } from './campaign.js';
+import {
+  actForShift,
+  availableChapterScenes,
+} from '../../../../logic/core/browser/game/neon-covenant/campaign.js';
 import { rescueConsequence } from './distress.js';
 import { campaignEpilogue } from '../../../../logic/core/browser/game/neon-covenant/epilogue.js';
 import {
