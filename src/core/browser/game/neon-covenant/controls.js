@@ -18,7 +18,10 @@ import {
   DEPLOYMENT_PROFILES,
   OPERATING_RULES,
 } from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
-import { availableContractPackages, contractTerms } from './contracts.js';
+import {
+  availableContractPackages,
+  contractTerms,
+} from '../../../../logic/core/browser/game/neon-covenant/contracts.js';
 import {
   actForShift,
   availableChapterScenes,
