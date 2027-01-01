@@ -220,3 +220,63 @@ test('requires a specialist, checkpoint, funds and testing capacity', () => {
     'result: finding'
   );
 });
+
+test('checks current rights evidence independently of training progress inputs', () => {
+  const evaluations = createEvaluations();
+  const input = { evaluations, research: { atlas: 1 }, testingBudget: 6 };
+  const entry = {
+    checkpoint: 1,
+    status: 'investigated',
+    inputs: { data: 'scraped', specialization: 'triage' },
+  };
+  evaluations.atlas.rights = entry;
+  expect(parseEvaluations(input).ok).toBe(true);
+  entry.status = 'retest';
+  expect(parseEvaluations(input).ok).toBe(true);
+  const extra = { ...evaluations, extra: {} };
+  expect(parseEvaluations({ ...input, evaluations: extra }).ok).toBe(false);
+  for (const checkpoint of [0, -1, '1']) {
+    evaluations.atlas.rights = { ...entry, checkpoint };
+    expect(parseEvaluations(input).ok).toBe(false);
+  }
+});
+
+test('requires a numerical signoff for every project', () => {
+  const research = { atlas: 1, ghost: 0, lumen: 0 };
+  const lab = {
+    rulesVersion: 3,
+    research,
+    programs: createPrograms({ research }),
+    evaluated: { atlas: 1 },
+  };
+  const state = { lab };
+  expect(migrateEvaluations(state)).toBe(state);
+});
+
+test('keeps signoff pending during investigation and rejects a repeat probe', () => {
+  const research = { atlas: 1, ghost: 0, lumen: 0 };
+  const lab = {
+    focus: 'atlas',
+    research,
+    programs: createPrograms({ research }),
+    evaluated: { atlas: 1 },
+    evaluations: createEvaluations(),
+    cash: 20,
+    testingBudget: 6,
+    teams: { safety: 1 },
+    data: 'scraped',
+    risk: 3,
+  };
+  lab.programs.atlas.settings.oversight = 'autonomous';
+  for (const id of ['reliability', 'rights', 'oversight']) {
+    lab.testingBudget = 6;
+    const probe = parseEvaluationOrder('atlas', 'test:probe:' + id);
+    expect(probe.ok).toBe(true);
+    expect(evaluationOrder(lab, probe.value)).toContain('finding');
+    expect(lab.evaluated.atlas).toBe(0);
+    expect(evaluationOrder(lab, { verb: 'investigate', id })).toContain(
+      'investigated'
+    );
+    expect(evaluationOrder(lab, probe.value)).toContain('already recorded');
+  }
+});
