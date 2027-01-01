@@ -97,7 +97,7 @@ export function parseDistress(raw, shift) {
  * @returns {PortableCampaign} Rules-ten campaign or untouched input.
  */
 export function migrateDistress(state) {
-  if (state.lab?.rulesVersion === 8) state = migrateCampaignAct(state);
+  state = migrateCampaignAct(state);
   if (state.lab?.rulesVersion !== 9) return state;
   const migrated = {
     ...state,
