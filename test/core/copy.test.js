@@ -838,6 +838,8 @@ const logicFiles = [
   'logic/boundary/browser/game/chronoflow/cellReadout.js',
   'logic/core/browser/game/threefold/episode-values.js',
   'logic/core/browser/game/neon-covenant/recordFromKeys.js',
+  'logic/core/browser/game/neon-covenant/infrastructure.js',
+  'logic/boundary/browser/game/neon-covenant/infrastructure.js',
   'logic/core/browser/game/neon-covenant/content.js',
   'logic/core/browser/game/neon-covenant/epilogue.js',
   'logic/core/browser/game/neon-covenant/campaign.js',

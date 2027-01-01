@@ -28,7 +28,7 @@ import {
   validRelationships,
   migrateRelationships,
 } from '../../../../src/core/browser/game/neon-covenant/relationships.js';
-import { migrateInfrastructure } from '../../../../src/core/browser/game/neon-covenant/infrastructure.js';
+import { migrateInfrastructure } from '../../../../src/logic/core/browser/game/neon-covenant/infrastructure.js';
 import { migrateContracts } from '../../../../src/core/browser/game/neon-covenant/contracts.js';
 import { migrateCampaignAct } from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';
 import { migrateDistress } from '../../../../src/core/browser/game/neon-covenant/distress.js';

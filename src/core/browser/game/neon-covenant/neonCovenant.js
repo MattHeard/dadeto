@@ -1,3 +1,4 @@
+import { parseInfrastructure } from '../../../../logic/boundary/browser/game/neon-covenant/infrastructure.js';
 import { createMosslightRuntime } from '../mosslight-valley/runtime.js';
 import { mergeRestoredGameState } from '../../../../logic/core/browser/game/simulationCore.js';
 import { createSaveAdapter } from '../mosslight-valley/save.js';
@@ -20,8 +21,7 @@ import { migrateRelationships, validRelationships } from './relationships.js';
 import {
   INFRASTRUCTURE,
   migrateInfrastructure,
-  validInfrastructure,
-} from './infrastructure.js';
+} from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
 import { RELATIONSHIP_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/relationshipContent.js';
 import { neonAudio } from './audio.js';
 import {
@@ -59,7 +59,7 @@ export function validLabSave(state) {
       validDistress(lab, state.world.day) &&
       parseCampaignAct(lab.campaignAct, state.world.day).ok &&
       validContractLedger(lab) &&
-      validInfrastructure(lab) &&
+      parseInfrastructure(lab.infrastructure).ok &&
       validRelationships(lab, state.world.day) &&
       validPrograms(lab) &&
       validEvaluations(lab) &&

@@ -10,7 +10,10 @@ import { orientationEntries, orientationRows } from './orientation.js';
 import { researchOptions } from './research.js';
 import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
 import { evaluationStatus } from './evaluation.js';
-import { INFRASTRUCTURE, infrastructureEffects } from './infrastructure.js';
+import {
+  INFRASTRUCTURE,
+  infrastructureEffects,
+} from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
 import {
   DEPLOYMENT_PROFILES,
   OPERATING_RULES,
@@ -580,7 +583,7 @@ export function labMenuRows(state) {
           ? [
               `COMPUTE ${lab.compute} COOLING ${lab.cooling}`,
               `EQUIPMENT ${f.infrastructure}k / SHIFT`,
-              `RELIABILITY ${Math.max(0, Math.min(100, 100 + infrastructureEffects(lab).reliability))}%`,
+              `RELIABILITY ${Math.max(0, Math.min(100, 100 + infrastructureEffects(lab.infrastructure).reliability))}%`,
             ]
           : [
               `${lab.cash}k / ${lab.decisions} DECISIONS`,
