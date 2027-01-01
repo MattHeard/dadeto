@@ -1,6 +1,6 @@
 import { expect, test, Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
-import { createCampaignAct } from '../../src/core/browser/game/neon-covenant/campaign.js';
+import { createCampaignAct } from '../../src/logic/core/browser/game/neon-covenant/campaign.js';
 import { createDeployments } from '../../src/core/browser/game/neon-covenant/operations.js';
 import { createNeonState } from '../../src/core/browser/game/neon-covenant/simulation.js';
 import { manageLab } from '../../src/core/browser/game/neon-covenant/management.js';
