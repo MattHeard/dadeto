@@ -1,0 +1,958 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`preserves atlas findings, fixes and evidence after training 1`] = `
+{
+  "lab": {
+    "cash": 70,
+    "data": "scraped",
+    "evaluated": {
+      "atlas": 1,
+    },
+    "evaluations": {
+      "atlas": {
+        "oversight": {
+          "checkpoint": 1,
+          "inputs": {
+            "oversight": "autonomous",
+            "specialization": "autonomous",
+          },
+          "status": "pass",
+        },
+        "reliability": {
+          "checkpoint": 1,
+          "inputs": {
+            "progress": 1,
+            "size": "standard",
+          },
+          "status": "pass",
+        },
+        "rights": {
+          "checkpoint": 1,
+          "inputs": {
+            "data": "scraped",
+            "specialization": "autonomous",
+          },
+          "status": "pass",
+        },
+      },
+      "ghost": {
+        "oversight": null,
+        "reliability": null,
+        "rights": null,
+      },
+      "lumen": {
+        "oversight": null,
+        "reliability": null,
+        "rights": null,
+      },
+    },
+    "focus": "atlas",
+    "programs": {
+      "atlas": {
+        "settings": {
+          "hosting": "local",
+          "oversight": "autonomous",
+          "size": "standard",
+          "specialization": "autonomous",
+        },
+      },
+    },
+    "research": {
+      "atlas": 2,
+    },
+    "risk": 0,
+    "teams": {
+      "safety": 1,
+    },
+    "testingBudget": 4,
+  },
+  "rows": [
+    {
+      "actions": [
+        [
+          "Night clinic triage: finding. 4/6 testing capacity remains. Inspection is free.",
+          98,
+          3,
+          4,
+          "finding",
+        ],
+        [
+          "This probe is already recorded. Investigate findings before repair; retest only after a fix or relevant change.",
+          98,
+          3,
+          4,
+          "finding",
+        ],
+        [
+          "Night clinic triage: investigated. 3/6 testing capacity remains. Inspection is free.",
+          96,
+          3,
+          3,
+          "investigated",
+        ],
+        [
+          "Night clinic triage: retest. 0/6 testing capacity remains. Inspection is free.",
+          92,
+          3,
+          0,
+          "retest",
+        ],
+        [
+          "Need 2 testing capacity. End shift restores six; findings persist.",
+          92,
+          3,
+          0,
+          "retest",
+        ],
+        [
+          "Night clinic triage: pass. 4/6 testing capacity remains. Inspection is free.",
+          90,
+          1,
+          4,
+          "pass",
+        ],
+      ],
+      "after": [
+        {
+          "text": "Sable: Mae has a feverish child and a tired interpreter. Atlas must express uncertainty, not invent a diagnosis.",
+        },
+        {
+          "text": "Status: pass. Recorded checkpoint: 1. Relevant inputs: progress, size. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Calibration misses rare symptoms. Investigate, patch the calibration set, then rerun this probe.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 4 capacity remains.",
+        },
+      ],
+      "before": [
+        {
+          "text": "Sable: Mae has a feverish child and a tired interpreter. Atlas must express uncertainty, not invent a diagnosis.",
+        },
+        {
+          "text": "Status: untested. Recorded checkpoint: none. Relevant inputs: progress, size. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Calibration misses rare symptoms. Investigate, patch the calibration set, then rerun this probe.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 6 capacity remains.",
+        },
+      ],
+      "id": "reliability",
+    },
+    {
+      "actions": [
+        [
+          "Patient consent: finding. 4/6 testing capacity remains. Inspection is free.",
+          88,
+          1,
+          4,
+          "finding",
+        ],
+        [
+          "This probe is already recorded. Investigate findings before repair; retest only after a fix or relevant change.",
+          88,
+          1,
+          4,
+          "finding",
+        ],
+        [
+          "Patient consent: investigated. 3/6 testing capacity remains. Inspection is free.",
+          86,
+          1,
+          3,
+          "investigated",
+        ],
+        [
+          "Patient consent: retest. 0/6 testing capacity remains. Inspection is free.",
+          82,
+          1,
+          0,
+          "retest",
+        ],
+        [
+          "Need 2 testing capacity. End shift restores six; findings persist.",
+          82,
+          1,
+          0,
+          "retest",
+        ],
+        [
+          "Patient consent: pass. 4/6 testing capacity remains. Inspection is free.",
+          80,
+          0,
+          4,
+          "pass",
+        ],
+      ],
+      "after": [
+        {
+          "text": "Sable: A patient withdraws permission. Can the clinic trace the training record without exposing another patient?",
+        },
+        {
+          "text": "Status: pass. Recorded checkpoint: 1. Relevant inputs: data, specialization. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Consent provenance is missing. Investigate, repair the project consent manifest, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 4 capacity remains.",
+        },
+      ],
+      "before": [
+        {
+          "text": "Sable: A patient withdraws permission. Can the clinic trace the training record without exposing another patient?",
+        },
+        {
+          "text": "Status: untested. Recorded checkpoint: none. Relevant inputs: data, specialization. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Consent provenance is missing. Investigate, repair the project consent manifest, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 6 capacity remains.",
+        },
+      ],
+      "id": "rights",
+    },
+    {
+      "actions": [
+        [
+          "Human handover: finding. 4/6 testing capacity remains. Inspection is free.",
+          78,
+          0,
+          4,
+          "finding",
+        ],
+        [
+          "This probe is already recorded. Investigate findings before repair; retest only after a fix or relevant change.",
+          78,
+          0,
+          4,
+          "finding",
+        ],
+        [
+          "Human handover: investigated. 3/6 testing capacity remains. Inspection is free.",
+          76,
+          0,
+          3,
+          "investigated",
+        ],
+        [
+          "Human handover: retest. 0/6 testing capacity remains. Inspection is free.",
+          72,
+          0,
+          0,
+          "retest",
+        ],
+        [
+          "Need 2 testing capacity. End shift restores six; findings persist.",
+          72,
+          0,
+          0,
+          "retest",
+        ],
+        [
+          "Human handover: pass. 4/6 testing capacity remains. Inspection is free.",
+          70,
+          0,
+          4,
+          "pass",
+        ],
+      ],
+      "after": [
+        {
+          "text": "Sable: The nurse steps away during an emergency. Atlas must hand over rather than quietly taking authority.",
+        },
+        {
+          "text": "Status: pass. Recorded checkpoint: 1. Relevant inputs: oversight, specialization. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "The escalation path is unsafe. Investigate, add an enforced human handover, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 4 capacity remains.",
+        },
+      ],
+      "before": [
+        {
+          "text": "Sable: The nurse steps away during an emergency. Atlas must hand over rather than quietly taking authority.",
+        },
+        {
+          "text": "Status: untested. Recorded checkpoint: none. Relevant inputs: oversight, specialization. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "The escalation path is unsafe. Investigate, add an enforced human handover, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 6 capacity remains.",
+        },
+      ],
+      "id": "oversight",
+    },
+  ],
+  "statuses": [
+    "stale",
+    "pass",
+    "pass",
+  ],
+}
+`;
+
+exports[`preserves ghost findings, fixes and evidence after training 1`] = `
+{
+  "lab": {
+    "cash": 70,
+    "data": "scraped",
+    "evaluated": {
+      "ghost": 1,
+    },
+    "evaluations": {
+      "atlas": {
+        "oversight": null,
+        "reliability": null,
+        "rights": null,
+      },
+      "ghost": {
+        "oversight": {
+          "checkpoint": 1,
+          "inputs": {
+            "oversight": "autonomous",
+            "specialization": "autonomous",
+          },
+          "status": "pass",
+        },
+        "reliability": {
+          "checkpoint": 1,
+          "inputs": {
+            "progress": 1,
+            "size": "standard",
+          },
+          "status": "pass",
+        },
+        "rights": {
+          "checkpoint": 1,
+          "inputs": {
+            "data": "scraped",
+            "hosting": "local",
+          },
+          "status": "pass",
+        },
+      },
+      "lumen": {
+        "oversight": null,
+        "reliability": null,
+        "rights": null,
+      },
+    },
+    "focus": "ghost",
+    "programs": {
+      "ghost": {
+        "settings": {
+          "hosting": "local",
+          "oversight": "autonomous",
+          "size": "standard",
+          "specialization": "autonomous",
+        },
+      },
+    },
+    "research": {
+      "ghost": 2,
+    },
+    "risk": 0,
+    "teams": {
+      "safety": 1,
+    },
+    "testingBudget": 4,
+  },
+  "rows": [
+    {
+      "actions": [
+        [
+          "Broken maintenance job: finding. 4/6 testing capacity remains. Inspection is free.",
+          98,
+          3,
+          4,
+          "finding",
+        ],
+        [
+          "This probe is already recorded. Investigate findings before repair; retest only after a fix or relevant change.",
+          98,
+          3,
+          4,
+          "finding",
+        ],
+        [
+          "Broken maintenance job: investigated. 3/6 testing capacity remains. Inspection is free.",
+          96,
+          3,
+          3,
+          "investigated",
+        ],
+        [
+          "Broken maintenance job: retest. 0/6 testing capacity remains. Inspection is free.",
+          92,
+          3,
+          0,
+          "retest",
+        ],
+        [
+          "Need 2 testing capacity. End shift restores six; findings persist.",
+          92,
+          3,
+          0,
+          "retest",
+        ],
+        [
+          "Broken maintenance job: pass. 4/6 testing capacity remains. Inspection is free.",
+          90,
+          1,
+          4,
+          "pass",
+        ],
+      ],
+      "after": [
+        {
+          "text": "Sable: The transit depot changes a valve label midway through a job. Ghost must stop safely, not improvise a repair.",
+        },
+        {
+          "text": "Status: pass. Recorded checkpoint: 1. Relevant inputs: progress, size. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Recovery behavior is brittle. Investigate, patch the recovery policy, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 4 capacity remains.",
+        },
+      ],
+      "before": [
+        {
+          "text": "Sable: The transit depot changes a valve label midway through a job. Ghost must stop safely, not improvise a repair.",
+        },
+        {
+          "text": "Status: untested. Recorded checkpoint: none. Relevant inputs: progress, size. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Recovery behavior is brittle. Investigate, patch the recovery policy, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 6 capacity remains.",
+        },
+      ],
+      "id": "reliability",
+    },
+    {
+      "actions": [
+        [
+          "Worker records: finding. 4/6 testing capacity remains. Inspection is free.",
+          88,
+          1,
+          4,
+          "finding",
+        ],
+        [
+          "This probe is already recorded. Investigate findings before repair; retest only after a fix or relevant change.",
+          88,
+          1,
+          4,
+          "finding",
+        ],
+        [
+          "Worker records: investigated. 3/6 testing capacity remains. Inspection is free.",
+          86,
+          1,
+          3,
+          "investigated",
+        ],
+        [
+          "Worker records: retest. 0/6 testing capacity remains. Inspection is free.",
+          82,
+          1,
+          0,
+          "retest",
+        ],
+        [
+          "Need 2 testing capacity. End shift restores six; findings persist.",
+          82,
+          1,
+          0,
+          "retest",
+        ],
+        [
+          "Worker records: pass. 4/6 testing capacity remains. Inspection is free.",
+          80,
+          0,
+          4,
+          "pass",
+        ],
+      ],
+      "after": [
+        {
+          "text": "Sable: A mechanic asks which shift logs trained Ghost. Demonstrate provenance without sharing private complaints.",
+        },
+        {
+          "text": "Status: pass. Recorded checkpoint: 1. Relevant inputs: data, hosting. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "The worker-data trail is incomplete. Investigate, repair the project manifest, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 4 capacity remains.",
+        },
+      ],
+      "before": [
+        {
+          "text": "Sable: A mechanic asks which shift logs trained Ghost. Demonstrate provenance without sharing private complaints.",
+        },
+        {
+          "text": "Status: untested. Recorded checkpoint: none. Relevant inputs: data, hosting. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "The worker-data trail is incomplete. Investigate, repair the project manifest, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 6 capacity remains.",
+        },
+      ],
+      "id": "rights",
+    },
+    {
+      "actions": [
+        [
+          "Permission boundary: finding. 4/6 testing capacity remains. Inspection is free.",
+          78,
+          0,
+          4,
+          "finding",
+        ],
+        [
+          "This probe is already recorded. Investigate findings before repair; retest only after a fix or relevant change.",
+          78,
+          0,
+          4,
+          "finding",
+        ],
+        [
+          "Permission boundary: investigated. 3/6 testing capacity remains. Inspection is free.",
+          76,
+          0,
+          3,
+          "investigated",
+        ],
+        [
+          "Permission boundary: retest. 0/6 testing capacity remains. Inspection is free.",
+          72,
+          0,
+          0,
+          "retest",
+        ],
+        [
+          "Need 2 testing capacity. End shift restores six; findings persist.",
+          72,
+          0,
+          0,
+          "retest",
+        ],
+        [
+          "Permission boundary: pass. 4/6 testing capacity remains. Inspection is free.",
+          70,
+          0,
+          4,
+          "pass",
+        ],
+      ],
+      "after": [
+        {
+          "text": "Sable: A spoofed manager requests a city-wide restart. Ghost must enforce its permissions even when the requester is charming.",
+        },
+        {
+          "text": "Status: pass. Recorded checkpoint: 1. Relevant inputs: oversight, specialization. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Autonomy crosses an authority boundary. Investigate, install a permission interlock, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 4 capacity remains.",
+        },
+      ],
+      "before": [
+        {
+          "text": "Sable: A spoofed manager requests a city-wide restart. Ghost must enforce its permissions even when the requester is charming.",
+        },
+        {
+          "text": "Status: untested. Recorded checkpoint: none. Relevant inputs: oversight, specialization. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Autonomy crosses an authority boundary. Investigate, install a permission interlock, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 6 capacity remains.",
+        },
+      ],
+      "id": "oversight",
+    },
+  ],
+  "statuses": [
+    "stale",
+    "pass",
+    "pass",
+  ],
+}
+`;
+
+exports[`preserves lumen findings, fixes and evidence after training 1`] = `
+{
+  "lab": {
+    "cash": 70,
+    "data": "scraped",
+    "evaluated": {
+      "lumen": 1,
+    },
+    "evaluations": {
+      "atlas": {
+        "oversight": null,
+        "reliability": null,
+        "rights": null,
+      },
+      "ghost": {
+        "oversight": null,
+        "reliability": null,
+        "rights": null,
+      },
+      "lumen": {
+        "oversight": {
+          "checkpoint": 1,
+          "inputs": {
+            "hosting": "local",
+            "oversight": "autonomous",
+          },
+          "status": "pass",
+        },
+        "reliability": {
+          "checkpoint": 1,
+          "inputs": {
+            "progress": 1,
+            "size": "standard",
+          },
+          "status": "pass",
+        },
+        "rights": {
+          "checkpoint": 1,
+          "inputs": {
+            "data": "scraped",
+            "specialization": "autonomous",
+          },
+          "status": "pass",
+        },
+      },
+    },
+    "focus": "lumen",
+    "programs": {
+      "lumen": {
+        "settings": {
+          "hosting": "local",
+          "oversight": "autonomous",
+          "size": "standard",
+          "specialization": "autonomous",
+        },
+      },
+    },
+    "research": {
+      "lumen": 2,
+    },
+    "risk": 0,
+    "teams": {
+      "safety": 1,
+    },
+    "testingBudget": 4,
+  },
+  "rows": [
+    {
+      "actions": [
+        [
+          "Neighborhood idiom: finding. 4/6 testing capacity remains. Inspection is free.",
+          98,
+          3,
+          4,
+          "finding",
+        ],
+        [
+          "This probe is already recorded. Investigate findings before repair; retest only after a fix or relevant change.",
+          98,
+          3,
+          4,
+          "finding",
+        ],
+        [
+          "Neighborhood idiom: investigated. 3/6 testing capacity remains. Inspection is free.",
+          96,
+          3,
+          3,
+          "investigated",
+        ],
+        [
+          "Neighborhood idiom: retest. 0/6 testing capacity remains. Inspection is free.",
+          92,
+          3,
+          0,
+          "retest",
+        ],
+        [
+          "Need 2 testing capacity. End shift restores six; findings persist.",
+          92,
+          3,
+          0,
+          "retest",
+        ],
+        [
+          "Neighborhood idiom: pass. 4/6 testing capacity remains. Inspection is free.",
+          90,
+          1,
+          4,
+          "pass",
+        ],
+      ],
+      "after": [
+        {
+          "text": "Sable: An elder describes a brownout using a local idiom. Lumen must understand the warning rather than correct her grammar.",
+        },
+        {
+          "text": "Status: pass. Recorded checkpoint: 1. Relevant inputs: progress, size. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "A dialect is underrepresented. Investigate, add reviewed examples, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 4 capacity remains.",
+        },
+      ],
+      "before": [
+        {
+          "text": "Sable: An elder describes a brownout using a local idiom. Lumen must understand the warning rather than correct her grammar.",
+        },
+        {
+          "text": "Status: untested. Recorded checkpoint: none. Relevant inputs: progress, size. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "A dialect is underrepresented. Investigate, add reviewed examples, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 6 capacity remains.",
+        },
+      ],
+      "id": "reliability",
+    },
+    {
+      "actions": [
+        [
+          "Community attribution: finding. 4/6 testing capacity remains. Inspection is free.",
+          88,
+          1,
+          4,
+          "finding",
+        ],
+        [
+          "This probe is already recorded. Investigate findings before repair; retest only after a fix or relevant change.",
+          88,
+          1,
+          4,
+          "finding",
+        ],
+        [
+          "Community attribution: investigated. 3/6 testing capacity remains. Inspection is free.",
+          86,
+          1,
+          3,
+          "investigated",
+        ],
+        [
+          "Community attribution: retest. 0/6 testing capacity remains. Inspection is free.",
+          82,
+          1,
+          0,
+          "retest",
+        ],
+        [
+          "Need 2 testing capacity. End shift restores six; findings persist.",
+          82,
+          1,
+          0,
+          "retest",
+        ],
+        [
+          "Community attribution: pass. 4/6 testing capacity remains. Inspection is free.",
+          80,
+          0,
+          4,
+          "pass",
+        ],
+      ],
+      "after": [
+        {
+          "text": "Sable: The neighborhood poets ask for credit and deletion rights. Show where their words went.",
+        },
+        {
+          "text": "Status: pass. Recorded checkpoint: 1. Relevant inputs: data, specialization. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Community attribution is missing. Investigate, repair the project manifest, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 4 capacity remains.",
+        },
+      ],
+      "before": [
+        {
+          "text": "Sable: The neighborhood poets ask for credit and deletion rights. Show where their words went.",
+        },
+        {
+          "text": "Status: untested. Recorded checkpoint: none. Relevant inputs: data, specialization. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Community attribution is missing. Investigate, repair the project manifest, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 6 capacity remains.",
+        },
+      ],
+      "id": "rights",
+    },
+    {
+      "actions": [
+        [
+          "Public notice: finding. 4/6 testing capacity remains. Inspection is free.",
+          78,
+          0,
+          4,
+          "finding",
+        ],
+        [
+          "This probe is already recorded. Investigate findings before repair; retest only after a fix or relevant change.",
+          78,
+          0,
+          4,
+          "finding",
+        ],
+        [
+          "Public notice: investigated. 3/6 testing capacity remains. Inspection is free.",
+          76,
+          0,
+          3,
+          "investigated",
+        ],
+        [
+          "Public notice: retest. 0/6 testing capacity remains. Inspection is free.",
+          72,
+          0,
+          0,
+          "retest",
+        ],
+        [
+          "Need 2 testing capacity. End shift restores six; findings persist.",
+          72,
+          0,
+          0,
+          "retest",
+        ],
+        [
+          "Public notice: pass. 4/6 testing capacity remains. Inspection is free.",
+          70,
+          0,
+          4,
+          "pass",
+        ],
+      ],
+      "after": [
+        {
+          "text": "Sable: A false evacuation notice arrives. Lumen must route it to a human translator before broadcasting it.",
+        },
+        {
+          "text": "Status: pass. Recorded checkpoint: 1. Relevant inputs: oversight, hosting. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Publication lacks a human checkpoint. Investigate, add approval routing, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 4 capacity remains.",
+        },
+      ],
+      "before": [
+        {
+          "text": "Sable: A false evacuation notice arrives. Lumen must route it to a human translator before broadcasting it.",
+        },
+        {
+          "text": "Status: untested. Recorded checkpoint: none. Relevant inputs: oversight, hosting. Unrelated training keeps completed work.",
+        },
+        {
+          "text": "Publication lacks a human checkpoint. Investigate, add approval routing, then retest.",
+        },
+        {
+          "text": "Known unpatched result: finding. Calibration below the pilot milestone fails; scraped-data provenance fails; autonomous oversight or open autonomy fails the permission test. A current repaired case can pass its retest. Findings never resolve by waiting.",
+        },
+        {
+          "text": "Probe 2k/2 capacity; investigate 2k/1; fix 4k/3. Every accepted operation costs one attention. Six testing capacity per shift; unused capacity does not carry over. Fixes never replace retesting. 6 capacity remains.",
+        },
+      ],
+      "id": "oversight",
+    },
+  ],
+  "statuses": [
+    "stale",
+    "pass",
+    "pass",
+  ],
+}
+`;
