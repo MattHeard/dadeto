@@ -137,3 +137,19 @@ test('rejects missing projects, forged settings and inconsistent checkpoints', (
     ).toEqual(failure);
   }
 });
+
+test('rejects negative progress even when no training milestones were earned', () => {
+  const research = { atlas: 0, ghost: 0, lumen: 0 };
+  const programs = createPrograms({ research });
+  research.ghost = -1;
+  expect(parsePrograms({ programs, research }).ok).toBe(false);
+});
+
+test('lists earned milestones in order and rejects extra saved milestones', () => {
+  const research = { atlas: 20, ghost: 0, lumen: 0 };
+  const programs = createPrograms({ research });
+  const lab = { focus: 'atlas', programs, research };
+  expect(researchPages(lab)[1].text).toContain('Earned: prototype, pilot.');
+  programs.atlas.milestones.push('release');
+  expect(parsePrograms(lab).ok).toBe(false);
+});
