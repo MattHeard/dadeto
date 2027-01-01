@@ -1,13 +1,16 @@
 import {
+  migrateContracts,
+  parseContractLedger,
+  parseContractOffer,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/contracts.js';
+import {
   availableContractPackages,
   contractOversightSatisfied,
   contractTerms,
   createContractLedger,
-  migrateContracts,
   negotiateContract,
   settleStakeholders,
-  validContractLedger,
-} from '../../../../src/core/browser/game/neon-covenant/contracts.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/contracts.js';
 import {
   createLab,
   endShift,
@@ -215,13 +218,15 @@ test('relationship or delivery history unlocks priority terms, never a forged pa
   lab.stakeholderStanding.investor = 0;
   expect(availableContractPackages(lab, 'clinic')).not.toContain('priority');
   expect(availableContractPackages(lab, 'clinic')).toEqual(['balanced']);
-  expect(negotiateContract(lab, 'clinic', 'priority')).toContain('leverage');
+  expect(
+    negotiateContract(lab, parseContractOffer('clinic', 'priority').value)
+  ).toContain('leverage');
   lab.promises.push('mae');
   expect(availableContractPackages(lab, 'clinic')).toContain('community');
   lab.stakeholderStanding.investor = 55;
   expect(availableContractPackages(lab, 'clinic')).toContain('priority');
   const before = structuredClone(lab);
-  expect(negotiateContract(lab, 'clinic', 'invented')).toContain(
+  expect(parseContractOffer('clinic', 'invented').error).toContain(
     'Unknown offer'
   );
   expect(lab).toEqual(before);
@@ -315,7 +320,7 @@ test('rules-seven migration preserves historic finances and outcomes without rep
     fulfilled: ['clinic'],
     contractTerms: { clinic: 'balanced' },
   });
-  expect(validContractLedger(migrated.lab)).toBe(true);
+  expect(parseContractLedger(migrated.lab).ok).toBe(true);
   expect(
     validLabSave(migratePlanning(migrateDistress(migrateCampaignAct(migrated))))
   ).toBe(true);
@@ -362,27 +367,32 @@ test('stakeholder standings respond deterministically and reject corrupt saved p
 
 test('default, duplicate, exclusive and competing agreement orders have exact ledger semantics', () => {
   const defaultTerms = createLab();
-  expect(negotiateContract(defaultTerms, 'clinic')).toContain(
-    'Balanced service'
-  );
+  expect(
+    negotiateContract(defaultTerms, parseContractOffer('clinic').value)
+  ).toContain('Balanced service');
   expect(defaultTerms.contractTerms.clinic).toBe('balanced');
   const existing = structuredClone(defaultTerms);
-  expect(negotiateContract(existing, 'clinic')).toContain('already signed');
+  expect(
+    negotiateContract(existing, parseContractOffer('clinic').value)
+  ).toContain('already signed');
   expect(existing.cash).toBe(defaultTerms.cash);
 
   const exclusive = createLab();
   exclusive.stakeholderStanding.investor = 60;
-  negotiateContract(exclusive, 'clinic', 'priority');
-  expect(negotiateContract(exclusive, 'transit')).toContain(
-    'exclusive agreement'
-  );
+  negotiateContract(exclusive, parseContractOffer('clinic', 'priority').value);
+  expect(
+    negotiateContract(exclusive, parseContractOffer('transit').value)
+  ).toContain('exclusive agreement');
 
   const competing = createLab();
-  negotiateContract(competing, 'clinic');
+  negotiateContract(competing, parseContractOffer('clinic').value);
   competing.stakeholderStanding.investor = 60;
-  expect(negotiateContract(competing, 'transit', 'priority')).toContain(
-    'exclusive agreement'
-  );
+  expect(
+    negotiateContract(
+      competing,
+      parseContractOffer('transit', 'priority').value
+    )
+  ).toContain('exclusive agreement');
 });
 
 test('oversight clauses accept only their disclosed authored setting', () => {
@@ -522,4 +532,12 @@ test('rules-seven migration preserves active, fulfilled, expired and distressed 
   });
   expect(migrated.world.day).toBe(state.world.day);
   expect(state.lab.contractTerms).toBeUndefined();
+});
+
+test('rejects forged package orders without changing the contract ledger', () => {
+  const state = stateWith();
+  const before = structuredClone(state.lab);
+  const next = manageLab(state, 'contract:clinic:invented');
+  expect(next.lab).toEqual(before);
+  expect(next.toast).toContain('Unknown offer');
 });

@@ -5,7 +5,7 @@ import { parseEvaluations } from '../../../../logic/boundary/browser/game/neon-c
 import * as serviceTerms from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
 import { clampNumber } from '../../../index.js';
 import { infrastructureEffects } from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
-import { contractTerms as invoiceTerms } from './contracts.js';
+import { contractTerms as invoiceTerms } from '../../../../logic/core/browser/game/neon-covenant/contracts.js';
 
 /**
  * Reconstruct existing releases without inventing lost users or past bills.

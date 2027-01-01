@@ -640,7 +640,7 @@ async function labSaveIsValid(page: Page) {
   });
 }
 
-async function tap(
+async function pressControl(
   page: Page,
   button: string,
   embedded = false,
@@ -670,6 +670,15 @@ async function tap(
   } else if (test.info().project.name === 'phone') await control.tap();
   else if (embedded) await control.click();
   else await page.keyboard.press(key, { delay: 60 });
+}
+
+async function tap(
+  page: Page,
+  button: string,
+  embedded = false,
+  submitEmbedded = false
+) {
+  await pressControl(page, button, embedded, submitEmbedded);
   await page.waitForTimeout(280);
 }
 
@@ -702,8 +711,19 @@ async function selectPersonnelRow(
   const backward =
     (selection.current - selection.target + selection.count) % selection.count;
   const direction = forward <= backward ? 'down' : 'up';
-  for (let index = 0; index < Math.min(forward, backward); index++)
-    await tap(page, direction, embedded);
+  const step = direction === 'down' ? 1 : -1;
+  for (let index = 1; index <= Math.min(forward, backward); index++) {
+    if (!embedded) {
+      await tap(page, direction);
+      continue;
+    }
+    await pressControl(page, direction, embedded);
+    const expected =
+      (selection.current + step * index + selection.count) % selection.count;
+    await expect
+      .poll(async () => (await labState(page))?.menu?.selected)
+      .toBe(expected);
+  }
   await tap(page, 'a', embedded);
 }
 

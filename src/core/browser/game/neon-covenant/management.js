@@ -1,3 +1,4 @@
+import { parseContractOffer } from '../../../../logic/boundary/browser/game/neon-covenant/contracts.js';
 import { parseIncidentOrder } from '../../../../logic/boundary/browser/game/neon-covenant/incidents.js';
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import {
@@ -51,7 +52,7 @@ import {
   contractOversightSatisfied,
   negotiateContract,
   settleStakeholders,
-} from './contracts.js';
+} from '../../../../logic/core/browser/game/neon-covenant/contracts.js';
 import {
   createCampaignAct,
   advanceCampaignAct,
@@ -198,7 +199,7 @@ function purchase(lab, cost, apply) {
 
 /**
  * Execute one specific management instruction.
- * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0] & Parameters<typeof configureResearch>[0] & Parameters<typeof evaluationOrder>[0] & Parameters<typeof intervene>[0]} lab Mutable cloned ledger.
+ * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0] & Parameters<typeof configureResearch>[0] & Parameters<typeof evaluationOrder>[0] & Parameters<typeof intervene>[0] & Parameters<typeof negotiateContract>[0]} lab Mutable cloned ledger.
  * @param {string} command Authored operation.
  * @param {number} day Current campaign shift.
  * @returns {string} Outcome message.
@@ -207,8 +208,13 @@ function operate(lab, command, day) {
   const [kind, value] = command.split(':');
   if (kind === 'promise' || kind === 'arc')
     return relationshipOrder(lab, command, day, forecast(lab));
-  if (kind === 'contract')
-    return negotiateContract(lab, value, command.split(':')[2] || 'balanced');
+  if (kind === 'contract') {
+    const offer = parseContractOffer(
+      value,
+      command.split(':')[2] || 'balanced'
+    );
+    return offer.ok ? negotiateContract(lab, offer.value) : offer.error;
+  }
   if (kind === 'service') return deploymentOrder(lab, command);
   if (kind === 'test') {
     const order = parseEvaluationOrder(lab.focus, command);

@@ -1,0 +1,237 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`preserves service income and wear with 0 training compute 1`] = `
+{
+  "cash": 864,
+  "flow": {
+    "consulting": 0,
+    "income": 28,
+    "inferenceAvailable": 12,
+    "inferenceDemand": 12,
+    "inferenceUsed": 12,
+    "projects": [
+      {
+        "adoption": 100,
+        "baseSupport": 2,
+        "bottleneck": {
+          "advice": "Assign service staff or triage the queue. More compute alone cannot answer clients.",
+          "kind": "support",
+        },
+        "id": "atlas",
+        "inference": 3,
+        "maintenance": 100,
+        "maximumRevenue": 16,
+        "reliability": 44,
+        "revenue": 7,
+        "support": 2,
+        "supported": 0,
+        "users": 200,
+      },
+      {
+        "adoption": 100,
+        "baseSupport": 4,
+        "bottleneck": {
+          "advice": "Assign service staff or triage the queue. More compute alone cannot answer clients.",
+          "kind": "support",
+        },
+        "id": "ghost",
+        "inference": 5,
+        "maintenance": 100,
+        "maximumRevenue": 29,
+        "reliability": 44,
+        "revenue": 12,
+        "support": 4,
+        "supported": 1,
+        "users": 80,
+      },
+      {
+        "adoption": 100,
+        "baseSupport": 3,
+        "bottleneck": {
+          "advice": "Assign service staff or triage the queue. More compute alone cannot answer clients.",
+          "kind": "support",
+        },
+        "id": "lumen",
+        "inference": 4,
+        "maintenance": 100,
+        "maximumRevenue": 21,
+        "reliability": 44,
+        "revenue": 9,
+        "support": 3,
+        "supported": 1,
+        "users": 400,
+      },
+    ],
+    "supportCapacity": 4,
+    "supportDemand": 9,
+  },
+  "orders": [
+    "atlas: maintain completed for 6k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "atlas: triage completed for 4k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "ghost: maintain completed for 10k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "ghost: triage completed for 4k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "lumen: maintain completed for 8k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "lumen: triage completed for 4k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+  ],
+  "pages": [
+    {
+      "text": "Ion: research and live services share compute and cooling. 12 inference units requested, 12 available after training. 9 support work, 4 staff capacity. Spare staff time earns 0k consulting; service work cannot earn that money twice.",
+    },
+    {
+      "text": "atlas: 200 users; 100% adoption, 44% reliable. Forecast invoice 7k / 16k maximum. Maintenance 100%. Inference 3; support 2. Limit: support. Assign service staff or triage the queue. More compute alone cannot answer clients.",
+    },
+    {
+      "text": "ghost: 80 users; 100% adoption, 44% reliable. Forecast invoice 12k / 29k maximum. Maintenance 100%. Inference 5; support 4. Limit: support. Assign service staff or triage the queue. More compute alone cannot answer clients.",
+    },
+    {
+      "text": "lumen: 400 users; 100% adoption, 44% reliable. Forecast invoice 9k / 21k maximum. Maintenance 100%. Inference 4; support 3. Limit: support. Assign service staff or triage the queue. More compute alone cannot answer clients.",
+    },
+    {
+      "text": "Atlas/Ghost/Lumen reach 200/80/400 users at full adoption. Good service grows adoption by 20/15/25 points per shift, scaled by reliability. Reliability below 70% loses ten adoption points. Each service worker supplies four support work; old queue adds one work per four tickets. Maintenance wears by two plus half inference demand rounded up each shift.",
+    },
+    {
+      "text": "Contracts need 20% adoption and 70% reliability for delivery. Paid daily amounts are maxima, scaled by actual adoption and reliability. Inspect cases and retain release evidence. Maintenance costs Atlas6k/Ghost10k/Lumen8k and restores100%; triage costs4k and clears12 tickets. Both use one attention, neither ends a shift. Rejected or unnecessary work is free.",
+    },
+  ],
+  "report": [
+    "atlas: 200 users, 100% adoption, 44% reliable; earned 7k of 16k maximum. Inference 3, support 2, queue 2; maintenance 96%.",
+    "ghost: 80 users, 100% adoption, 44% reliable; earned 12k of 29k maximum. Inference 5, support 4, queue 3; maintenance 95%.",
+    "lumen: 400 users, 100% adoption, 44% reliable; earned 9k of 21k maximum. Inference 4, support 3, queue 2; maintenance 96%.",
+  ],
+  "services": {
+    "atlas": {
+      "adoption": 90,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+    "ghost": {
+      "adoption": 90,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+    "lumen": {
+      "adoption": 90,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+  },
+}
+`;
+
+exports[`preserves service income and wear with 12 training compute 1`] = `
+{
+  "cash": 864,
+  "flow": {
+    "consulting": 0,
+    "income": 0,
+    "inferenceAvailable": 0,
+    "inferenceDemand": 12,
+    "inferenceUsed": 0,
+    "projects": [
+      {
+        "adoption": 100,
+        "baseSupport": 2,
+        "bottleneck": {
+          "advice": "Inference shares the smaller of compute and cooling after training. Repair the limiting capacity, reduce local demand or defer training.",
+          "kind": "inference",
+        },
+        "id": "atlas",
+        "inference": 3,
+        "maintenance": 100,
+        "maximumRevenue": 16,
+        "reliability": 0,
+        "revenue": 0,
+        "support": 2,
+        "supported": 0,
+        "users": 200,
+      },
+      {
+        "adoption": 100,
+        "baseSupport": 4,
+        "bottleneck": {
+          "advice": "Inference shares the smaller of compute and cooling after training. Repair the limiting capacity, reduce local demand or defer training.",
+          "kind": "inference",
+        },
+        "id": "ghost",
+        "inference": 5,
+        "maintenance": 100,
+        "maximumRevenue": 29,
+        "reliability": 0,
+        "revenue": 0,
+        "support": 4,
+        "supported": 1,
+        "users": 80,
+      },
+      {
+        "adoption": 100,
+        "baseSupport": 3,
+        "bottleneck": {
+          "advice": "Inference shares the smaller of compute and cooling after training. Repair the limiting capacity, reduce local demand or defer training.",
+          "kind": "inference",
+        },
+        "id": "lumen",
+        "inference": 4,
+        "maintenance": 100,
+        "maximumRevenue": 21,
+        "reliability": 0,
+        "revenue": 0,
+        "support": 3,
+        "supported": 1,
+        "users": 400,
+      },
+    ],
+    "supportCapacity": 4,
+    "supportDemand": 9,
+  },
+  "orders": [
+    "atlas: maintain completed for 6k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "atlas: triage completed for 4k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "ghost: maintain completed for 10k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "ghost: triage completed for 4k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "lumen: maintain completed for 8k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "lumen: triage completed for 4k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+  ],
+  "pages": [
+    {
+      "text": "Ion: research and live services share compute and cooling. 12 inference units requested, 0 available after training. 9 support work, 4 staff capacity. Spare staff time earns 0k consulting; service work cannot earn that money twice.",
+    },
+    {
+      "text": "atlas: 200 users; 100% adoption, 0% reliable. Forecast invoice 0k / 16k maximum. Maintenance 100%. Inference 3; support 2. Limit: inference. Inference shares the smaller of compute and cooling after training. Repair the limiting capacity, reduce local demand or defer training.",
+    },
+    {
+      "text": "ghost: 80 users; 100% adoption, 0% reliable. Forecast invoice 0k / 29k maximum. Maintenance 100%. Inference 5; support 4. Limit: inference. Inference shares the smaller of compute and cooling after training. Repair the limiting capacity, reduce local demand or defer training.",
+    },
+    {
+      "text": "lumen: 400 users; 100% adoption, 0% reliable. Forecast invoice 0k / 21k maximum. Maintenance 100%. Inference 4; support 3. Limit: inference. Inference shares the smaller of compute and cooling after training. Repair the limiting capacity, reduce local demand or defer training.",
+    },
+    {
+      "text": "Atlas/Ghost/Lumen reach 200/80/400 users at full adoption. Good service grows adoption by 20/15/25 points per shift, scaled by reliability. Reliability below 70% loses ten adoption points. Each service worker supplies four support work; old queue adds one work per four tickets. Maintenance wears by two plus half inference demand rounded up each shift.",
+    },
+    {
+      "text": "Contracts need 20% adoption and 70% reliability for delivery. Paid daily amounts are maxima, scaled by actual adoption and reliability. Inspect cases and retain release evidence. Maintenance costs Atlas6k/Ghost10k/Lumen8k and restores100%; triage costs4k and clears12 tickets. Both use one attention, neither ends a shift. Rejected or unnecessary work is free.",
+    },
+  ],
+  "report": [
+    "atlas: 200 users, 100% adoption, 0% reliable; earned 0k of 16k maximum. Inference 3, support 2, queue 2; maintenance 96%.",
+    "ghost: 80 users, 100% adoption, 0% reliable; earned 0k of 29k maximum. Inference 5, support 4, queue 3; maintenance 95%.",
+    "lumen: 400 users, 100% adoption, 0% reliable; earned 0k of 21k maximum. Inference 4, support 3, queue 2; maintenance 96%.",
+  ],
+  "services": {
+    "atlas": {
+      "adoption": 90,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+    "ghost": {
+      "adoption": 90,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+    "lumen": {
+      "adoption": 90,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+  },
+}
+`;

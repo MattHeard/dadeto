@@ -141,10 +141,11 @@ Rules version 7 adds Ion's authored infrastructure orders: refurbished compute, 
 
 ## Negotiable contracts and stakeholder standing (rules 8)
 
-Content authors three packages for each existing partner. The contract module
-validates and persists each signed package, exposes relationship-gated offers,
-applies one-time stakeholder effects, settles constituency scores and upgrades
-rules-7 ledgers. Each offer discloses its advance, deadline, post-delivery
+Each partner offers three packages. In `src/logic/boundary/browser/game/neon-covenant/contracts.js`,
+the parsers read offers and signed packages and upgrade rules-7 ledgers.
+The corresponding core module determines which offers are available, records
+signed terms, applies one-time effects and settles stakeholder scores.
+Each offer discloses its advance, deadline, post-delivery
 invoice cap, recurring service fee, exclusivity, attribution, Ghost oversight
 condition and named stakeholders before the confirmation choice. An exclusive
 deal blocks new signatures until delivery or expiry. Attribution safeguards
