@@ -26,7 +26,7 @@ import {
 import {
   createPrograms,
   researchOptions,
-} from '../../../../src/core/browser/game/neon-covenant/research.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/research.js';
 import { serializeSave } from '../../../../src/core/browser/game/mosslight-valley/save.js';
 
 /**

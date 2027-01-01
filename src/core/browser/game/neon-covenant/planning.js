@@ -1,5 +1,5 @@
 import { INFRASTRUCTURE } from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
-import { researchOptions } from './research.js';
+import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 
 /**
  * Create the bounded inverse ledger for uncommitted shift orders.

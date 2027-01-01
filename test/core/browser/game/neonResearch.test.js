@@ -27,12 +27,13 @@ import {
   researchOptions,
   researchEffects,
   hostingCost,
-  configureResearch,
   settleResearch,
-  validPrograms,
-  migratePrograms,
   researchPages,
-} from '../../../../src/core/browser/game/neon-covenant/research.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/research.js';
+import {
+  parsePrograms,
+  migratePrograms,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/research.js';
 import { wrapDialogueText } from '../../../../src/core/browser/game/mosslight-valley/renderer.js';
 import { migrateEvaluations } from '../../../../src/core/browser/game/neon-covenant/evaluation.js';
 import { migrateDeployments } from '../../../../src/core/browser/game/neon-covenant/operations.js';
@@ -185,10 +186,12 @@ test('rejected settings cost neither money nor attention and cannot forge a dime
     'configure:__proto__:constructor',
     'configure:size:compact:extra',
   ]) {
-    const lab = createLab();
-    const original = structuredClone(lab);
-    expect(configureResearch(lab, command)).toContain('rejected');
-    expect(lab).toEqual(original);
+    const state = createNeonState();
+    const original = structuredClone(state.lab);
+    const rejected = manageLab(state, command);
+    expect(rejected.toast).toBe('Unknown program setting. Order rejected.');
+    expect(rejected.lab).toEqual(original);
+    expect(state.lab).toEqual(original);
   }
   const state = createNeonState();
   state.lab.cash = 0;
@@ -205,7 +208,7 @@ test('milestones are earned once without deployment, including multiple threshol
   settleResearch(lab, report);
   expect(report).toHaveLength(9);
   expect(lab.deployed).toEqual([]);
-  expect(validPrograms(lab)).toBe(true);
+  expect(parsePrograms(lab).ok).toBe(true);
   const again = [];
   settleResearch(lab, again);
   expect(again).toEqual([]);
@@ -226,7 +229,7 @@ test('program validation rejects corrupt settings, progress and invented milesto
   const good = createLab();
   const runtime = createNeonRuntime();
   const active = runtime.exportSave();
-  expect(validPrograms(good)).toBe(true);
+  expect(parsePrograms(good).ok).toBe(true);
   for (const mutate of [
     lab => {
       delete lab.programs;
@@ -270,7 +273,7 @@ test('program validation rejects corrupt settings, progress and invented milesto
   ]) {
     const broken = structuredClone(good);
     mutate(broken);
-    expect(validPrograms(broken)).toBe(false);
+    expect(parsePrograms(broken).ok).toBe(false);
     const state = { ...runtime.getSnapshot(), lab: broken };
     expect(() =>
       runtime.importSave(

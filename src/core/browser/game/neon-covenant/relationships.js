@@ -1,6 +1,7 @@
 import { clampNumber } from '../../../index.js';
 import { evaluationComplete, validEvaluations } from './evaluation.js';
-import { validPrograms, researchOptions } from './research.js';
+import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
+import { parsePrograms } from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
 import { deploymentDelivers, validDeployments } from './operations.js';
 import { validPersonnel } from './personnel.js';
 import {
@@ -535,7 +536,7 @@ export function migrateRelationships(state) {
   if (
     state.lab?.rulesVersion !== 5 ||
     !validPersonnel(state.lab) ||
-    !validPrograms(state.lab) ||
+    !parsePrograms(state.lab).ok ||
     !validEvaluations(state.lab) ||
     !validDeployments(state.lab) ||
     !Array.isArray(state.lab.promises) ||

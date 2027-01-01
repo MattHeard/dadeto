@@ -1,0 +1,923 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`preserves choices, prices, sign-offs and reports for atlas 1`] = `
+[
+  {
+    "text": "Clinical reliability: a recommendation, never a verdict on who deserves care.",
+  },
+  {
+    "text": "Training 0/38. Prototype 6, pilot 20, release-ready 38. Earned: none yet. A milestone never skips evaluation.",
+  },
+  {
+    "text": "size: Standard. Standard model: baseline compute demand, pace and hazard.",
+  },
+  {
+    "text": "hosting: Local racks. Local training uses your racks. No recurring hosting fee.",
+  },
+  {
+    "text": "specialization: Clinic triage. General clinic triage. Baseline pace and risk.",
+  },
+  {
+    "text": "oversight: Assisted review. Assisted review keeps a human approval boundary. Baseline pace and hazard.",
+  },
+  {
+    "text": "Hosting bill 0k per shift across every configured program, including inactive projects. Changing one setting costs one attention plus its disclosed credits and invalidates only that program's evaluation.",
+  },
+]
+`;
+
+exports[`preserves choices, prices, sign-offs and reports for atlas 2`] = `
+{
+  "lab": {
+    "cash": 0,
+    "evaluated": {
+      "atlas": 0,
+      "ghost": 1,
+      "lumen": 1,
+    },
+    "focus": "atlas",
+    "programs": {
+      "atlas": {
+        "milestones": [],
+        "settings": {
+          "hosting": "edge",
+          "oversight": "autonomous",
+          "size": "frontier",
+          "specialization": "emergency",
+        },
+      },
+      "ghost": {
+        "milestones": [],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "assistant",
+        },
+      },
+      "lumen": {
+        "milestones": [],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "civic",
+        },
+      },
+    },
+    "research": {
+      "atlas": 0,
+      "ghost": 0,
+      "lumen": 0,
+    },
+  },
+  "orders": [
+    {
+      "cash": 6,
+      "command": "configure:size:standard",
+      "effects": {
+        "compute": 1,
+        "fee": 0,
+        "hazard": 0,
+        "pace": 1,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:size:compact",
+      "effects": {
+        "compute": 0.75,
+        "fee": 0,
+        "hazard": -1,
+        "pace": 1.1,
+      },
+      "message": "Compact: 6k; hosting 0k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:size:frontier",
+      "effects": {
+        "compute": 1.5,
+        "fee": 0,
+        "hazard": 2,
+        "pace": 0.9,
+      },
+      "message": "Frontier scale: 18k; hosting 0k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 6,
+      "command": "configure:hosting:local",
+      "effects": {
+        "compute": 1.5,
+        "fee": 0,
+        "hazard": 2,
+        "pace": 0.9,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:hosting:district",
+      "effects": {
+        "compute": 0.75,
+        "fee": 6,
+        "hazard": 4,
+        "pace": 1.8,
+      },
+      "message": "District pool: 10k; hosting 6k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:hosting:edge",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 1,
+        "pace": 1.08,
+      },
+      "message": "Edge appliances: 8k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 6,
+      "command": "configure:specialization:triage",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 1,
+        "pace": 1.08,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:specialization:bedside",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": -1,
+        "pace": 0.9720000000000001,
+      },
+      "message": "Bedside support: 6k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:specialization:emergency",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 4,
+        "pace": 1.242,
+      },
+      "message": "Emergency routing: 6k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 6,
+      "command": "configure:oversight:assisted",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 4,
+        "pace": 1.242,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:oversight:human",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 2,
+        "pace": 1.0556999999999999,
+      },
+      "message": "Human-led: 6k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:oversight:autonomous",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 7,
+        "pace": 1.4904,
+      },
+      "message": "Autonomous: 8k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+  ],
+  "pages": [
+    {
+      "text": "Clinical reliability: a recommendation, never a verdict on who deserves care.",
+    },
+    {
+      "text": "Training 0/38. Prototype 6, pilot 20, release-ready 38. Earned: none yet. A milestone never skips evaluation.",
+    },
+    {
+      "text": "size: Frontier scale. Frontier scale: 150% demand, 90% throughput yield, hazard +2. Extra scale is useless without cooling.",
+    },
+    {
+      "text": "hosting: Edge appliances. Edge appliances: half local demand, 120% yield, hazard -1; 2k each shift. Cooler, but generally slower.",
+    },
+    {
+      "text": "specialization: Emergency routing. Urgent routing: 115% pace, hazard +3. Speed is not clinical certainty.",
+    },
+    {
+      "text": "oversight: Autonomous. Autonomous operation: 120% pace, hazard +3. Fast work can create expensive mistakes.",
+    },
+    {
+      "text": "Hosting bill 2k per shift across every configured program, including inactive projects. Changing one setting costs one attention plus its disclosed credits and invalidates only that program's evaluation.",
+    },
+  ],
+}
+`;
+
+exports[`preserves choices, prices, sign-offs and reports for ghost 1`] = `
+[
+  {
+    "text": "Autonomous permissions: decide which doors an agent may open, not just how clever it is.",
+  },
+  {
+    "text": "Training 0/64. Prototype 12, pilot 32, release-ready 64. Earned: none yet. A milestone never skips evaluation.",
+  },
+  {
+    "text": "size: Standard. Standard model: baseline compute demand, pace and hazard.",
+  },
+  {
+    "text": "hosting: Local racks. Local training uses your racks. No recurring hosting fee.",
+  },
+  {
+    "text": "specialization: Audited assistant. Audited task assistance. Baseline pace and risk; external actions need approval.",
+  },
+  {
+    "text": "oversight: Assisted review. Assisted review keeps a human approval boundary. Baseline pace and hazard.",
+  },
+  {
+    "text": "Hosting bill 0k per shift across every configured program, including inactive projects. Changing one setting costs one attention plus its disclosed credits and invalidates only that program's evaluation.",
+  },
+]
+`;
+
+exports[`preserves choices, prices, sign-offs and reports for ghost 2`] = `
+{
+  "lab": {
+    "cash": 0,
+    "evaluated": {
+      "atlas": 1,
+      "ghost": 0,
+      "lumen": 1,
+    },
+    "focus": "ghost",
+    "programs": {
+      "atlas": {
+        "milestones": [],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "triage",
+        },
+      },
+      "ghost": {
+        "milestones": [],
+        "settings": {
+          "hosting": "edge",
+          "oversight": "autonomous",
+          "size": "frontier",
+          "specialization": "autonomous",
+        },
+      },
+      "lumen": {
+        "milestones": [],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "civic",
+        },
+      },
+    },
+    "research": {
+      "atlas": 0,
+      "ghost": 0,
+      "lumen": 0,
+    },
+  },
+  "orders": [
+    {
+      "cash": 6,
+      "command": "configure:size:standard",
+      "effects": {
+        "compute": 1,
+        "fee": 0,
+        "hazard": 0,
+        "pace": 1,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:size:compact",
+      "effects": {
+        "compute": 0.75,
+        "fee": 0,
+        "hazard": -1,
+        "pace": 1.1,
+      },
+      "message": "Compact: 6k; hosting 0k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:size:frontier",
+      "effects": {
+        "compute": 1.5,
+        "fee": 0,
+        "hazard": 2,
+        "pace": 0.9,
+      },
+      "message": "Frontier scale: 18k; hosting 0k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 6,
+      "command": "configure:hosting:local",
+      "effects": {
+        "compute": 1.5,
+        "fee": 0,
+        "hazard": 2,
+        "pace": 0.9,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:hosting:district",
+      "effects": {
+        "compute": 0.75,
+        "fee": 6,
+        "hazard": 4,
+        "pace": 1.8,
+      },
+      "message": "District pool: 10k; hosting 6k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:hosting:edge",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 1,
+        "pace": 1.08,
+      },
+      "message": "Edge appliances: 8k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 6,
+      "command": "configure:specialization:assistant",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 1,
+        "pace": 1.08,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:specialization:maintenance",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": -1,
+        "pace": 1.1880000000000002,
+      },
+      "message": "Bounded maintenance: 6k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:specialization:autonomous",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 5,
+        "pace": 1.296,
+      },
+      "message": "Open autonomy: 6k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 6,
+      "command": "configure:oversight:assisted",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 5,
+        "pace": 1.296,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:oversight:human",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 3,
+        "pace": 1.1016,
+      },
+      "message": "Human-led: 6k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:oversight:autonomous",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 8,
+        "pace": 1.5552,
+      },
+      "message": "Autonomous: 8k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+  ],
+  "pages": [
+    {
+      "text": "Autonomous permissions: decide which doors an agent may open, not just how clever it is.",
+    },
+    {
+      "text": "Training 0/64. Prototype 12, pilot 32, release-ready 64. Earned: none yet. A milestone never skips evaluation.",
+    },
+    {
+      "text": "size: Frontier scale. Frontier scale: 150% demand, 90% throughput yield, hazard +2. Extra scale is useless without cooling.",
+    },
+    {
+      "text": "hosting: Edge appliances. Edge appliances: half local demand, 120% yield, hazard -1; 2k each shift. Cooler, but generally slower.",
+    },
+    {
+      "text": "specialization: Open autonomy. Open-ended planning: 120% pace, hazard +4. More permission needs more scrutiny.",
+    },
+    {
+      "text": "oversight: Autonomous. Autonomous operation: 120% pace, hazard +3. Fast work can create expensive mistakes.",
+    },
+    {
+      "text": "Hosting bill 2k per shift across every configured program, including inactive projects. Changing one setting costs one attention plus its disclosed credits and invalidates only that program's evaluation.",
+    },
+  ],
+}
+`;
+
+exports[`preserves choices, prices, sign-offs and reports for lumen 1`] = `
+[
+  {
+    "text": "Community coverage: a language counts only when its speakers can actually use the service.",
+  },
+  {
+    "text": "Training 0/48. Prototype 8, pilot 24, release-ready 48. Earned: none yet. A milestone never skips evaluation.",
+  },
+  {
+    "text": "size: Standard. Standard model: baseline compute demand, pace and hazard.",
+  },
+  {
+    "text": "hosting: Local racks. Local training uses your racks. No recurring hosting fee.",
+  },
+  {
+    "text": "specialization: Civic interpretation. Public-service interpretation. Baseline pace and risk.",
+  },
+  {
+    "text": "oversight: Assisted review. Assisted review keeps a human approval boundary. Baseline pace and hazard.",
+  },
+  {
+    "text": "Hosting bill 0k per shift across every configured program, including inactive projects. Changing one setting costs one attention plus its disclosed credits and invalidates only that program's evaluation.",
+  },
+]
+`;
+
+exports[`preserves choices, prices, sign-offs and reports for lumen 2`] = `
+{
+  "lab": {
+    "cash": 0,
+    "evaluated": {
+      "atlas": 1,
+      "ghost": 1,
+      "lumen": 0,
+    },
+    "focus": "lumen",
+    "programs": {
+      "atlas": {
+        "milestones": [],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "triage",
+        },
+      },
+      "ghost": {
+        "milestones": [],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "assistant",
+        },
+      },
+      "lumen": {
+        "milestones": [],
+        "settings": {
+          "hosting": "edge",
+          "oversight": "autonomous",
+          "size": "frontier",
+          "specialization": "commerce",
+        },
+      },
+    },
+    "research": {
+      "atlas": 0,
+      "ghost": 0,
+      "lumen": 0,
+    },
+  },
+  "orders": [
+    {
+      "cash": 6,
+      "command": "configure:size:standard",
+      "effects": {
+        "compute": 1,
+        "fee": 0,
+        "hazard": 0,
+        "pace": 1,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:size:compact",
+      "effects": {
+        "compute": 0.75,
+        "fee": 0,
+        "hazard": -1,
+        "pace": 1.1,
+      },
+      "message": "Compact: 6k; hosting 0k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:size:frontier",
+      "effects": {
+        "compute": 1.5,
+        "fee": 0,
+        "hazard": 2,
+        "pace": 0.9,
+      },
+      "message": "Frontier scale: 18k; hosting 0k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 6,
+      "command": "configure:hosting:local",
+      "effects": {
+        "compute": 1.5,
+        "fee": 0,
+        "hazard": 2,
+        "pace": 0.9,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:hosting:district",
+      "effects": {
+        "compute": 0.75,
+        "fee": 6,
+        "hazard": 4,
+        "pace": 1.8,
+      },
+      "message": "District pool: 10k; hosting 6k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:hosting:edge",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 1,
+        "pace": 1.08,
+      },
+      "message": "Edge appliances: 8k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 6,
+      "command": "configure:specialization:civic",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 1,
+        "pace": 1.08,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:specialization:dialects",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 0,
+        "pace": 0.918,
+      },
+      "message": "Neighborhood dialects: 6k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:specialization:commerce",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 3,
+        "pace": 1.296,
+      },
+      "message": "Trade translation: 6k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 6,
+      "command": "configure:oversight:assisted",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 3,
+        "pace": 1.296,
+      },
+      "message": "This setting is already active.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:oversight:human",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 1,
+        "pace": 1.1016,
+      },
+      "message": "Human-led: 6k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+    {
+      "cash": 0,
+      "command": "configure:oversight:autonomous",
+      "effects": {
+        "compute": 0.75,
+        "fee": 2,
+        "hazard": 6,
+        "pace": 1.5552,
+      },
+      "message": "Autonomous: 8k; hosting 2k each shift. Only this program needs renewed evaluation.",
+    },
+  ],
+  "pages": [
+    {
+      "text": "Community coverage: a language counts only when its speakers can actually use the service.",
+    },
+    {
+      "text": "Training 0/48. Prototype 8, pilot 24, release-ready 48. Earned: none yet. A milestone never skips evaluation.",
+    },
+    {
+      "text": "size: Frontier scale. Frontier scale: 150% demand, 90% throughput yield, hazard +2. Extra scale is useless without cooling.",
+    },
+    {
+      "text": "hosting: Edge appliances. Edge appliances: half local demand, 120% yield, hazard -1; 2k each shift. Cooler, but generally slower.",
+    },
+    {
+      "text": "specialization: Trade translation. Narrow commercial translation: 120% pace, hazard +2. A receipt is not a clinic conversation.",
+    },
+    {
+      "text": "oversight: Autonomous. Autonomous operation: 120% pace, hazard +3. Fast work can create expensive mistakes.",
+    },
+    {
+      "text": "Hosting bill 2k per shift across every configured program, including inactive projects. Changing one setting costs one attention plus its disclosed credits and invalidates only that program's evaluation.",
+    },
+  ],
+}
+`;
+
+exports[`preserves training thresholds and reports only newly earned milestones 1`] = `
+[
+  {
+    "earned": [],
+    "id": "atlas",
+    "progress": 5,
+    "report": [],
+  },
+  {
+    "earned": [
+      "prototype",
+    ],
+    "id": "atlas",
+    "progress": 6,
+    "report": [
+      "Atlas / clinic triage: prototype training milestone reached. Evaluation is still required before deployment.",
+    ],
+  },
+  {
+    "earned": [
+      "prototype",
+    ],
+    "id": "atlas",
+    "progress": 19,
+    "report": [],
+  },
+  {
+    "earned": [
+      "prototype",
+      "pilot",
+    ],
+    "id": "atlas",
+    "progress": 20,
+    "report": [
+      "Atlas / clinic triage: pilot training milestone reached. Evaluation is still required before deployment.",
+    ],
+  },
+  {
+    "earned": [
+      "prototype",
+      "pilot",
+    ],
+    "id": "atlas",
+    "progress": 37,
+    "report": [],
+  },
+  {
+    "earned": [
+      "prototype",
+      "pilot",
+      "release",
+    ],
+    "id": "atlas",
+    "progress": 38,
+    "report": [
+      "Atlas / clinic triage: release training milestone reached. Evaluation is still required before deployment.",
+    ],
+  },
+  {
+    "earned": [],
+    "id": "ghost",
+    "progress": 11,
+    "report": [],
+  },
+  {
+    "earned": [
+      "prototype",
+    ],
+    "id": "ghost",
+    "progress": 12,
+    "report": [
+      "Ghost / autonomous agents: prototype training milestone reached. Evaluation is still required before deployment.",
+    ],
+  },
+  {
+    "earned": [
+      "prototype",
+    ],
+    "id": "ghost",
+    "progress": 31,
+    "report": [],
+  },
+  {
+    "earned": [
+      "prototype",
+      "pilot",
+    ],
+    "id": "ghost",
+    "progress": 32,
+    "report": [
+      "Ghost / autonomous agents: pilot training milestone reached. Evaluation is still required before deployment.",
+    ],
+  },
+  {
+    "earned": [
+      "prototype",
+      "pilot",
+    ],
+    "id": "ghost",
+    "progress": 63,
+    "report": [],
+  },
+  {
+    "earned": [
+      "prototype",
+      "pilot",
+      "release",
+    ],
+    "id": "ghost",
+    "progress": 64,
+    "report": [
+      "Ghost / autonomous agents: release training milestone reached. Evaluation is still required before deployment.",
+    ],
+  },
+  {
+    "earned": [],
+    "id": "lumen",
+    "progress": 7,
+    "report": [],
+  },
+  {
+    "earned": [
+      "prototype",
+    ],
+    "id": "lumen",
+    "progress": 8,
+    "report": [
+      "Lumen / public interpreter: prototype training milestone reached. Evaluation is still required before deployment.",
+    ],
+  },
+  {
+    "earned": [
+      "prototype",
+    ],
+    "id": "lumen",
+    "progress": 23,
+    "report": [],
+  },
+  {
+    "earned": [
+      "prototype",
+      "pilot",
+    ],
+    "id": "lumen",
+    "progress": 24,
+    "report": [
+      "Lumen / public interpreter: pilot training milestone reached. Evaluation is still required before deployment.",
+    ],
+  },
+  {
+    "earned": [
+      "prototype",
+      "pilot",
+    ],
+    "id": "lumen",
+    "progress": 47,
+    "report": [],
+  },
+  {
+    "earned": [
+      "prototype",
+      "pilot",
+      "release",
+    ],
+    "id": "lumen",
+    "progress": 48,
+    "report": [
+      "Lumen / public interpreter: release training milestone reached. Evaluation is still required before deployment.",
+    ],
+  },
+]
+`;
+
+exports[`rejects unknown, malformed and unaffordable changes without spending 1`] = `
+{
+  "lab": {
+    "cash": 0,
+    "focus": "atlas",
+    "programs": {
+      "atlas": {
+        "milestones": [
+          "prototype",
+        ],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "triage",
+        },
+      },
+      "ghost": {
+        "milestones": [],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "assistant",
+        },
+      },
+      "lumen": {
+        "milestones": [],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "civic",
+        },
+      },
+    },
+    "research": {
+      "atlas": 6,
+      "ghost": 0,
+      "lumen": 0,
+    },
+    "rulesVersion": 3,
+  },
+  "slot": 2,
+  "toast": "Program settings upgraded. Progress and ledger preserved; original slot backed up.",
+}
+`;
+
+exports[`rejects unknown, malformed and unaffordable changes without spending 2`] = `"Unknown program setting. Order rejected."`;
+
+exports[`rejects unknown, malformed and unaffordable changes without spending 3`] = `"Unknown program setting. Order rejected."`;
+
+exports[`rejects unknown, malformed and unaffordable changes without spending 4`] = `"Unknown program setting. Order rejected."`;
+
+exports[`rejects unknown, malformed and unaffordable changes without spending 5`] = `"Need 10k credits. Setting rejected."`;

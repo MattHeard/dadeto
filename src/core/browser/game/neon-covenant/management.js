@@ -36,7 +36,8 @@ import {
   hostingCost,
   configureResearch,
   settleResearch,
-} from './research.js';
+} from '../../../../logic/core/browser/game/neon-covenant/research.js';
+import { parseConfiguration } from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
 import {
   createPersonnel,
   personnelOrder,
@@ -133,7 +134,8 @@ export function createLab() {
  */
 export function forecast(lab) {
   const project = LAB_CONTENT.projects[lab.focus];
-  const effects = researchEffects(lab);
+  const active = { focus: lab.focus, programs: lab.programs };
+  const effects = researchEffects(active);
   const power = lab.policy === 'sprint' ? 2 : 1;
   const demand =
     lab.research[lab.focus] >= project.target
@@ -168,7 +170,7 @@ export function forecast(lab) {
           sum + contractTerms(lab, id).serviceCost,
         0
       ),
-    hosting: hostingCost(lab),
+    hosting: hostingCost(active),
     service: operations.consulting,
     income: operations.income,
     operations,
@@ -194,7 +196,7 @@ function purchase(lab, cost, apply) {
 
 /**
  * Execute one specific management instruction.
- * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0]} lab Mutable cloned ledger.
+ * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0] & Parameters<typeof configureResearch>[0]} lab Mutable cloned ledger.
  * @param {string} command Authored operation.
  * @param {number} day Current campaign shift.
  * @returns {string} Outcome message.
@@ -207,7 +209,10 @@ function operate(lab, command, day) {
     return negotiateContract(lab, value, command.split(':')[2] || 'balanced');
   if (kind === 'service') return deploymentOrder(lab, command);
   if (kind === 'test') return evaluationOrder(lab, command);
-  if (kind === 'configure') return configureResearch(lab, command);
+  if (kind === 'configure') {
+    const choice = parseConfiguration(lab.focus, command);
+    return choice.ok ? configureResearch(lab, choice.value) : choice.error;
+  }
   if (kind === 'incident') return intervene(lab, value);
   if (kind === 'rescue') return rescueOrder(lab, value, day);
   if (kind === 'infra') return infrastructureOrder(lab, value);
