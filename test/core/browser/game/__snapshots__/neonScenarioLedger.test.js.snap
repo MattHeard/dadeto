@@ -1,0 +1,261 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`preserves autonomyPilot setup and deadline outcome 1`] = `
+{
+  "cash": 120,
+  "compute": 8,
+  "cooling": 8,
+  "focus": "ghost",
+  "incidentChains": {
+    "evaluation": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+    "heat": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+    "rights": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+    "support": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+  },
+  "incidents": 0,
+  "programs": {
+    "atlas": {
+      "milestones": [],
+      "settings": {
+        "hosting": "local",
+        "oversight": "assisted",
+        "size": "standard",
+        "specialization": "triage",
+      },
+    },
+    "ghost": {
+      "milestones": [
+        "prototype",
+      ],
+      "settings": {
+        "hosting": "local",
+        "oversight": "assisted",
+        "size": "standard",
+        "specialization": "maintenance",
+      },
+    },
+    "lumen": {
+      "milestones": [],
+      "settings": {
+        "hosting": "local",
+        "oversight": "assisted",
+        "size": "standard",
+        "specialization": "civic",
+      },
+    },
+  },
+  "report": [
+    "Opening shift",
+  ],
+  "research": {
+    "atlas": 0,
+    "ghost": 24,
+    "lumen": 0,
+  },
+  "scenario": {
+    "id": "autonomyPilot",
+    "objective": "Ghost pilot 32; pass all three current probes by shift 10.",
+    "settled": 0,
+    "startedAt": 1,
+    "status": "active",
+  },
+}
+`;
+
+exports[`preserves autonomyPilot setup and deadline outcome 2`] = `
+[
+  "Opening shift",
+  "SCENARIO FAILED: Ghost pilot 32; pass all three current probes by shift 10.",
+]
+`;
+
+exports[`preserves brownoutRecovery setup and deadline outcome 1`] = `
+{
+  "cash": 80,
+  "incidentChains": {
+    "evaluation": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+    "heat": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "warning",
+      "warnedAt": 1,
+    },
+    "rights": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+    "support": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+  },
+  "incidents": 0,
+  "programs": {
+    "atlas": {
+      "milestones": [],
+      "settings": {
+        "hosting": "local",
+        "oversight": "assisted",
+        "size": "standard",
+        "specialization": "triage",
+      },
+    },
+    "ghost": {
+      "milestones": [],
+      "settings": {
+        "hosting": "local",
+        "oversight": "assisted",
+        "size": "standard",
+        "specialization": "assistant",
+      },
+    },
+    "lumen": {
+      "milestones": [],
+      "settings": {
+        "hosting": "local",
+        "oversight": "assisted",
+        "size": "standard",
+        "specialization": "civic",
+      },
+    },
+  },
+  "report": [
+    "Opening shift",
+  ],
+  "research": {
+    "atlas": 0,
+    "ghost": 0,
+    "lumen": 0,
+  },
+  "scenario": {
+    "id": "brownoutRecovery",
+    "objective": "Clear the heat warning, avoid an incident, and stay solvent by shift 12.",
+    "settled": 0,
+    "startedAt": 1,
+    "status": "active",
+  },
+}
+`;
+
+exports[`preserves brownoutRecovery setup and deadline outcome 2`] = `
+[
+  "Opening shift",
+  "SCENARIO FAILED: Clear the heat warning, avoid an incident, and stay solvent by shift 12.",
+]
+`;
+
+exports[`preserves clinicLaunch setup and deadline outcome 1`] = `
+{
+  "cash": 100,
+  "cooling": 8,
+  "incidentChains": {
+    "evaluation": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+    "heat": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+    "rights": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+    "support": {
+      "charged": false,
+      "episodes": 0,
+      "stage": "clear",
+      "warnedAt": 0,
+    },
+  },
+  "incidents": 0,
+  "programs": {
+    "atlas": {
+      "milestones": [
+        "prototype",
+      ],
+      "settings": {
+        "hosting": "local",
+        "oversight": "assisted",
+        "size": "standard",
+        "specialization": "triage",
+      },
+    },
+    "ghost": {
+      "milestones": [],
+      "settings": {
+        "hosting": "local",
+        "oversight": "assisted",
+        "size": "standard",
+        "specialization": "assistant",
+      },
+    },
+    "lumen": {
+      "milestones": [],
+      "settings": {
+        "hosting": "local",
+        "oversight": "assisted",
+        "size": "standard",
+        "specialization": "civic",
+      },
+    },
+  },
+  "report": [
+    "Opening shift",
+  ],
+  "research": {
+    "atlas": 14,
+    "ghost": 0,
+    "lumen": 0,
+  },
+  "scenario": {
+    "id": "clinicLaunch",
+    "objective": "Atlas pilot 20; cash stays positive by shift 8.",
+    "settled": 0,
+    "startedAt": 1,
+    "status": "active",
+  },
+}
+`;
+
+exports[`preserves clinicLaunch setup and deadline outcome 2`] = `
+[
+  "Opening shift",
+  "SCENARIO FAILED: Atlas pilot 20; cash stays positive by shift 8.",
+]
+`;
