@@ -28,7 +28,7 @@ import {
   createNeonRuntime,
 } from '../../../../src/core/browser/game/neon-covenant/neonCovenant.js';
 import { labEntries } from '../../../../src/core/browser/game/neon-covenant/controls.js';
-import { migratePrograms } from '../../../../src/core/browser/game/neon-covenant/research.js';
+import { migratePrograms } from '../../../../src/logic/boundary/browser/game/neon-covenant/research.js';
 import { migrateEvaluations } from '../../../../src/core/browser/game/neon-covenant/evaluation.js';
 import { migrateRelationships } from '../../../../src/core/browser/game/neon-covenant/relationships.js';
 import {

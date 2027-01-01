@@ -20,7 +20,7 @@ import {
   manageLab,
   endShift,
 } from '../../../../src/core/browser/game/neon-covenant/management.js';
-import { createPrograms } from '../../../../src/core/browser/game/neon-covenant/research.js';
+import { createPrograms } from '../../../../src/logic/core/browser/game/neon-covenant/research.js';
 import {
   createNeonState,
   stepNeon,

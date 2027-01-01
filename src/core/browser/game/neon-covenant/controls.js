@@ -7,7 +7,7 @@ import { forecast } from './management.js';
 import { PERSONNEL } from './personnel.js';
 import { forecastShift, labReportLines } from './forecast.js';
 import { orientationEntries, orientationRows } from './orientation.js';
-import { researchOptions } from './research.js';
+import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
 import { evaluationStatus } from './evaluation.js';
 import {

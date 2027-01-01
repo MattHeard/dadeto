@@ -1,5 +1,5 @@
 import { createIncidentChains } from './incidents.js';
-import { createPrograms } from './research.js';
+import { createPrograms } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { evaluationComplete } from './evaluation.js';
 
 /** @type {Record<string, any>} Authored short campaigns and their measurable goals. */
@@ -63,7 +63,7 @@ export function startScenario(lab, id) {
     next.incidentChains.heat.stage = 'warning';
     next.incidentChains.heat.warnedAt = 1;
   }
-  next.programs = createPrograms(next);
+  next.programs = createPrograms({ research: next.research });
   if (id === 'autonomyPilot')
     next.programs.ghost.settings.specialization = 'maintenance';
   return next;

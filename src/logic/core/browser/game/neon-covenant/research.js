@@ -1,11 +1,16 @@
-import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
+import { LAB_CONTENT } from './content.js';
+/** @typedef {{settings: Record<string,string>, milestones: string[]}} Program */
+/** @typedef {{research:Record<string,number>}} Progress */
+/** @typedef {{programs:Record<string,Program>, focus:string}} ActiveLab */
+/** @typedef {typeof LAB_CONTENT.researchSettings[string][string]} Option */
+
 const PROGRAMS = LAB_CONTENT.projects;
 
 /**
  * Resolve a bounded setting from trusted authorship, not portable-save content.
  * @param {string} project Program identifier.
  * @param {string} axis Configuration dimension.
- * @returns {Record<string, any>} Allowed choices, or an empty catalogue.
+ * @returns {Record<string, Option>} Allowed choices, or an empty catalogue.
  */
 export function researchOptions(project, axis) {
   if (axis === 'specialization') return PROGRAMS[project].specialties;
@@ -20,7 +25,7 @@ export function researchOptions(project, axis) {
  * @param {number} progress Saved research progress.
  * @returns {string[]} Earned prototype, pilot and release-readiness milestones.
  */
-function earned(id, progress) {
+export function earned(id, progress) {
   return Object.entries(PROGRAMS[id].milestones)
     .filter(([, threshold]) => progress >= threshold)
     .map(([name]) => name);
@@ -28,8 +33,8 @@ function earned(id, progress) {
 
 /**
  * Reconstruct conservative defaults without rewriting an inherited ledger.
- * @param {Record<string, any>} lab Ledger with existing progress.
- * @returns {Record<string, any>} Independent program records.
+ * @param {Progress} lab Ledger with existing progress.
+ * @returns {Record<string,Program>} Independent program records.
  */
 export function createPrograms(lab) {
   return Object.fromEntries(
@@ -40,8 +45,8 @@ export function createPrograms(lab) {
 /**
  * Initialize one program independently of its inherited financial records.
  * @param {string} id Authored program.
- * @param {Record<string, any>} lab Existing research ledger.
- * @returns {Record<string, any>} Mutable settings and earned milestones.
+ * @param {Progress} lab Existing research ledger.
+ * @returns {Program} Mutable settings and earned milestones.
  */
 function programRecord(id, lab) {
   return {
@@ -57,7 +62,7 @@ function programRecord(id, lab) {
 
 /**
  * Combine documented configuration factors for the active research program.
- * @param {Record<string, any>} lab Persistent ledger.
+ * @param {ActiveLab} lab Persistent ledger.
  * @returns {{compute: number, pace: number, hazard: number, fee: number}} Operating effects.
  */
 export function researchEffects(lab) {
@@ -75,7 +80,7 @@ export function researchEffects(lab) {
 
 /**
  * Charge recurring hosting for every configured program, even when focus changes.
- * @param {Record<string, any>} lab Persistent ledger.
+ * @param {ActiveLab} lab Persistent ledger.
  * @returns {number} Disclosed total hosting bill.
  */
 export function hostingCost(lab) {
@@ -89,17 +94,12 @@ export function hostingCost(lab) {
 
 /**
  * Commit one disclosed setting and invalidate only that program's sign-off.
- * @param {Record<string, any>} lab Mutable order clone.
- * @param {string} command Bounded configure:dimension:value order.
+ * @param {ActiveLab & {cash:number,evaluated:Record<string,number>}} lab Mutable order clone.
+ * @param {{axis:string,value:string,option:Option}} choice Authored setting for this project.
  * @returns {string} Acceptance or rejection explanation.
  */
-export function configureResearch(lab, command) {
-  const parts = command.split(':');
-  const [, axis, value] = parts;
-  const options = researchOptions(lab.focus, axis);
-  if (parts.length !== 3 || !Object.hasOwn(options, value))
-    return 'Unknown program setting. Order rejected.';
-  const option = options[value];
+export function configureResearch(lab, choice) {
+  const { axis, value, option } = choice;
   const program = lab.programs[lab.focus];
   if (program.settings[axis] === value)
     return 'This setting is already active.';
@@ -113,7 +113,7 @@ export function configureResearch(lab, command) {
 
 /**
  * Publish newly crossed milestones once, including several crossed in one shift.
- * @param {Record<string, any>} lab Settled research ledger.
+ * @param {Progress & {programs:Record<string,Program>}} lab Settled research ledger.
  * @param {string[]} report Financial and research explanations.
  * @returns {void} Updates authored milestone records and the report.
  */
@@ -121,67 +121,20 @@ export function settleResearch(lab, report) {
   for (const id of Object.keys(PROGRAMS)) {
     const program = lab.programs[id];
     const milestones = earned(id, lab.research[id]);
-    for (const name of milestones)
-      if (!program.milestones.includes(name))
-        report.push(
-          `${PROGRAMS[id].name}: ${name} training milestone reached. Evaluation is still required before deployment.`
-        );
+    const newlyEarned = milestones.filter(
+      name => !program.milestones.includes(name)
+    );
+    for (const name of newlyEarned)
+      report.push(
+        `${PROGRAMS[id].name}: ${name} training milestone reached. Evaluation is still required before deployment.`
+      );
     program.milestones = milestones;
   }
 }
 
 /**
- * Validate identities, bounded choices and milestones against trusted progress.
- * @param {Record<string, any>} lab Candidate ledger.
- * @returns {boolean} Whether all persistent program state is coherent.
- */
-export function validPrograms(lab) {
-  if (!lab.programs || Object.keys(lab.programs).length !== 3) return false;
-  return Object.keys(PROGRAMS).every(id => validProgram(lab, id));
-}
-
-/**
- * Check one program against its own authored options and actual research.
- * @param {Record<string, any>} lab Candidate ledger.
- * @param {string} id Authored identity.
- * @returns {boolean} Whether this program is internally consistent.
- */
-function validProgram(lab, id) {
-  const program = lab.programs[id];
-  return Boolean(
-    Number.isFinite(lab.research?.[id]) &&
-      lab.research[id] >= 0 &&
-      program?.settings &&
-      Object.keys(program.settings).length === 4 &&
-      ['size', 'hosting', 'specialization', 'oversight'].every(
-        axis =>
-          typeof program.settings[axis] === 'string' &&
-          Object.hasOwn(researchOptions(id, axis), program.settings[axis])
-      ) &&
-      Array.isArray(program.milestones) &&
-      JSON.stringify(program.milestones) ===
-        JSON.stringify(earned(id, lab.research[id]))
-  );
-}
-
-/**
- * Upgrade rules-2 programs without altering money, checkpoints or deployment.
- * @param {Record<string, any>} state Personnel/incident-migrated campaign.
- * @returns {Record<string, any>} Upgraded campaign or untouched current candidate.
- */
-export function migratePrograms(state) {
-  if (state.lab?.rulesVersion !== 2) return state;
-  return {
-    ...state,
-    lab: { ...state.lab, rulesVersion: 3, programs: createPrograms(state.lab) },
-    toast:
-      'Program settings upgraded. Progress and ledger preserved; original slot backed up.',
-  };
-}
-
-/**
  * Report each program's distinct question and the next visible milestone.
- * @param {Record<string, any>} lab Current ledger.
+ * @param {Progress & ActiveLab} lab Current ledger.
  * @returns {{text: string}[]} Authored identity and actual milestone explanations.
  */
 export function researchPages(lab) {

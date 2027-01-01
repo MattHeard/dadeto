@@ -23,7 +23,7 @@ import {
   forecast,
   endShift,
 } from '../../../../src/core/browser/game/neon-covenant/management.js';
-import { createPrograms } from '../../../../src/core/browser/game/neon-covenant/research.js';
+import { createPrograms } from '../../../../src/logic/core/browser/game/neon-covenant/research.js';
 import { migrateInfrastructure } from '../../../../src/logic/core/browser/game/neon-covenant/infrastructure.js';
 import { migrateContracts } from '../../../../src/core/browser/game/neon-covenant/contracts.js';
 import { migrateCampaignAct } from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';

@@ -21,7 +21,10 @@ import {
   readableLabPages,
   compareOrder,
 } from './forecast.js';
-import { researchOptions, researchPages } from './research.js';
+import {
+  researchOptions,
+  researchPages,
+} from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { evaluationPages } from './evaluation.js';
 import { deploymentPages } from './operations.js';
 import { relationshipPages, relationshipScene } from './relationships.js';
