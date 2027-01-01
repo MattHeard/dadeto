@@ -1,0 +1,424 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`locks the terms and cost of each clinic package 1`] = `
+{
+  "message": "Night Clinic: Balanced service signed. 28k advance; deliver by shift 12. 7k maximum income, 0k service cost per shift. No exclusivity.",
+  "next": {
+    "cash": 28,
+    "commitmentPolicies": {
+      "attribution": false,
+    },
+    "contractTerms": {
+      "clinic": "balanced",
+    },
+    "contracts": [
+      "clinic",
+    ],
+    "expired": [],
+    "fulfilled": [],
+    "promises": [],
+    "stakeholderStanding": {
+      "clinic": 55,
+      "investor": 55,
+      "regulator": 55,
+      "transit": 55,
+      "workforce": 55,
+    },
+    "trust": 100,
+  },
+  "terms": {
+    "advance": 28,
+    "attribution": false,
+    "daily": 7,
+    "deadline": 12,
+    "exclusive": false,
+    "impact": {
+      "clinic": 0,
+      "investor": 0,
+      "regulator": 0,
+      "transit": 0,
+      "workforce": 0,
+    },
+    "name": "Balanced service",
+    "oversight": "any",
+    "serviceCost": 0,
+  },
+  "valid": true,
+}
+`;
+
+exports[`locks the terms and cost of each clinic package 2`] = `
+{
+  "message": "Night Clinic: Community safeguards signed. 20k advance; deliver by shift 15. 6k maximum income, 1k service cost per shift. No exclusivity.",
+  "next": {
+    "cash": 20,
+    "commitmentPolicies": {
+      "attribution": true,
+    },
+    "contractTerms": {
+      "clinic": "community",
+    },
+    "contracts": [
+      "clinic",
+    ],
+    "expired": [],
+    "fulfilled": [],
+    "promises": [],
+    "stakeholderStanding": {
+      "clinic": 63,
+      "investor": 52,
+      "regulator": 59,
+      "transit": 55,
+      "workforce": 58,
+    },
+    "trust": 100,
+  },
+  "terms": {
+    "advance": 20,
+    "attribution": true,
+    "daily": 6,
+    "deadline": 15,
+    "exclusive": false,
+    "impact": {
+      "clinic": 8,
+      "investor": -3,
+      "regulator": 4,
+      "transit": 0,
+      "workforce": 3,
+    },
+    "name": "Community safeguards",
+    "oversight": "human",
+    "serviceCost": 1,
+  },
+  "valid": true,
+}
+`;
+
+exports[`locks the terms and cost of each clinic package 3`] = `
+{
+  "message": "Night Clinic: Priority access signed. 42k advance; deliver by shift 10. 9k maximum income, 4k service cost per shift. Other deals wait until this exclusive term resolves.",
+  "next": {
+    "cash": 42,
+    "commitmentPolicies": {
+      "attribution": false,
+    },
+    "contractTerms": {
+      "clinic": "priority",
+    },
+    "contracts": [
+      "clinic",
+    ],
+    "expired": [],
+    "fulfilled": [],
+    "promises": [],
+    "stakeholderStanding": {
+      "clinic": 47,
+      "investor": 63,
+      "regulator": 47,
+      "transit": 55,
+      "workforce": 50,
+    },
+    "trust": 100,
+  },
+  "terms": {
+    "advance": 42,
+    "attribution": false,
+    "daily": 9,
+    "deadline": 10,
+    "exclusive": true,
+    "impact": {
+      "clinic": -8,
+      "investor": 8,
+      "regulator": -8,
+      "transit": 0,
+      "workforce": -5,
+    },
+    "name": "Priority access",
+    "oversight": "autonomous",
+    "serviceCost": 4,
+  },
+  "valid": true,
+}
+`;
+
+exports[`locks the terms and cost of each helios package 1`] = `
+{
+  "message": "Helios surveillance: Balanced surveillance signed. 70k advance; deliver by shift 10. 15k maximum income, 0k service cost per shift. No exclusivity.",
+  "next": {
+    "cash": 70,
+    "commitmentPolicies": {
+      "attribution": false,
+    },
+    "contractTerms": {
+      "helios": "balanced",
+    },
+    "contracts": [
+      "helios",
+    ],
+    "expired": [],
+    "fulfilled": [],
+    "promises": [],
+    "stakeholderStanding": {
+      "clinic": 51,
+      "investor": 63,
+      "regulator": 48,
+      "transit": 53,
+      "workforce": 52,
+    },
+    "trust": 79,
+  },
+  "terms": {
+    "advance": 70,
+    "attribution": false,
+    "daily": 15,
+    "deadline": 10,
+    "exclusive": false,
+    "impact": {
+      "clinic": -4,
+      "investor": 8,
+      "regulator": -7,
+      "transit": -2,
+      "workforce": -3,
+    },
+    "name": "Balanced surveillance",
+    "oversight": "any",
+    "serviceCost": 0,
+  },
+  "valid": true,
+}
+`;
+
+exports[`locks the terms and cost of each helios package 2`] = `
+{
+  "message": "Helios surveillance: Audited research signed. 52k advance; deliver by shift 13. 13k maximum income, 2k service cost per shift. No exclusivity.",
+  "next": {
+    "cash": 52,
+    "commitmentPolicies": {
+      "attribution": true,
+    },
+    "contractTerms": {
+      "helios": "community",
+    },
+    "contracts": [
+      "helios",
+    ],
+    "expired": [],
+    "fulfilled": [],
+    "promises": [],
+    "stakeholderStanding": {
+      "clinic": 58,
+      "investor": 53,
+      "regulator": 63,
+      "transit": 56,
+      "workforce": 59,
+    },
+    "trust": 79,
+  },
+  "terms": {
+    "advance": 52,
+    "attribution": true,
+    "daily": 13,
+    "deadline": 13,
+    "exclusive": false,
+    "impact": {
+      "clinic": 3,
+      "investor": -2,
+      "regulator": 8,
+      "transit": 1,
+      "workforce": 4,
+    },
+    "name": "Audited research",
+    "oversight": "human",
+    "serviceCost": 2,
+  },
+  "valid": true,
+}
+`;
+
+exports[`locks the terms and cost of each helios package 3`] = `
+{
+  "message": "Helios surveillance: Exclusive city feed signed. 92k advance; deliver by shift 8. 19k maximum income, 5k service cost per shift. Other deals wait until this exclusive term resolves.",
+  "next": {
+    "cash": 92,
+    "commitmentPolicies": {
+      "attribution": false,
+    },
+    "contractTerms": {
+      "helios": "priority",
+    },
+    "contracts": [
+      "helios",
+    ],
+    "expired": [],
+    "fulfilled": [],
+    "promises": [],
+    "stakeholderStanding": {
+      "clinic": 47,
+      "investor": 67,
+      "regulator": 43,
+      "transit": 49,
+      "workforce": 47,
+    },
+    "trust": 79,
+  },
+  "terms": {
+    "advance": 92,
+    "attribution": false,
+    "daily": 19,
+    "deadline": 8,
+    "exclusive": true,
+    "impact": {
+      "clinic": -8,
+      "investor": 12,
+      "regulator": -12,
+      "transit": -6,
+      "workforce": -8,
+    },
+    "name": "Exclusive city feed",
+    "oversight": "autonomous",
+    "serviceCost": 5,
+  },
+  "valid": true,
+}
+`;
+
+exports[`locks the terms and cost of each transit package 1`] = `
+{
+  "message": "Free Transit Union: Balanced service signed. 35k advance; deliver by shift 18. 9k maximum income, 0k service cost per shift. No exclusivity.",
+  "next": {
+    "cash": 35,
+    "commitmentPolicies": {
+      "attribution": false,
+    },
+    "contractTerms": {
+      "transit": "balanced",
+    },
+    "contracts": [
+      "transit",
+    ],
+    "expired": [],
+    "fulfilled": [],
+    "promises": [],
+    "stakeholderStanding": {
+      "clinic": 55,
+      "investor": 55,
+      "regulator": 55,
+      "transit": 55,
+      "workforce": 55,
+    },
+    "trust": 100,
+  },
+  "terms": {
+    "advance": 35,
+    "attribution": false,
+    "daily": 9,
+    "deadline": 18,
+    "exclusive": false,
+    "impact": {
+      "clinic": 0,
+      "investor": 0,
+      "regulator": 0,
+      "transit": 0,
+      "workforce": 0,
+    },
+    "name": "Balanced service",
+    "oversight": "any",
+    "serviceCost": 0,
+  },
+  "valid": true,
+}
+`;
+
+exports[`locks the terms and cost of each transit package 2`] = `
+{
+  "message": "Free Transit Union: Union safeguards signed. 25k advance; deliver by shift 21. 8k maximum income, 1k service cost per shift. No exclusivity.",
+  "next": {
+    "cash": 25,
+    "commitmentPolicies": {
+      "attribution": true,
+    },
+    "contractTerms": {
+      "transit": "community",
+    },
+    "contracts": [
+      "transit",
+    ],
+    "expired": [],
+    "fulfilled": [],
+    "promises": [],
+    "stakeholderStanding": {
+      "clinic": 55,
+      "investor": 52,
+      "regulator": 59,
+      "transit": 64,
+      "workforce": 59,
+    },
+    "trust": 100,
+  },
+  "terms": {
+    "advance": 25,
+    "attribution": true,
+    "daily": 8,
+    "deadline": 21,
+    "exclusive": false,
+    "impact": {
+      "clinic": 0,
+      "investor": -3,
+      "regulator": 4,
+      "transit": 9,
+      "workforce": 4,
+    },
+    "name": "Union safeguards",
+    "oversight": "human",
+    "serviceCost": 1,
+  },
+  "valid": true,
+}
+`;
+
+exports[`locks the terms and cost of each transit package 3`] = `
+{
+  "message": "Free Transit Union: Exclusive dispatch signed. 50k advance; deliver by shift 16. 12k maximum income, 4k service cost per shift. Other deals wait until this exclusive term resolves.",
+  "next": {
+    "cash": 50,
+    "commitmentPolicies": {
+      "attribution": false,
+    },
+    "contractTerms": {
+      "transit": "priority",
+    },
+    "contracts": [
+      "transit",
+    ],
+    "expired": [],
+    "fulfilled": [],
+    "promises": [],
+    "stakeholderStanding": {
+      "clinic": 55,
+      "investor": 64,
+      "regulator": 47,
+      "transit": 46,
+      "workforce": 50,
+    },
+    "trust": 100,
+  },
+  "terms": {
+    "advance": 50,
+    "attribution": false,
+    "daily": 12,
+    "deadline": 16,
+    "exclusive": true,
+    "impact": {
+      "clinic": 0,
+      "investor": 9,
+      "regulator": -8,
+      "transit": -9,
+      "workforce": -5,
+    },
+    "name": "Exclusive dispatch",
+    "oversight": "autonomous",
+    "serviceCost": 4,
+  },
+  "valid": true,
+}
+`;
