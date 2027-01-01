@@ -267,8 +267,9 @@ test('keeps signoff pending during investigation and rejects a repeat probe', ()
     data: 'scraped',
     risk: 3,
   };
-  lab.programs.atlas.settings.oversight = 'autonomous';
   for (const id of ['reliability', 'rights', 'oversight']) {
+    if (id === 'oversight')
+      lab.programs.atlas.settings.oversight = 'autonomous';
     lab.testingBudget = 6;
     const probe = parseEvaluationOrder('atlas', `test:probe:${id}`);
     expect(probe.ok).toBe(true);
