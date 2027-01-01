@@ -13,7 +13,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 ROOT = Path("public")
 APEX = "mattheard.net"
@@ -26,6 +26,8 @@ def cache(key):
         for part in Path(key).name.split(".")[:-1]
     ):
         return "public,max-age=31536000,immutable"
+    if key.endswith((".js", ".mjs", ".cjs")):
+        return "public,no-cache,must-revalidate"
     if key.endswith((".html", ".xml", ".json", ".webmanifest", ".rss", ".atom")):
         return "public,max-age=0,s-maxage=300,must-revalidate"
     return "public,max-age=3600"
@@ -112,8 +114,10 @@ def publish(host, release, bucket=None):
     Path("deployment.json").write_text(json.dumps(evidence, indent=2))
 
 
-def request(host, path, edge=False, address=None):
+def request(host, path, edge=False, address=None, *, revalidate=False):
     args = ["curl", "-sS", "--max-time", "25", "--retry", "2", "-D", "-"]
+    if revalidate:
+        args += ["-H", "Cache-Control: no-cache"]
     if edge:
         address = os.environ["BLOG_EDGE_IP"]
     if address:
@@ -138,16 +142,33 @@ class Links(HTMLParser):
                     self.links.add(quote(url.path or "/", safe="/%:@,+=-._~"))
 
 
-def verify(release):
-    # Keep the reference pinned to Netlify even after the public DNS switch.
-    blue = json.loads(os.environ.get("BLOG_BLUE_DNS") or "{}")
-    def reference(host, path):
-        values = blue.get(host, [])
-        if values == [APEX]:
-            values = blue[APEX]
-        address = next((v for v in values if ":" not in v), None)
-        return request(host, path, address=address)
+def check_file(host, path, digest):
+    for delay in (0, 2, 8, 20):
+        if delay:
+            time.sleep(delay)
+        status, headers, body = request(host, path, True, revalidate=bool(delay))
+        if status != 200:
+            raise ValueError((host, path, status))
+        actual = hashlib.sha256(body).hexdigest()
+        if actual == digest:
+            if host == APEX and "noindex" in headers.get("x-robots-tag", "").lower():
+                raise ValueError("Unexpected production noindex " + path)
+            return
+        print(f"{host}{path} expected={digest} got={actual} "
+              f"age={headers.get('age')} generation={headers.get('x-goog-generation')}", flush=True)
+    raise ValueError(f"Content mismatch {host}{path}")
 
+
+def check_redirect(host, path, target):
+    status, headers, _ = request(host, path, True)
+    location = urljoin("https://" + host + path, headers.get("location", ""))
+    if status != 301 or location != target:
+        raise ValueError((host, path, status, location, target))
+
+
+def verify(release):
+    if manifest() != release:
+        raise ValueError("Altered release")
     pages = sorted("/" + k for k in release["files"] if k.endswith(".html"))
     if pages != Path("infra/blog-pages.txt").read_text().splitlines():
         raise ValueError("Regenerate the blog page routing list")
@@ -155,40 +176,44 @@ def verify(release):
     for key in release["files"]:
         if key.endswith(".html"):
             Links("/" + key, links).feed((ROOT / key).read_text())
-    paths = {"/" + quote(k) for k in release["files"]}
-    for key in release["files"]:
-        if key.endswith("/index.html") or key == "index.html":
-            path = "/" + key[:-10]
-            paths.add(path)
-            if path != "/":
-                paths.add(path[:-1])
-    paths.update(quote(page.removesuffix(".html")) for page in pages)
-    paths.add("/missing-blog-validation-404")
+    # Match the rewrites and redirects in infra/blog.tf.
+    routes = {"/" + quote(key): key for key in release["files"]}
+    redirects = {}
+    for page in pages:
+        if page.endswith("/index.html"):
+            directory = page.removesuffix("index.html")
+            routes[directory] = routes[page]
+            redirects[directory + "index"] = directory
+            if directory != "/":
+                redirects[directory[:-1]] = directory
+        else:
+            routes[page.removesuffix(".html")] = routes[page]
+
     def check(path):
-        status, headers, body = request(STAGE, path)
-        expected, original, baseline = reference(APEX, path)
-        if path == "/missing-blog-validation-404" and status != 404:
-            raise ValueError("Expected a real 404")
-        if status != expected or status >= 500 or (path in links and status >= 400) or (path in paths and path != "/missing-blog-validation-404" and status >= 400):
-            raise ValueError((path, status, expected))
-        if status == 200 and "text/html" in original.get("content-type", ""):
-            if body != staging_html(baseline):
-                raise ValueError("Staging HTML or noindex mismatch " + path)
-            code, fields, production = request(APEX, path, True)
-            if code != 200 or production != baseline or "noindex" in fields.get("x-robots-tag", ""):
-                raise ValueError("Production HTML or indexing mismatch " + path)
-        elif status == 200 and body != baseline:
-            raise ValueError("Content mismatch " + path)
-        if status in (301, 302, 307, 308):
-            if urljoin("https://" + APEX + path, headers["location"].replace(STAGE, APEX)) != urljoin("https://" + APEX + path, original["location"]):
-                raise ValueError("Redirect mismatch " + path)
+        route = quote(unquote(path))
+        key = routes.get(route)
+        for host in (STAGE, APEX):
+            if route in redirects:
+                check_redirect(host, path, "https://" + host + redirects[route])
+            elif key:
+                digest = release["files"][key]
+                if host == STAGE and key.endswith(".html"):
+                    digest = hashlib.sha256(staging_html((ROOT / key).read_bytes())).hexdigest()
+                check_file(host, path, digest)
+            else:
+                status, _, _ = request(host, path, True)
+                expected = 404 if path == "/missing-blog-validation-404" else 200
+                if status != expected:
+                    raise ValueError((host, path, status, expected))
+
     with ThreadPoolExecutor(4) as pool:
-        list(pool.map(check, sorted(paths | links)))
-    for host in (APEX, "www." + APEX, "dendritestories.co.nz", "www.dendritestories.co.nz"):
-        path = "/billing/?beta" if host.endswith(APEX) else "/"
-        actual = request(host, path, True)
-        expected = reference(host, path)
-        if actual[0] != expected[0] or actual[1].get("location") != expected[1].get("location") or (
+        list(pool.map(check, sorted(routes.keys() | redirects.keys() | links | {"/missing-blog-validation-404"})))
+    check_redirect("www." + APEX, "/billing/?beta", "https://" + APEX + "/billing/?beta")
+    check_file(APEX, "/billing/?beta", release["files"]["billing/index.html"])
+    for host in ("dendritestories.co.nz", "www.dendritestories.co.nz"):
+        actual = request(host, "/", True)
+        expected = request(host, "/")
+        if actual[0] >= 400 or actual[0] != expected[0] or actual[1].get("location") != expected[1].get("location") or (
             actual[0] == 200 and actual[2] != expected[2]
         ):
             raise ValueError("Edge routing mismatch " + host)

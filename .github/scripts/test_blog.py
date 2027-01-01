@@ -34,11 +34,60 @@ class BlogTest(unittest.TestCase):
         self.assertEqual(set(blog.manifest()["files"]),
                          {"index.html", "app.js", "browser/assets/_headers.txt"})
 
+    @patch("blog.time.sleep")
+    @patch("blog.request")
+    def test_stale_asset_revalidated(self, request, sleep):
+        request.side_effect = [(200, {}, b"old"), (200, {}, b"script")]
+        blog.check_file(blog.STAGE, "/app.js", self.release["files"]["app.js"])
+        self.assertEqual(request.call_count, 2)
+        self.assertTrue(request.call_args.kwargs["revalidate"])
+
+    @patch("blog.time.sleep")
+    @patch("blog.request", return_value=(200, {}, b"wrong"))
+    def test_persistent_mismatch_fails(self, request, sleep):
+        with self.assertRaisesRegex(ValueError, "mattheard.net/app.js"):
+            blog.check_file(blog.APEX, "/app.js", self.release["files"]["app.js"])
+        self.assertEqual(request.call_count, 4)
+
+    def test_altered_artifact_fails_before_network(self):
+        (blog.ROOT / "app.js").write_bytes(b"edited")
+        with self.assertRaisesRegex(ValueError, "Altered release"):
+            blog.verify(self.release)
+
+    @patch("blog.time.sleep")
+    @patch.dict(os.environ, BLOG_EDGE_IP="192.0.2.1")
+    def test_verify_release_routes(self, sleep):
+        Path("infra").mkdir()
+        Path("infra/blog-pages.txt").write_text("/billing/index.html\n/index.html\n")
+        (blog.ROOT / "billing").mkdir()
+        (blog.ROOT / "billing/index.html").write_bytes(b"billing")
+
+        def serve(host, path, edge=False, **kwargs):
+            if host.startswith("www." + blog.APEX):
+                return 301, {"location": "https://" + blog.APEX + path}, b""
+            if host.endswith(".nz"):
+                return 200, {}, b"other site"
+            if not edge:
+                self.assertEqual((host, path), (blog.STAGE, "/"))
+            if path == "/missing-blog-validation-404":
+                return 404, {}, b""
+            if path in ("/billing", "/billing/index", "/index"):
+                return 301, {"location": "/" if path == "/index" else "/billing/"}, b""
+            if path == "/app.js":
+                return 200, {}, b"script"
+            body = b"billing" if path.startswith("/billing/") else b"home"
+            return 200, {"age": "5"}, blog.staging_html(body) if host == blog.STAGE else body
+
+        with patch("blog.request", side_effect=serve):
+            blog.verify(blog.manifest())
+        self.assertTrue(Path("verified.json").exists())
+
     def test_hash_and_cache(self):
         self.assertEqual(set(self.release["files"]), {"index.html", "app.js"})
         self.assertIn("immutable", blog.cache("fonts/sarasa-gothic/v1.0.40/a.ttf"))
         self.assertIn("s-maxage=300", blog.cache("index.html"))
-        self.assertEqual(blog.cache("app.js"), "public,max-age=3600")
+        self.assertIn("no-cache", blog.cache("app.js"))
+        self.assertIn("immutable", blog.cache("app.012345abcdef.js"))
         (blog.ROOT / "index.html").write_text("changed")
         with self.assertRaises(ValueError):
             blog.publish(blog.APEX, self.release, Mock())

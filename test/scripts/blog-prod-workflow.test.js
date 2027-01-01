@@ -80,5 +80,7 @@ it('publishes the same release independently to Netlify and one Google bucket', 
   expect(workflow).not.toContain('staging.mattheard.net');
   expect(workflow).toContain('id-token: write');
   expect(workflow).toContain('python3 .github/scripts/blog.py verify');
+  expect(workflow).toContain('verify:\n    needs: storage');
+  expect(workflow).not.toContain('BLOG_BLUE_DNS');
   expect(workflow).not.toContain('GOOGLE_CREDENTIALS');
 });

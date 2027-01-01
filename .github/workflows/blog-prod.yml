@@ -124,7 +124,7 @@ jobs:
           retention-days: 90
 
   verify:
-    needs: [storage, netlify]
+    needs: storage
     if: vars.BLOG_EDGE_IP != ''
     permissions:
       contents: read
@@ -148,7 +148,6 @@ jobs:
       - run: python3 .github/scripts/blog.py verify
         env:
           BLOG_EDGE_IP: ${{ vars.BLOG_EDGE_IP }}
-          BLOG_BLUE_DNS: ${{ vars.BLOG_BLUE_DNS }}
       - uses: actions/upload-artifact@v6
         with:
           name: blog-verified
