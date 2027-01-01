@@ -1,11 +1,14 @@
+import {
+  migrateDistress,
+  parseDistress,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/distress.js';
 import { expect, test } from '@jest/globals';
 import {
   advanceDistress,
   createDistress,
   rescueConsequence,
   rescueOrder,
-  migrateDistress,
-} from '../../../../src/core/browser/game/neon-covenant/distress.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/distress.js';
 
 test.each(['heliosBridge', 'clinicCovenant'])(
   'records the terms, balances and standing changes for %s',
@@ -59,3 +62,61 @@ test.each([8, 9])(
     expect(migrateDistress(upgraded)).toBe(upgraded);
   }
 );
+
+test('parses the exact window and signed note for every legal status', () => {
+  for (const distress of [
+    createDistress(),
+    { status: 'open', openedShift: 1, shiftsRemaining: 2 },
+    { status: 'open', openedShift: 4, shiftsRemaining: 1 },
+    { status: 'expired', openedShift: 1, shiftsRemaining: 0 },
+    { status: 'stabilized', openedShift: 4, shiftsRemaining: 0 },
+  ])
+    for (const rescueFinancing of [
+      null,
+      { id: 'heliosBridge', signedShift: 1 },
+      { id: 'clinicCovenant', signedShift: 4 },
+    ]) {
+      const value = { distress, rescueFinancing };
+      expect(parseDistress({ ...value, cash: 0 }, 4)).toEqual({
+        ok: true,
+        value,
+      });
+    }
+});
+
+test('rejects forged notes, future signatures and extra terms', () => {
+  const note = { id: 'heliosBridge', signedShift: 1 };
+  for (const rescueFinancing of [
+    undefined,
+    { ...note, id: 'unknown' },
+    { ...note, id: ['heliosBridge'] },
+    { ...note, advance: 100 },
+    ...[0, 1.5, 5, '1'].map(signedShift => ({ ...note, signedShift })),
+  ]) {
+    expect(
+      parseDistress({ distress: createDistress(), rescueFinancing }, 4)
+    ).toEqual({ ok: false, error: 'distress' });
+  }
+});
+
+test('rejects inconsistent status, dates and remaining shifts', () => {
+  const open = { status: 'open', openedShift: 1, shiftsRemaining: 2 };
+  for (const distress of [
+    null,
+    { ...open, extra: 0 },
+    { ...open, status: 'other', shiftsRemaining: 0 },
+    { ...createDistress(), openedShift: 1 },
+    { ...createDistress(), shiftsRemaining: 1 },
+    { ...open, status: 'expired' },
+    { ...open, status: 'stabilized' },
+    ...[0, 5, 1.2].map(openedShift => ({ ...open, openedShift })),
+    ...[0, 3, 1.5].map(shiftsRemaining => ({ ...open, shiftsRemaining })),
+  ]) {
+    expect(parseDistress({ distress, rescueFinancing: null }, 4)).toEqual({
+      ok: false,
+      error: 'distress',
+    });
+  }
+  expect(parseDistress(null, 4)).toEqual({ ok: false, error: 'distress' });
+  expect(migrateDistress({})).toEqual({});
+});
