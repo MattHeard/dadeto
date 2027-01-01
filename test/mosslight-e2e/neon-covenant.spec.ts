@@ -1158,7 +1158,7 @@ for (const embedded of [false, true]) {
       const raw = await page.evaluate(async boundary => {
         const [{ createNeonState }, { createCampaignAct }] = await Promise.all([
           import('/core/browser/game/neon-covenant/simulation.js'),
-          import('/core/browser/game/neon-covenant/campaign.js'),
+          import('/logic/core/browser/game/neon-covenant/campaign.js'),
         ]);
         const state = createNeonState();
         state.dialogue = null;

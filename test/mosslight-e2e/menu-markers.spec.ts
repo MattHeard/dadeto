@@ -47,7 +47,7 @@ for (const game of ['mosslight-valley', 'neon-covenant']) {
                 ).state;
                 if (!state.menu) return null;
                 const { menuLines } = await import(
-                  '/core/browser/game/mosslight-valley/controls.js'
+                  '/logic/core/browser/game/mosslight-valley/controls.js'
                 );
                 const rows = state.presentation?.menuRows || menuLines(state);
                 const row = rows.findIndex((text: string) =>
