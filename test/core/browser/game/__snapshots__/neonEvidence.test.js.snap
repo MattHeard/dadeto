@@ -956,3 +956,98 @@ exports[`preserves lumen findings, fixes and evidence after training 1`] = `
   ],
 }
 `;
+
+exports[`upgrades earned sign-offs without inventing evidence for incomplete training 1`] = `
+{
+  "lab": {
+    "data": "licensed",
+    "evaluated": {
+      "atlas": 6,
+      "ghost": 0,
+      "lumen": 12,
+    },
+    "evaluations": {
+      "atlas": {
+        "oversight": {
+          "checkpoint": 6,
+          "inputs": {
+            "oversight": "assisted",
+            "specialization": "triage",
+          },
+          "status": "pass",
+        },
+        "reliability": {
+          "checkpoint": 6,
+          "inputs": {
+            "progress": 6,
+            "size": "standard",
+          },
+          "status": "pass",
+        },
+        "rights": {
+          "checkpoint": 6,
+          "inputs": {
+            "data": "licensed",
+            "specialization": "triage",
+          },
+          "status": "pass",
+        },
+      },
+      "ghost": {
+        "oversight": null,
+        "reliability": null,
+        "rights": null,
+      },
+      "lumen": {
+        "oversight": null,
+        "reliability": null,
+        "rights": null,
+      },
+    },
+    "programs": {
+      "atlas": {
+        "milestones": [
+          "prototype",
+        ],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "triage",
+        },
+      },
+      "ghost": {
+        "milestones": [],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "assistant",
+        },
+      },
+      "lumen": {
+        "milestones": [
+          "prototype",
+          "pilot",
+          "release",
+        ],
+        "settings": {
+          "hosting": "local",
+          "oversight": "assisted",
+          "size": "standard",
+          "specialization": "civic",
+        },
+      },
+    },
+    "research": {
+      "atlas": 6,
+      "ghost": 0,
+      "lumen": 48,
+    },
+    "rulesVersion": 4,
+    "testingBudget": 6,
+  },
+  "slot": 3,
+  "toast": "Sable upgraded the test ledger. Historical sign-offs preserved; new work uses representative probes.",
+}
+`;

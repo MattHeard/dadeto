@@ -1,7 +1,9 @@
+import { createPrograms } from '../../../../src/core/browser/game/neon-covenant/research.js';
 import { expect, test } from '@jest/globals';
 import { EVALUATION_CASES } from '../../../../src/logic/core/browser/game/neon-covenant/evaluationContent.js';
 import {
   createEvaluations,
+  migrateEvaluations,
   evaluationComplete,
   evaluationOrder,
   evaluationPages,
@@ -63,3 +65,22 @@ test.each(Object.keys(EVALUATION_CASES))(
     expect({ rows, lab, statuses }).toMatchSnapshot();
   }
 );
+
+test('upgrades earned sign-offs without inventing evidence for incomplete training', () => {
+  const research = { atlas: 6, ghost: 0, lumen: 48 };
+  const lab = {
+    rulesVersion: 3,
+    research,
+    programs: createPrograms({ research }),
+    data: 'licensed',
+    evaluated: { atlas: 6, ghost: 0, lumen: 12 },
+  };
+  const saved = { lab, slot: 3 };
+  const upgraded = migrateEvaluations(saved);
+  expect(upgraded).toMatchSnapshot();
+  expect(evaluationComplete(upgraded.lab, 'atlas')).toBe(true);
+  expect(evaluationComplete(upgraded.lab, 'ghost')).toBe(false);
+  expect(evaluationComplete(upgraded.lab, 'lumen')).toBe(false);
+  expect(migrateEvaluations(upgraded)).toBe(upgraded);
+  expect(lab.rulesVersion).toBe(3);
+});
