@@ -1,4 +1,7 @@
-import { createIncidentChains, incidentThoughts } from '../../../../logic/core/browser/game/neon-covenant/incidents.js';
+import {
+  createIncidentChains,
+  incidentThoughts,
+} from '../../../../logic/core/browser/game/neon-covenant/incidents.js';
 import { deploymentForecast } from './operations.js';
 
 /** @type {Record<string, any>} Authored employees and recruit candidates. */

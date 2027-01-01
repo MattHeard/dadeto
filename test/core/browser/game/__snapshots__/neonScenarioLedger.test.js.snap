@@ -259,3 +259,26 @@ exports[`preserves clinicLaunch setup and deadline outcome 2`] = `
   "SCENARIO FAILED: Atlas pilot 20; cash stays positive by shift 8.",
 ]
 `;
+
+exports[`publishes the authored scenario names and routes 1`] = `
+{
+  "autonomyPilot": {
+    "deadline": 10,
+    "name": "Ten shifts / Bounded autonomy",
+    "objective": "Ghost pilot 32; pass all three current probes by shift 10.",
+    "route": "Research Ghost to its pilot checkpoint. Reassign both researchers before probing so training does not stale the reliability evidence. Sable then tests reliability, worker records, and permission boundaries.",
+  },
+  "brownoutRecovery": {
+    "deadline": 12,
+    "name": "Twelve shifts / Brownout recovery",
+    "objective": "Clear the heat warning, avoid an incident, and stay solvent by shift 12.",
+    "route": "Buy Ion’s 20k cooling repair before settling. Keep capacity above compute demand for two safe settlements.",
+  },
+  "clinicLaunch": {
+    "deadline": 8,
+    "name": "Eight shifts / Clinic launch",
+    "objective": "Atlas pilot 20; cash stays positive by shift 8.",
+    "route": "Keep Atlas focused and protect the team. The pilot milestone is the clinic launch gate.",
+  },
+}
+`;

@@ -23,7 +23,9 @@ export default {
   jest: {
     ...base.jest,
     config: {
-      testMatch: ['<rootDir>/test/core/browser/game/neon{Incident,Scenario}Ledger.test.js'],
+      testMatch: [
+        '<rootDir>/test/core/browser/game/neon{Incident,Scenario}Ledger.test.js',
+      ],
     },
   },
   reporters: ['progress', 'json'],

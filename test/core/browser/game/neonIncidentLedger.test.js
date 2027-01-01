@@ -113,3 +113,83 @@ test('only accepts authored response identifiers', () => {
       error: 'Unknown incident response.',
     });
 });
+
+test('limits paid responses to pending episodes and affordable orders', () => {
+  const incidentChains = createIncidentChains();
+  const lab = {
+    incidentChains,
+    teams: { safety: 0 },
+    cash: 0,
+    morale: 42,
+    cooling: 1,
+    data: 'scraped',
+  };
+  for (const stage of ['clear', 'recovery', 'intervention']) {
+    incidentChains.heat.stage = stage;
+    expect(intervene(lab, 'heat')).toBe(
+      'No pending response. Inspect the incident register.'
+    );
+  }
+  incidentChains.evaluation.stage = 'warning';
+  expect(intervene(lab, 'evaluation')).toBe(
+    'Assign an evaluator before checkpoint review.'
+  );
+  lab.teams.safety = 1;
+  expect(intervene(lab, 'evaluation')).toBe(
+    'Sable: complete representative probes at the evaluation console. Incident triage cannot grant release evidence.'
+  );
+  for (const id of ['heat', 'rights', 'support']) {
+    incidentChains[id].stage = 'warning';
+    const cost = LAB_CONTENT.incidents[id].responseCost;
+    lab.cash = cost - 1;
+    expect(intervene(lab, id)).toBe(
+      `Need ${cost}k credits. Response rejected.`
+    );
+    lab.cash = cost;
+    intervene(lab, id);
+    expect(lab.data).toBe(id === 'heat' ? 'scraped' : 'licensed');
+    expect(lab.morale).toBe(id === 'support' ? 48 : 42);
+    expect(lab.cash).toBe(0);
+    expect(incidentChains[id].stage).toBe('intervention');
+  }
+  expect(lab).toMatchObject({ cooling: 5, morale: 48, data: 'licensed' });
+});
+
+test('distinguishes operating limits from overload and checks deployed projects', () => {
+  const lab = {
+    incidentChains: createIncidentChains(),
+    incidentGrace: 0,
+    incidents: 0,
+    trust: 100,
+    cooling: 1,
+    teams: { safety: 1 },
+    deployed: [],
+    research: { atlas: 0, ghost: 0 },
+    data: 'scraped',
+  };
+  const flow = { progress: 1, demand: 1, supportDemand: 1, supportCapacity: 1 };
+  settleIncidents(lab, flow, 1, []);
+  expect(lab.incidentChains).toEqual(createIncidentChains());
+  lab.research.ghost = 1;
+  lab.deployed = ['ghost'];
+  lab.evaluations = {
+    ghost: { reliability: null, rights: null, oversight: null },
+  };
+  settleIncidents(lab, flow, 2, []);
+  expect(lab.incidentChains.evaluation.stage).toBe('warning');
+  expect(lab.incidentChains.rights.stage).toBe('warning');
+  expect(settleIncidents(lab, flow, 3, [])).toBeGreaterThan(0);
+  expect(lab.trust).toBe(
+    100 -
+      LAB_CONTENT.incidents.evaluation.trustLoss -
+      LAB_CONTENT.incidents.rights.trustLoss
+  );
+});
+
+test('permits two grace shifts and requires literal charge flags', () => {
+  const incidentChains = createIncidentChains();
+  const lab = { incidentChains, incidentGrace: 2, lastIncidentCost: 0 };
+  expect(parseIncidentChains(lab).ok).toBe(true);
+  incidentChains.heat.charged = 0;
+  expect(parseIncidentChains(lab).ok).toBe(false);
+});

@@ -58,7 +58,6 @@ function advance(chain, hazardous, day, grace) {
     } else if (chain.stage !== 'clear') chain.stage = 'recovery';
     return false;
   }
-  if (chain.stage === 'incident') return false;
   if (chain.charged) {
     chain.stage = 'incident';
     return false;

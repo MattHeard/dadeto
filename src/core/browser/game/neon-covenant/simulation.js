@@ -47,7 +47,10 @@ import {
   clearPlanningOrders,
   undoPlanningOrder,
 } from './planning.js';
-import { SCENARIOS, startScenario } from '../../../../logic/core/browser/game/neon-covenant/scenarios.js';
+import {
+  SCENARIOS,
+  startScenario,
+} from '../../../../logic/core/browser/game/neon-covenant/scenarios.js';
 import {
   advanceSimulationFrame,
   createSimulationClockState,
