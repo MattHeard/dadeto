@@ -1,4 +1,4 @@
-import { createPrograms } from '../../../../src/core/browser/game/neon-covenant/research.js';
+import { createPrograms } from '../../../../src/logic/core/browser/game/neon-covenant/research.js';
 import { expect, test } from '@jest/globals';
 import { EVALUATION_CASES } from '../../../../src/logic/core/browser/game/neon-covenant/evaluationContent.js';
 import {
