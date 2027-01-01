@@ -1,7 +1,7 @@
 import { clampNumber } from '../../../index.js';
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { parseInfrastructure } from '../../../../logic/boundary/browser/game/neon-covenant/infrastructure.js';
-import { evaluationComplete } from './evaluation.js';
+import { evaluationComplete } from '../../../../logic/core/browser/game/neon-covenant/evaluation.js';
 
 const STAKEHOLDER_IDS = Object.keys(LAB_CONTENT.stakeholders);
 
@@ -119,7 +119,7 @@ export function contractOversightSatisfied(lab, id) {
 
 /**
  * Settle independently observable constituencies after one real shift.
- * @param {Record<string, any>} lab Settled campaign.
+ * @param {Record<string, any> & Parameters<typeof evaluationComplete>[0]} lab Settled campaign.
  * @param {number} incidentCost Actual one-time incident charges this shift.
  * @param {Record<string, any>} operations Current operating reliability by project.
  * @returns {void} Updates only bounded stakeholder standings.

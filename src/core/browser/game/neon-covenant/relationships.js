@@ -1,5 +1,6 @@
 import { clampNumber } from '../../../index.js';
-import { evaluationComplete, validEvaluations } from './evaluation.js';
+import { evaluationComplete } from '../../../../logic/core/browser/game/neon-covenant/evaluation.js';
+import { parseEvaluations } from '../../../../logic/boundary/browser/game/neon-covenant/evaluation.js';
 import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { parsePrograms } from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
 import { deploymentDelivers, validDeployments } from './operations.js';
@@ -94,7 +95,7 @@ function consultationTerms(lab, project) {
 
 /**
  * Compare real choices to authored commitments before any consequences.
- * @param {Record<string, any>} lab Campaign.
+ * @param {Record<string, any> & Parameters<typeof evaluationComplete>[0]} lab Campaign.
  * @param {Record<string, any>} flow Actual management forecast.
  * @returns {Record<string, string>} Good, pending or bad conditions per person.
  */
@@ -165,7 +166,7 @@ function remember(record, type, day) {
 
 /**
  * Apply explicit terms, disagreement or restitution without advancing shifts.
- * @param {Record<string, any>} lab Mutable planning clone.
+ * @param {Record<string, any> & Parameters<typeof evaluationComplete>[0]} lab Mutable planning clone.
  * @param {string} command Canonical promise or arc operation.
  * @param {number} day Current shift.
  * @param {Record<string, any>} flow Actual current capacity and evidence.
@@ -262,7 +263,7 @@ function consult(lab, project, day) {
 
 /**
  * Advance earned trust from actual settlements, never from accepting promises.
- * @param {Record<string, any>} lab Mutable settling ledger.
+ * @param {Record<string, any> & Parameters<typeof evaluationComplete>[0]} lab Mutable settling ledger.
  * @param {Record<string, any>} flow Actual shift forecast.
  * @param {number} day Settled shift.
  * @param {string[]} report Causal report paragraphs.
@@ -384,7 +385,7 @@ export function relationshipBonds(lab) {
 
 /**
  * Author remembered, contextual scenes and exact actionable terms for inspection.
- * @param {Record<string, any>} lab Campaign.
+ * @param {Record<string, any> & Parameters<typeof evaluationComplete>[0]} lab Campaign.
  * @param {string} id Authored colleague.
  * @param {Record<string, any>} flow Current capacity and evidence.
  * @returns {{text:string}[]} Unpaginated scene paragraphs for both presenters.
@@ -537,7 +538,7 @@ export function migrateRelationships(state) {
     state.lab?.rulesVersion !== 5 ||
     !validPersonnel(state.lab) ||
     !parsePrograms(state.lab).ok ||
-    !validEvaluations(state.lab) ||
+    !parseEvaluations(state.lab).ok ||
     !validDeployments(state.lab) ||
     !Array.isArray(state.lab.promises) ||
     !state.world ||

@@ -29,7 +29,8 @@ import {
   createEvaluations,
   evaluationOrder,
   evaluationComplete,
-} from './evaluation.js';
+} from '../../../../logic/core/browser/game/neon-covenant/evaluation.js';
+import { parseEvaluationOrder } from '../../../../logic/boundary/browser/game/neon-covenant/evaluation.js';
 import {
   createPrograms,
   researchEffects,
@@ -196,7 +197,7 @@ function purchase(lab, cost, apply) {
 
 /**
  * Execute one specific management instruction.
- * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0] & Parameters<typeof configureResearch>[0]} lab Mutable cloned ledger.
+ * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0] & Parameters<typeof configureResearch>[0] & Parameters<typeof evaluationOrder>[0]} lab Mutable cloned ledger.
  * @param {string} command Authored operation.
  * @param {number} day Current campaign shift.
  * @returns {string} Outcome message.
@@ -208,7 +209,10 @@ function operate(lab, command, day) {
   if (kind === 'contract')
     return negotiateContract(lab, value, command.split(':')[2] || 'balanced');
   if (kind === 'service') return deploymentOrder(lab, command);
-  if (kind === 'test') return evaluationOrder(lab, command);
+  if (kind === 'test') {
+    const order = parseEvaluationOrder(lab.focus, command);
+    return order.ok ? evaluationOrder(lab, order.value) : order.error;
+  }
   if (kind === 'configure') {
     const choice = parseConfiguration(lab.focus, command);
     return choice.ok ? configureResearch(lab, choice.value) : choice.error;

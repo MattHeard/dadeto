@@ -3,12 +3,16 @@ import { expect, test } from '@jest/globals';
 import { EVALUATION_CASES } from '../../../../src/logic/core/browser/game/neon-covenant/evaluationContent.js';
 import {
   createEvaluations,
-  migrateEvaluations,
   evaluationComplete,
   evaluationOrder,
   evaluationPages,
   evaluationStatus,
-} from '../../../../src/core/browser/game/neon-covenant/evaluation.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/evaluation.js';
+import {
+  migrateEvaluations,
+  parseEvaluationOrder,
+  parseEvaluations,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/evaluation.js';
 
 test.each(Object.keys(EVALUATION_CASES))(
   'preserves %s findings, fixes and evidence after training',
@@ -44,7 +48,10 @@ test.each(Object.keys(EVALUATION_CASES))(
         'probe',
         'probe',
       ]) {
-        const message = evaluationOrder(lab, 'test:' + verb + ':' + id);
+        const message = evaluationOrder(
+          lab,
+          parseEvaluationOrder(focus, `test:${verb}:${id}`).value
+        );
         actions.push([
           message,
           lab.cash,
@@ -83,4 +90,133 @@ test('upgrades earned sign-offs without inventing evidence for incomplete traini
   expect(evaluationComplete(upgraded.lab, 'lumen')).toBe(false);
   expect(migrateEvaluations(upgraded)).toBe(upgraded);
   expect(lab.rulesVersion).toBe(3);
+});
+
+test('rejects unknown case commands before spending', () => {
+  for (const command of [
+    'bad:probe:rights',
+    'test:unknown:rights',
+    'test:probe:missing',
+    'test:probe:rights:extra',
+  ]) {
+    expect(parseEvaluationOrder('atlas', command)).toEqual({
+      ok: false,
+      error: 'Unknown evaluation operation.',
+    });
+  }
+});
+
+test('accepts stale checkpoints but rejects invented dependencies and invalid budgets', () => {
+  const evaluations = createEvaluations();
+  const input = { evaluations, research: { atlas: 7 }, testingBudget: 6 };
+  const reliability = {
+    checkpoint: 6,
+    status: 'pass',
+    inputs: { progress: 6, size: 'standard' },
+  };
+  const rights = {
+    checkpoint: 6,
+    status: 'finding',
+    inputs: { data: 'licensed', specialization: 'triage' },
+  };
+  evaluations.atlas.reliability = reliability;
+  evaluations.atlas.rights = rights;
+  const failure = { ok: false, error: 'evaluation' };
+  for (const testingBudget of [0, 6]) {
+    expect(parseEvaluations({ ...input, testingBudget })).toEqual({
+      ok: true,
+      value: { testingBudget, evaluations },
+    });
+  }
+  for (const candidate of [
+    null,
+    { testingBudget: 0 },
+    { ...input, research: null },
+    { ...input, evaluations: {} },
+    ...[1.5, -1, 7].map(testingBudget => ({ ...input, testingBudget })),
+  ])
+    expect(parseEvaluations(candidate)).toEqual(failure);
+  for (const atlas of [null, {}, { ...evaluations.atlas, extra: null }]) {
+    expect(
+      parseEvaluations({ ...input, evaluations: { ...evaluations, atlas } })
+    ).toEqual(failure);
+  }
+  for (const entry of [
+    undefined,
+    { ...reliability, checkpoint: 0 },
+    { ...reliability, checkpoint: 8 },
+    { ...reliability, checkpoint: NaN },
+    { ...reliability, status: 'stale' },
+    ...[
+      null,
+      {},
+      { ...reliability.inputs, extra: 1 },
+      { progress: 5, size: 'standard' },
+      { progress: 6, size: 'missing' },
+      { progress: 6, size: ['standard'] },
+    ].map(inputs => ({ ...reliability, inputs })),
+  ]) {
+    evaluations.atlas.reliability = entry;
+    expect(parseEvaluations(input)).toEqual(failure);
+  }
+  evaluations.atlas.reliability = reliability;
+  rights.inputs.data = 'unknown';
+  expect(parseEvaluations(input)).toEqual(failure);
+});
+
+test('does not upgrade malformed or unsigned legacy ledgers', () => {
+  const research = { atlas: 1, ghost: 0, lumen: 0 };
+  const programs = createPrograms({ research });
+  const evaluated = { atlas: 1, ghost: 0, lumen: 0 };
+  for (const state of [
+    {},
+    { lab: { rulesVersion: 3, research, programs } },
+    { lab: { rulesVersion: 3, research, evaluated } },
+  ])
+    expect(migrateEvaluations(state)).toBe(state);
+});
+
+test('requires a specialist, checkpoint, funds and testing capacity', () => {
+  const research = { atlas: 20, ghost: 0, lumen: 0 };
+  const lab = {
+    cash: 2,
+    testingBudget: 2,
+    teams: { safety: 1 },
+    risk: 1,
+    evaluated: { atlas: 0 },
+    focus: 'atlas',
+    research,
+    programs: createPrograms({ research }),
+    data: 'licensed',
+    evaluations: createEvaluations(),
+  };
+  const order = { verb: 'probe', id: 'reliability' };
+  for (const changes of [
+    { teams: { safety: 0 } },
+    { research: { atlas: 0 } },
+    { cash: 1 },
+    { testingBudget: 1 },
+  ]) {
+    const candidate = { ...lab, ...changes };
+    const before = structuredClone(candidate);
+    expect(evaluationOrder(candidate, order)).toMatch(
+      /safety specialist|No checkpoint|Need 2k|Need 2 testing capacity/
+    );
+    expect(candidate).toEqual(before);
+  }
+  expect(evaluationOrder(lab, { verb: 'fix', id: 'rights' })).toContain(
+    'Investigate a current finding'
+  );
+  expect(evaluationOrder(lab, { verb: 'investigate', id: 'rights' })).toContain(
+    'Investigate a current finding'
+  );
+  expect(evaluationOrder(lab, order)).toContain('pass');
+  expect(lab.risk).toBe(0);
+  expect(evaluationOrder(lab, order)).toContain('already recorded');
+  expect(evaluationPages(lab, 'rights')[3].text).toContain('result: pass');
+  expect(evaluationPages(lab, 'oversight')[3].text).toContain('result: pass');
+  lab.programs.atlas.settings.specialization = 'autonomous';
+  expect(evaluationPages(lab, 'oversight')[3].text).toContain(
+    'result: finding'
+  );
 });
