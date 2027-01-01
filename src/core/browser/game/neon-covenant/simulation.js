@@ -26,7 +26,7 @@ import {
   researchPages,
 } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { evaluationPages } from '../../../../logic/core/browser/game/neon-covenant/evaluation.js';
-import { deploymentPages } from './operations.js';
+import { deploymentPages } from '../../../../logic/core/browser/game/neon-covenant/operations.js';
 import { relationshipPages, relationshipScene } from './relationships.js';
 import { RELATIONSHIP_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/relationshipContent.js';
 import { INFRASTRUCTURE } from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';

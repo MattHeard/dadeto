@@ -1,28 +1,37 @@
-import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
-import { researchEffects } from '../../../../logic/core/browser/game/neon-covenant/research.js';
-import { parsePrograms } from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
-import { parseEvaluations } from '../../../../logic/boundary/browser/game/neon-covenant/evaluation.js';
-import * as serviceTerms from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
-import { clampNumber } from '../../../index.js';
-import { infrastructureEffects } from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
-import { contractTerms as invoiceTerms } from '../../../../logic/core/browser/game/neon-covenant/contracts.js';
+import { LAB_CONTENT } from './content.js';
+import { researchEffects } from './research.js';
+import * as serviceTerms from './operationsContent.js';
+import { infrastructureEffects } from './infrastructure.js';
+import { contractTerms as invoiceTerms } from './contracts.js';
+
+/**
+ * @typedef {{adoption:number,maintenance:number,backlog:number}} Service
+ * @typedef {Record<string,Service>} Services
+ * @typedef {{deployed:string[],deployments:Services}} Fleet
+ * @typedef {Fleet & {contracts:string[],contractTerms?:Record<string,string>,fulfilled:string[],programs:Parameters<typeof researchEffects>[0]['programs'],compute:number,cooling:number,teams:{service:number},infrastructure:Record<string,number>}} OperatingLab
+ * @typedef {{id:string,verb:'maintain'|'triage'}} ServiceOrder
+ * @typedef {{id:string,adoption:number,maintenance:number,users:number,inference:number,baseSupport:number,support:number,maximumRevenue:number}} Demand
+ * @typedef {Demand & {reliability:number,bottleneck:{kind:string,advice:string},supported:number,revenue:number}} Projection
+ * @typedef {{projects:Projection[],inferenceDemand:number,inferenceAvailable:number,inferenceUsed:number,supportDemand:number,supportCapacity:number,income:number,consulting:number}} Allocation
+ */
 
 /**
  * Reconstruct existing releases without inventing lost users or past bills.
- * @param {Record<string, any>} lab Ledger with a trusted deployed-model list.
- * @returns {Record<string, any>} Independent mutable service records.
+ * @param {{deployed:string[]}} lab Ledger with a trusted deployed-model list.
+ * @returns {Services} Independent mutable service records.
  */
 export function createDeployments(lab) {
-  /** @type {Record<string, any>} */
+  /** @type {Services} */
   const records = {};
+  const released = new Set(lab.deployed);
   for (const id of Object.keys(serviceTerms.DEPLOYMENT_PROFILES))
-    records[id] = freshService(lab.deployed.includes(id) ? 100 : 0);
+    records[id] = freshService(released.has(id) ? 100 : 0);
   return records;
 }
 
 /**
  * Start an actual new release with its authored initial client cohort.
- * @param {Record<string, any>} lab Mutable release ledger.
+ * @param {{deployments:Services}} lab Mutable release ledger.
  * @param {string} id Authored project.
  * @returns {void} Records the cohort, never advances a shift.
  */
@@ -35,7 +44,7 @@ export function launchDeployment(lab, id) {
 /**
  * Initialize one cohort with no invented wear or outstanding requests.
  * @param {number} adoption Initial adoption percentage.
- * @returns {Record<string, number>} Independent service record.
+ * @returns {Service} Independent service record.
  */
 function freshService(adoption) {
   return { adoption, maintenance: 100, backlog: 0 };
@@ -43,9 +52,9 @@ function freshService(adoption) {
 
 /**
  * Derive a service's demand from real users, configuration and outstanding work.
- * @param {Record<string, any>} lab Lab.
+ * @param {OperatingLab} lab Lab.
  * @param {string} id Released program.
- * @returns {Record<string, any>} Demand and maximum contracted revenue.
+ * @returns {Demand} Demand and maximum contracted revenue.
  */
 function demandFor(lab, id) {
   const profile = serviceTerms.DEPLOYMENT_PROFILES[id];
@@ -53,14 +62,10 @@ function demandFor(lab, id) {
   const fraction = service.adoption / 100;
   const contractRevenue = lab.contracts
     .filter(
-      (/** @type {string} */ key) =>
+      key =>
         lab.fulfilled.includes(key) && LAB_CONTENT.contracts[key].project === id
     )
-    .reduce(
-      (/** @type {number} */ total, /** @type {string} */ key) =>
-        total + invoiceTerms(lab, key).daily,
-      0
-    );
+    .reduce((total, key) => total + invoiceTerms(lab, key).daily, 0);
   const baseSupport = Math.ceil(profile.support * fraction);
   return {
     id,
@@ -91,24 +96,14 @@ function supplied(available, demand) {
 
 /**
  * Forecast exact service invoices and explain their actual capacity constraints.
- * @param {Record<string, any>} lab Immutable ledger to inspect.
+ * @param {OperatingLab} lab Immutable ledger to inspect.
  * @param {number} training Training throughput consuming the same hardware.
- * @returns {Record<string, any>} Deterministic service allocation and invoices.
+ * @returns {Allocation} Deterministic service allocation and invoices.
  */
 export function deploymentForecast(lab, training = 0) {
-  const demand = lab.deployed.map((/** @type {string} */ id) =>
-    demandFor(lab, id)
-  );
-  const inferenceDemand = demand.reduce(
-    (/** @type {number} */ sum, /** @type {Record<string, any>} */ row) =>
-      sum + row.inference,
-    0
-  );
-  const supportDemand = demand.reduce(
-    (/** @type {number} */ sum, /** @type {Record<string, any>} */ row) =>
-      sum + row.support,
-    0
-  );
+  const demand = lab.deployed.map(id => demandFor(lab, id));
+  const inferenceDemand = demand.reduce((sum, row) => sum + row.inference, 0);
+  const supportDemand = demand.reduce((sum, row) => sum + row.support, 0);
   const inferenceAvailable = Math.max(
     0,
     Math.min(lab.compute, lab.cooling) - training
@@ -119,7 +114,7 @@ export function deploymentForecast(lab, training = 0) {
     inferenceAvailable > 0 ? supplied(inferenceAvailable, inferenceDemand) : 0;
   const supportRatio =
     supportCapacity > 0 ? supplied(supportCapacity, supportDemand) : 0;
-  const projects = demand.map((/** @type {Record<string, any>} */ row) => {
+  const projects = demand.map(row => {
     const reliability = Math.floor(
       Math.max(
         0,
@@ -157,11 +152,7 @@ export function deploymentForecast(lab, training = 0) {
     inferenceUsed: Math.min(inferenceAvailable, inferenceDemand),
     supportDemand,
     supportCapacity,
-    income: projects.reduce(
-      (/** @type {number} */ sum, /** @type {Record<string, any>} */ row) =>
-        sum + row.revenue,
-      0
-    ),
+    income: projects.reduce((sum, row) => sum + row.revenue, 0),
     consulting: Math.floor(
       lab.teams.service * 4 * supplied(spareSupport, supportCapacity)
     ),
@@ -174,7 +165,7 @@ export function deploymentForecast(lab, training = 0) {
  * @param {number} support Delivered support fraction.
  * @param {number} maintenance Equipment health fraction.
  * @param {number} adoption Current market coverage.
- * @returns {Record<string, string>} Constraint and concrete intervention.
+ * @returns {{kind:string,advice:string}} Constraint and concrete intervention.
  */
 function serviceConstraint(inference, support, maintenance, adoption) {
   if (maintenance < Math.min(1, inference, support))
@@ -209,16 +200,14 @@ function serviceConstraint(inference, support, maintenance, adoption) {
 
 /**
  * Require delivered service, not a dormant release flag, before fulfilling a deal.
- * @param {Record<string, any>} flow Current service projection.
+ * @param {Allocation} flow Current service projection.
  * @param {string} project Contract's program.
  * @returns {boolean} Whether its adoption and service satisfy disclosed requirements.
  */
 export function deploymentDelivers(flow, project) {
-  const row = flow.projects.find(
-    (/** @type {Record<string, any>} */ entry) => entry.id === project
-  );
-  return Boolean(
-    row &&
+  return flow.projects.some(
+    row =>
+      row.id === project &&
       row.adoption >= serviceTerms.OPERATING_RULES.deliveryAdoption &&
       row.reliability >= serviceTerms.OPERATING_RULES.deliveryReliability
   );
@@ -226,8 +215,8 @@ export function deploymentDelivers(flow, project) {
 
 /**
  * Settle users, support queues and equipment wear once using the quoted allocation.
- * @param {Record<string, any>} lab Mutable settlement clone.
- * @param {Record<string, any>} flow Original immutable service forecast.
+ * @param {{deployments:Services}} lab Mutable settlement clone.
+ * @param {Allocation} flow Original immutable service forecast.
  * @param {string[]} report Financial/operational explanations.
  * @returns {void} Persists tomorrow's service conditions.
  */
@@ -239,11 +228,10 @@ export function settleDeployments(lab, flow, report) {
       row.reliability >= serviceTerms.OPERATING_RULES.deliveryReliability
         ? Math.floor((profile.growth * row.reliability) / 100)
         : -10;
-    service.adoption = clampNumber(service.adoption + change, 0, 100);
-    service.backlog = clampNumber(
-      service.backlog + row.baseSupport - row.supported,
-      0,
-      serviceTerms.OPERATING_RULES.backlogLimit
+    service.adoption = Math.min(100, Math.max(0, service.adoption + change));
+    service.backlog = Math.min(
+      serviceTerms.OPERATING_RULES.backlogLimit,
+      Math.max(0, service.backlog + row.baseSupport - row.supported)
     );
     service.maintenance = Math.max(
       0,
@@ -257,20 +245,13 @@ export function settleDeployments(lab, flow, report) {
 
 /**
  * Commit disclosed maintenance or queue triage with unchanged-order rejection.
- * @param {Record<string, any>} lab Mutable planning clone.
- * @param {string} command Canonical authored service operation.
+ * @param {Fleet & {cash:number}} lab Mutable planning clone.
+ * @param {ServiceOrder} order Parsed service operation.
  * @returns {string} Accepted result or actionable rejection.
  */
-export function deploymentOrder(lab, command) {
-  const [kind, verb, id, extra] = command.split(':');
-  if (
-    kind !== 'service' ||
-    extra !== undefined ||
-    !['maintain', 'triage'].includes(verb) ||
-    !Object.hasOwn(serviceTerms.DEPLOYMENT_PROFILES, id)
-  )
-    return 'Unknown service operation.';
-  if (!lab.deployed.includes(id))
+export function deploymentOrder(lab, order) {
+  const { id, verb } = order;
+  if (!lab.deployed.some(project => project === id))
     return 'Release this program before ordering service work.';
   const service = lab.deployments[id];
   if (
@@ -294,79 +275,8 @@ export function deploymentOrder(lab, command) {
 }
 
 /**
- * Validate bounded service records without silently rebuilding current corrupt saves.
- * @param {Record<string, any>} lab Candidate ledger.
- * @returns {boolean} Whether all profiles and release identities are consistent.
- */
-export function validDeployments(lab) {
-  return Boolean(
-    Array.isArray(lab.deployed) &&
-      new Set(lab.deployed).size === lab.deployed.length &&
-      lab.deployed.every(
-        (/** @type {any} */ id) =>
-          typeof id === 'string' &&
-          Object.hasOwn(serviceTerms.DEPLOYMENT_PROFILES, id)
-      ) &&
-      lab.deployments &&
-      Object.keys(lab.deployments).length === 3 &&
-      Object.keys(serviceTerms.DEPLOYMENT_PROFILES).every(id =>
-        validService(lab, id)
-      )
-  );
-}
-
-/**
- * Reject impossible or active-looking records for an unreleased model.
- * @param {Record<string, any>} lab Candidate operating ledger.
- * @param {string} id Authored model identity.
- * @returns {boolean} Whether its cohort fits the saved release status.
- */
-function validService(lab, id) {
-  const service = lab.deployments[id];
-  return Boolean(
-    service &&
-      ['adoption', 'maintenance', 'backlog'].every(
-        key => Number.isInteger(service[key]) && service[key] >= 0
-      ) &&
-      service.adoption <= 100 &&
-      service.maintenance <= 100 &&
-      service.backlog <= serviceTerms.OPERATING_RULES.backlogLimit &&
-      (lab.deployed.includes(id) ||
-        (service.adoption === 0 &&
-          service.maintenance === 100 &&
-          service.backlog === 0))
-  );
-}
-
-/**
- * Preserve inherited releases and all historical accounting under current service rules.
- * @param {Record<string, any>} state Rules-4 campaign.
- * @returns {Record<string, any>} Rules-5 campaign or untouched invalid/current candidate.
- */
-export function migrateDeployments(state) {
-  if (
-    state.lab?.rulesVersion !== 4 ||
-    !parsePrograms(state.lab).ok ||
-    !parseEvaluations(state.lab).ok ||
-    !Array.isArray(state.lab.deployed)
-  )
-    return state;
-  const upgraded = {
-    ...state,
-    toast:
-      'Operating ledger upgraded. Existing releases retain full adoption; balances and original backup are preserved. New service requires capacity and maintenance.',
-    lab: {
-      ...state.lab,
-      rulesVersion: 5,
-      deployments: createDeployments(state.lab),
-    },
-  };
-  return validDeployments(upgraded.lab) ? upgraded : state;
-}
-
-/**
  * Explain clients, constraints and exact income without spending attention or time.
- * @param {Record<string, any>} lab Current campaign.
+ * @param {OperatingLab} lab Current campaign.
  * @param {number} training Actual training throughput sharing its hardware.
  * @returns {{text:string}[]} Authoritative readable service pages.
  */
@@ -376,7 +286,7 @@ export function deploymentPages(lab, training) {
     {
       text: `Ion: research and live services share compute and cooling. ${flow.inferenceDemand} inference units requested, ${flow.inferenceAvailable} available after training. ${flow.supportDemand} support work, ${flow.supportCapacity} staff capacity. Spare staff time earns ${flow.consulting}k consulting; service work cannot earn that money twice.`,
     },
-    ...flow.projects.map((/** @type {Record<string, any>} */ row) => ({
+    ...flow.projects.map(row => ({
       text: `${row.id}: ${row.users} users; ${row.adoption}% adoption, ${row.reliability}% reliable. Forecast invoice ${row.revenue}k / ${row.maximumRevenue}k maximum. Maintenance ${row.maintenance}%. Inference ${row.inference}; support ${row.support}. Limit: ${row.bottleneck.kind}. ${row.bottleneck.advice}`,
     })),
     {

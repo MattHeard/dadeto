@@ -3,7 +3,7 @@ import {
   stepNeon,
   renderNeon,
 } from '../../../../src/core/browser/game/neon-covenant/simulation.js';
-import { createDeployments } from '../../../../src/core/browser/game/neon-covenant/operations.js';
+import { createDeployments } from '../../../../src/logic/core/browser/game/neon-covenant/operations.js';
 import {
   endShift,
   manageLab,

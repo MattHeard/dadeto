@@ -4,12 +4,15 @@ import { createInfrastructure } from '../../../../src/logic/core/browser/game/ne
 import {
   createDeployments,
   deploymentOrder,
-  validDeployments,
   launchDeployment,
   deploymentForecast,
   settleDeployments,
   deploymentDelivers,
-} from '../../../../src/core/browser/game/neon-covenant/operations.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/operations.js';
+import {
+  parseDeployments,
+  parseDeploymentOrder,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/operations.js';
 
 test.each([
   [0, 0, 100],
@@ -60,7 +63,7 @@ test('charges only affordable and necessary work, preserving queue overflow', ()
   const atlas = lab.deployments.atlas;
   atlas.maintenance = 99;
   atlas.backlog = 13;
-  expect(validDeployments(lab)).toBe(true);
+  expect(parseDeployments(lab).ok).toBe(true);
   const rows = [];
   for (const [cash, command] of [
     [3, 'service:triage:atlas'],
@@ -73,7 +76,7 @@ test('charges only affordable and necessary work, preserving queue overflow', ()
     [10, 'service:maintain:ghost'],
   ]) {
     lab.cash = cash;
-    const reply = deploymentOrder(lab, command);
+    const reply = deploymentOrder(lab, parseDeploymentOrder(command).value);
     rows.push({ reply, cash: lab.cash, service: { ...atlas } });
   }
   expect(rows).toMatchSnapshot();
@@ -84,16 +87,16 @@ test('rejects forged deployments and active service records for an unreleased pr
   const deployments = createDeployments({ deployed });
   const ledger = { deployed, deployments };
   for (const value of [null, ['atlas', 'atlas'], ['invented'], [['atlas']]])
-    expect(validDeployments({ ...ledger, deployed: value })).toBe(false);
+    expect(parseDeployments({ ...ledger, deployed: value }).ok).toBe(false);
   for (const changes of [{ adoption: 1 }, { maintenance: 99 }, { backlog: 1 }])
     expect(
-      validDeployments({
+      parseDeployments({
         ...ledger,
         deployments: {
           ...deployments,
           ghost: { ...deployments.ghost, ...changes },
         },
-      })
+      }).ok
     ).toBe(false);
   for (const [key, limit] of [
     ['adoption', 100],
@@ -102,8 +105,23 @@ test('rejects forged deployments and active service records for an unreleased pr
   ]) {
     for (const value of [0, limit, -1, limit + 1, 0.5]) {
       deployments.atlas[key] = value;
-      expect(validDeployments(ledger)).toBe(value === 0 || value === limit);
+      expect(parseDeployments(ledger).ok).toBe(value === 0 || value === limit);
     }
     deployments.atlas[key] = 0;
   }
+});
+
+test('rejects malformed or unknown work without accepting trailing arguments', () => {
+  for (const command of [
+    null,
+    'order:maintain:atlas',
+    'service:maintain:atlas:extra',
+    'service:repair:atlas',
+    'service:triage:unknown',
+    'service:triage:constructor',
+  ])
+    expect(parseDeploymentOrder(command)).toEqual({
+      ok: false,
+      error: 'Unknown service operation.',
+    });
 });

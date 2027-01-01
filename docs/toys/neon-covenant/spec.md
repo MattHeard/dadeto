@@ -58,6 +58,8 @@ its existing cue behavior.
 
 ## Operating deployment contract (rules 5)
 
+The deployment module in `src/logic/core/browser/game/neon-covenant/` allocates service capacity and settles invoices. Its boundary module parses maintenance and triage commands, reads saved service records and upgrades rules-4 releases.
+
 `operationsContent.js` owns authored full audiences, initial adoption, per-shift growth, inference/support demand and maintenance prices. `operations.js` owns independent `deployments[project]` records (`adoption`, `maintenance`, `backlog`), deterministic capacity allocation, invoices, settlement changes, paid canonical orders and migration. `deploymentForecast(lab, training)` allocates the smaller of compute/cooling after active training to inference and four support units per service employee to requests. Both shortages are proportional across released programs. Completed training uses zero training capacity. Configuration scales inference as well as training demand; recurring hosting bills remain separate.
 
 `deploymentDelivers(flow, project)` requires 20% adoption and 70% reliability. Invoices are `floor(maximumRevenue * adoption / 100 * reliability / 100)`, where maximum revenue includes previously fulfilled contracts. New fulfillment increases the maximum starting the following settlement. Spare support earns proportional consulting income. Forecasts expose every invoice, maximum and actionable shortfall, then use the same `endShift` as actual settlement. Reading and comparison are free.
