@@ -24,6 +24,7 @@ test('preserves calendar boundaries, shift transitions and the closing day', () 
   expect(rows).toMatchSnapshot();
   expect(advanceCampaignAct({}, 1).changed).toBe(true);
   expect(actForShift(NaN)).toEqual(actForShift(1));
+  expect(actForShift(13.5)).toEqual(actForShift(1));
 });
 
 test('preserves earned scene order and labels', () => {
