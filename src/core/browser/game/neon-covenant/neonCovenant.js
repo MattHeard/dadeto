@@ -16,7 +16,10 @@ import {
   migratePrograms,
   parsePrograms,
 } from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
-import { migrateEvaluations, validEvaluations } from './evaluation.js';
+import {
+  migrateEvaluations,
+  parseEvaluations,
+} from '../../../../logic/boundary/browser/game/neon-covenant/evaluation.js';
 import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
 import { migrateDeployments, validDeployments } from './operations.js';
 import { DEPLOYMENT_PROFILES } from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
@@ -69,7 +72,7 @@ export function validLabSave(state) {
       parseInfrastructure(lab.infrastructure).ok &&
       validRelationships(lab, state.world.day) &&
       parsePrograms(lab).ok &&
-      validEvaluations(lab) &&
+      parseEvaluations(lab).ok &&
       validDeployments(lab) &&
       validPlanning(lab) &&
       validScenario(lab) &&

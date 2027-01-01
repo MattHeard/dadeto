@@ -1,6 +1,6 @@
 import { createIncidentChains } from './incidents.js';
 import { createPrograms } from '../../../../logic/core/browser/game/neon-covenant/research.js';
-import { evaluationComplete } from './evaluation.js';
+import { evaluationComplete } from '../../../../logic/core/browser/game/neon-covenant/evaluation.js';
 
 /** @type {Record<string, any>} Authored short campaigns and their measurable goals. */
 export const SCENARIOS = {
@@ -91,7 +91,7 @@ export function validScenario(lab) {
 
 /**
  * Record one settlement against scenario-specific authored win and loss rules.
- * @param {Record<string, any>} lab Settled ledger.
+ * @param {Record<string, any> & Parameters<typeof evaluationComplete>[0]} lab Settled ledger.
  * @returns {Record<string, any>} Updated ledger with an explicit scenario result.
  */
 export function settleScenario(lab) {

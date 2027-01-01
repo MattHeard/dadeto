@@ -1,7 +1,7 @@
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { researchEffects } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { parsePrograms } from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
-import { validEvaluations } from './evaluation.js';
+import { parseEvaluations } from '../../../../logic/boundary/browser/game/neon-covenant/evaluation.js';
 import * as serviceTerms from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
 import { clampNumber } from '../../../index.js';
 import { infrastructureEffects } from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
@@ -347,7 +347,7 @@ export function migrateDeployments(state) {
   if (
     state.lab?.rulesVersion !== 4 ||
     !parsePrograms(state.lab).ok ||
-    !validEvaluations(state.lab) ||
+    !parseEvaluations(state.lab).ok ||
     !Array.isArray(state.lab.deployed)
   )
     return state;

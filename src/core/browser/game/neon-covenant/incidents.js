@@ -1,5 +1,5 @@
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
-import { evaluationComplete } from './evaluation.js';
+import { evaluationComplete } from '../../../../logic/core/browser/game/neon-covenant/evaluation.js';
 import { recordFromKeys } from '../../../../logic/core/browser/game/neon-covenant/recordFromKeys.js';
 const INCIDENTS = LAB_CONTENT.incidents;
 
@@ -52,7 +52,7 @@ export function validIncidentChains(lab) {
 
 /**
  * Derive the four causes from operations rather than generic metric thresholds.
- * @param {Record<string, any>} lab Settling ledger with updated research.
+ * @param {Record<string, any> & Parameters<typeof evaluationComplete>[0]} lab Settling ledger with updated research.
  * @param {Record<string, number>} flow Actual throughput and research gain.
  * @returns {Record<string, boolean>} Conditions needing attention.
  */
@@ -107,7 +107,7 @@ function advance(chain, hazardous, day, grace) {
 
 /**
  * Settle causal chains once and publish costs alongside the actual financial report.
- * @param {Record<string, any>} lab Mutable settlement clone.
+ * @param {Record<string, any> & Parameters<typeof evaluationComplete>[0]} lab Mutable settlement clone.
  * @param {Record<string, number>} flow Actual operating forecast.
  * @param {number} day Shift being settled.
  * @param {string[]} report Settlement explanations to append.
