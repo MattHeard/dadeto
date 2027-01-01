@@ -1,6 +1,6 @@
 import { expect, test, Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
-import { createCampaignAct } from '../../src/core/browser/game/neon-covenant/campaign.js';
+import { createCampaignAct } from '../../src/logic/core/browser/game/neon-covenant/campaign.js';
 import { createDeployments } from '../../src/core/browser/game/neon-covenant/operations.js';
 import { createNeonState } from '../../src/core/browser/game/neon-covenant/simulation.js';
 import { manageLab } from '../../src/core/browser/game/neon-covenant/management.js';
@@ -1106,8 +1106,9 @@ for (const embedded of [false, true]) {
       sessionStorage.setItem(fixtureKey, 'true');
     }, raw);
     await page.reload({ waitUntil: 'domcontentloaded' });
+    if (embedded) await page.locator('#NEON1').scrollIntoViewIfNeeded();
     await expect.poll(async () => (await labState(page))?.world?.day).toBe(6);
-    await tap(page, 'x', embedded, true);
+    await tap(page, 'x', embedded);
     await selectPersonnelRow(page, 'page:campaign', embedded);
     expect((await labState(page)).presentation.menuRows.join(' ')).toContain(
       'ACT / KEEP THE LIGHTS'
@@ -1116,8 +1117,8 @@ for (const embedded of [false, true]) {
     expect((await labState(page)).dialogue.lines[0].text).toContain(
       'The old director left no handover'
     );
-    await tap(page, 'b', embedded, true);
-    await tap(page, 'x', embedded, true);
+    await tap(page, 'b', embedded);
+    await tap(page, 'x', embedded);
     await selectPersonnelRow(page, 'page:ledger', embedded);
     await selectPersonnelRow(page, 'shift', embedded);
     const transition = await labState(page);
@@ -1158,7 +1159,7 @@ for (const embedded of [false, true]) {
       const raw = await page.evaluate(async boundary => {
         const [{ createNeonState }, { createCampaignAct }] = await Promise.all([
           import('/core/browser/game/neon-covenant/simulation.js'),
-          import('/core/browser/game/neon-covenant/campaign.js'),
+          import('/logic/core/browser/game/neon-covenant/campaign.js'),
         ]);
         const state = createNeonState();
         state.dialogue = null;
@@ -1185,10 +1186,11 @@ for (const embedded of [false, true]) {
         sessionStorage.setItem(fixtureKey, 'true');
       }, raw);
       await page.reload({ waitUntil: 'domcontentloaded' });
+      if (embedded) await page.locator('#NEON1').scrollIntoViewIfNeeded();
       await expect
         .poll(async () => (await labState(page))?.world?.day)
         .toBe(boundary - 1);
-      await tap(page, 'b', embedded, true);
+      await tap(page, 'b', embedded);
       await expect
         .poll(async () => (await labState(page))?.menu?.page)
         .toBe('ledger');

@@ -97,7 +97,7 @@ and duplicate orders preserve cash and attention. Forecast and actual settlement
 must match including accelerator support and leased-compute invoices. Rules-six
 migration must preserve the prior ledger while initializing empty alternatives;
 malformed rules-seven equipment and forged dialogue commands must reject without
-replacing the active save. Focused rule tests: `node scripts/run-jest.js --runInBand --coverage --collectCoverageFrom='src/core/browser/game/neon-covenant/infrastructure.js' --coverageDirectory=.tmp/neon-infrastructure-coverage test/core/browser/game/neonInfrastructure.test.js`; Playwright command: `npx playwright test --config test/mosslight.playwright.config.ts test/mosslight-e2e/neon-covenant.spec.ts --grep "Ion infrastructure preview and confirmation" --workers=1`.
+replacing the active save. Focused rule tests: `node scripts/run-jest.js --runInBand --coverage --collectCoverageFrom='src/logic/*/browser/game/neon-covenant/infrastructure.js' --coverageDirectory=.tmp/neon-infrastructure-coverage test/core/browser/game/neonInfrastructure.test.js test/core/browser/game/neonEquipment.test.js`; Playwright command: `npx playwright test --config test/mosslight.playwright.config.ts test/mosslight-e2e/neon-covenant.spec.ts --grep "Ion infrastructure preview and confirmation" --workers=1`.
 
 Focused checkpoint evidence: all 11 Neon Jest suites pass (190/190) and all 20
 Neon modules are exactly 100% in statements, branches, functions and lines

@@ -49,7 +49,10 @@ import {
   negotiateContract,
   settleStakeholders,
 } from './contracts.js';
-import { createCampaignAct, advanceCampaignAct } from './campaign.js';
+import {
+  createCampaignAct,
+  advanceCampaignAct,
+} from '../../../../logic/core/browser/game/neon-covenant/campaign.js';
 import { createDistress, advanceDistress, rescueOrder } from './distress.js';
 import { createPlanning } from './planning.js';
 import { settleScenario } from './scenarios.js';

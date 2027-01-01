@@ -1,5 +1,5 @@
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
-import { migrateCampaignAct } from './campaign.js';
+import { migrateCampaignAct } from '../../../../logic/boundary/browser/game/neon-covenant/campaign.js';
 
 const WINDOW_LENGTH = 2;
 

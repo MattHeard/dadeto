@@ -26,7 +26,7 @@ export async function openControllerMenu(page: Page, embedded = false) {
 
 export async function chooseControllerEntry(page: Page, command: string, embedded = false) {
   const target = await page.evaluate(async command => {
-    const { menuEntries } = await import('/core/browser/game/mosslight-valley/controls.js');
+    const { menuEntries } = await import('/logic/core/browser/game/mosslight-valley/controls.js');
     const data = JSON.parse(localStorage.getItem('permanentData')!);
     const saves = data['mosslight-valley-saves-v2'];
     const state = JSON.parse(saves.slots[saves.activeSlot ?? 0]).state;
