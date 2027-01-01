@@ -1,5 +1,6 @@
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
-import { researchEffects, validPrograms } from './research.js';
+import { researchEffects } from '../../../../logic/core/browser/game/neon-covenant/research.js';
+import { parsePrograms } from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
 import { validEvaluations } from './evaluation.js';
 import * as serviceTerms from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
 import { clampNumber } from '../../../index.js';
@@ -69,7 +70,7 @@ function demandFor(lab, id) {
     inference: Math.ceil(
       profile.inference *
         fraction *
-        researchEffects({ ...lab, focus: id }).compute
+        researchEffects({ programs: lab.programs, focus: id }).compute
     ),
     baseSupport,
     support: baseSupport + Math.ceil(service.backlog / 4),
@@ -345,7 +346,7 @@ function validService(lab, id) {
 export function migrateDeployments(state) {
   if (
     state.lab?.rulesVersion !== 4 ||
-    !validPrograms(state.lab) ||
+    !parsePrograms(state.lab).ok ||
     !validEvaluations(state.lab) ||
     !Array.isArray(state.lab.deployed)
   )

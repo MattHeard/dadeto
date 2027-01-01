@@ -3,12 +3,16 @@ import { LAB_CONTENT } from '../../../../src/logic/core/browser/game/neon-covena
 import {
   configureResearch,
   createPrograms,
-  migratePrograms,
   researchEffects,
   researchOptions,
   researchPages,
   settleResearch,
-} from '../../../../src/core/browser/game/neon-covenant/research.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/research.js';
+import {
+  migratePrograms,
+  parsePrograms,
+  parseConfiguration,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/research.js';
 
 test('preserves training thresholds and reports only newly earned milestones', () => {
   const research = { atlas: 0, ghost: 0, lumen: 0 };
@@ -49,9 +53,12 @@ test.each(Object.keys(LAB_CONTENT.projects))(
       for (const [key, option] of Object.entries(
         researchOptions(focus, axis)
       )) {
-        const command = 'configure:' + axis + ':' + key;
+        const command = `configure:${axis}:${key}`;
         lab.cash = option.cost;
-        const message = configureResearch(lab, command);
+        const choice = parseConfiguration(focus, command);
+        const message = choice.ok
+          ? configureResearch(lab, choice.value)
+          : choice.error;
         orders.push({
           command,
           message,
@@ -79,9 +86,54 @@ test('rejects unknown, malformed and unaffordable changes without spending', () 
     'configure:size:missing',
     'configure:hosting:district',
   ]) {
-    expect(configureResearch(migrated.lab, command)).toMatchSnapshot();
+    const choice = parseConfiguration(migrated.lab.focus, command);
+    expect(
+      choice.ok ? configureResearch(migrated.lab, choice.value) : choice.error
+    ).toMatchSnapshot();
   }
   expect(migrated).toEqual(before);
   expect(migratePrograms(migrated)).toBe(migrated);
   expect(migratePrograms({})).toEqual({});
+});
+
+test('reconstructs each program using its own milestones and allowed settings', () => {
+  const research = { atlas: 20, ghost: 0, lumen: 48 };
+  const programs = createPrograms({ research });
+  const result = parsePrograms({ research, programs });
+  expect(result).toEqual({ ok: true, value: programs });
+  expect(result.value.atlas.settings).not.toBe(programs.atlas.settings);
+  expect(result.value.atlas.milestones).not.toBe(programs.atlas.milestones);
+});
+
+test('rejects missing projects, forged settings and inconsistent checkpoints', () => {
+  const research = { atlas: 20, ghost: 0, lumen: 48 };
+  const programs = createPrograms({ research });
+  const { settings, milestones } = programs.atlas;
+  const failure = { ok: false, error: 'programs' };
+  for (const candidate of [
+    null,
+    {},
+    { programs },
+    { research, programs: {} },
+    { research, programs: { ...programs, extra: {} } },
+  ])
+    expect(parsePrograms(candidate)).toEqual(failure);
+  for (const progress of [NaN, Infinity, -1, '20'])
+    expect(
+      parsePrograms({ programs, research: { ...research, atlas: progress } })
+    ).toEqual(failure);
+  for (const atlas of [
+    null,
+    {},
+    { settings, milestones: null },
+    { settings, milestones: [] },
+    { settings, milestones: [...milestones].reverse() },
+    { settings: { ...settings, extra: 'x' }, milestones },
+    { settings: { ...settings, hosting: ['local'] }, milestones },
+    { settings: { ...settings, oversight: 'forged' }, milestones },
+  ]) {
+    expect(
+      parsePrograms({ research, programs: { ...programs, atlas } })
+    ).toEqual(failure);
+  }
 });

@@ -19,7 +19,7 @@ import {
   personnelTeams,
 } from '../../../../src/core/browser/game/neon-covenant/personnel.js';
 import { labEntries } from '../../../../src/core/browser/game/neon-covenant/controls.js';
-import { migratePrograms } from '../../../../src/core/browser/game/neon-covenant/research.js';
+import { migratePrograms } from '../../../../src/logic/boundary/browser/game/neon-covenant/research.js';
 import { migrateEvaluations } from '../../../../src/core/browser/game/neon-covenant/evaluation.js';
 import { migrateRelationships } from '../../../../src/core/browser/game/neon-covenant/relationships.js';
 import { migrateInfrastructure } from '../../../../src/logic/core/browser/game/neon-covenant/infrastructure.js';

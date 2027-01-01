@@ -11,7 +11,11 @@ import { registerMosslightTools as registerGameTools } from '../mosslight-valley
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { migratePersonnel, validPersonnel } from './personnel.js';
 import { validIncidentChains } from './incidents.js';
-import { migratePrograms, validPrograms, researchOptions } from './research.js';
+import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
+import {
+  migratePrograms,
+  parsePrograms,
+} from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
 import { migrateEvaluations, validEvaluations } from './evaluation.js';
 import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
 import { migrateDeployments, validDeployments } from './operations.js';
@@ -64,7 +68,7 @@ export function validLabSave(state) {
       validContractLedger(lab) &&
       parseInfrastructure(lab.infrastructure).ok &&
       validRelationships(lab, state.world.day) &&
-      validPrograms(lab) &&
+      parsePrograms(lab).ok &&
       validEvaluations(lab) &&
       validDeployments(lab) &&
       validPlanning(lab) &&

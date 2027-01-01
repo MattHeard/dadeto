@@ -1,6 +1,7 @@
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
-import { researchOptions, validPrograms } from './research.js';
+import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
+import { parsePrograms } from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
 import { recordFromKeys } from '../../../../logic/core/browser/game/neon-covenant/recordFromKeys.js';
 
 /**
@@ -172,7 +173,7 @@ export function evaluationOrder(lab, command) {
 export function migrateEvaluations(state) {
   if (
     state.lab?.rulesVersion !== 3 ||
-    !validPrograms(state.lab) ||
+    !parsePrograms(state.lab).ok ||
     !Object.keys(EVALUATION_CASES).every(id =>
       Number.isFinite(state.lab.evaluated?.[id])
     )

@@ -1,7 +1,7 @@
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { endShift, forecast, manageLab } from './management.js';
 import { wrapDialogueText } from '../mosslight-valley/renderer.js';
-import { hostingCost } from './research.js';
+import { hostingCost } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { contractTerms as forecastTerms } from './contracts.js';
 
 /**
