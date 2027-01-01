@@ -64,29 +64,20 @@ export function parseDistress(raw, shift) {
   }
   const openedShift = readShift(record.openedShift, shift);
   if (openedShift === null) return failure;
+  let remaining;
   if (status === 'open') {
-    const remaining = readShift(shiftsRemaining, WINDOW_LENGTH);
+    remaining = readShift(shiftsRemaining, WINDOW_LENGTH);
     if (remaining === null) return failure;
-    return {
-      ok: true,
-      value: {
-        distress: { status, openedShift, shiftsRemaining: remaining },
-        rescueFinancing,
-      },
-    };
+  } else {
+    if (
+      (status !== 'stabilized' && status !== 'expired') ||
+      shiftsRemaining !== 0
+    )
+      return failure;
+    remaining = shiftsRemaining;
   }
-  if (
-    (status !== 'stabilized' && status !== 'expired') ||
-    shiftsRemaining !== 0
-  )
-    return failure;
-  return {
-    ok: true,
-    value: {
-      distress: { status, openedShift, shiftsRemaining },
-      rescueFinancing,
-    },
-  };
+  const distress = { status, openedShift, shiftsRemaining: remaining };
+  return { ok: true, value: { distress, rescueFinancing } };
 }
 
 /** @typedef {Parameters<typeof migrateCampaignAct>[0] & {lab?:Partial<RescueState>}} PortableCampaign */
