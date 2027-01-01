@@ -1,3 +1,7 @@
+import {
+  migrateContracts,
+  parseContractLedger,
+} from '../../../../logic/boundary/browser/game/neon-covenant/contracts.js';
 import { parseScenario } from '../../../../logic/boundary/browser/game/neon-covenant/scenarios.js';
 import { parseIncidentChains } from '../../../../logic/boundary/browser/game/neon-covenant/incidents.js';
 import { parseInfrastructure } from '../../../../logic/boundary/browser/game/neon-covenant/infrastructure.js';
@@ -32,11 +36,7 @@ import {
 } from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
 import { RELATIONSHIP_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/relationshipContent.js';
 import { neonAudio } from './audio.js';
-import {
-  availableContractPackages,
-  migrateContracts,
-  validContractLedger,
-} from './contracts.js';
+import { availableContractPackages } from '../../../../logic/core/browser/game/neon-covenant/contracts.js';
 import {
   migrateCampaignAct,
   parseCampaignAct,
@@ -69,7 +69,7 @@ export function validLabSave(state) {
       lab.rulesVersion === 11 &&
       parseDistress(lab, state.world.day).ok &&
       parseCampaignAct(lab.campaignAct, state.world.day).ok &&
-      validContractLedger(lab) &&
+      parseContractLedger(lab).ok &&
       parseInfrastructure(lab.infrastructure).ok &&
       validRelationships(lab, state.world.day) &&
       parsePrograms(lab).ok &&
