@@ -1,3 +1,5 @@
+import { parseScenario } from '../../../../logic/boundary/browser/game/neon-covenant/scenarios.js';
+import { parseIncidentChains } from '../../../../logic/boundary/browser/game/neon-covenant/incidents.js';
 import { parseInfrastructure } from '../../../../logic/boundary/browser/game/neon-covenant/infrastructure.js';
 import { createMosslightRuntime } from '../mosslight-valley/runtime.js';
 import { mergeRestoredGameState } from '../../../../logic/core/browser/game/simulationCore.js';
@@ -10,7 +12,6 @@ import {
 import { registerMosslightTools as registerGameTools } from '../mosslight-valley/webmcp.js';
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { migratePersonnel, validPersonnel } from './personnel.js';
-import { validIncidentChains } from './incidents.js';
 import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import {
   migratePrograms,
@@ -45,7 +46,7 @@ import {
   parseDistress,
 } from '../../../../logic/boundary/browser/game/neon-covenant/distress.js';
 import { migratePlanning, validPlanning } from './planning.js';
-import { SCENARIOS, validScenario } from './scenarios.js';
+import { SCENARIOS } from '../../../../logic/core/browser/game/neon-covenant/scenarios.js';
 import {
   createNeonState,
   stepNeon,
@@ -75,8 +76,8 @@ export function validLabSave(state) {
       parseEvaluations(lab).ok &&
       validDeployments(lab) &&
       validPlanning(lab) &&
-      validScenario(lab) &&
-      validIncidentChains(lab) &&
+      parseScenario(lab).ok &&
+      parseIncidentChains(lab).ok &&
       Object.values(lab.incidentChains).every(
         chain => chain.warnedAt <= state.world.day
       ) &&

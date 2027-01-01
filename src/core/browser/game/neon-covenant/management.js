@@ -1,3 +1,4 @@
+import { parseIncidentOrder } from '../../../../logic/boundary/browser/game/neon-covenant/incidents.js';
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import {
   createInfrastructure,
@@ -8,7 +9,7 @@ import {
   createIncidentChains,
   settleIncidents,
   intervene,
-} from './incidents.js';
+} from '../../../../logic/core/browser/game/neon-covenant/incidents.js';
 import { clampNumber } from '../../../index.js';
 import {
   createRelationships,
@@ -61,7 +62,7 @@ import {
   rescueOrder,
 } from '../../../../logic/core/browser/game/neon-covenant/distress.js';
 import { createPlanning } from './planning.js';
-import { settleScenario } from './scenarios.js';
+import { settleScenario } from '../../../../logic/core/browser/game/neon-covenant/scenarios.js';
 
 /**
  * Clamp a public lab metric to its meaningful range.
@@ -131,7 +132,7 @@ export function createLab() {
 /**
  * Compute transparent shift costs and bottlenecks.
  * @param {Record<string, any>} lab Current ledger.
- * @returns {Record<string, any>} Shift operating forecast.
+ * @returns {Record<string, any> & Parameters<typeof settleIncidents>[1]} Shift operating forecast.
  */
 export function forecast(lab) {
   const project = LAB_CONTENT.projects[lab.focus];
@@ -197,7 +198,7 @@ function purchase(lab, cost, apply) {
 
 /**
  * Execute one specific management instruction.
- * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0] & Parameters<typeof configureResearch>[0] & Parameters<typeof evaluationOrder>[0]} lab Mutable cloned ledger.
+ * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0] & Parameters<typeof configureResearch>[0] & Parameters<typeof evaluationOrder>[0] & Parameters<typeof intervene>[0]} lab Mutable cloned ledger.
  * @param {string} command Authored operation.
  * @param {number} day Current campaign shift.
  * @returns {string} Outcome message.
@@ -217,7 +218,10 @@ function operate(lab, command, day) {
     const choice = parseConfiguration(lab.focus, command);
     return choice.ok ? configureResearch(lab, choice.value) : choice.error;
   }
-  if (kind === 'incident') return intervene(lab, value);
+  if (kind === 'incident') {
+    const order = parseIncidentOrder(value);
+    return order.ok ? intervene(lab, order.value) : order.error;
+  }
   if (kind === 'rescue') return rescueOrder(lab, value, day);
   if (kind === 'infra') return infrastructureOrder(lab, value);
   if (kind === 'assign' || kind === 'hire') return personnelOrder(lab, command);

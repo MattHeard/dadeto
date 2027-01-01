@@ -24,7 +24,7 @@ import {
   availableChapterScenes,
   chapterSceneLabel,
 } from '../../../../logic/core/browser/game/neon-covenant/campaign.js';
-import { SCENARIOS } from './scenarios.js';
+import { SCENARIOS } from '../../../../logic/core/browser/game/neon-covenant/scenarios.js';
 
 /**
  * Render the selected window consistently across bounded handheld menus.
