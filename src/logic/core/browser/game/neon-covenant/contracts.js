@@ -34,10 +34,8 @@ export function createContractLedger() {
  */
 export function contractTerms(lab, id) {
   const deal = LAB_CONTENT.contracts[id];
-  return (
-    deal.packages[lab.contractTerms?.[id] ?? 'balanced'] ||
-    deal.packages.balanced
-  );
+  const selected = lab.contractTerms?.[id];
+  return (selected && deal.packages[selected]) || deal.packages.balanced;
 }
 
 /**

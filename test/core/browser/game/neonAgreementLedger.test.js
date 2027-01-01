@@ -1,3 +1,8 @@
+import {
+  createEvaluations,
+  evaluationOrder,
+} from '../../../../src/logic/core/browser/game/neon-covenant/evaluation.js';
+import { createPrograms } from '../../../../src/logic/core/browser/game/neon-covenant/research.js';
 import { createInfrastructure } from '../../../../src/logic/core/browser/game/neon-covenant/infrastructure.js';
 import {
   migrateContracts,
@@ -243,4 +248,72 @@ test('settles constituencies at the actual service and solvency thresholds', () 
     rows.push(lab.stakeholderStanding);
   }
   expect(rows).toMatchSnapshot();
+});
+
+test('rejects unexpected constituencies and non-string partner keys before lookup', () => {
+  const ledger = {
+    ...createContractLedger(),
+    contracts: ['clinic'],
+    contractTerms: { clinic: 'balanced' },
+  };
+  expect(
+    parseContractLedger({
+      ...ledger,
+      stakeholderStanding: { ...ledger.stakeholderStanding, extra: 50 },
+    }).ok
+  ).toBe(false);
+  expect(
+    parseContractLedger({ ...ledger, contracts: [{ toString: null }] }).ok
+  ).toBe(false);
+  const state = {};
+  expect(migrateContracts(state)).toBe(state);
+  const lab = {
+    rulesVersion: 7,
+    infrastructure: createInfrastructure(),
+    contracts: [],
+    expired: [],
+    fulfilled: [],
+    trust: 50,
+    morale: 50,
+    risk: 10,
+    cash: 20,
+    debt: 40,
+  };
+  expect(migrateContracts({ lab }).lab.stakeholderStanding.investor).toBe(40);
+  expect(availableContractPackages({ promises: ['mae'] }, 'transit')).toEqual([
+    'balanced',
+    'community',
+  ]);
+});
+
+test('regulator rewards current evidence only with licensed data', () => {
+  const research = { atlas: 38, ghost: 0, lumen: 0 };
+  const lab = {
+    ...createContractLedger(),
+    focus: 'atlas',
+    teams: { safety: 1 },
+    research,
+    programs: createPrograms({ research }),
+    evaluations: createEvaluations(),
+    evaluated: {},
+    testingBudget: 6,
+    deployed: ['atlas'],
+    risk: 10,
+    morale: 50,
+    expired: [],
+    fulfilled: [],
+    cash: 80,
+    debt: 0,
+    commitmentPolicies: { register: true },
+    data: 'licensed',
+  };
+  for (const id of ['reliability', 'rights', 'oversight'])
+    evaluationOrder(lab, { verb: 'probe', id });
+  const before = lab.stakeholderStanding.regulator;
+  settleStakeholders(lab, 0, { projects: [] });
+  expect(lab.stakeholderStanding.regulator).toBe(before + 1);
+  lab.deployed = [];
+  lab.data = 'scraped';
+  settleStakeholders(lab, 0, { projects: [] });
+  expect(lab.stakeholderStanding.regulator).toBe(before - 1);
 });
