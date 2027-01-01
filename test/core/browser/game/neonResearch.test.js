@@ -33,7 +33,6 @@ import {
 import {
   parsePrograms,
   migratePrograms,
-  parseConfiguration,
 } from '../../../../src/logic/boundary/browser/game/neon-covenant/research.js';
 import { wrapDialogueText } from '../../../../src/core/browser/game/mosslight-valley/renderer.js';
 import { migrateEvaluations } from '../../../../src/core/browser/game/neon-covenant/evaluation.js';
@@ -187,13 +186,12 @@ test('rejected settings cost neither money nor attention and cannot forge a dime
     'configure:__proto__:constructor',
     'configure:size:compact:extra',
   ]) {
-    const lab = createLab();
-    const original = structuredClone(lab);
-    expect(parseConfiguration(lab.focus, command)).toEqual({
-      ok: false,
-      error: expect.stringContaining('rejected'),
-    });
-    expect(lab).toEqual(original);
+    const state = createNeonState();
+    const original = structuredClone(state.lab);
+    const rejected = manageLab(state, command);
+    expect(rejected.toast).toBe('Unknown program setting. Order rejected.');
+    expect(rejected.lab).toEqual(original);
+    expect(state.lab).toEqual(original);
   }
   const state = createNeonState();
   state.lab.cash = 0;
