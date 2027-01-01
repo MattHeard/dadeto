@@ -363,7 +363,7 @@ for (const embedded of [false, true]) {
         toy.getByRole('button', { name: 'Submit', exact: true })
       ).toBeEnabled();
     }
-    if (embedded) await tap(page, 'x', true, true);
+    if (embedded) await tap(page, 'x', true);
     else {
       await expect.poll(() => labState(page)).toBeTruthy();
       await tap(page, 'x');
@@ -380,7 +380,7 @@ for (const embedded of [false, true]) {
       'Replace this slot and begin'
     );
     expect(briefing.lab.scenario).toBeUndefined();
-    await tap(page, 'a', embedded, embedded);
+    await tap(page, 'a', embedded);
     const started = await labState(page);
     expect(started.lab.scenario.id).toBe('clinicLaunch');
     expect(started.dialogue.lines[0].text).toContain('Atlas pilot 20');
@@ -407,7 +407,7 @@ for (const embedded of [false, true]) {
         await expect(
           toy.getByRole('button', { name: 'Submit', exact: true })
         ).toBeEnabled();
-        await tap(page, 'x', true, true);
+        await tap(page, 'x', true);
       } else {
         await expect.poll(() => labState(page)).toBeTruthy();
         await tap(page, 'x');
@@ -419,7 +419,7 @@ for (const embedded of [false, true]) {
         'Replace this slot and begin'
       );
       expect(briefing.lab.scenario).toBeUndefined();
-      await tap(page, 'a', embedded, embedded);
+      await tap(page, 'a', embedded);
 
       const started = await labState(page);
       expect(started.world.day).toBe(1);
@@ -431,17 +431,17 @@ for (const embedded of [false, true]) {
       });
       scenario.starts(started);
       if (started.dialogue) {
-        await tap(page, 'a', embedded, embedded);
-        await tap(page, 'a', embedded, embedded);
+        await tap(page, 'a', embedded);
+        await tap(page, 'a', embedded);
       }
       await scenario.finish(async command => {
         let current = await labState(page);
         for (let index = 0; index < 12 && current.dialogue; index++) {
-          await tap(page, 'a', embedded, embedded);
+          await tap(page, 'a', embedded);
           current = await labState(page);
         }
         if (!current.menu) {
-          await tap(page, 'x', embedded, embedded);
+          await tap(page, 'x', embedded);
           current = await labState(page);
         }
         const hasCommand = await page.evaluate(async command => {
@@ -457,7 +457,7 @@ for (const embedded of [false, true]) {
           );
         }, command);
         if (!hasCommand && current.menu?.page !== 'main')
-          await tap(page, 'x', embedded, embedded);
+          await tap(page, 'x', embedded);
         await selectPersonnelRow(page, command, embedded);
         return labState(page);
       }, started);
@@ -678,7 +678,7 @@ async function selectPersonnelRow(
   command: string,
   embedded = false
 ) {
-  if (!(await labState(page)).menu) await tap(page, 'x', embedded, embedded);
+  if (!(await labState(page)).menu) await tap(page, 'x', embedded);
   const selection = await page.evaluate(async command => {
     const saves = JSON.parse(localStorage.getItem('permanentData') || '{}')[
       'neon-covenant-saves-v2'
