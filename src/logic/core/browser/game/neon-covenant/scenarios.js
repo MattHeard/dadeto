@@ -1,8 +1,12 @@
 import { createIncidentChains } from './incidents.js';
-import { createPrograms } from '../../../../logic/core/browser/game/neon-covenant/research.js';
-import { evaluationComplete } from '../../../../logic/core/browser/game/neon-covenant/evaluation.js';
+import { createPrograms } from './research.js';
+import { evaluationComplete } from './evaluation.js';
 
-/** @type {Record<string, any>} Authored short campaigns and their measurable goals. */
+/** @typedef {{id:string,status:'active'|'success'|'failed',settled:number,startedAt:number,objective:string}} Scenario */
+/** @typedef {{research:Record<string,number>,cash:number,cooling:number,compute:number,focus:string,incidentChains:ReturnType<typeof createIncidentChains>,programs:ReturnType<typeof createPrograms>}} Setup */
+/** @typedef {Parameters<typeof evaluationComplete>[0] & {scenario?:Scenario,report:string[],cash:number,incidents:number,incidentChains:ReturnType<typeof createIncidentChains>}} Settlement */
+
+/** @type {Record<string, {name:string,objective:string,deadline:number,route:string}>} Authored short campaigns and their measurable goals. */
 export const SCENARIOS = {
   clinicLaunch: {
     name: 'Eight shifts / Clinic launch',
@@ -30,13 +34,14 @@ export const SCENARIOS = {
 
 /**
  * Start one authored scenario from a fresh, standard campaign ledger.
- * @param {Record<string, any>} lab Fresh ledger.
+ * @param {Setup} lab Fresh ledger.
  * @param {string} id Authored scenario identifier.
- * @returns {Record<string, any>} Scenario ledger, or unchanged ledger for unknown ids.
+ * @returns {Setup & {scenario?:Scenario}} Scenario ledger, or unchanged ledger for unknown ids.
  */
 export function startScenario(lab, id) {
   const definition = SCENARIOS[id];
   if (!definition) return lab;
+  /** @type {Scenario} */
   const scenario = {
     id,
     status: 'active',
@@ -44,7 +49,7 @@ export function startScenario(lab, id) {
     startedAt: 1,
     objective: definition.objective,
   };
-  const next = /** @type {Record<string, any>} */ ({ ...lab, scenario });
+  const next = { ...lab, scenario };
   if (id === 'clinicLaunch') {
     next.cash = 100;
     next.cooling = 8;
@@ -70,29 +75,9 @@ export function startScenario(lab, id) {
 }
 
 /**
- * Validate authored scenario progress in a portable campaign.
- * @param {Record<string, any>} lab Saved management ledger.
- * @returns {boolean} Whether scenario identity and bounds are trusted.
- */
-export function validScenario(lab) {
-  const scenario = lab.scenario;
-  if (scenario === undefined) return true;
-  return Boolean(
-    scenario &&
-      Object.hasOwn(SCENARIOS, scenario.id) &&
-      ['active', 'success', 'failed'].includes(scenario.status) &&
-      Number.isInteger(scenario.settled) &&
-      scenario.settled >= 0 &&
-      scenario.settled <= SCENARIOS[scenario.id].deadline &&
-      scenario.startedAt === 1 &&
-      scenario.objective === SCENARIOS[scenario.id].objective
-  );
-}
-
-/**
  * Record one settlement against scenario-specific authored win and loss rules.
- * @param {Record<string, any> & Parameters<typeof evaluationComplete>[0]} lab Settled ledger.
- * @returns {Record<string, any>} Updated ledger with an explicit scenario result.
+ * @param {Settlement} lab Settled ledger.
+ * @returns {Settlement} Updated ledger with an explicit scenario result.
  */
 export function settleScenario(lab) {
   const active = lab.scenario;

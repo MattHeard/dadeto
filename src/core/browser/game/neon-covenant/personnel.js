@@ -1,4 +1,4 @@
-import { createIncidentChains, incidentThoughts } from './incidents.js';
+import { createIncidentChains, incidentThoughts } from '../../../../logic/core/browser/game/neon-covenant/incidents.js';
 import { deploymentForecast } from './operations.js';
 
 /** @type {Record<string, any>} Authored employees and recruit candidates. */
@@ -88,7 +88,7 @@ export function personnelTeams(employees) {
 
 /**
  * Generate actionable concerns from current conditions, never a random reroll.
- * @param {Record<string, any>} lab Lab ledger.
+ * @param {Record<string, any> & Parameters<typeof incidentThoughts>[0]} lab Lab ledger.
  * @param {Record<string, any>} person Employee to consult.
  * @returns {string[]} Current employee thoughts.
  */

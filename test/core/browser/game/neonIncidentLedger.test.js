@@ -1,3 +1,7 @@
+import {
+  parseIncidentChains,
+  parseIncidentOrder,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/incidents.js';
 import { expect, test } from '@jest/globals';
 import { LAB_CONTENT } from '../../../../src/logic/core/browser/game/neon-covenant/content.js';
 import {
@@ -5,8 +9,7 @@ import {
   incidentThoughts,
   intervene,
   settleIncidents,
-  validIncidentChains,
-} from '../../../../src/core/browser/game/neon-covenant/incidents.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/incidents.js';
 
 test.each([0, 2])(
   'settles overlapping incidents with %i protected shifts',
@@ -42,7 +45,7 @@ test.each([0, 2])(
         day === 4
           ? Object.keys(lab.incidentChains).map(id => intervene(lab, id))
           : [];
-      expect(validIncidentChains(lab)).toBe(true);
+      expect(parseIncidentChains(lab).ok).toBe(true);
       rows.push({
         day,
         report,
@@ -55,3 +58,58 @@ test.each([0, 2])(
     expect(rows).toMatchSnapshot();
   }
 );
+
+test('rebuilds independent histories and rejects inconsistent charges', () => {
+  const incidentChains = createIncidentChains();
+  const lab = { incidentChains, incidentGrace: 0, lastIncidentCost: 0 };
+  const failure = { ok: false, error: 'incident' };
+  for (const candidate of [
+    null,
+    {},
+    { ...lab, incidentChains: { ...incidentChains, fake: {} } },
+    ...[-1, 0.5, 3].map(incidentGrace => ({ ...lab, incidentGrace })),
+    ...[-1, Infinity].map(lastIncidentCost => ({ ...lab, lastIncidentCost })),
+  ]) {
+    expect(parseIncidentChains(candidate)).toEqual(failure);
+  }
+  for (const fields of [
+    { stage: 'invented' },
+    { charged: 1 },
+    { charged: true, episodes: 1 },
+    { stage: 'incident' },
+    { stage: 'incident', charged: true },
+    { warnedAt: -1 },
+    { warnedAt: 1.5 },
+    { episodes: -1 },
+    { episodes: 0.5 },
+  ]) {
+    const heat = { ...incidentChains.heat, ...fields };
+    expect(
+      parseIncidentChains({
+        ...lab,
+        incidentChains: { ...incidentChains, heat },
+      })
+    ).toEqual(failure);
+  }
+  incidentChains.heat = null;
+  expect(parseIncidentChains(lab)).toEqual(failure);
+  incidentChains.heat = {
+    stage: 'incident',
+    warnedAt: 1,
+    charged: true,
+    episodes: 1,
+  };
+  const result = parseIncidentChains(lab);
+  expect(result).toEqual({ ok: true, value: lab });
+  expect(result.value.incidentChains.heat).not.toBe(incidentChains.heat);
+});
+
+test('only accepts authored response identifiers', () => {
+  for (const value of Object.keys(LAB_CONTENT.incidents))
+    expect(parseIncidentOrder(value)).toEqual({ ok: true, value });
+  for (const value of [undefined, '', 'toString', 'other'])
+    expect(parseIncidentOrder(value)).toEqual({
+      ok: false,
+      error: 'Unknown incident response.',
+    });
+});
