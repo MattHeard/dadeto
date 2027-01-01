@@ -3,7 +3,7 @@ import {
   createInfrastructure,
   infrastructureEffects,
   infrastructureOrder,
-} from './infrastructure.js';
+} from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
 import {
   createIncidentChains,
   settleIncidents,
@@ -151,9 +151,9 @@ export function forecast(lab) {
     power: Math.max(
       0,
       Math.ceil((throughput + operations.inferenceUsed) / 2) +
-        infrastructureEffects(lab).power
+        infrastructureEffects(lab.infrastructure).power
     ),
-    infrastructure: infrastructureEffects(lab).recurring,
+    infrastructure: infrastructureEffects(lab.infrastructure).recurring,
     contractService: lab.contracts
       .filter((/** @type {string} */ id) => !lab.expired.includes(id))
       .reduce(
@@ -187,7 +187,7 @@ function purchase(lab, cost, apply) {
 
 /**
  * Execute one specific management instruction.
- * @param {Record<string, any>} lab Mutable cloned ledger.
+ * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0]} lab Mutable cloned ledger.
  * @param {string} command Authored operation.
  * @param {number} day Current campaign shift.
  * @returns {string} Outcome message.
