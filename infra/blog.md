@@ -1,9 +1,17 @@
-# Stage mattheard.net while Netlify serves production
+# Deploy mattheard.net on Google Cloud
 
 The blog workflow builds once. Netlify and the Cloud Storage job consume
 the same 30-day release archive. Only the storage job can request Google
 credentials. The default Terraform phase is `off` and the storage job stays
 disabled until GitHub has the provider variable.
+
+Verification runs after storage publication even if the Netlify mirror fails.
+A failed mirror still fails the overall workflow. Mutable JavaScript requires
+revalidation. Fingerprinted assets retain immutable caching. On a content
+mismatch the verifier retries the same URL with Cache-Control no-cache after
+2, 8 and 20 seconds. Compare the logged SHA-256, object generation and age
+with the release before retrying a failed job. Existing cached scripts can
+retain their previous one-hour TTL on the first rollout.
 
 ## Prepare the mirrors
 
@@ -41,7 +49,7 @@ disabled until GitHub has the provider variable.
    origin for the blog client. Confirm staging displays the sign-in button.
 3. Set GitHub variable BLOG_EDGE_IP and dispatch blog-prod on main again.
    The verification job exercises signed-out billing and rental search,
-   compares links and files against Netlify after HTML cache expiry, checks
+   checks links and compares both Google hosts with the release artifact after HTML cache expiry, checks
    CDN age and tests both sites against the shared IP with TLS validation.
    Check the staging uptime and backend 5xx alerts. Use a test account to
    confirm the authenticated billing view without initiating a purchase.
@@ -102,8 +110,8 @@ cannot undo a faulty build already deployed to both providers.
   for a principal with DNS access. The regular deploy jobs never get this token.
 - Lower web TTLs to 300 seconds or less and wait out the previous TTL. Both
   directions create records with TTL 300. Restore desired TTLs after the
-  rollback window. Re-run blog-prod on main with the blue addresses configured.
-  Confirm the verify job passes. It uses Netlify directly and records the
+  rollback window. Re-run blog-prod on main.
+  Confirm the verify job passes. It runs independently of the Netlify mirror and records the
   Google frontend address and home page digest in a 30-day artifact.
 
 ### Promote or roll back
