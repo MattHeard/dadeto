@@ -28,7 +28,7 @@ import {
 import { createPrograms } from '../../../../src/core/browser/game/neon-covenant/research.js';
 import { forecastShift } from '../../../../src/core/browser/game/neon-covenant/forecast.js';
 import { migrateCampaignAct } from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';
-import { migrateDistress } from '../../../../src/core/browser/game/neon-covenant/distress.js';
+import { migrateDistress } from '../../../../src/logic/boundary/browser/game/neon-covenant/distress.js';
 import { migratePlanning } from '../../../../src/core/browser/game/neon-covenant/planning.js';
 
 /**

@@ -37,7 +37,7 @@ import {
   actForShift,
   availableChapterScenes,
 } from '../../../../logic/core/browser/game/neon-covenant/campaign.js';
-import { rescueConsequence } from './distress.js';
+import { rescueConsequence } from '../../../../logic/core/browser/game/neon-covenant/distress.js';
 import { campaignEpilogue } from '../../../../logic/core/browser/game/neon-covenant/epilogue.js';
 import {
   applyPlanningOrder,

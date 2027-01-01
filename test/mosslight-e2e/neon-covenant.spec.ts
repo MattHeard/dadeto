@@ -512,10 +512,11 @@ for (const embedded of [false, true]) {
           }),
         },
       };
-      localStorage.setItem('permanentData', JSON.stringify(data));
-      return true;
+      return JSON.stringify(data);
     });
-    expect(state).toBe(true);
+    await page.addInitScript(saved => {
+      localStorage.setItem('permanentData', saved);
+    }, state);
     await page.reload({ waitUntil: 'domcontentloaded' });
     if (embedded) {
       const toy = page.locator('#NEON1');
@@ -534,19 +535,19 @@ for (const embedded of [false, true]) {
     await expect
       .poll(async () => (await inspect()).lab.distress.status)
       .toBe('open');
-    await tap(page, 'x', embedded, embedded);
+    await tap(page, 'x', embedded);
     await selectPersonnelRow(page, 'page:distress', embedded);
     expect((await inspect()).menu.page).toBe('distress');
     await selectPersonnelRow(page, 'rescue-offer:heliosBridge', embedded);
     for (let index = 0; index < 12; index++) {
       const stateNow = await inspect();
       if (stateNow.dialogue?.choices?.length) break;
-      await tap(page, 'a', embedded, embedded);
+      await tap(page, 'a', embedded);
     }
     expect((await inspect()).dialogue.choices[0].command).toBe(
       'rescue:heliosBridge'
     );
-    await tap(page, 'a', embedded, embedded);
+    await tap(page, 'a', embedded);
     expect((await inspect()).lab.rescueFinancing).toEqual({
       id: 'heliosBridge',
       signedShift: 4,

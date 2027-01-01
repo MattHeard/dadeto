@@ -53,7 +53,11 @@ import {
   createCampaignAct,
   advanceCampaignAct,
 } from '../../../../logic/core/browser/game/neon-covenant/campaign.js';
-import { createDistress, advanceDistress, rescueOrder } from './distress.js';
+import {
+  createDistress,
+  advanceDistress,
+  rescueOrder,
+} from '../../../../logic/core/browser/game/neon-covenant/distress.js';
 import { createPlanning } from './planning.js';
 import { settleScenario } from './scenarios.js';
 
@@ -190,7 +194,7 @@ function purchase(lab, cost, apply) {
 
 /**
  * Execute one specific management instruction.
- * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0]} lab Mutable cloned ledger.
+ * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0]} lab Mutable cloned ledger.
  * @param {string} command Authored operation.
  * @param {number} day Current campaign shift.
  * @returns {string} Outcome message.
