@@ -814,6 +814,8 @@ export function createCopyCore(options) {
       'logic/core/browser/game/neon-covenant/campaign.js',
       'logic/core/browser/game/neon-covenant/distress.js',
       'logic/core/browser/game/neon-covenant/research.js',
+      'logic/core/browser/game/neon-covenant/evaluation.js',
+      'logic/boundary/browser/game/neon-covenant/evaluation.js',
       'logic/boundary/browser/game/neon-covenant/research.js',
       'logic/boundary/browser/game/neon-covenant/distress.js',
       'logic/boundary/browser/game/neon-covenant/campaign.js',

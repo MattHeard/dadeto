@@ -11,10 +11,13 @@ import {
   evaluationStatus,
   evaluationComplete,
   evaluationOrder,
-  migrateEvaluations,
-  validEvaluations,
   evaluationPages,
-} from '../../../../src/core/browser/game/neon-covenant/evaluation.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/evaluation.js';
+import {
+  migrateEvaluations,
+  parseEvaluations,
+  parseEvaluationOrder,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/evaluation.js';
 import {
   createLab,
   manageLab,
@@ -103,7 +106,7 @@ test.each(Object.keys(EVALUATION_CASES))(
     expect(evaluationComplete(state.lab, project)).toBe(true);
     expect(manageLab(state, 'deploy').lab.deployed).toContain(project);
     expect(validLabSave(state)).toBe(true);
-    expect(validEvaluations(state.lab)).toBe(true);
+    expect(parseEvaluations(state.lab).ok).toBe(true);
     expect(before).toEqual(ready(project));
   }
 );
@@ -249,7 +252,7 @@ test.each([
     const retested = manageLab(state, `test:probe:${id}`);
     expect(evaluationStatus(retested.lab, project, id)).toBe('pass');
     expect(retested.lab.cash).toBe(state.lab.cash - 2);
-    expect(validEvaluations(retested.lab)).toBe(true);
+    expect(parseEvaluations(retested.lab).ok).toBe(true);
   }
 );
 
@@ -264,7 +267,9 @@ test('relevant configuration changes invalidate fixes; another program and irrel
   expect(evaluationStatus(state.lab, 'atlas', 'rights')).toBe('pass');
   expect(evaluationStatus(state.lab, 'atlas', 'oversight')).toBe('pass');
   const ghost = { ...state.lab, focus: 'ghost', testingBudget: 6 };
-  expect(evaluationOrder(ghost, 'test:probe:rights')).toContain('pass');
+  expect(evaluationOrder(ghost, { verb: 'probe', id: 'rights' })).toContain(
+    'pass'
+  );
   expect(evaluationStatus(ghost, 'atlas', 'rights')).toBe('pass');
   expect(
     evaluationPages(ghost, 'rights')
@@ -287,7 +292,9 @@ test('canonical commands, staff, checkpoint, money and attention reject without 
     expect(manageLab(state, command).lab).toEqual(state.lab);
   }
   const lab = ready().lab;
-  expect(evaluationOrder(lab, 'bad:probe:rights')).toContain('Unknown');
+  expect(parseEvaluationOrder(lab.focus, 'bad:probe:rights').error).toContain(
+    'Unknown'
+  );
   for (const changes of [
     { cash: 0 },
     { teams: { research: 3, safety: 0, service: 1 } },
@@ -426,7 +433,7 @@ test('malformed migrations are not repaired and malformed imports preserve the a
   for (const mutate of mutations) {
     const state = tested(ready());
     mutate(state.lab);
-    expect(validEvaluations(state.lab)).toBe(false);
+    expect(parseEvaluations(state.lab).ok).toBe(false);
     expect(() =>
       runtime.importSave(
         JSON.stringify({ game: 'neon-covenant', version: 2, state })

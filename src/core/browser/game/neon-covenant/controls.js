@@ -9,7 +9,7 @@ import { forecastShift, labReportLines } from './forecast.js';
 import { orientationEntries, orientationRows } from './orientation.js';
 import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
-import { evaluationStatus } from './evaluation.js';
+import { evaluationStatus } from '../../../../logic/core/browser/game/neon-covenant/evaluation.js';
 import {
   INFRASTRUCTURE,
   infrastructureEffects,
