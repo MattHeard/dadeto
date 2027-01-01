@@ -1,0 +1,299 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`records each step from negative cash through stabilization, relapse and expiry 1`] = `
+[
+  {
+    "distress": {
+      "openedShift": null,
+      "shiftsRemaining": 0,
+      "status": "clear",
+    },
+    "expired": false,
+    "report": [],
+  },
+  {
+    "distress": {
+      "openedShift": 3,
+      "shiftsRemaining": 2,
+      "status": "open",
+    },
+    "expired": false,
+    "report": [
+      "CASH BELOW ZERO. Emergency options remain for 2 shifts before insolvency.",
+    ],
+  },
+  {
+    "distress": {
+      "openedShift": 3,
+      "shiftsRemaining": 0,
+      "status": "stabilized",
+    },
+    "expired": false,
+    "report": [
+      "RUNWAY STABILIZED. The intervention window is closed.",
+    ],
+  },
+  {
+    "distress": {
+      "openedShift": 5,
+      "shiftsRemaining": 2,
+      "status": "open",
+    },
+    "expired": false,
+    "report": [
+      "CASH BELOW ZERO. Emergency options remain for 2 shifts before insolvency.",
+    ],
+  },
+  {
+    "distress": {
+      "openedShift": 5,
+      "shiftsRemaining": 1,
+      "status": "open",
+    },
+    "expired": false,
+    "report": [
+      "DISTRESS: 1 intervention shift remains before insolvency.",
+    ],
+  },
+  {
+    "distress": {
+      "openedShift": 5,
+      "shiftsRemaining": 0,
+      "status": "expired",
+    },
+    "expired": true,
+    "report": [
+      "RESCUE WINDOW EXPIRED. Insolvency follows this report.",
+    ],
+  },
+  {
+    "distress": {
+      "openedShift": 5,
+      "shiftsRemaining": 0,
+      "status": "expired",
+    },
+    "expired": true,
+    "report": [],
+  },
+]
+`;
+
+exports[`records the terms, balances and standing changes for clinicCovenant 1`] = `"No distress window is open. No financing or ownership changes."`;
+
+exports[`records the terms, balances and standing changes for clinicCovenant 2`] = `"Unknown financing offer. No ledger changes."`;
+
+exports[`records the terms, balances and standing changes for clinicCovenant 3`] = `
+{
+  "consequence": "The Night Clinic cooperative receives 25% ownership at the shift-28 debt confrontation.",
+  "lab": {
+    "cash": 33,
+    "debt": 78,
+    "distress": {
+      "openedShift": 4,
+      "shiftsRemaining": 2,
+      "status": "open",
+    },
+    "rescueFinancing": {
+      "id": "clinicCovenant",
+      "signedShift": 4,
+    },
+    "stakeholderStanding": {
+      "clinic": 11,
+      "investor": 0,
+    },
+  },
+  "message": "Clinic cooperative note signed: +44k now, 64k due at shift 28. The Night Clinic cooperative receives 25% ownership at the shift-28 debt confrontation.",
+  "repeated": "One rescue note is already signed. No further financing is available.",
+}
+`;
+
+exports[`records the terms, balances and standing changes for clinicCovenant 4`] = `"No distress window is open. No financing or ownership changes."`;
+
+exports[`records the terms, balances and standing changes for clinicCovenant 5`] = `"Unknown financing offer. No ledger changes."`;
+
+exports[`records the terms, balances and standing changes for clinicCovenant 6`] = `
+{
+  "consequence": "The Night Clinic cooperative receives 25% ownership at the shift-28 debt confrontation.",
+  "lab": {
+    "cash": 33,
+    "debt": 78,
+    "distress": {
+      "openedShift": 4,
+      "shiftsRemaining": 2,
+      "status": "open",
+    },
+    "rescueFinancing": {
+      "id": "clinicCovenant",
+      "signedShift": 4,
+    },
+    "stakeholderStanding": {
+      "clinic": 65,
+      "investor": 50,
+    },
+  },
+  "message": "Clinic cooperative note signed: +44k now, 64k due at shift 28. The Night Clinic cooperative receives 25% ownership at the shift-28 debt confrontation.",
+  "repeated": "One rescue note is already signed. No further financing is available.",
+}
+`;
+
+exports[`records the terms, balances and standing changes for clinicCovenant 7`] = `"No distress window is open. No financing or ownership changes."`;
+
+exports[`records the terms, balances and standing changes for clinicCovenant 8`] = `"Unknown financing offer. No ledger changes."`;
+
+exports[`records the terms, balances and standing changes for clinicCovenant 9`] = `
+{
+  "consequence": "The Night Clinic cooperative receives 25% ownership at the shift-28 debt confrontation.",
+  "lab": {
+    "cash": 33,
+    "debt": 78,
+    "distress": {
+      "openedShift": 4,
+      "shiftsRemaining": 2,
+      "status": "open",
+    },
+    "rescueFinancing": {
+      "id": "clinicCovenant",
+      "signedShift": 4,
+    },
+    "stakeholderStanding": {
+      "clinic": 100,
+      "investor": 94,
+    },
+  },
+  "message": "Clinic cooperative note signed: +44k now, 64k due at shift 28. The Night Clinic cooperative receives 25% ownership at the shift-28 debt confrontation.",
+  "repeated": "One rescue note is already signed. No further financing is available.",
+}
+`;
+
+exports[`records the terms, balances and standing changes for heliosBridge 1`] = `"No distress window is open. No financing or ownership changes."`;
+
+exports[`records the terms, balances and standing changes for heliosBridge 2`] = `"Unknown financing offer. No ledger changes."`;
+
+exports[`records the terms, balances and standing changes for heliosBridge 3`] = `
+{
+  "consequence": "Helios receives 20% ownership at the shift-28 debt confrontation.",
+  "lab": {
+    "cash": 49,
+    "debt": 98,
+    "distress": {
+      "openedShift": 4,
+      "shiftsRemaining": 2,
+      "status": "open",
+    },
+    "rescueFinancing": {
+      "id": "heliosBridge",
+      "signedShift": 4,
+    },
+    "stakeholderStanding": {
+      "clinic": 1,
+      "investor": 7,
+    },
+  },
+  "message": "Helios bridge note signed: +60k now, 84k due at shift 28. Helios receives 20% ownership at the shift-28 debt confrontation.",
+  "repeated": "One rescue note is already signed. No further financing is available.",
+}
+`;
+
+exports[`records the terms, balances and standing changes for heliosBridge 4`] = `"No distress window is open. No financing or ownership changes."`;
+
+exports[`records the terms, balances and standing changes for heliosBridge 5`] = `"Unknown financing offer. No ledger changes."`;
+
+exports[`records the terms, balances and standing changes for heliosBridge 6`] = `
+{
+  "consequence": "Helios receives 20% ownership at the shift-28 debt confrontation.",
+  "lab": {
+    "cash": 49,
+    "debt": 98,
+    "distress": {
+      "openedShift": 4,
+      "shiftsRemaining": 2,
+      "status": "open",
+    },
+    "rescueFinancing": {
+      "id": "heliosBridge",
+      "signedShift": 4,
+    },
+    "stakeholderStanding": {
+      "clinic": 55,
+      "investor": 61,
+    },
+  },
+  "message": "Helios bridge note signed: +60k now, 84k due at shift 28. Helios receives 20% ownership at the shift-28 debt confrontation.",
+  "repeated": "One rescue note is already signed. No further financing is available.",
+}
+`;
+
+exports[`records the terms, balances and standing changes for heliosBridge 7`] = `"No distress window is open. No financing or ownership changes."`;
+
+exports[`records the terms, balances and standing changes for heliosBridge 8`] = `"Unknown financing offer. No ledger changes."`;
+
+exports[`records the terms, balances and standing changes for heliosBridge 9`] = `
+{
+  "consequence": "Helios receives 20% ownership at the shift-28 debt confrontation.",
+  "lab": {
+    "cash": 49,
+    "debt": 98,
+    "distress": {
+      "openedShift": 4,
+      "shiftsRemaining": 2,
+      "status": "open",
+    },
+    "rescueFinancing": {
+      "id": "heliosBridge",
+      "signedShift": 4,
+    },
+    "stakeholderStanding": {
+      "clinic": 99,
+      "investor": 100,
+    },
+  },
+  "message": "Helios bridge note signed: +60k now, 84k due at shift 28. Helios receives 20% ownership at the shift-28 debt confrontation.",
+  "repeated": "One rescue note is already signed. No further financing is available.",
+}
+`;
+
+exports[`upgrades rules 8 without inventing prior financing 1`] = `
+{
+  "lab": {
+    "campaignAct": {
+      "enteredShift": 7,
+      "id": "launch",
+    },
+    "cash": 38,
+    "debt": 17,
+    "distress": {
+      "openedShift": null,
+      "shiftsRemaining": 0,
+      "status": "clear",
+    },
+    "rescueFinancing": null,
+    "rulesVersion": 10,
+  },
+  "slot": 2,
+  "toast": "Runway intervention is available if cash falls below zero. Existing balances and history are preserved.",
+  "world": {
+    "day": 7,
+  },
+}
+`;
+
+exports[`upgrades rules 9 without inventing prior financing 1`] = `
+{
+  "lab": {
+    "cash": 38,
+    "debt": 17,
+    "distress": {
+      "openedShift": null,
+      "shiftsRemaining": 0,
+      "status": "clear",
+    },
+    "rescueFinancing": null,
+    "rulesVersion": 10,
+  },
+  "slot": 2,
+  "toast": "Runway intervention is available if cash falls below zero. Existing balances and history are preserved.",
+  "world": {
+    "day": 7,
+  },
+}
+`;
