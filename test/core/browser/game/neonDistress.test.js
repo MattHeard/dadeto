@@ -1,11 +1,13 @@
 import {
+  migrateDistress,
+  parseDistress,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/distress.js';
+import {
   advanceDistress,
   createDistress,
-  migrateDistress,
   rescueConsequence,
   rescueOrder,
-  validDistress,
-} from '../../../../src/core/browser/game/neon-covenant/distress.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/distress.js';
 import {
   createLab,
   endShift,
@@ -260,54 +262,55 @@ test('rules-nine migration preserves ledger history and creates an empty distres
 
 test('distress validation rejects malformed episode and financing data', () => {
   const valid = distressedLab();
-  expect(validDistress(valid, 4)).toBe(true);
+  expect(parseDistress(valid, 4).ok).toBe(true);
   expect(
-    validDistress({ ...valid, distress: { ...valid.distress, extra: true } }, 4)
+    parseDistress({ ...valid, distress: { ...valid.distress, extra: true } }, 4)
+      .ok
   ).toBe(false);
   expect(
-    validDistress(
+    parseDistress(
       { ...valid, distress: { ...valid.distress, shiftsRemaining: 3 } },
       4
-    )
+    ).ok
   ).toBe(false);
   expect(
-    validDistress(
+    parseDistress(
       { ...valid, rescueFinancing: { id: 'forged', signedShift: 4 } },
       4
-    )
+    ).ok
   ).toBe(false);
   expect(
-    validDistress(
+    parseDistress(
       { ...valid, rescueFinancing: { id: 'heliosBridge', signedShift: 5 } },
       4
-    )
+    ).ok
   ).toBe(false);
   expect(
-    validDistress(
+    parseDistress(
       {
         ...valid,
         distress: { status: 'clear', openedShift: 0, shiftsRemaining: 0 },
       },
       4
-    )
+    ).ok
   ).toBe(false);
   expect(
-    validDistress(
+    parseDistress(
       {
         ...valid,
         distress: { status: 'stabilized', openedShift: 4, shiftsRemaining: 1 },
       },
       4
-    )
+    ).ok
   ).toBe(false);
   expect(
-    validDistress(
+    parseDistress(
       {
         ...valid,
         distress: { status: 'expired', openedShift: 0, shiftsRemaining: 0 },
       },
       4
-    )
+    ).ok
   ).toBe(false);
 });
 

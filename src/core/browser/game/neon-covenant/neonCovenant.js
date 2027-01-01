@@ -33,7 +33,10 @@ import {
   migrateCampaignAct,
   parseCampaignAct,
 } from '../../../../logic/boundary/browser/game/neon-covenant/campaign.js';
-import { migrateDistress, validDistress } from './distress.js';
+import {
+  migrateDistress,
+  parseDistress,
+} from '../../../../logic/boundary/browser/game/neon-covenant/distress.js';
 import { migratePlanning, validPlanning } from './planning.js';
 import { SCENARIOS, validScenario } from './scenarios.js';
 import {
@@ -56,7 +59,7 @@ export function validLabSave(state) {
         typeof state.audioMuted === 'boolean') &&
       validPersonnel(lab) &&
       lab.rulesVersion === 11 &&
-      validDistress(lab, state.world.day) &&
+      parseDistress(lab, state.world.day).ok &&
       parseCampaignAct(lab.campaignAct, state.world.day).ok &&
       validContractLedger(lab) &&
       parseInfrastructure(lab.infrastructure).ok &&

@@ -22,7 +22,7 @@ import {
   createNeonRuntime,
   validLabSave,
 } from '../../../../src/core/browser/game/neon-covenant/neonCovenant.js';
-import { migrateDistress } from '../../../../src/core/browser/game/neon-covenant/distress.js';
+import { migrateDistress } from '../../../../src/logic/boundary/browser/game/neon-covenant/distress.js';
 import { migratePlanning } from '../../../../src/core/browser/game/neon-covenant/planning.js';
 import {
   labEntries,
