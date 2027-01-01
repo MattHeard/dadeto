@@ -29,7 +29,10 @@ import {
   migrateContracts,
   validContractLedger,
 } from './contracts.js';
-import { migrateCampaignAct, validCampaignAct } from './campaign.js';
+import {
+  migrateCampaignAct,
+  parseCampaignAct,
+} from '../../../../logic/boundary/browser/game/neon-covenant/campaign.js';
 import { migrateDistress, validDistress } from './distress.js';
 import { migratePlanning, validPlanning } from './planning.js';
 import { SCENARIOS, validScenario } from './scenarios.js';
@@ -54,7 +57,7 @@ export function validLabSave(state) {
       validPersonnel(lab) &&
       lab.rulesVersion === 11 &&
       validDistress(lab, state.world.day) &&
-      validCampaignAct(lab, state.world.day) &&
+      parseCampaignAct(lab.campaignAct, state.world.day).ok &&
       validContractLedger(lab) &&
       validInfrastructure(lab) &&
       validRelationships(lab, state.world.day) &&

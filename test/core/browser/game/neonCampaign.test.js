@@ -1,12 +1,14 @@
 import {
+  migrateCampaignAct,
+  parseCampaignAct,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';
+import {
   actForShift,
   advanceCampaignAct,
   availableChapterScenes,
   chapterSceneLabel,
   createCampaignAct,
-  migrateCampaignAct,
-  validCampaignAct,
-} from '../../../../src/core/browser/game/neon-covenant/campaign.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/campaign.js';
 import {
   createLab,
   endShift,
@@ -179,21 +181,10 @@ test('rules-eight migration derives the current act without rewriting the ledger
 
 test('invalid campaign markers and migration dates fail closed', () => {
   const current = createNeonState();
-  expect(validCampaignAct(current.lab, 1)).toBe(true);
+  expect(parseCampaignAct(current.lab.campaignAct, 1).ok).toBe(true);
+  expect(parseCampaignAct({ id: 'launch', enteredShift: 7 }, 1).ok).toBe(false);
   expect(
-    validCampaignAct(
-      { ...current.lab, campaignAct: { id: 'launch', enteredShift: 7 } },
-      1
-    )
-  ).toBe(false);
-  expect(
-    validCampaignAct(
-      {
-        ...current.lab,
-        campaignAct: { ...current.lab.campaignAct, extra: true },
-      },
-      1
-    )
+    parseCampaignAct({ ...current.lab.campaignAct, extra: true }, 1).ok
   ).toBe(false);
   const corrupt = structuredClone(current);
   corrupt.lab.campaignAct.id = 'launch';

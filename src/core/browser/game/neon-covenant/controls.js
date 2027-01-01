@@ -20,7 +20,7 @@ import {
   actForShift,
   availableChapterScenes,
   chapterSceneLabel,
-} from './campaign.js';
+} from '../../../../logic/core/browser/game/neon-covenant/campaign.js';
 import { SCENARIOS } from './scenarios.js';
 
 /**

@@ -1652,6 +1652,8 @@ function createCopyCloudSourcePaths(planValues) {
     'logic/core/browser/game/neon-covenant/recordFromKeys.js',
     'logic/core/browser/game/neon-covenant/content.js',
     'logic/core/browser/game/neon-covenant/epilogue.js',
+    'logic/core/browser/game/neon-covenant/campaign.js',
+    'logic/boundary/browser/game/neon-covenant/campaign.js',
     'logic/core/browser/game/neon-covenant/relationshipContent.js',
     'logic/core/browser/game/neon-covenant/operationsContent.js',
     'logic/core/browser/game/neon-covenant/evaluationContent.js',

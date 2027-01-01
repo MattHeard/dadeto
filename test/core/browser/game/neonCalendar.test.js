@@ -1,3 +1,7 @@
+import {
+  migrateCampaignAct,
+  parseCampaignAct,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';
 import { expect, test } from '@jest/globals';
 import {
   actForShift,
@@ -5,8 +9,7 @@ import {
   availableChapterScenes,
   chapterSceneLabel,
   createCampaignAct,
-  migrateCampaignAct,
-} from '../../../../src/core/browser/game/neon-covenant/campaign.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/campaign.js';
 
 test('preserves calendar boundaries, shift transitions and the closing day', () => {
   const rows = [];
@@ -51,3 +54,29 @@ test.each([1, 29])(
     expect(state.lab).toEqual({ rulesVersion: 8, cash: 31 });
   }
 );
+
+test('accepts only the two canonical saved fields', () => {
+  const marker = createCampaignAct(7);
+  expect(parseCampaignAct(marker, 7)).toEqual({ ok: true, value: marker });
+  for (const raw of [
+    null,
+    undefined,
+    {},
+    { ...marker, extra: 0 },
+    { ...marker, enteredShift: 0 },
+    { ...marker, id: 'missing' },
+  ])
+    expect(parseCampaignAct(raw, 7)).toEqual({ ok: false, error: 'act' });
+});
+
+test('leaves other versions and invalid calendar days untouched', () => {
+  for (const state of [
+    {},
+    { lab: { rulesVersion: 7 }, world: { day: 1 } },
+    ...[undefined, 0, 1.5, 30, '1'].map(day => ({
+      lab: { rulesVersion: 8 },
+      world: { day },
+    })),
+  ])
+    expect(migrateCampaignAct(state)).toBe(state);
+});
