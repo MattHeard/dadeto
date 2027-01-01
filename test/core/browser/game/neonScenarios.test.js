@@ -1,3 +1,4 @@
+import { parseScenario } from '../../../../src/logic/boundary/browser/game/neon-covenant/scenarios.js';
 import {
   createNeonState,
   menuCommand,
@@ -19,8 +20,7 @@ import {
   SCENARIOS,
   settleScenario,
   startScenario,
-  validScenario,
-} from '../../../../src/core/browser/game/neon-covenant/scenarios.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/scenarios.js';
 
 /**
  *
@@ -155,10 +155,10 @@ describe('Neon Covenant short scenarios', () => {
     const original = createNeonState().lab;
     expect(Object.keys(SCENARIOS)).toHaveLength(3);
     expect(startScenario(original, 'missing')).toBe(original);
-    expect(validScenario(original)).toBe(true);
-    expect(validScenario({ ...original, scenario: null })).toBe(false);
+    expect(parseScenario(original).ok).toBe(true);
+    expect(parseScenario({ ...original, scenario: null }).ok).toBe(false);
     expect(
-      validScenario({
+      parseScenario({
         ...original,
         scenario: {
           id: 'clinicLaunch',
@@ -167,7 +167,7 @@ describe('Neon Covenant short scenarios', () => {
           startedAt: 1,
           objective: 'forged',
         },
-      })
+      }).ok
     ).toBe(false);
     const initial = startScenario(original, 'clinicLaunch');
     const failed = settleScenario(

@@ -47,7 +47,10 @@ import {
   clearPlanningOrders,
   undoPlanningOrder,
 } from './planning.js';
-import { SCENARIOS, startScenario } from './scenarios.js';
+import {
+  SCENARIOS,
+  startScenario,
+} from '../../../../logic/core/browser/game/neon-covenant/scenarios.js';
 import {
   advanceSimulationFrame,
   createSimulationClockState,
@@ -752,7 +755,7 @@ export function stepNeon(
 
 /**
  * Tie a colleague's authored story to actionable current working conditions.
- * @param {Record<string, any>} lab Current ledger.
+ * @param {Record<string, any> & Parameters<typeof employeeThoughts>[0]} lab Current ledger.
  * @param {Record<string, any>} actor Person being addressed.
  * @param {Record<string, any>} content Authored stories.
  * @returns {string} Story and contextual concern.

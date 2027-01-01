@@ -1,3 +1,4 @@
+import { parseIncidentChains } from '../../../../src/logic/boundary/browser/game/neon-covenant/incidents.js';
 import {
   createNeonState,
   stepNeon,
@@ -10,10 +11,7 @@ import {
   forecastShift,
   forecastPages,
 } from '../../../../src/core/browser/game/neon-covenant/forecast.js';
-import {
-  createIncidentChains,
-  validIncidentChains,
-} from '../../../../src/core/browser/game/neon-covenant/incidents.js';
+import { createIncidentChains } from '../../../../src/logic/core/browser/game/neon-covenant/incidents.js';
 import {
   migratePersonnel,
   employeeThoughts,
@@ -73,7 +71,7 @@ test('all causes warn before charging once and persist across deterministic repl
   expect(endShift(settled).lab.incidents).toBe(4);
   expect(endShift(settled).lab.lastIncidentCost).toBe(0);
   expect(endShift(endShift(original))).toEqual(settled);
-  expect(validIncidentChains(settled.lab)).toBe(true);
+  expect(parseIncidentChains(settled.lab).ok).toBe(true);
 });
 
 test('interventions cost money and attention while triage cannot hide a persistent cause', () => {
@@ -193,12 +191,12 @@ test('migration protects two settlements without rerolling or changing historica
 
 test('invalid chain imports cannot suppress incidents and valid states retain their authored keys', () => {
   const lab = hazardous().lab;
-  expect(validIncidentChains({ ...lab, incidentChains: null })).toBe(false);
+  expect(parseIncidentChains({ ...lab, incidentChains: null }).ok).toBe(false);
   expect(
-    validIncidentChains({
+    parseIncidentChains({
       ...lab,
       incidentChains: { ...lab.incidentChains, fake: {} },
-    })
+    }).ok
   ).toBe(false);
   for (const change of [
     { stage: 'fake' },
@@ -207,13 +205,13 @@ test('invalid chain imports cannot suppress incidents and valid states retain th
     { episodes: 0.5 },
   ]) {
     expect(
-      validIncidentChains({
+      parseIncidentChains({
         ...lab,
         incidentChains: {
           ...lab.incidentChains,
           heat: { ...lab.incidentChains.heat, ...change },
         },
-      })
+      }).ok
     ).toBe(false);
   }
   for (const change of [
@@ -221,12 +219,12 @@ test('invalid chain imports cannot suppress incidents and valid states retain th
     { incidentGrace: 3 },
     { lastIncidentCost: -1 },
   ])
-    expect(validIncidentChains({ ...lab, ...change })).toBe(false);
+    expect(parseIncidentChains({ ...lab, ...change }).ok).toBe(false);
   expect(
-    validIncidentChains({
+    parseIncidentChains({
       ...lab,
       incidentChains: { ...createIncidentChains(), heat: null },
-    })
+    }).ok
   ).toBe(false);
 });
 
@@ -274,13 +272,13 @@ test('contradictory or future incident records are rejected before import', () =
     { stage: 'intervention', charged: true, episodes: 0 },
   ]) {
     expect(
-      validIncidentChains({
+      parseIncidentChains({
         ...state.lab,
         incidentChains: {
           ...state.lab.incidentChains,
           heat: { ...state.lab.incidentChains.heat, ...change },
         },
-      })
+      }).ok
     ).toBe(false);
   }
   state.lab.incidentChains.heat.warnedAt = 999;
