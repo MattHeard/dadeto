@@ -62,15 +62,14 @@ export function parseContractLedger(raw) {
     if (!Number.isInteger(score) || score < 0 || score > 100) return failure;
     stakeholderStanding[id] = score;
   }
-  return {
-    ok: true,
-    value: {
-      contracts: [...lab.contracts],
-      contractTerms,
-      stakeholderStanding,
-    },
+  const ledger = {
+    contracts: [...lab.contracts],
+    contractTerms,
+    stakeholderStanding,
   };
+  return { ok: true, value: ledger };
 }
+
 /**
  * Migrate rules-seven fixed agreements without replaying advances or outcomes.
  * @param {Campaign} state Portable campaign.

@@ -1,4 +1,5 @@
 import { LAB_CONTENT } from './content.js';
+import { recordFromKeys } from './recordFromKeys.js';
 import { evaluationComplete } from './evaluation.js';
 
 /**
@@ -17,11 +18,9 @@ const STAKEHOLDER_IDS = Object.keys(LAB_CONTENT.stakeholders);
 export function createContractLedger() {
   return {
     contractTerms: {},
-    stakeholderStanding: Object.fromEntries(
-      Object.entries(LAB_CONTENT.stakeholders).map(([id, entry]) => [
-        id,
-        entry.starting,
-      ])
+    stakeholderStanding: recordFromKeys(
+      STAKEHOLDER_IDS,
+      id => LAB_CONTENT.stakeholders[id].starting
     ),
   };
 }
