@@ -1,5 +1,82 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`charges only affordable and necessary work, preserving queue overflow 1`] = `
+[
+  {
+    "cash": 3,
+    "reply": "Need 4k credits. Service order rejected.",
+    "service": {
+      "adoption": 100,
+      "backlog": 13,
+      "maintenance": 99,
+    },
+  },
+  {
+    "cash": 0,
+    "reply": "atlas: triage completed for 4k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "service": {
+      "adoption": 100,
+      "backlog": 1,
+      "maintenance": 99,
+    },
+  },
+  {
+    "cash": 0,
+    "reply": "atlas: triage completed for 4k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 99,
+    },
+  },
+  {
+    "cash": 4,
+    "reply": "No service work is needed. Credits and attention unchanged.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 99,
+    },
+  },
+  {
+    "cash": 5,
+    "reply": "Need 6k credits. Service order rejected.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 99,
+    },
+  },
+  {
+    "cash": 0,
+    "reply": "atlas: maintain completed for 6k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+  },
+  {
+    "cash": 6,
+    "reply": "No service work is needed. Credits and attention unchanged.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+  },
+  {
+    "cash": 10,
+    "reply": "Release this program before ordering service work.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+  },
+]
+`;
+
 exports[`shares 0 compute and 0 service workers at 100 maintenance 1`] = `
 {
   "deliveries": [
