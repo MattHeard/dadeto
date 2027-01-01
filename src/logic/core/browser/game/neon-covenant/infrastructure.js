@@ -1,4 +1,4 @@
-/** @type {Record<string, Record<string, any>>} Authored infrastructure orders and operating effects. */
+/** @type {Record<string, {name: string, cost: number, compute: number, cooling: number, recurring: number, reliability: number, power: number, limit: number, detail: string}>} Authored infrastructure orders and operating effects. */
 export const INFRASTRUCTURE = {
   refurbished: {
     name: 'Refurbished compute',
@@ -72,13 +72,13 @@ export function createInfrastructure() {
 
 /**
  * Calculate disclosed recurring bills and the reliability/power modifiers.
- * @param {Record<string, any>} lab Current ledger.
- * @returns {Record<string, number>} Derived equipment effects.
+ * @param {Record<string, number>} counts Installed equipment.
+ * @returns {{recurring: number, reliability: number, power: number}} Derived equipment effects.
  */
-export function infrastructureEffects(lab) {
+export function infrastructureEffects(counts) {
   return Object.entries(INFRASTRUCTURE).reduce(
     (effects, [id, option]) => {
-      const count = lab.infrastructure[id];
+      const count = counts[id];
       effects.recurring += count * option.recurring;
       effects.reliability += count * option.reliability;
       effects.power += count * option.power;
@@ -90,7 +90,7 @@ export function infrastructureEffects(lab) {
 
 /**
  * Install a bounded alternative with its disclosed price and capacity effect.
- * @param {Record<string, any>} lab Mutable ledger clone.
+ * @param {{cash: number, compute: number, cooling: number, infrastructure: Record<string, number>}} lab Mutable ledger clone.
  * @param {string} id Authored equipment identifier.
  * @returns {string} Installation result or rejection.
  */
@@ -109,28 +109,9 @@ export function infrastructureOrder(lab, id) {
 }
 
 /**
- * Validate equipment counts against trusted authored choices.
- * @param {Record<string, any>} lab Imported ledger.
- * @returns {boolean} Whether every installed alternative is valid.
- */
-export function validInfrastructure(lab) {
-  return Boolean(
-    lab.infrastructure &&
-      Object.keys(lab.infrastructure).length ===
-        Object.keys(INFRASTRUCTURE).length &&
-      Object.entries(INFRASTRUCTURE).every(
-        ([id, option]) =>
-          Number.isInteger(lab.infrastructure[id]) &&
-          lab.infrastructure[id] >= 0 &&
-          lab.infrastructure[id] <= option.limit
-      )
-  );
-}
-
-/**
  * Migrate rules-six equipment ledgers without altering historical accounting.
- * @param {Record<string, any>} state Portable campaign.
- * @returns {Record<string, any>} Upgraded state or untouched input.
+ * @param {{lab?: {rulesVersion?: number}}} state Portable campaign.
+ * @returns {{lab?: {rulesVersion?: number, infrastructure?: Record<string, number>}, toast?: string}} Upgraded state or untouched input.
  */
 export function migrateInfrastructure(state) {
   if (state.lab?.rulesVersion !== 6) return state;

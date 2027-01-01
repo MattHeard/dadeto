@@ -1,4 +1,4 @@
-import { INFRASTRUCTURE } from './infrastructure.js';
+import { INFRASTRUCTURE } from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
 import { researchOptions } from './research.js';
 
 /**

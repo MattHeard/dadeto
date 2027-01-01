@@ -3,7 +3,7 @@ import { researchEffects, validPrograms } from './research.js';
 import { validEvaluations } from './evaluation.js';
 import * as serviceTerms from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
 import { clampNumber } from '../../../index.js';
-import { infrastructureEffects } from './infrastructure.js';
+import { infrastructureEffects } from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
 import { contractTerms as invoiceTerms } from './contracts.js';
 
 /**
@@ -120,7 +120,13 @@ export function deploymentForecast(lab, training = 0) {
     supportCapacity > 0 ? supplied(supportCapacity, supportDemand) : 0;
   const projects = demand.map((/** @type {Record<string, any>} */ row) => {
     const reliability = Math.floor(
-      Math.max(0, Math.min(100, 100 + infrastructureEffects(lab).reliability)) *
+      Math.max(
+        0,
+        Math.min(
+          100,
+          100 + infrastructureEffects(lab.infrastructure).reliability
+        )
+      ) *
         Math.min(
           inferenceRatio,
           supportRatio,

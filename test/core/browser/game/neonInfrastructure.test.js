@@ -1,3 +1,4 @@
+import { parseInfrastructure } from '../../../../src/logic/boundary/browser/game/neon-covenant/infrastructure.js';
 import { describe, expect, test } from '@jest/globals';
 import {
   createNeonState,
@@ -12,9 +13,8 @@ import {
   createInfrastructure,
   infrastructureEffects,
   infrastructureOrder,
-  validInfrastructure,
   migrateInfrastructure,
-} from '../../../../src/core/browser/game/neon-covenant/infrastructure.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/infrastructure.js';
 import {
   forecast,
   endShift,
@@ -56,7 +56,7 @@ function chooseMenuCommand(state, command) {
 
 describe('alternative lab infrastructure', () => {
   test('starts empty and combines disclosed reliability, bill and power effects', () => {
-    expect(infrastructureEffects(labWith())).toEqual({
+    expect(infrastructureEffects(labWith().infrastructure)).toEqual({
       recurring: 0,
       reliability: 0,
       power: 0,
@@ -67,7 +67,7 @@ describe('alternative lab infrastructure', () => {
     installed.leased = 1;
     installed.backupPower = 1;
     installed.heatRecovery = 1;
-    expect(infrastructureEffects(labWith(installed))).toEqual({
+    expect(infrastructureEffects(installed)).toEqual({
       recurring: 9,
       reliability: -11,
       power: -4,
@@ -108,16 +108,16 @@ describe('alternative lab infrastructure', () => {
   });
 
   test('validates exact authored equipment counters', () => {
-    expect(validInfrastructure(labWith())).toBe(true);
-    expect(validInfrastructure({})).toBe(false);
+    expect(parseInfrastructure(labWith().infrastructure).ok).toBe(true);
+    expect(parseInfrastructure(undefined).ok).toBe(false);
     const malformed = labWith();
     malformed.infrastructure.extra = 0;
-    expect(validInfrastructure(malformed)).toBe(false);
+    expect(parseInfrastructure(malformed.infrastructure).ok).toBe(false);
     delete malformed.infrastructure.extra;
     malformed.infrastructure.refurbished = -1;
-    expect(validInfrastructure(malformed)).toBe(false);
+    expect(parseInfrastructure(malformed.infrastructure).ok).toBe(false);
     malformed.infrastructure.refurbished = 3;
-    expect(validInfrastructure(malformed)).toBe(false);
+    expect(parseInfrastructure(malformed.infrastructure).ok).toBe(false);
   });
 
   test('upgrades a rules-six save without changing its historical ledger', () => {

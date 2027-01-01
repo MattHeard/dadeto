@@ -1,6 +1,6 @@
 import { clampNumber } from '../../../index.js';
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
-import { validInfrastructure } from './infrastructure.js';
+import { parseInfrastructure } from '../../../../logic/boundary/browser/game/neon-covenant/infrastructure.js';
 import { evaluationComplete } from './evaluation.js';
 
 const STAKEHOLDER_IDS = Object.keys(LAB_CONTENT.stakeholders);
@@ -211,7 +211,7 @@ export function migrateContracts(state) {
   const lab = state.lab;
   if (
     lab?.rulesVersion !== 7 ||
-    !validInfrastructure(lab) ||
+    !parseInfrastructure(lab.infrastructure).ok ||
     !Array.isArray(lab.contracts) ||
     new Set(lab.contracts).size !== lab.contracts.length ||
     !lab.contracts.every((/** @type {string} */ id) =>
