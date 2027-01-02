@@ -161,18 +161,38 @@ function parseTestCounts(run) {
  */
 function parseFailure(run, failureLog) {
   const reason = readField(run, 'failureReason');
-  const evidence = `${reason}\n${failureLog}`.toLowerCase();
-  if (
-    /heap out of memory|javascript heap|heap limit|allocation failed/.test(
-      evidence
-    )
-  )
-    return { kind: 'heap' };
+  const reasonText = String(reason);
+  const heapFailure = parseHeapFailure(reasonText, failureLog);
+  if (heapFailure !== null) return heapFailure;
+  const evidence = `${reasonText}\n${failureLog}`.toLowerCase();
   if (/timed out|timeout|sigterm/.test(evidence)) return { kind: 'timeout' };
   if (
     /test suites?:.*failed|tests?:.*failed|coverage shard failed/.test(evidence)
   )
     return { kind: 'unit-failure' };
-  if (reason) return { kind: 'custom', message: String(reason) };
+  if (reason) return { kind: 'custom', message: reasonText };
   return { kind: 'other', running: readField(run, 'status') === 'running' };
+}
+
+/**
+ * Require a V8 fatal diagnostic in aggregate logs because tests can quote errors.
+ * A caller may also supply a standalone heap diagnostic as the entire log.
+ * @param {string} reason Explicit reason from the coverage runner.
+ * @param {string} failureLog Aggregate log.
+ * @returns {{kind: 'heap'} | null} Recognized heap diagnostic, if present.
+ */
+function parseHeapFailure(reason, failureLog) {
+  const heapDiagnostic =
+    /heap out of memory|javascript heap|heap limit|allocation failed/i;
+  if (
+    heapDiagnostic.test(reason) ||
+    /^(?:javascript heap out of memory|heap out of memory|heap limit|allocation failed)$/i.test(
+      failureLog.trim()
+    ) ||
+    /^(?:\[test\]\[stderr\] )?fatal error:.*(?:heap out of memory|heap limit|allocation failed)/im.test(
+      failureLog
+    )
+  )
+    return { kind: 'heap' };
+  return null;
 }
