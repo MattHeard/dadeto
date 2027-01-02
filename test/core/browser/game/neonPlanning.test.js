@@ -1,11 +1,13 @@
 import {
-  applyPlanningOrder,
-  clearPlanningOrders,
   createPlanning,
+  recordDraft,
+  rollbackDraft,
+} from '../../../../src/logic/core/browser/game/neon-covenant/planning.js';
+import {
   migratePlanning,
-  undoPlanningOrder,
-  validPlanning,
-} from '../../../../src/core/browser/game/neon-covenant/planning.js';
+  parsePlanning,
+  parseDraftCommand,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/planning.js';
 import {
   endShift,
   manageLab,
@@ -28,6 +30,10 @@ import {
   researchOptions,
 } from '../../../../src/logic/core/browser/game/neon-covenant/research.js';
 import { serializeSave } from '../../../../src/core/browser/game/mosslight-valley/save.js';
+const undoPlanningOrder = state =>
+  rollbackDraft(state, parsePlanning(state.lab), 'undo');
+const clearPlanningOrders = state =>
+  rollbackDraft(state, parsePlanning(state.lab), 'clear');
 
 /**
  * Create a campaign with presentation overlays closed for direct controller use.
@@ -48,7 +54,7 @@ test('new games start with an empty bounded planning ledger and a discoverable d
   const state = readyState();
   expect(createPlanning()).toEqual({ orders: [] });
   expect(state.lab.rulesVersion).toBe(11);
-  expect(validPlanning(state.lab)).toBe(true);
+  expect(parsePlanning(state.lab).ok).toBe(true);
   state.menu = { page: 'main', selected: 0 };
   expect(labEntries(state)).toContainEqual([
     'Planning Desk / undo drafts',
@@ -83,7 +89,7 @@ test('assignment undo refunds attention and preserves an interleaved permanent p
   expect(undone.lab.morale).toBe(93);
   expect(undone.lab.decisions).toBe(5);
   expect(undone.lab.planning.orders).toEqual([]);
-  expect(validPlanning(undone.lab)).toBe(true);
+  expect(parsePlanning(undone.lab).ok).toBe(true);
 });
 
 test('the eight-button controller stages an assignment and reaches undo through the Planning Desk', () => {
@@ -187,7 +193,11 @@ test('rejected, unaffordable, unchanged and unrelated actions never enter the dr
   );
   expect(clearedFromController.lab.employees[0].role).toBe('research');
   expect(clearedFromController.lab.planning.orders).toEqual([]);
-  const fallback = applyPlanningOrder(base, 'unknown-operation', manageLab);
+  const fallback = recordDraft(
+    base.lab,
+    manageLab(base, 'unknown-operation'),
+    parseDraftCommand(base.lab, 'unknown-operation')
+  );
   expect(fallback.lab.planning.orders).toEqual([]);
 });
 
@@ -215,22 +225,22 @@ test('failed or forged planning history is rejected without changing the campaig
     { ...state.lab.planning.orders[0], from: 'unknown' },
   ];
   for (const entry of badEntries)
-    expect(validPlanning({ ...state.lab, planning: { orders: [entry] } })).toBe(
-      false
-    );
+    expect(
+      parsePlanning({ ...state.lab, planning: { orders: [entry] } }).ok
+    ).toBe(false);
   expect(
-    validPlanning({
+    parsePlanning({
       ...state.lab,
       planning: { orders: Array(7).fill(state.lab.planning.orders[0]) },
-    })
+    }).ok
   ).toBe(false);
   expect(
-    validPlanning({ ...state.lab, planning: { orders: [], extra: true } })
+    parsePlanning({ ...state.lab, planning: { orders: [], extra: true } }).ok
   ).toBe(false);
-  expect(validPlanning({ ...state.lab, programs: null })).toBe(false);
-  expect(validPlanning({ ...state.lab, infrastructure: null })).toBe(false);
-  expect(validPlanning({ ...state.lab, employees: null })).toBe(false);
-  expect(validPlanning({ ...readyState().lab, programs: null })).toBe(true);
+  expect(parsePlanning({ ...state.lab, programs: null }).ok).toBe(false);
+  expect(parsePlanning({ ...state.lab, infrastructure: null }).ok).toBe(false);
+  expect(parsePlanning({ ...state.lab, employees: null }).ok).toBe(false);
+  expect(parsePlanning({ ...readyState().lab, programs: null }).ok).toBe(true);
   const unchanged = undoPlanningOrder({
     ...state,
     lab: { ...state.lab, planning: { orders: [{ kind: 'unknown' }] } },
@@ -249,39 +259,39 @@ test('configuration and infrastructure inverses reject stale target values and b
   const changed = menuCommand(readyState(), 'configure:size:compact');
   const inverse = changed.lab.planning.orders[0];
   expect(
-    validPlanning({
+    parsePlanning({
       ...changed.lab,
       planning: { orders: [{ ...inverse, project: 'unknown' }] },
-    })
+    }).ok
   ).toBe(false);
   expect(
-    validPlanning({
+    parsePlanning({
       ...changed.lab,
       planning: { orders: [{ ...inverse, axis: 'unknown' }] },
-    })
+    }).ok
   ).toBe(false);
   expect(
-    validPlanning({
+    parsePlanning({
       ...changed.lab,
       planning: { orders: [{ ...inverse, to: 'standard' }] },
-    })
+    }).ok
   ).toBe(false);
   const missingProgram = structuredClone(changed.lab);
   delete missingProgram.programs.atlas;
-  expect(validPlanning(missingProgram)).toBe(false);
+  expect(parsePlanning(missingProgram).ok).toBe(false);
   const installed = menuCommand(readyState(), 'infra:backupPower');
   const infraInverse = installed.lab.planning.orders[0];
   expect(
-    validPlanning({
+    parsePlanning({
       ...installed.lab,
       planning: { orders: [{ ...infraInverse, id: 'unknown' }] },
-    })
+    }).ok
   ).toBe(false);
   expect(
-    validPlanning({
+    parsePlanning({
       ...installed.lab,
       planning: { orders: [{ ...infraInverse, countBefore: 1 }] },
-    })
+    }).ok
   ).toBe(false);
   expect(Object.keys(researchOptions('atlas', 'size'))).toEqual([
     'standard',

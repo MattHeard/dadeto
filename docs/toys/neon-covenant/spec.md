@@ -215,7 +215,7 @@ financing, preserving cash, debt, shift, report and history.
 
 ## Reversible planning desk (rules 11)
 
-`planning.js` stores a bounded six-entry inverse ledger for employee role
+The planning boundary parses saved drafts and controller commands. The typed core in `src/logic/core/browser/game/neon-covenant/planning.js` stores a bounded six-entry inverse ledger for employee role
 assignments, per-program size/hosting/specialization/oversight configuration,
 and infrastructure installations. A valid accepted order consumes the same
 one attention point and authored price as ordinary management. Undo operates
