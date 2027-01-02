@@ -5,7 +5,7 @@ import { researchOptions } from '../../../../logic/core/browser/game/neon-covena
 import { parsePrograms } from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
 import { deploymentDelivers } from '../../../../logic/core/browser/game/neon-covenant/operations.js';
 import { parseDeployments } from '../../../../logic/boundary/browser/game/neon-covenant/operations.js';
-import { validPersonnel } from './personnel.js';
+import { parsePersonnel } from '../../../../logic/boundary/browser/game/neon-covenant/personnel.js';
 import {
   RELATIONSHIP_CONTENT,
   RELATIONSHIP_RULES,
@@ -537,7 +537,7 @@ function validRecord(lab, id, day) {
 export function migrateRelationships(state) {
   if (
     state.lab?.rulesVersion !== 5 ||
-    !validPersonnel(state.lab) ||
+    !parsePersonnel(state.lab).ok ||
     !parsePrograms(state.lab).ok ||
     !parseEvaluations(state.lab).ok ||
     !parseDeployments(state.lab).ok ||

@@ -113,7 +113,7 @@ Forecast and comparison prose is split using the renderer's `wrapDialogueText` i
 
 ## Named personnel and save contract
 
-`personnel.js` owns authored employees and candidates, roster/team accounting, contextual thoughts, explicit assignments, fatigue settlement and legacy roster reconstruction. The inherited payroll is Ada and Jun in research, Sable in safety, and Ion in service, each at 3k per shift. Mae remains the external clinic partner. Six candidates cost 18k to hire and add 3k recurring payroll. Rejected and unchanged orders cost no attention.
+`logic/core` keeps authored staff in `staffProfiles.js` and payroll, assignments, employee thoughts, fatigue and roster reconstruction in `personnel.js`. The personnel boundary parses staffing commands, reconciles saved rosters with team counts and upgrades legacy campaigns. The inherited payroll is Ada and Jun in research, Sable in safety, and Ion in service, each at 3k per shift. Mae remains the external clinic partner. Six candidates cost 18k to hire and add 3k recurring payroll. Rejected and unchanged orders cost no attention.
 
 The controller staff console selects a person before a destination team; it never silently selects a donor. Listening to concerns opens the shared paginated dialogue and is free. Thoughts derive from fatigue, cooling, data consent, evaluator availability and support capacity, so loading cannot reroll them. Protected shifts reduce fatigue by eight; balanced shifts add three and sprint shifts add ten. Team rest reduces each person's fatigue by twenty.
 
