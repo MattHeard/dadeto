@@ -32,7 +32,9 @@ export function showOverview(root, summary, signedIn) {
   showPrices(root, summary);
 }
 
-export function billingError(status) {
+export function billingError(status, code) {
+  if (status === 503 && code === 'pricing_unavailable')
+    return 'Daily prices are unavailable. Try again later to view your balance or buy credits.';
   if (status === 402)
     return 'Insufficient credits. Eligible shared funds cannot cover this action. Try again after midnight UTC.';
   if (status === 401) return 'Your session expired. Sign in again.';
