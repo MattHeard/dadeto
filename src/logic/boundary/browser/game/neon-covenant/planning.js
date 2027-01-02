@@ -67,8 +67,8 @@ export function parsePlanning(raw) {
   if (!lab?.planning || Object.keys(lab.planning).length !== 1) return failure;
   const { orders } = lab.planning;
   if (!Array.isArray(orders) || orders.length > 6) return failure;
-  const value = createPlanning();
-  if (!orders.length) return { ok: true, value };
+  const history = createPlanning();
+  if (!orders.length) return { ok: true, value: history };
   if (!lab.programs || !lab.infrastructure || !Array.isArray(lab.employees))
     return failure;
   const roster = new Map(
@@ -132,9 +132,9 @@ export function parsePlanning(raw) {
         capacity[resource] -= option[resource];
       }
     } else return failure;
-    value.orders.unshift({ ...entry });
+    history.orders.unshift({ ...entry });
   }
-  return { ok: true, value };
+  return { ok: true, value: history };
 }
 
 /**
