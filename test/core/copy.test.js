@@ -848,6 +848,7 @@ const logicFiles = [
   'logic/core/browser/game/neon-covenant/evaluation.js',
   'logic/core/browser/game/neon-covenant/contracts.js',
   'logic/core/browser/game/neon-covenant/operations.js',
+  'logic/core/browser/game/neon-covenant/staffProfiles.js',
   'logic/core/browser/game/neon-covenant/incidents.js',
   'logic/core/browser/game/neon-covenant/scenarios.js',
   'logic/boundary/browser/game/neon-covenant/evaluation.js',
