@@ -1,9 +1,10 @@
-import { manageLab } from './management.js';
-import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
+import { LAB_CONTENT } from './content.js';
+/** @typedef {{world:{day:number},lab:{firstShiftGuide?:number}}} Guide */
+/** @typedef {Guide & {lab:{decisions:number}}} LessonState */
 
 /**
  * Read the first-shift curriculum without inventing history for older saves.
- * @param {Record<string, any>} state Campaign being inspected.
+ * @param {Guide} state Campaign being inspected.
  * @returns {number} Lesson index, or five when the curriculum is complete.
  */
 export function orientationStage(state) {
@@ -63,7 +64,7 @@ const CONTEXT = [
 
 /**
  * Author the current lesson's three actual controller choices.
- * @param {Record<string, any>} state Campaign being inspected.
+ * @param {Guide} state Campaign being inspected.
  * @returns {string[][]} Label and command pairs.
  */
 export function orientationEntries(state) {
@@ -72,7 +73,7 @@ export function orientationEntries(state) {
 
 /**
  * Produce a bounded handheld panel, not another text-only introduction.
- * @param {Record<string, any>} state Campaign with an open curriculum.
+ * @param {Guide & {menu:{selected:number}}} state Campaign with an open curriculum.
  * @returns {string[]} Title, context, choices and controller footer.
  */
 export function orientationRows(state) {
@@ -89,11 +90,13 @@ export function orientationRows(state) {
 
 /**
  * Commit a curriculum choice using the real order accounting, never a demo ledger.
- * @param {Record<string, any>} state Campaign with no active modal.
+ * @template {LessonState} T
+ * @param {T} state Campaign with no active modal.
  * @param {string} command Lesson command.
- * @returns {Record<string, any>} Campaign ready for the next lesson or rejection.
+ * @param {(state:T,order:string)=>T} manageLab Apply an order using the campaign ledger.
+ * @returns {T} Campaign ready for the next lesson or rejection.
  */
-export function orientationOrder(state, command) {
+export function orientationOrder(state, command, manageLab) {
   const stage = orientationStage(state);
   let next = state;
   if (command !== 'lesson:decline') {
@@ -101,8 +104,7 @@ export function orientationOrder(state, command) {
       state,
       command === 'lesson:clinic' ? 'contract:clinic' : 'cooling'
     );
-    if (next.lab === state.lab || next.lab.decisions === state.lab.decisions)
-      return next;
+    if (next.lab.decisions === state.lab.decisions) return next;
   }
   return {
     ...next,

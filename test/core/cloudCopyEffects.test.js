@@ -324,6 +324,7 @@ function projectSharedLogic(effects) {
     'logic/core/browser/game/neon-covenant/planning.js',
     'logic/core/browser/game/neon-covenant/personnel.js',
     'logic/core/browser/game/neon-covenant/incidents.js',
+    'logic/core/browser/game/neon-covenant/orientation.js',
     'logic/core/browser/game/neon-covenant/scenarios.js',
     'logic/boundary/browser/game/neon-covenant/evaluation.js',
     'logic/boundary/browser/game/neon-covenant/contracts.js',

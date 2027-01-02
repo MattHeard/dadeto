@@ -30,7 +30,10 @@ import { deploymentPages } from '../../../../logic/core/browser/game/neon-covena
 import { relationshipPages, relationshipScene } from './relationships.js';
 import { RELATIONSHIP_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/relationshipContent.js';
 import { INFRASTRUCTURE } from '../../../../logic/core/browser/game/neon-covenant/infrastructure.js';
-import { orientationOrder, orientationStage } from './orientation.js';
+import {
+  orientationOrder,
+  orientationStage,
+} from '../../../../logic/core/browser/game/neon-covenant/orientation.js';
 import {
   controllerSelection,
   withControllerSelection,
@@ -390,7 +393,7 @@ function scenarioCommand(state, command) {
  * @returns {Record<string, any>} Next state.
  */
 export function menuCommand(state, command) {
-  const next = { ...state, menu: null };
+  const next = { ...state, world: state.world, lab: state.lab, menu: null };
   if (command.startsWith('plan:')) return planningCommand(state, command);
   const chapter =
     campaignStory(state, next, command) ||
@@ -602,7 +605,7 @@ function irreversibleCommand(state, next, command) {
 
 /**
  * Inspect or execute the first-shift lesson with ordinary modal ownership.
- * @param {Record<string, any>} state Campaign with a closed menu.
+ * @param {Record<string, any> & Parameters<typeof orientationOrder>[0]} state Campaign with a closed menu.
  * @param {string} command Selected lesson operation.
  * @returns {Record<string, any>} Actual campaign, never a tutorial sandbox.
  */
@@ -634,7 +637,10 @@ function lessonCommand(state, command) {
       stage === 1 ? comparisonPages(state, 'cooling') : forecastPages(state)
     );
   }
-  return orientationOrder(state, command);
+  return orientationOrder(state, command, (current, order) => ({
+    ...current,
+    ...manageLab(current, order),
+  }));
 }
 
 /**

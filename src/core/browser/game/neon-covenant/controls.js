@@ -6,7 +6,10 @@ import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/c
 import { forecast } from './management.js';
 import { PERSONNEL } from '../../../../logic/core/browser/game/neon-covenant/staffProfiles.js';
 import { forecastShift, labReportLines } from './forecast.js';
-import { orientationEntries, orientationRows } from './orientation.js';
+import {
+  orientationEntries,
+  orientationRows,
+} from '../../../../logic/core/browser/game/neon-covenant/orientation.js';
 import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { EVALUATION_CASES } from '../../../../logic/core/browser/game/neon-covenant/evaluationContent.js';
 import { evaluationStatus } from '../../../../logic/core/browser/game/neon-covenant/evaluation.js';
@@ -223,7 +226,8 @@ export function labEntries(state) {
       ['Other cases', 'page:tests'],
     ];
   }
-  if (page === 'orientation') return orientationEntries(state);
+  if (page === 'orientation')
+    return orientationEntries({ world: state.world, lab: state.lab });
   if (page === 'program')
     return [
       ['Program and milestones', 'program-story'],
@@ -614,7 +618,12 @@ export function labMenuRows(state) {
  * @returns {string[]} Authored orientation or scenario panel.
  */
 function specialMenuRows(state) {
-  if (state.menu.page === 'orientation') return orientationRows(state);
+  if (state.menu.page === 'orientation')
+    return orientationRows({
+      world: state.world,
+      lab: state.lab,
+      menu: state.menu,
+    });
   return scenarioMenuRows(state);
 }
 
