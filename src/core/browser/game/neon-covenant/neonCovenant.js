@@ -48,7 +48,10 @@ import {
   migrateDistress,
   parseDistress,
 } from '../../../../logic/boundary/browser/game/neon-covenant/distress.js';
-import { migratePlanning, validPlanning } from './planning.js';
+import {
+  migratePlanning,
+  parsePlanning,
+} from '../../../../logic/boundary/browser/game/neon-covenant/planning.js';
 import { SCENARIOS } from '../../../../logic/core/browser/game/neon-covenant/scenarios.js';
 import {
   createNeonState,
@@ -78,7 +81,7 @@ export function validLabSave(state) {
       parsePrograms(lab).ok &&
       parseEvaluations(lab).ok &&
       parseDeployments(lab).ok &&
-      validPlanning(lab) &&
+      parsePlanning(lab).ok &&
       parseScenario(lab).ok &&
       parseIncidentChains(lab).ok &&
       Object.values(lab.incidentChains).every(

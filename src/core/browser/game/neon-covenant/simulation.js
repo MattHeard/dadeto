@@ -43,10 +43,13 @@ import {
 import { rescueConsequence } from '../../../../logic/core/browser/game/neon-covenant/distress.js';
 import { campaignEpilogue } from '../../../../logic/core/browser/game/neon-covenant/epilogue.js';
 import {
-  applyPlanningOrder,
-  clearPlanningOrders,
-  undoPlanningOrder,
-} from './planning.js';
+  recordDraft,
+  rollbackDraft,
+} from '../../../../logic/core/browser/game/neon-covenant/planning.js';
+import {
+  parseDraftCommand,
+  parsePlanning,
+} from '../../../../logic/boundary/browser/game/neon-covenant/planning.js';
 import {
   SCENARIOS,
   startScenario,
@@ -518,7 +521,19 @@ export function menuCommand(state, command) {
     command.startsWith('slot:')
   )
     return { ...next, controllerCommand: command };
-  return applyPlanningOrder(next, command, manageLab);
+  return applyLabOrder(next, command);
+}
+
+/**
+ * Capture the affected fields before executing an ordinary management order.
+ * @param {Record<string, any>} state Campaign with menus closed.
+ * @param {string} command Selected operation.
+ * @returns {Record<string, any>} Updated campaign and draft history.
+ */
+function applyLabOrder(state, command) {
+  const draft = parseDraftCommand(state.lab, command);
+  const applied = manageLab(state, command);
+  return recordDraft(state.lab, { ...applied, lab: applied.lab }, draft);
 }
 
 /**
@@ -546,8 +561,12 @@ function applyOrDeferChoices(applyLabel, command) {
  * @returns {Record<string, any>} Updated campaign or invalid-order notice.
  */
 function planningCommand(state, command) {
-  if (command === 'plan:undo') return undoPlanningOrder(state);
-  if (command === 'plan:clear') return clearPlanningOrders(state);
+  if (command === 'plan:undo' || command === 'plan:clear')
+    return rollbackDraft(
+      { ...state, lab: state.lab },
+      parsePlanning(state.lab),
+      command === 'plan:undo' ? 'undo' : 'clear'
+    );
   return {
     ...state,
     menu: null,

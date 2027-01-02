@@ -24,7 +24,7 @@ import {
 } from '../../../../src/core/browser/game/neon-covenant/controls.js';
 import { validLabSave } from '../../../../src/core/browser/game/neon-covenant/neonCovenant.js';
 import { migrateCampaignAct } from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';
-import { migratePlanning } from '../../../../src/core/browser/game/neon-covenant/planning.js';
+import { migratePlanning } from '../../../../src/logic/boundary/browser/game/neon-covenant/planning.js';
 
 /**
  * Build a lab with an active financial intervention window.
