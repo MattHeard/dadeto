@@ -162,7 +162,8 @@ function parseTestCounts(run) {
 function parseFailure(run, failureLog) {
   const reason = readField(run, 'failureReason');
   const reasonText = String(reason);
-  if (hasHeapFailure(reasonText, failureLog)) return { kind: 'heap' };
+  const heapFailure = parseHeapFailure(reasonText, failureLog);
+  if (heapFailure !== null) return heapFailure;
   const evidence = `${reasonText}\n${failureLog}`.toLowerCase();
   if (/timed out|timeout|sigterm/.test(evidence)) return { kind: 'timeout' };
   if (
@@ -178,12 +179,12 @@ function parseFailure(run, failureLog) {
  * A caller may also supply a standalone heap diagnostic as the entire log.
  * @param {string} reason Explicit reason from the coverage runner.
  * @param {string} failureLog Aggregate log.
- * @returns {boolean} Whether the runner or V8 reported heap exhaustion.
+ * @returns {{kind: 'heap'} | null} Recognized heap diagnostic, if present.
  */
-function hasHeapFailure(reason, failureLog) {
+function parseHeapFailure(reason, failureLog) {
   const heapDiagnostic =
     /heap out of memory|javascript heap|heap limit|allocation failed/i;
-  return (
+  if (
     heapDiagnostic.test(reason) ||
     /^(?:javascript heap out of memory|heap out of memory|heap limit|allocation failed)$/i.test(
       failureLog.trim()
@@ -191,5 +192,7 @@ function hasHeapFailure(reason, failureLog) {
     /^(?:\[test\]\[stderr\] )?fatal error:.*(?:heap out of memory|heap limit|allocation failed)/im.test(
       failureLog
     )
-  );
+  )
+    return { kind: 'heap' };
+  return null;
 }
