@@ -1,4 +1,8 @@
-import { manageLab } from '../../../../src/core/browser/game/neon-covenant/management.js';
+import {
+  manageLab,
+  forecastShift,
+} from '../../../../src/core/browser/game/neon-covenant/management.js';
+
 import {
   createNeonState,
   stepNeon,
@@ -11,10 +15,8 @@ import {
   orientationStage,
   orientationOrder,
 } from '../../../../src/logic/core/browser/game/neon-covenant/orientation.js';
-import {
-  forecastShift,
-  labReportLines,
-} from '../../../../src/core/browser/game/neon-covenant/forecast.js';
+import { labReportLines } from '../../../../src/logic/core/browser/game/neon-covenant/reportPages.js';
+
 import {
   createNeonRuntime,
   validLabSave,

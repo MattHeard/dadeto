@@ -1,3 +1,4 @@
+import { wrapDialogueText } from '../../../../src/logic/core/browser/game/mosslight-valley/dialogueRows.js';
 import { jest } from '@jest/globals';
 import { createDeployments } from '../../../../src/logic/core/browser/game/neon-covenant/operations.js';
 import { createRelationships } from '../../../../src/core/browser/game/neon-covenant/relationships.js';
@@ -33,7 +34,6 @@ import {
 import { createMosslightRuntime } from '../../../../src/core/browser/game/mosslight-valley/runtime.js';
 import {
   drawGameFrame,
-  wrapDialogueText,
   wrapMenuRows,
 } from '../../../../src/core/browser/game/mosslight-valley/renderer.js';
 import { generateBlogKey } from '../../../../src/core/browser/toys/2026-02-21/generateBlogKey.js';

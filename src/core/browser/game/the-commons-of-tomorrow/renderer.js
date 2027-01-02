@@ -1,8 +1,8 @@
+import { wrapDialogueText } from '../../../../logic/core/browser/game/mosslight-valley/dialogueRows.js';
 import {
   drawCanvasShapes,
   frameRectangle,
   toFramePayload,
-  wrapDialogueText,
 } from '../mosslight-valley/renderer.js';
 import { generateCommonsTile } from './tiles.js';
 import { commonsSpriteShapes } from './sprites.js';

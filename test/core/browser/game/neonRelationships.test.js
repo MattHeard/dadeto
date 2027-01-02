@@ -1,13 +1,15 @@
 import {
+  manageLab,
+  endShift,
+  forecast,
+  forecastShift,
+} from '../../../../src/core/browser/game/neon-covenant/management.js';
+import {
   createNeonState,
   stepNeon,
   labJournal,
 } from '../../../../src/core/browser/game/neon-covenant/simulation.js';
-import {
-  manageLab,
-  endShift,
-  forecast,
-} from '../../../../src/core/browser/game/neon-covenant/management.js';
+
 import {
   createNeonRuntime,
   validLabSave,
@@ -16,7 +18,7 @@ import {
   labEntries,
   labMenuRows,
 } from '../../../../src/core/browser/game/neon-covenant/controls.js';
-import { forecastShift } from '../../../../src/core/browser/game/neon-covenant/forecast.js';
+
 import {
   createRelationships,
   createCommitmentPolicies,

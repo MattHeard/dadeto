@@ -107,9 +107,9 @@ the same current personal scene; the agent journal reports actual history.
 All orders pass through the existing money/attention rules and both presenters
 share simulation and save state. Reading never advances a shift.
 
-`forecast.js` projects the same `endShift` settlement used by the game, on cloned mutable ledger state. `forecastShift(state)` returns exact closing cash, bounded research gain, morale/risk/trust, employee fatigue, deadline exposure and the dominant constraint. It consumes no money, attention or time. `compareOrder(state, command)` applies the real order to a clone before projecting its settlement, so rejected orders and all costs remain consistent with gameplay.
+`logic/core/browser/game/neon-covenant/forecast.js` exposes `createForecaster`. Management binds it to the campaign rules so it projects the same `endShift` settlement used by the game, on cloned mutable ledger state. `forecastShift(state)` returns exact closing cash, bounded research gain, morale/risk/trust, employee fatigue, deadline exposure and the dominant constraint. It consumes no money, attention or time. `compareOrder(state, command)` applies the real order to a clone before projecting its settlement, so rejected orders and all costs remain consistent with gameplay.
 
-Forecast and comparison prose is split using the renderer's `wrapDialogueText` into at most six text rows per dialogue node. Menus show two context rows and three selectable rows. Both presenters receive the same `presentation.forecast`; WebMCP controller actions inspect these screens without bypassing actual costs. Legacy progress above the authored target is never reduced by another settlement; near-target reports use the actual gain.
+Forecast and comparison prose is split using `reportPages.js` and the shared `wrapDialogueText` from `mosslight-valley/dialogueRows.js` into at most six text rows per dialogue node. Menus show two context rows and three selectable rows. Both presenters receive the same `presentation.forecast`; WebMCP controller actions inspect these screens without bypassing actual costs. Legacy progress above the authored target is never reduced by another settlement; near-target reports use the actual gain.
 
 ## Named personnel and save contract
 

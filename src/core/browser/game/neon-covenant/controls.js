@@ -1,11 +1,13 @@
+import { forecast, forecastShift } from './management.js';
 import {
   RELATIONSHIP_CONTENT,
   RELATIONSHIP_RULES,
 } from '../../../../logic/core/browser/game/neon-covenant/relationshipContent.js';
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
-import { forecast } from './management.js';
+
 import { PERSONNEL } from '../../../../logic/core/browser/game/neon-covenant/staffProfiles.js';
-import { forecastShift, labReportLines } from './forecast.js';
+import { labReportLines } from '../../../../logic/core/browser/game/neon-covenant/reportPages.js';
+
 import {
   orientationEntries,
   orientationRows,

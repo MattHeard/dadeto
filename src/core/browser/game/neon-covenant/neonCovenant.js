@@ -34,7 +34,11 @@ import {
   parseDeployments,
 } from '../../../../logic/boundary/browser/game/neon-covenant/operations.js';
 import { DEPLOYMENT_PROFILES } from '../../../../logic/core/browser/game/neon-covenant/operationsContent.js';
-import { labReportLines, readableLabPages } from './forecast.js';
+import {
+  labReportLines,
+  readableLabPages,
+} from '../../../../logic/core/browser/game/neon-covenant/reportPages.js';
+
 import { migrateRelationships, validRelationships } from './relationships.js';
 import {
   INFRASTRUCTURE,

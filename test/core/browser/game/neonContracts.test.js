@@ -1,4 +1,10 @@
 import {
+  createLab,
+  endShift,
+  manageLab,
+  forecastShift,
+} from '../../../../src/core/browser/game/neon-covenant/management.js';
+import {
   migrateContracts,
   parseContractLedger,
   parseContractOffer,
@@ -11,11 +17,7 @@ import {
   negotiateContract,
   settleStakeholders,
 } from '../../../../src/logic/core/browser/game/neon-covenant/contracts.js';
-import {
-  createLab,
-  endShift,
-  manageLab,
-} from '../../../../src/core/browser/game/neon-covenant/management.js';
+
 import {
   createNeonState,
   stepNeon,
@@ -29,7 +31,7 @@ import {
   validLabSave,
 } from '../../../../src/core/browser/game/neon-covenant/neonCovenant.js';
 import { createPrograms } from '../../../../src/logic/core/browser/game/neon-covenant/research.js';
-import { forecastShift } from '../../../../src/core/browser/game/neon-covenant/forecast.js';
+
 import { migrateCampaignAct } from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';
 import { migrateDistress } from '../../../../src/logic/boundary/browser/game/neon-covenant/distress.js';
 import { migratePlanning } from '../../../../src/logic/boundary/browser/game/neon-covenant/planning.js';

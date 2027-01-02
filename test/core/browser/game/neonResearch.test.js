@@ -1,10 +1,14 @@
-import { LAB_CONTENT } from '../../../../src/logic/core/browser/game/neon-covenant/content.js';
 import {
   createLab,
   manageLab,
   endShift,
   forecast,
+  compareOrder,
+  forecastShift,
 } from '../../../../src/core/browser/game/neon-covenant/management.js';
+import { wrapDialogueText } from '../../../../src/logic/core/browser/game/mosslight-valley/dialogueRows.js';
+import { LAB_CONTENT } from '../../../../src/logic/core/browser/game/neon-covenant/content.js';
+
 import {
   createNeonState,
   stepNeon,
@@ -17,11 +21,8 @@ import {
   labEntries,
   labMenuRows,
 } from '../../../../src/core/browser/game/neon-covenant/controls.js';
-import {
-  compareOrder,
-  forecastShift,
-  readableLabPages,
-} from '../../../../src/core/browser/game/neon-covenant/forecast.js';
+import { readableLabPages } from '../../../../src/logic/core/browser/game/neon-covenant/reportPages.js';
+
 import {
   createPrograms,
   researchOptions,
@@ -34,7 +35,6 @@ import {
   parsePrograms,
   migratePrograms,
 } from '../../../../src/logic/boundary/browser/game/neon-covenant/research.js';
-import { wrapDialogueText } from '../../../../src/core/browser/game/mosslight-valley/renderer.js';
 import { migrateEvaluations } from '../../../../src/logic/boundary/browser/game/neon-covenant/evaluation.js';
 import { migrateDeployments } from '../../../../src/logic/boundary/browser/game/neon-covenant/operations.js';
 import { migrateRelationships } from '../../../../src/core/browser/game/neon-covenant/relationships.js';
