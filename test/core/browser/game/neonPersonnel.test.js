@@ -12,12 +12,14 @@ import {
   validLabSave,
 } from '../../../../src/core/browser/game/neon-covenant/neonCovenant.js';
 import {
+  migratePersonnel,
+  parsePersonnel,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/personnel.js';
+import {
   createPersonnel,
   employeeThoughts,
-  migratePersonnel,
-  validPersonnel,
   personnelTeams,
-} from '../../../../src/core/browser/game/neon-covenant/personnel.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/personnel.js';
 import { labEntries } from '../../../../src/core/browser/game/neon-covenant/controls.js';
 import { migratePrograms } from '../../../../src/logic/boundary/browser/game/neon-covenant/research.js';
 import { migrateEvaluations } from '../../../../src/logic/boundary/browser/game/neon-covenant/evaluation.js';
@@ -337,3 +339,7 @@ test('the real eight-button menus expose individual roles and all six candidates
   expect(state.lab.decisions).toBe(before);
   expect(state.menu).toBeNull();
 });
+
+function validPersonnel(lab) {
+  return parsePersonnel(lab).ok;
+}

@@ -1,12 +1,15 @@
 import { expect, test } from '@jest/globals';
 import {
+  migratePersonnel,
+  parsePersonnel,
+  parseStaffOrder,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/personnel.js';
+import {
   createPersonnel,
   personnelTeams,
   personnelOrder,
   settlePersonnel,
-  migratePersonnel,
-  validPersonnel,
-} from '../../../../src/core/browser/game/neon-covenant/personnel.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/personnel.js';
 
 test('named hires, reassignments and consecutive shifts preserve the payroll', () => {
   const employees = createPersonnel();
@@ -24,7 +27,7 @@ test('named hires, reassignments and consecutive shifts preserve the payroll', (
     'hire:kit',
     'assign:ion:safety',
     'assign:ada:service',
-  ].map(command => personnelOrder(lab, command));
+  ].map(command => personnelOrder(lab, parseStaffOrder(command).value));
   const shifts = ['careful', 'sprint', 'balanced'].map(policy => {
     settlePersonnel({ ...lab, policy });
     expect(validPersonnel(lab)).toBe(true);
@@ -45,3 +48,7 @@ test('legacy team counts preserve unnamed staff through the incident upgrade', (
   expect(upgraded).toMatchSnapshot();
   expect(state.lab).not.toHaveProperty('employees');
 });
+
+function validPersonnel(lab) {
+  return parsePersonnel(lab).ok;
+}
