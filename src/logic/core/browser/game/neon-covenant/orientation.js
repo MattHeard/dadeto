@@ -104,8 +104,7 @@ export function orientationOrder(state, command, manageLab) {
       state,
       command === 'lesson:clinic' ? 'contract:clinic' : 'cooling'
     );
-    if (next.lab === state.lab || next.lab.decisions === state.lab.decisions)
-      return next;
+    if (next.lab.decisions === state.lab.decisions) return next;
   }
   return {
     ...next,
