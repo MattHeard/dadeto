@@ -1,0 +1,570 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`shift previews, repair comparisons and paginated choices leave the ledger untouched 1`] = `
+{
+  "comparison": [
+    {
+      "text": "PREVIEW ONLY: Cooling capacity increased by four. Cost 20k and 1 attention if committed. Nothing has been purchased or changed.",
+    },
+    {
+      "text": "Research gain changes from 5 to 7. Closing cash changes from 198k to 177k, including the order's cost. Hardware meets the current research demand. Extra hardware alone",
+    },
+    {
+      "text": "adds no progress; staffing or a different program changes demand.",
+    },
+    {
+      "text": "A continues; B returns. This is preview only: a separate confirmation is required before purchase. Only Ledger: End shift advances the economy.",
+    },
+  ],
+  "dialogue": [
+    {
+      "text": "SHIFT 1 FORECAST. Closing cash 198k (-10k change).",
+    },
+    {
+      "text": "Income 4k, payroll 12k, power 2k, hosting 0k,",
+    },
+    {
+      "text": "infrastructure 0k, contract service 0k. Reading this",
+    },
+    {
+      "text": "forecast costs no attention and never ends a shift.",
+    },
+    {
+      "text": "Research +5, checkpoint 5/38. Throughput 4/6.",
+    },
+    {
+      "text": "Constraint: cooling. Cooling limits throughput. Repair",
+    },
+    {
+      "text": "cooling before adding more compute.",
+    },
+    {
+      "text": "After settlement: morale 70, risk 6, trust 50. No",
+    },
+    {
+      "text": "incident remediation is charged by this settlement.",
+    },
+    {
+      "text": "Ada: projected fatigue 3, morale 70. Protected shifts",
+    },
+    {
+      "text": "and recovery reduce fatigue. Talk to this colleague about",
+    },
+    {
+      "text": "current concerns.",
+    },
+    {
+      "text": "Jun: projected fatigue 3, morale 70. Protected shifts",
+    },
+    {
+      "text": "and recovery reduce fatigue. Talk to this colleague about",
+    },
+    {
+      "text": "current concerns.",
+    },
+    {
+      "text": "Sable: projected fatigue 3, morale 70. Protected shifts",
+    },
+    {
+      "text": "and recovery reduce fatigue. Talk to this colleague about",
+    },
+    {
+      "text": "current concerns.",
+    },
+    {
+      "text": "Ion: projected fatigue 3, morale 70. Protected shifts",
+    },
+    {
+      "text": "and recovery reduce fatigue. Talk to this colleague about",
+    },
+    {
+      "text": "current concerns.",
+    },
+    {
+      "text": "Night Clinic / Balanced service: 11 shifts until its",
+    },
+    {
+      "text": "deadline. Missing it costs 14k and trust. Evaluate and",
+    },
+    {
+      "text": "release the required model with its signed oversight,",
+    },
+    {
+      "text": "then serve at least 20% adoption at 70% reliability.",
+    },
+    {
+      "text": "Training alone is not delivery.",
+    },
+    {
+      "text": "Overheating: warning. Active training demand exceeds",
+    },
+    {
+      "text": "cooling. Response: 20k. Assign staff or repair the",
+    },
+    {
+      "text": "cause. A full warning settlement precedes",
+    },
+    {
+      "text": "escalation; unresolved incidents are charged only",
+    },
+    {
+      "text": "once.",
+    },
+    {
+      "text": "PREVIEW ONLY: Cooling capacity increased by four.",
+    },
+    {
+      "text": "Cost 20k and 1 attention if committed. Nothing has been",
+    },
+    {
+      "text": "purchased or changed.",
+    },
+    {
+      "text": "Research gain changes from 5 to 7. Closing cash changes",
+    },
+    {
+      "text": "from 198k to 177k, including the order's cost. Hardware",
+    },
+    {
+      "text": "meets the current research demand. Extra hardware alone",
+    },
+    {
+      "text": "adds no progress; staffing or a different program",
+    },
+    {
+      "text": "changes demand.",
+    },
+    {
+      "text": "A continues; B returns. This is preview only: a separate",
+    },
+    {
+      "text": "confirmation is required before purchase. Only",
+    },
+    {
+      "text": "Ledger: End shift advances the economy.",
+    },
+    {
+      "text": "Decide whether to repair the cooling system before the",
+    },
+    {
+      "text": "next shift or leave the credits available for",
+    },
+    {
+      "choices": [
+        {
+          "command": "cooling",
+          "text": "Repair",
+        },
+      ],
+      "text": "payroll.",
+    },
+  ],
+  "forecast": {
+    "bottleneck": {
+      "advice": "Cooling limits throughput. Repair cooling before adding more compute.",
+      "kind": "cooling",
+    },
+    "cashChange": -10,
+    "checkpoint": 5,
+    "closingCash": 198,
+    "closingMorale": 70,
+    "closingRisk": 6,
+    "closingTrust": 50,
+    "contractService": 0,
+    "deadlines": [
+      {
+        "clawback": 14,
+        "delivery": false,
+        "id": "clinic",
+        "missed": false,
+        "name": "Night Clinic",
+        "package": "Balanced service",
+        "shiftsRemaining": 11,
+      },
+    ],
+    "demand": 6,
+    "deployments": {
+      "atlas": {
+        "adoption": 0,
+        "backlog": 0,
+        "maintenance": 100,
+      },
+      "ghost": {
+        "adoption": 0,
+        "backlog": 0,
+        "maintenance": 100,
+      },
+      "lumen": {
+        "adoption": 0,
+        "backlog": 0,
+        "maintenance": 100,
+      },
+    },
+    "employees": [
+      {
+        "fatigue": 3,
+        "id": "ada",
+        "morale": 70,
+        "name": "Ada",
+      },
+      {
+        "fatigue": 3,
+        "id": "jun",
+        "morale": 70,
+        "name": "Jun",
+      },
+      {
+        "fatigue": 3,
+        "id": "sable",
+        "morale": 70,
+        "name": "Sable",
+      },
+      {
+        "fatigue": 3,
+        "id": "ion",
+        "morale": 70,
+        "name": "Ion",
+      },
+    ],
+    "hosting": 0,
+    "incidentChains": {
+      "evaluation": {
+        "charged": false,
+        "episodes": 0,
+        "stage": "clear",
+        "warnedAt": 0,
+      },
+      "heat": {
+        "charged": false,
+        "episodes": 0,
+        "stage": "warning",
+        "warnedAt": 1,
+      },
+      "rights": {
+        "charged": false,
+        "episodes": 0,
+        "stage": "clear",
+        "warnedAt": 0,
+      },
+      "support": {
+        "charged": false,
+        "episodes": 0,
+        "stage": "clear",
+        "warnedAt": 0,
+      },
+    },
+    "incidentCost": 0,
+    "income": 4,
+    "infrastructure": 0,
+    "operations": {
+      "consulting": 4,
+      "income": 0,
+      "inferenceAvailable": 0,
+      "inferenceDemand": 0,
+      "inferenceUsed": 0,
+      "projects": [],
+      "supportCapacity": 4,
+      "supportDemand": 0,
+    },
+    "outcome": null,
+    "payroll": 12,
+    "power": 2,
+    "report": [
+      "Research +5; 5/38.",
+      "Income 4k; payroll 12k; power 2k; hosting 0k; infrastructure 0k; contract service 0k.",
+      "Overheating: warning. Active training demand exceeds cooling. Response: 20k. Unresolved incidents are not charged again.",
+    ],
+    "researchGain": 5,
+    "shift": 1,
+    "target": 38,
+    "throughput": 4,
+  },
+  "pages": [
+    {
+      "text": "SHIFT 1 FORECAST. Closing cash 198k (-10k change). Income 4k, payroll 12k, power 2k, hosting 0k, infrastructure 0k, contract service 0k. Reading this",
+    },
+    {
+      "text": "forecast costs no attention and never ends a shift.",
+    },
+    {
+      "text": "Research +5, checkpoint 5/38. Throughput 4/6. Constraint: cooling. Cooling limits throughput. Repair cooling before adding more compute.",
+    },
+    {
+      "text": "After settlement: morale 70, risk 6, trust 50. No incident remediation is charged by this settlement.",
+    },
+    {
+      "text": "Ada: projected fatigue 3, morale 70. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+    },
+    {
+      "text": "Jun: projected fatigue 3, morale 70. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+    },
+    {
+      "text": "Sable: projected fatigue 3, morale 70. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+    },
+    {
+      "text": "Ion: projected fatigue 3, morale 70. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+    },
+    {
+      "text": "Night Clinic / Balanced service: 11 shifts until its deadline. Missing it costs 14k and trust. Evaluate and release the required model with its signed oversight,",
+    },
+    {
+      "text": "then serve at least 20% adoption at 70% reliability. Training alone is not delivery.",
+    },
+    {
+      "text": "Overheating: warning. Active training demand exceeds cooling. Response: 20k. Assign staff or repair the cause. A full warning settlement precedes",
+    },
+    {
+      "text": "escalation; unresolved incidents are charged only once.",
+    },
+  ],
+  "repair": {
+    "accepted": true,
+    "after": {
+      "bottleneck": {
+        "advice": "Hardware meets the current research demand. Extra hardware alone adds no progress; staffing or a different program changes demand.",
+        "kind": "demand",
+      },
+      "cashChange": -11,
+      "checkpoint": 7,
+      "closingCash": 177,
+      "closingMorale": 72,
+      "closingRisk": 4,
+      "closingTrust": 50,
+      "contractService": 0,
+      "deadlines": [
+        {
+          "clawback": 14,
+          "delivery": false,
+          "id": "clinic",
+          "missed": false,
+          "name": "Night Clinic",
+          "package": "Balanced service",
+          "shiftsRemaining": 11,
+        },
+      ],
+      "demand": 6,
+      "deployments": {
+        "atlas": {
+          "adoption": 0,
+          "backlog": 0,
+          "maintenance": 100,
+        },
+        "ghost": {
+          "adoption": 0,
+          "backlog": 0,
+          "maintenance": 100,
+        },
+        "lumen": {
+          "adoption": 0,
+          "backlog": 0,
+          "maintenance": 100,
+        },
+      },
+      "employees": [
+        {
+          "fatigue": 3,
+          "id": "ada",
+          "morale": 72,
+          "name": "Ada",
+        },
+        {
+          "fatigue": 3,
+          "id": "jun",
+          "morale": 72,
+          "name": "Jun",
+        },
+        {
+          "fatigue": 3,
+          "id": "sable",
+          "morale": 72,
+          "name": "Sable",
+        },
+        {
+          "fatigue": 3,
+          "id": "ion",
+          "morale": 72,
+          "name": "Ion",
+        },
+      ],
+      "hosting": 0,
+      "incidentChains": {
+        "evaluation": {
+          "charged": false,
+          "episodes": 0,
+          "stage": "clear",
+          "warnedAt": 0,
+        },
+        "heat": {
+          "charged": false,
+          "episodes": 0,
+          "stage": "clear",
+          "warnedAt": 0,
+        },
+        "rights": {
+          "charged": false,
+          "episodes": 0,
+          "stage": "clear",
+          "warnedAt": 0,
+        },
+        "support": {
+          "charged": false,
+          "episodes": 0,
+          "stage": "clear",
+          "warnedAt": 0,
+        },
+      },
+      "incidentCost": 0,
+      "income": 4,
+      "infrastructure": 0,
+      "operations": {
+        "consulting": 4,
+        "income": 0,
+        "inferenceAvailable": 2,
+        "inferenceDemand": 0,
+        "inferenceUsed": 0,
+        "projects": [],
+        "supportCapacity": 4,
+        "supportDemand": 0,
+      },
+      "outcome": null,
+      "payroll": 12,
+      "power": 3,
+      "report": [
+        "Research +7; 7/38.",
+        "Income 4k; payroll 12k; power 3k; hosting 0k; infrastructure 0k; contract service 0k.",
+        "Atlas / clinic triage: prototype training milestone reached. Evaluation is still required before deployment.",
+      ],
+      "researchGain": 7,
+      "shift": 1,
+      "target": 38,
+      "throughput": 6,
+    },
+    "attention": 1,
+    "before": {
+      "bottleneck": {
+        "advice": "Cooling limits throughput. Repair cooling before adding more compute.",
+        "kind": "cooling",
+      },
+      "cashChange": -10,
+      "checkpoint": 5,
+      "closingCash": 198,
+      "closingMorale": 70,
+      "closingRisk": 6,
+      "closingTrust": 50,
+      "contractService": 0,
+      "deadlines": [
+        {
+          "clawback": 14,
+          "delivery": false,
+          "id": "clinic",
+          "missed": false,
+          "name": "Night Clinic",
+          "package": "Balanced service",
+          "shiftsRemaining": 11,
+        },
+      ],
+      "demand": 6,
+      "deployments": {
+        "atlas": {
+          "adoption": 0,
+          "backlog": 0,
+          "maintenance": 100,
+        },
+        "ghost": {
+          "adoption": 0,
+          "backlog": 0,
+          "maintenance": 100,
+        },
+        "lumen": {
+          "adoption": 0,
+          "backlog": 0,
+          "maintenance": 100,
+        },
+      },
+      "employees": [
+        {
+          "fatigue": 3,
+          "id": "ada",
+          "morale": 70,
+          "name": "Ada",
+        },
+        {
+          "fatigue": 3,
+          "id": "jun",
+          "morale": 70,
+          "name": "Jun",
+        },
+        {
+          "fatigue": 3,
+          "id": "sable",
+          "morale": 70,
+          "name": "Sable",
+        },
+        {
+          "fatigue": 3,
+          "id": "ion",
+          "morale": 70,
+          "name": "Ion",
+        },
+      ],
+      "hosting": 0,
+      "incidentChains": {
+        "evaluation": {
+          "charged": false,
+          "episodes": 0,
+          "stage": "clear",
+          "warnedAt": 0,
+        },
+        "heat": {
+          "charged": false,
+          "episodes": 0,
+          "stage": "warning",
+          "warnedAt": 1,
+        },
+        "rights": {
+          "charged": false,
+          "episodes": 0,
+          "stage": "clear",
+          "warnedAt": 0,
+        },
+        "support": {
+          "charged": false,
+          "episodes": 0,
+          "stage": "clear",
+          "warnedAt": 0,
+        },
+      },
+      "incidentCost": 0,
+      "income": 4,
+      "infrastructure": 0,
+      "operations": {
+        "consulting": 4,
+        "income": 0,
+        "inferenceAvailable": 0,
+        "inferenceDemand": 0,
+        "inferenceUsed": 0,
+        "projects": [],
+        "supportCapacity": 4,
+        "supportDemand": 0,
+      },
+      "outcome": null,
+      "payroll": 12,
+      "power": 2,
+      "report": [
+        "Research +5; 5/38.",
+        "Income 4k; payroll 12k; power 2k; hosting 0k; infrastructure 0k; contract service 0k.",
+        "Overheating: warning. Active training demand exceeds cooling. Response: 20k. Unresolved incidents are not charged again.",
+      ],
+      "researchGain": 5,
+      "shift": 1,
+      "target": 38,
+      "throughput": 4,
+    },
+    "closingCashChange": -21,
+    "command": "cooling",
+    "cost": 20,
+    "message": "Cooling capacity increased by four.",
+    "progressChange": 2,
+  },
+}
+`;
