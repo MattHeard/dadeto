@@ -26,19 +26,14 @@ async function load() {
     }
   );
   if (!response.ok) {
-    status.textContent = billingError(
-      response.status,
-      (await response.json().catch(() => null))?.error
-    );
+    const body = await response.json().catch(() => null);
+    status.textContent = billingError(response.status, body?.error);
     return;
   }
   const result = await response.json();
   status.textContent = '';
-  showOverview(
-    document.querySelector('.billing-overview'),
-    result.summary,
-    true
-  );
+  const overview = document.querySelector('.billing-overview');
+  showOverview(overview, result.summary, true);
   document.querySelector('#offers').hidden = false;
   await startCheckout(result, getBillingToken, { createBillingController, bindEffectBoundary });
 }
