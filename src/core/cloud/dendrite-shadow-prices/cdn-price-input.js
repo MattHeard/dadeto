@@ -168,6 +168,7 @@ export function buildCdnPriceInput(bytes, digest) {
     billedUsage.push({ meter, quantity });
   }
 
+  if (!intents.length) throw new RangeError('No successful CDN reader intents');
   const input = reconcileDendriteUsage({
     billingEvidence: `cdn:${observationDate}:${cutoff}:sha256:${digest}`,
     observationDate,
@@ -194,7 +195,8 @@ export function prepareDailyInput(bytes, digest) {
   } catch (error) {
     if (
       !(error instanceof RangeError) ||
-      !error.message.startsWith('Incomplete or overallocated billing for ')
+      (error.message !== 'No successful CDN reader intents' &&
+        !error.message.startsWith('Incomplete or overallocated billing for '))
     )
       throw error;
     const { valuationDate, sourceCommit, observationDate } = JSON.parse(

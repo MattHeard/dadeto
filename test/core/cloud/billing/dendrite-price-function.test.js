@@ -691,6 +691,13 @@ test('unreconciled CDN evidence leaves only independently modeled handlers', asy
     true
   );
   expect(daily.unpricedIntents).toContain('browse-story-index');
+  evidence.reader.unclassifiedCacheLookups = 0;
+  evidence.reader.intents = {};
+  const quietDay = serialize(prepare());
+  expect(verifyHandlerQuotes(quietDay, day, handlers)).toBe(handlers.length);
+  expect(JSON.parse(quietDay).entries.every(entry => !entry.observed)).toBe(
+    true
+  );
   evidence.reader.schemaVersion = 0;
   expect(prepare).toThrow(TypeError);
 });
