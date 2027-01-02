@@ -15,7 +15,10 @@ import {
 } from '../mosslight-valley/pagePresenter.js';
 import { registerMosslightTools as registerGameTools } from '../mosslight-valley/webmcp.js';
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
-import { migratePersonnel, validPersonnel } from './personnel.js';
+import {
+  migratePersonnel,
+  parsePersonnel,
+} from '../../../../logic/boundary/browser/game/neon-covenant/personnel.js';
 import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import {
   migratePrograms,
@@ -71,7 +74,7 @@ export function validLabSave(state) {
     lab &&
       (state.audioMuted === undefined ||
         typeof state.audioMuted === 'boolean') &&
-      validPersonnel(lab) &&
+      parsePersonnel(lab).ok &&
       lab.rulesVersion === 11 &&
       parseDistress(lab, state.world.day).ok &&
       parseCampaignAct(lab.campaignAct, state.world.day).ok &&

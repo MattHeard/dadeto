@@ -12,7 +12,7 @@ import { createLab, manageLab, endShift, forecast } from './management.js';
 import { labEntries, labMenuRows } from './controls.js';
 import { availableContractPackages } from '../../../../logic/core/browser/game/neon-covenant/contracts.js';
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
-import { employeeThoughts } from './personnel.js';
+import { employeeThoughts } from '../../../../logic/core/browser/game/neon-covenant/personnel.js';
 import {
   forecastShift,
   forecastPages,

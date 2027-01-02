@@ -12,10 +12,8 @@ import {
   forecastPages,
 } from '../../../../src/core/browser/game/neon-covenant/forecast.js';
 import { createIncidentChains } from '../../../../src/logic/core/browser/game/neon-covenant/incidents.js';
-import {
-  migratePersonnel,
-  employeeThoughts,
-} from '../../../../src/core/browser/game/neon-covenant/personnel.js';
+import { migratePersonnel } from '../../../../src/logic/boundary/browser/game/neon-covenant/personnel.js';
+import { employeeThoughts } from '../../../../src/logic/core/browser/game/neon-covenant/personnel.js';
 import { migrateInfrastructure } from '../../../../src/logic/core/browser/game/neon-covenant/infrastructure.js';
 import { migrateContracts } from '../../../../src/logic/boundary/browser/game/neon-covenant/contracts.js';
 import { migrateCampaignAct } from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';
