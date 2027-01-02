@@ -1,13 +1,14 @@
-import { expect, test } from '@jest/globals';
-import { createNeonState } from '../../../../src/core/browser/game/neon-covenant/simulation.js';
-import { manageLab } from '../../../../src/core/browser/game/neon-covenant/management.js';
-import { readableLabPages } from '../../../../src/logic/core/browser/game/neon-covenant/reportPages.js';
 import {
+  manageLab,
   forecastShift,
   forecastPages,
   compareOrder,
   comparisonPages,
-} from '../../../../src/core/browser/game/neon-covenant/forecast.js';
+} from '../../../../src/core/browser/game/neon-covenant/management.js';
+import { expect, test } from '@jest/globals';
+import { createNeonState } from '../../../../src/core/browser/game/neon-covenant/simulation.js';
+
+import { readableLabPages } from '../../../../src/logic/core/browser/game/neon-covenant/reportPages.js';
 
 test('shift previews, repair comparisons and paginated choices leave the ledger untouched', () => {
   const state = manageLab(createNeonState(), 'contract:clinic');

@@ -1,4 +1,12 @@
 import {
+  createLab,
+  manageLab,
+  forecast,
+  endShift,
+  forecastShift,
+  compareOrder,
+} from '../../../../src/core/browser/game/neon-covenant/management.js';
+import {
   DEPLOYMENT_PROFILES,
   OPERATING_RULES,
 } from '../../../../src/logic/core/browser/game/neon-covenant/operationsContent.js';
@@ -20,12 +28,7 @@ import {
   createNeonState,
   stepNeon,
 } from '../../../../src/core/browser/game/neon-covenant/simulation.js';
-import {
-  createLab,
-  manageLab,
-  forecast,
-  endShift,
-} from '../../../../src/core/browser/game/neon-covenant/management.js';
+
 import { createPrograms } from '../../../../src/logic/core/browser/game/neon-covenant/research.js';
 import { migrateInfrastructure } from '../../../../src/logic/core/browser/game/neon-covenant/infrastructure.js';
 import { migrateContracts } from '../../../../src/logic/boundary/browser/game/neon-covenant/contracts.js';
@@ -34,10 +37,7 @@ import { migrateDistress } from '../../../../src/logic/boundary/browser/game/neo
 import { migratePlanning } from '../../../../src/logic/boundary/browser/game/neon-covenant/planning.js';
 import { migrateEvaluations } from '../../../../src/logic/boundary/browser/game/neon-covenant/evaluation.js';
 import { migrateRelationships } from '../../../../src/core/browser/game/neon-covenant/relationships.js';
-import {
-  forecastShift,
-  compareOrder,
-} from '../../../../src/core/browser/game/neon-covenant/forecast.js';
+
 import {
   validLabSave,
   createNeonRuntime,

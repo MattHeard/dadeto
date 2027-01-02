@@ -1,4 +1,14 @@
 import {
+  createLab,
+  manageLab,
+  endShift,
+  forecast,
+  forecastShift,
+  forecastPages,
+  comparisonPages,
+  compareOrder,
+} from './management.js';
+import {
   createWorld,
   movePlayer,
 } from '../../../../logic/core/browser/game/mosslight-valley/world.js';
@@ -8,7 +18,7 @@ import {
   openDialogue,
   advanceDialogue,
 } from '../../../../logic/core/browser/game/mosslight-valley/dialogue.js';
-import { createLab, manageLab, endShift, forecast } from './management.js';
+
 import { labEntries, labMenuRows } from './controls.js';
 import { availableContractPackages } from '../../../../logic/core/browser/game/neon-covenant/contracts.js';
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
@@ -17,12 +27,7 @@ import {
   labReportLines,
   readableLabPages,
 } from '../../../../logic/core/browser/game/neon-covenant/reportPages.js';
-import {
-  forecastShift,
-  forecastPages,
-  comparisonPages,
-  compareOrder,
-} from './forecast.js';
+
 import {
   researchOptions,
   researchPages,

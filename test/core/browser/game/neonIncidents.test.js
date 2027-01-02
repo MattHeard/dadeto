@@ -1,16 +1,15 @@
+import {
+  endShift,
+  manageLab,
+  forecastShift,
+  forecastPages,
+} from '../../../../src/core/browser/game/neon-covenant/management.js';
 import { parseIncidentChains } from '../../../../src/logic/boundary/browser/game/neon-covenant/incidents.js';
 import {
   createNeonState,
   stepNeon,
 } from '../../../../src/core/browser/game/neon-covenant/simulation.js';
-import {
-  endShift,
-  manageLab,
-} from '../../../../src/core/browser/game/neon-covenant/management.js';
-import {
-  forecastShift,
-  forecastPages,
-} from '../../../../src/core/browser/game/neon-covenant/forecast.js';
+
 import { createIncidentChains } from '../../../../src/logic/core/browser/game/neon-covenant/incidents.js';
 import { migratePersonnel } from '../../../../src/logic/boundary/browser/game/neon-covenant/personnel.js';
 import { employeeThoughts } from '../../../../src/logic/core/browser/game/neon-covenant/personnel.js';

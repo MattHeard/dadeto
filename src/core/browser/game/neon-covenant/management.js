@@ -1,3 +1,4 @@
+import { createForecaster } from '../../../../logic/core/browser/game/neon-covenant/forecast.js';
 import { parseContractOffer } from '../../../../logic/boundary/browser/game/neon-covenant/contracts.js';
 import { parseIncidentOrder } from '../../../../logic/boundary/browser/game/neon-covenant/incidents.js';
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
@@ -135,7 +136,7 @@ export function createLab() {
 /**
  * Compute transparent shift costs and bottlenecks.
  * @param {Record<string, any> & Parameters<typeof deploymentForecast>[0] & {teams:{research:number}}} lab Current ledger.
- * @returns {Record<string, any> & Parameters<typeof settleIncidents>[1]} Shift operating forecast.
+ * @returns {import('../../../../logic/core/browser/game/neon-covenant/forecast.js').Flow & Record<string, any> & Parameters<typeof settleIncidents>[1]} Shift operating forecast.
  */
 export function forecast(lab) {
   const project = LAB_CONTENT.projects[lab.focus];
@@ -474,3 +475,11 @@ function withRelationshipBonds(world, lab, day) {
     day,
   };
 }
+
+export const { forecastShift, forecastPages, compareOrder, comparisonPages } =
+  createForecaster({
+    read: state => ({ lab: state.lab, world: state.world, toast: state.toast }),
+    forecast,
+    manageLab,
+    endShift,
+  });

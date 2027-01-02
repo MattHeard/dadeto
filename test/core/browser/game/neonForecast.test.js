@@ -1,3 +1,11 @@
+import {
+  endShift,
+  manageLab,
+  forecastShift,
+  compareOrder,
+  forecastPages,
+  comparisonPages,
+} from '../../../../src/core/browser/game/neon-covenant/management.js';
 import { wrapDialogueText } from '../../../../src/logic/core/browser/game/mosslight-valley/dialogueRows.js';
 import {
   createNeonState,
@@ -5,16 +13,7 @@ import {
   renderNeon,
 } from '../../../../src/core/browser/game/neon-covenant/simulation.js';
 import { createDeployments } from '../../../../src/logic/core/browser/game/neon-covenant/operations.js';
-import {
-  endShift,
-  manageLab,
-} from '../../../../src/core/browser/game/neon-covenant/management.js';
-import {
-  forecastShift,
-  compareOrder,
-  forecastPages,
-  comparisonPages,
-} from '../../../../src/core/browser/game/neon-covenant/forecast.js';
+
 import {
   labEntries,
   labMenuRows,
