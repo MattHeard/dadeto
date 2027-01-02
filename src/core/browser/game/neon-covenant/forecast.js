@@ -1,6 +1,6 @@
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { endShift, forecast, manageLab } from './management.js';
-import { wrapDialogueText } from '../mosslight-valley/renderer.js';
+import { readableLabPages } from '../../../../logic/core/browser/game/neon-covenant/reportPages.js';
 import { hostingCost } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { contractTerms as forecastTerms } from '../../../../logic/core/browser/game/neon-covenant/contracts.js';
 
@@ -242,31 +242,4 @@ export function comparisonPages(state, command) {
     },
   ]);
   return pages;
-}
-
-/**
- * Measure report prose once for forecasts and settlement pagination.
- * @param {string[]} report Complete explanatory paragraphs.
- * @returns {string[]} Consecutive bounded rows with no clipped words.
- */
-export function labReportLines(report) {
-  return report.flatMap(text => wrapDialogueText(text, 28));
-}
-
-/**
- * Paginate measured text shared by forecasts and settlement explanations.
- * @param {{text: string, choices?: Record<string, any>[]}[]} nodes Unbounded authored paragraphs.
- * @param {number} [rowLimit] Rows per page, reserving space for choice controls when needed.
- * @returns {{text: string, choices?: Record<string, any>[]}[]} Complete bounded dialogue nodes.
- */
-export function readableLabPages(nodes, rowLimit = 6) {
-  return nodes.flatMap(node => {
-    const rows = labReportLines([node.text]);
-    const pages =
-      /** @type {{text: string, choices?: Record<string, any>[]}[]} */ ([]);
-    for (let start = 0; start < rows.length; start += rowLimit)
-      pages.push({ text: rows.slice(start, start + rowLimit).join(' ') });
-    if (node.choices) pages[pages.length - 1].choices = node.choices;
-    return pages;
-  });
 }

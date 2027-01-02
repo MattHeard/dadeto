@@ -1,3 +1,4 @@
+import { wrapDialogueText } from '../../../../src/logic/core/browser/game/mosslight-valley/dialogueRows.js';
 import {
   createNeonState,
   stepNeon,
@@ -18,7 +19,6 @@ import {
   labEntries,
   labMenuRows,
 } from '../../../../src/core/browser/game/neon-covenant/controls.js';
-import { wrapDialogueText } from '../../../../src/core/browser/game/mosslight-valley/renderer.js';
 import { createNeonRuntime } from '../../../../src/core/browser/game/neon-covenant/neonCovenant.js';
 
 /**

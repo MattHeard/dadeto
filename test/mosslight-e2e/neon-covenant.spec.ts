@@ -1278,7 +1278,7 @@ for (const embedded of [false, true]) {
         ];
         const state = JSON.parse(saves.slots[saves.activeSlot ?? 0]).state;
         const { wrapDialogueText } = await import(
-          '/core/browser/game/mosslight-valley/renderer.js'
+          '/logic/core/browser/game/mosslight-valley/dialogueRows.js'
         );
         return state.dialogue.lines.every(
           (line: any) => wrapDialogueText(line.text, 140).length <= 6
@@ -1417,7 +1417,7 @@ for (const embedded of [false, true]) {
         ];
         const state = JSON.parse(saves.slots[saves.activeSlot ?? 0]).state;
         const { wrapDialogueText } = await import(
-          '/core/browser/game/mosslight-valley/renderer.js'
+          '/logic/core/browser/game/mosslight-valley/dialogueRows.js'
         );
         return state.dialogue.lines.every(
           (line: any) => wrapDialogueText(line.text).length <= 6
@@ -1581,7 +1581,7 @@ for (const embedded of [false, true]) {
         ];
         const state = JSON.parse(root.slots[root.activeSlot ?? 0]).state;
         const { wrapDialogueText } = await import(
-          '/core/browser/game/mosslight-valley/renderer.js'
+          '/logic/core/browser/game/mosslight-valley/dialogueRows.js'
         );
         return state.dialogue.lines.every(
           (line: any) => wrapDialogueText(line.text).length <= 6

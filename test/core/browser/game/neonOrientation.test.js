@@ -11,10 +11,8 @@ import {
   orientationStage,
   orientationOrder,
 } from '../../../../src/logic/core/browser/game/neon-covenant/orientation.js';
-import {
-  forecastShift,
-  labReportLines,
-} from '../../../../src/core/browser/game/neon-covenant/forecast.js';
+import { labReportLines } from '../../../../src/logic/core/browser/game/neon-covenant/reportPages.js';
+import { forecastShift } from '../../../../src/core/browser/game/neon-covenant/forecast.js';
 import {
   createNeonRuntime,
   validLabSave,

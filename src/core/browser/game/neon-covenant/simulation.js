@@ -14,11 +14,13 @@ import { availableContractPackages } from '../../../../logic/core/browser/game/n
 import { LAB_CONTENT } from '../../../../logic/core/browser/game/neon-covenant/content.js';
 import { employeeThoughts } from '../../../../logic/core/browser/game/neon-covenant/personnel.js';
 import {
+  labReportLines,
+  readableLabPages,
+} from '../../../../logic/core/browser/game/neon-covenant/reportPages.js';
+import {
   forecastShift,
   forecastPages,
   comparisonPages,
-  labReportLines,
-  readableLabPages,
   compareOrder,
 } from './forecast.js';
 import {

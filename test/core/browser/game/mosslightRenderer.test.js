@@ -1,10 +1,10 @@
+import { wrapDialogueText } from '../../../../src/logic/core/browser/game/mosslight-valley/dialogueRows.js';
 import { jest } from '@jest/globals';
 import { CONTENT } from '../../../../src/logic/core/browser/game/mosslight-valley/content.js';
 import { createSimulation } from '../../../../src/core/browser/game/mosslight-valley/simulation.js';
 import {
   drawGameFrame,
   toFramePayload,
-  wrapDialogueText,
   wrapMenuRows,
 } from '../../../../src/core/browser/game/mosslight-valley/renderer.js';
 import { startBattle } from '../../../../src/logic/core/browser/game/mosslight-valley/combat.js';
