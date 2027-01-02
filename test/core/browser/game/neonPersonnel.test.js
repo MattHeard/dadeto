@@ -82,7 +82,7 @@ test('named staffing preserves payroll and requires an explicit donor', () => {
     'Ion',
   ]);
   expect(personnelTeams(state.lab.employees)).toEqual(state.lab.teams);
-  expect(validPersonnel(state.lab)).toBe(true);
+  expect(parsePersonnel(state.lab).ok).toBe(true);
   expect(manageLab(state, 'team:service').lab).toEqual(state.lab);
   const assigned = manageLab(state, 'assign:jun:service');
   expect(assigned.lab.employees.find(person => person.id === 'jun').role).toBe(
@@ -92,7 +92,7 @@ test('named staffing preserves payroll and requires an explicit donor', () => {
     'research'
   );
   expect(assigned.lab.decisions).toBe(5);
-  expect(validPersonnel(assigned.lab)).toBe(true);
+  expect(parsePersonnel(assigned.lab).ok).toBe(true);
   expect(manageLab(assigned, 'assign:jun:service').lab).toEqual(assigned.lab);
   for (const command of [
     'assign:missing:safety',
@@ -224,13 +224,14 @@ test('invalid old and current rosters cannot be silently repaired on import', ()
     [{ ...good.employees[0], morale: -1 }],
     [{ ...good.employees[0], morale: 101 }],
   ]) {
-    expect(validPersonnel({ ...good, employees })).toBe(false);
+    expect(parsePersonnel({ ...good, employees }).ok).toBe(false);
   }
-  expect(validPersonnel({ ...good, rulesVersion: 12 })).toBe(false);
-  expect(validPersonnel({ ...good, hired: 9 })).toBe(false);
-  expect(validPersonnel({ ...good, teams: null })).toBe(false);
+  expect(parsePersonnel({ ...good, rulesVersion: 12 }).ok).toBe(false);
+  expect(parsePersonnel({ ...good, hired: 9 }).ok).toBe(false);
+  expect(parsePersonnel({ ...good, teams: null }).ok).toBe(false);
   expect(
-    validPersonnel({ ...good, teams: { research: 1, safety: 1, service: 2 } })
+    parsePersonnel({ ...good, teams: { research: 1, safety: 1, service: 2 } })
+      .ok
   ).toBe(false);
 });
 
@@ -339,7 +340,3 @@ test('the real eight-button menus expose individual roles and all six candidates
   expect(state.lab.decisions).toBe(before);
   expect(state.menu).toBeNull();
 });
-
-function validPersonnel(lab) {
-  return parsePersonnel(lab).ok;
-}
