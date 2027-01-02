@@ -568,3 +568,233 @@ exports[`shift previews, repair comparisons and paginated choices leave the ledg
   },
 }
 `;
+
+exports[`specific forecast advice, warning text and resolution match the settlement 1`] = `
+[
+  {
+    "constraint": {
+      "advice": "Low morale reduces research yield. Arrange recovery or protect the next shift.",
+      "kind": "morale",
+    },
+    "deadlines": [],
+    "details": [
+      {
+        "text": "Ion: projected fatigue 3, morale 46. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+    ],
+  },
+  {
+    "constraint": {
+      "advice": "Cooling limits throughput. Repair cooling before adding more compute.",
+      "kind": "cooling",
+    },
+    "deadlines": [],
+    "details": [
+      {
+        "text": "Ion: projected fatigue 3, morale 70. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+      {
+        "text": "Overheating: warning. Active training demand exceeds cooling. Response: 20k. Assign staff or repair the cause. A full warning settlement precedes",
+      },
+      {
+        "text": "escalation; unresolved incidents are charged only once.",
+      },
+    ],
+  },
+  {
+    "constraint": {
+      "advice": "Compute limits throughput. More racks help only while cooling has spare capacity.",
+      "kind": "compute",
+    },
+    "deadlines": [],
+    "details": [
+      {
+        "text": "Ion: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+    ],
+  },
+  {
+    "constraint": {
+      "advice": "No researchers are assigned. Move a named employee into research; hardware alone cannot start training.",
+      "kind": "staffing",
+    },
+    "deadlines": [],
+    "details": [
+      {
+        "text": "Sable: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+      {
+        "text": "Ion: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+    ],
+  },
+  {
+    "constraint": {
+      "advice": "Training is complete. Evaluate the current checkpoint and release, or select a new program.",
+      "kind": "checkpoint",
+    },
+    "deadlines": [],
+    "details": [
+      {
+        "text": "Sable: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+      {
+        "text": "Ion: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+    ],
+  },
+  {
+    "constraint": {
+      "advice": "Inference shares the smaller of compute and cooling after training. Repair the limiting capacity, reduce local demand or defer training.",
+      "kind": "inference",
+    },
+    "deadlines": [],
+    "details": [
+      {
+        "text": "Sable: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+      {
+        "text": "Ion: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+      {
+        "text": "Atlas / clinic triage: 200 users, adoption 100%, reliability 66%. Invoice 10k of 16k contracted maximum. Inference shares the smaller of compute and cooling after",
+      },
+      {
+        "text": "training. Repair the limiting capacity, reduce local demand or defer training.",
+      },
+      {
+        "text": "Evaluation gap: warning. Research has no evaluator, or a deployed checkpoint lacks current evidence. Response: 6k. Assign staff or repair the cause. A full",
+      },
+      {
+        "text": "warning settlement precedes escalation; unresolved incidents are charged only once.",
+      },
+    ],
+  },
+  {
+    "constraint": {
+      "advice": "Hardware meets the current research demand. Extra hardware alone adds no progress; staffing or a different program changes demand.",
+      "kind": "demand",
+    },
+    "deadlines": [],
+    "details": [
+      {
+        "text": "Sable: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+      {
+        "text": "Ion: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+    ],
+  },
+  {
+    "constraint": {
+      "advice": "Hardware meets the current research demand. Extra hardware alone adds no progress; staffing or a different program changes demand.",
+      "kind": "demand",
+    },
+    "deadlines": [
+      {
+        "clawback": 14,
+        "delivery": false,
+        "id": "clinic",
+        "missed": true,
+        "name": "Night Clinic",
+        "package": "Balanced service",
+        "shiftsRemaining": 0,
+      },
+    ],
+    "details": [
+      {
+        "text": "Sable: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+      {
+        "text": "Ion: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+      {
+        "text": "Night Clinic: deadline expires this shift. Clawback 14k and trust loss are included in closing cash and trust.",
+      },
+    ],
+  },
+  {
+    "constraint": {
+      "advice": "Training is complete. Evaluate the current checkpoint and release, or select a new program.",
+      "kind": "checkpoint",
+    },
+    "deadlines": [
+      {
+        "clawback": 14,
+        "delivery": true,
+        "id": "clinic",
+        "missed": false,
+        "name": "Night Clinic",
+        "package": "Balanced service",
+        "shiftsRemaining": 0,
+      },
+    ],
+    "details": [
+      {
+        "text": "Sable: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+      {
+        "text": "Ion: projected fatigue 3, morale 72. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+      },
+      {
+        "text": "Night Clinic: delivered this shift. Its daily contract revenue begins with the following settlement.",
+      },
+      {
+        "text": "Atlas / clinic triage: 200 users, adoption 100%, reliability 100%. Invoice 16k of 16k contracted maximum. Service can earn its full contracted maximum",
+      },
+      {
+        "text": "this shift.",
+      },
+      {
+        "text": "Evaluation gap: warning. Research has no evaluator, or a deployed checkpoint lacks current evidence. Response: 6k. Assign staff or repair the cause. A full",
+      },
+      {
+        "text": "warning settlement precedes escalation; unresolved incidents are charged only once.",
+      },
+    ],
+  },
+]
+`;
+
+exports[`specific forecast advice, warning text and resolution match the settlement 2`] = `
+[
+  {
+    "text": "SHIFT 2 FORECAST. Closing cash 142k (-29k change). Income 4k, payroll 12k, power 1k, hosting 0k, infrastructure 0k, contract service 0k. Reading this",
+  },
+  {
+    "text": "forecast costs no attention and never ends a shift.",
+  },
+  {
+    "text": "Research +1, checkpoint 2/38. Throughput 1/12. Constraint: cooling. Cooling limits throughput. Repair cooling before adding more compute.",
+  },
+  {
+    "text": "After settlement: morale 33, risk 25, trust 37. Warning: this shift incurs 20k incident remediation. Repair the warned causes before settling.",
+  },
+  {
+    "text": "Ada: projected fatigue 20, morale 33. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+  },
+  {
+    "text": "Jun: projected fatigue 20, morale 33. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+  },
+  {
+    "text": "Sable: projected fatigue 20, morale 33. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+  },
+  {
+    "text": "Ion: projected fatigue 20, morale 33. Protected shifts and recovery reduce fatigue. Talk to this colleague about current concerns.",
+  },
+  {
+    "text": "Overheating: incident. Active training demand exceeds cooling. Response: 20k. Assign staff or repair the cause. A full warning settlement precedes",
+  },
+  {
+    "text": "escalation; unresolved incidents are charged only once.",
+  },
+]
+`;
+
+exports[`specific forecast advice, warning text and resolution match the settlement 3`] = `
+[
+  {
+    "text": "NO ORDER COMMITTED. Choose a named recruit at the staff console. Cash, attention and shift are unchanged.",
+  },
+]
+`;
