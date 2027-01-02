@@ -63,7 +63,7 @@ import {
   advanceDistress,
   rescueOrder,
 } from '../../../../logic/core/browser/game/neon-covenant/distress.js';
-import { createPlanning } from './planning.js';
+import { createPlanning } from '../../../../logic/core/browser/game/neon-covenant/planning.js';
 import { settleScenario } from '../../../../logic/core/browser/game/neon-covenant/scenarios.js';
 
 /**

@@ -32,7 +32,7 @@ import { createPrograms } from '../../../../src/logic/core/browser/game/neon-cov
 import { forecastShift } from '../../../../src/core/browser/game/neon-covenant/forecast.js';
 import { migrateCampaignAct } from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';
 import { migrateDistress } from '../../../../src/logic/boundary/browser/game/neon-covenant/distress.js';
-import { migratePlanning } from '../../../../src/core/browser/game/neon-covenant/planning.js';
+import { migratePlanning } from '../../../../src/logic/boundary/browser/game/neon-covenant/planning.js';
 
 /**
  * Make a convenient isolated lab campaign.

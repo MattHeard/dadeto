@@ -2068,3 +2068,39 @@ for (const profile of [
     }
   });
 }
+
+for (const action of ['undo', 'clear']) {
+  test(`Planning Desk ${action} restores staffing and attention after reload`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('/neon-covenant/');
+    await expect
+      .poll(async () => (await labState(page))?.lab?.rulesVersion)
+      .toBe(11);
+    await tap(page, 'b');
+    const before = await labState(page);
+    await tap(page, 'x');
+    await selectPersonnelRow(page, 'page:recruitment');
+    await selectPersonnelRow(page, 'page:employee:jun');
+    await selectPersonnelRow(page, 'assign:jun:safety');
+    const assigned = await labState(page);
+    expect(assigned.lab.planning.orders).toHaveLength(1);
+    expect(assigned.lab.decisions).toBe(before.lab.decisions - 1);
+    await page.reload();
+    await expect
+      .poll(async () => (await labState(page))?.lab?.planning?.orders)
+      .toEqual(assigned.lab.planning.orders);
+    await selectPersonnelRow(page, 'page:planning');
+    await selectPersonnelRow(page, `plan:${action}`);
+    const restored = await labState(page);
+    expect(restored.lab.planning.orders).toEqual([]);
+    expect(restored.lab.teams).toEqual(before.lab.teams);
+    expect(restored.lab.employees).toEqual(before.lab.employees);
+    expect(restored.lab.decisions).toBe(before.lab.decisions);
+    expect(restored.world.day).toBe(before.world.day);
+    expect(await labSaveIsValid(page)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
