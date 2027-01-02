@@ -86,6 +86,9 @@ test('records only a reversible decision with exactly one attention spent', () =
   const lab = freshLab();
   for (const command of [
     'assign:ada:service:extra',
+    'other:refurbished',
+    'other:ada:service',
+    'other:size:compact',
     'assign:missing:service',
     'assign:ada:invalid',
     'configure:size:standard',
@@ -237,4 +240,68 @@ test('bounds draft size and upgrades only rules ten', () => {
   });
   for (const state of [{}, upgraded])
     expect(migratePlanning(state)).toBe(state);
+});
+
+test('accepts empty drafts without requiring a roster', () => {
+  expect(parsePlanning({ planning: { orders: [] } })).toEqual({
+    ok: true,
+    value: { orders: [] },
+  });
+});
+
+test('restores only the assigned employee and checks both roles', () => {
+  const lab = freshLab();
+  const order = parseDraftCommand(lab, 'assign:ada:safety');
+  lab.employees[0].role = 'safety';
+  lab.teams = { research: 0, safety: 1, service: 1 };
+  lab.planning.orders = [order];
+  expect(undoPlanningOrder({ lab }).lab.employees).toEqual(
+    freshLab().employees
+  );
+  for (const changes of [
+    { extra: 1 },
+    { from: 'bad' },
+    { to: 'bad' },
+    { employee: 1 },
+  ]) {
+    const entry = { ...order, ...changes };
+    lab.employees = [{ id: entry.employee, role: entry.to }];
+    lab.planning.orders = [entry];
+    expect(parsePlanning(lab).ok).toBe(false);
+  }
+  lab.employees = [null];
+  lab.planning.orders = [order];
+  expect(parsePlanning(lab).ok).toBe(false);
+});
+
+test('projects settings independently for every program', () => {
+  const lab = freshLab();
+  const order = parseDraftCommand(lab, 'configure:size:compact');
+  for (const project of ['atlas', 'ghost', 'lumen']) {
+    lab.planning.orders.push({ ...order, project });
+    lab.programs[project] = { settings: { size: 'compact' } };
+  }
+  expect(parsePlanning(lab).ok).toBe(true);
+  const to = ['compact'];
+  lab.planning.orders = [{ ...order, to }];
+  lab.programs.atlas.settings.size = to;
+  expect(parsePlanning(lab).ok).toBe(false);
+  lab.planning.orders = [order];
+  for (const program of [{}, undefined]) {
+    lab.programs.atlas = program;
+    expect(parsePlanning(lab).ok).toBe(false);
+  }
+});
+
+test('rejects disguised purchases and equipment above the installation limit', () => {
+  const lab = freshLab();
+  lab.compute = 8;
+  lab.infrastructure.refurbished = 1;
+  lab.planning.orders = [{ kind: 'forged', id: 'refurbished', countBefore: 0 }];
+  expect(parsePlanning(lab).ok).toBe(false);
+  lab.infrastructure.refurbished = 3;
+  lab.planning.orders = [
+    { kind: 'infrastructure', id: 'refurbished', countBefore: 2 },
+  ];
+  expect(parsePlanning(lab).ok).toBe(false);
 });

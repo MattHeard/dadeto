@@ -77,9 +77,9 @@ export function parsePlanning(raw) {
   /** @type {Map<string,string>} */
   const settings = new Map();
   const counts = { ...lab.infrastructure };
-  let { compute, cooling } = lab;
+  const capacity = { compute: lab.compute, cooling: lab.cooling };
   for (const entry of [...orders].reverse()) {
-    if (!entry || typeof entry !== 'object') return failure;
+    if (!entry) return failure;
     const fields = Object.keys(entry).length;
     if (entry.kind === 'assignment') {
       const { employee, from, to } = entry;
@@ -124,16 +124,13 @@ export function parsePlanning(raw) {
       )
         return failure;
       const option = INFRASTRUCTURE[id];
-      if (
-        counts[id] !== countBefore + 1 ||
-        countBefore >= option.limit ||
-        !(compute >= option.compute) ||
-        !(cooling >= option.cooling)
-      )
+      if (counts[id] !== countBefore + 1 || countBefore >= option.limit)
         return failure;
       counts[id] = countBefore;
-      compute -= option.compute;
-      cooling -= option.cooling;
+      for (const resource of /** @type {const} */ (['compute', 'cooling'])) {
+        if (!(capacity[resource] >= option[resource])) return failure;
+        capacity[resource] -= option[resource];
+      }
     } else return failure;
     value.orders.unshift({ ...entry });
   }
