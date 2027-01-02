@@ -26,7 +26,8 @@ import {
   deploymentDelivers,
   settleDeployments,
   deploymentOrder,
-} from './operations.js';
+} from '../../../../logic/core/browser/game/neon-covenant/operations.js';
+import { parseDeploymentOrder } from '../../../../logic/boundary/browser/game/neon-covenant/operations.js';
 import {
   createEvaluations,
   evaluationOrder,
@@ -132,7 +133,7 @@ export function createLab() {
 
 /**
  * Compute transparent shift costs and bottlenecks.
- * @param {Record<string, any>} lab Current ledger.
+ * @param {Record<string, any> & Parameters<typeof deploymentForecast>[0] & {teams:{research:number}}} lab Current ledger.
  * @returns {Record<string, any> & Parameters<typeof settleIncidents>[1]} Shift operating forecast.
  */
 export function forecast(lab) {
@@ -199,7 +200,7 @@ function purchase(lab, cost, apply) {
 
 /**
  * Execute one specific management instruction.
- * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0] & Parameters<typeof configureResearch>[0] & Parameters<typeof evaluationOrder>[0] & Parameters<typeof intervene>[0] & Parameters<typeof negotiateContract>[0]} lab Mutable cloned ledger.
+ * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0] & Parameters<typeof configureResearch>[0] & Parameters<typeof evaluationOrder>[0] & Parameters<typeof intervene>[0] & Parameters<typeof negotiateContract>[0] & Parameters<typeof deploymentOrder>[0] & Parameters<typeof forecast>[0]} lab Mutable cloned ledger.
  * @param {string} command Authored operation.
  * @param {number} day Current campaign shift.
  * @returns {string} Outcome message.
@@ -215,7 +216,10 @@ function operate(lab, command, day) {
     );
     return offer.ok ? negotiateContract(lab, offer.value) : offer.error;
   }
-  if (kind === 'service') return deploymentOrder(lab, command);
+  if (kind === 'service') {
+    const order = parseDeploymentOrder(command);
+    return order.ok ? deploymentOrder(lab, order.value) : order.error;
+  }
   if (kind === 'test') {
     const order = parseEvaluationOrder(lab.focus, command);
     return order.ok ? evaluationOrder(lab, order.value) : order.error;

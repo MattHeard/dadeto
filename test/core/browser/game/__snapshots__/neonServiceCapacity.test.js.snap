@@ -1,0 +1,454 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`charges only affordable and necessary work, preserving queue overflow 1`] = `
+[
+  {
+    "cash": 3,
+    "reply": "Need 4k credits. Service order rejected.",
+    "service": {
+      "adoption": 100,
+      "backlog": 13,
+      "maintenance": 99,
+    },
+  },
+  {
+    "cash": 0,
+    "reply": "atlas: triage completed for 4k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "service": {
+      "adoption": 100,
+      "backlog": 1,
+      "maintenance": 99,
+    },
+  },
+  {
+    "cash": 0,
+    "reply": "atlas: triage completed for 4k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 99,
+    },
+  },
+  {
+    "cash": 4,
+    "reply": "No service work is needed. Credits and attention unchanged.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 99,
+    },
+  },
+  {
+    "cash": 5,
+    "reply": "Need 6k credits. Service order rejected.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 99,
+    },
+  },
+  {
+    "cash": 0,
+    "reply": "atlas: maintain completed for 6k. Inspect tomorrow's users, reliability and invoice; no shift ended.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+  },
+  {
+    "cash": 6,
+    "reply": "No service work is needed. Credits and attention unchanged.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+  },
+  {
+    "cash": 10,
+    "reply": "Release this program before ordering service work.",
+    "service": {
+      "adoption": 100,
+      "backlog": 0,
+      "maintenance": 100,
+    },
+  },
+]
+`;
+
+exports[`shares 0 compute and 0 service workers at 100 maintenance 1`] = `
+{
+  "deliveries": [
+    false,
+    false,
+    false,
+  ],
+  "deployments": {
+    "atlas": {
+      "adoption": 10,
+      "backlog": 6,
+      "maintenance": 97,
+    },
+    "ghost": {
+      "adoption": 5,
+      "backlog": 1,
+      "maintenance": 97,
+    },
+    "lumen": {
+      "adoption": 15,
+      "backlog": 1,
+      "maintenance": 97,
+    },
+  },
+  "flow": {
+    "consulting": 0,
+    "income": 0,
+    "inferenceAvailable": 0,
+    "inferenceDemand": 3,
+    "inferenceUsed": 0,
+    "projects": [
+      {
+        "adoption": 20,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Inference shares the smaller of compute and cooling after training. Repair the limiting capacity, reduce local demand or defer training.",
+          "kind": "inference",
+        },
+        "id": "atlas",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 22,
+        "reliability": 0,
+        "revenue": 0,
+        "support": 3,
+        "supported": 0,
+        "users": 40,
+      },
+      {
+        "adoption": 15,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Inference shares the smaller of compute and cooling after training. Repair the limiting capacity, reduce local demand or defer training.",
+          "kind": "inference",
+        },
+        "id": "ghost",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 29,
+        "reliability": 0,
+        "revenue": 0,
+        "support": 1,
+        "supported": 0,
+        "users": 12,
+      },
+      {
+        "adoption": 25,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Inference shares the smaller of compute and cooling after training. Repair the limiting capacity, reduce local demand or defer training.",
+          "kind": "inference",
+        },
+        "id": "lumen",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 33,
+        "reliability": 0,
+        "revenue": 0,
+        "support": 1,
+        "supported": 0,
+        "users": 100,
+      },
+    ],
+    "supportCapacity": 0,
+    "supportDemand": 5,
+  },
+  "report": [
+    "atlas: 40 users, 20% adoption, 0% reliable; earned 0k of 22k maximum. Inference 1, support 3, queue 6; maintenance 97%.",
+    "ghost: 12 users, 15% adoption, 0% reliable; earned 0k of 29k maximum. Inference 1, support 1, queue 1; maintenance 97%.",
+    "lumen: 100 users, 25% adoption, 0% reliable; earned 0k of 33k maximum. Inference 1, support 1, queue 1; maintenance 97%.",
+  ],
+}
+`;
+
+exports[`shares 3 compute and 1 service workers at 100 maintenance 1`] = `
+{
+  "deliveries": [
+    true,
+    false,
+    true,
+  ],
+  "deployments": {
+    "atlas": {
+      "adoption": 36,
+      "backlog": 4,
+      "maintenance": 97,
+    },
+    "ghost": {
+      "adoption": 27,
+      "backlog": 1,
+      "maintenance": 97,
+    },
+    "lumen": {
+      "adoption": 45,
+      "backlog": 1,
+      "maintenance": 97,
+    },
+  },
+  "flow": {
+    "consulting": 0,
+    "income": 12,
+    "inferenceAvailable": 3,
+    "inferenceDemand": 3,
+    "inferenceUsed": 3,
+    "projects": [
+      {
+        "adoption": 20,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Assign service staff or triage the queue. More compute alone cannot answer clients.",
+          "kind": "support",
+        },
+        "id": "atlas",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 22,
+        "reliability": 80,
+        "revenue": 3,
+        "support": 3,
+        "supported": 2,
+        "users": 40,
+      },
+      {
+        "adoption": 15,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Assign service staff or triage the queue. More compute alone cannot answer clients.",
+          "kind": "support",
+        },
+        "id": "ghost",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 29,
+        "reliability": 80,
+        "revenue": 3,
+        "support": 1,
+        "supported": 0,
+        "users": 12,
+      },
+      {
+        "adoption": 25,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Assign service staff or triage the queue. More compute alone cannot answer clients.",
+          "kind": "support",
+        },
+        "id": "lumen",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 33,
+        "reliability": 80,
+        "revenue": 6,
+        "support": 1,
+        "supported": 0,
+        "users": 100,
+      },
+    ],
+    "supportCapacity": 4,
+    "supportDemand": 5,
+  },
+  "report": [
+    "atlas: 40 users, 20% adoption, 80% reliable; earned 3k of 22k maximum. Inference 1, support 3, queue 4; maintenance 97%.",
+    "ghost: 12 users, 15% adoption, 80% reliable; earned 3k of 29k maximum. Inference 1, support 1, queue 1; maintenance 97%.",
+    "lumen: 100 users, 25% adoption, 80% reliable; earned 6k of 33k maximum. Inference 1, support 1, queue 1; maintenance 97%.",
+  ],
+}
+`;
+
+exports[`shares 20 compute and 5 service workers at 12 maintenance 1`] = `
+{
+  "deliveries": [
+    true,
+    false,
+    true,
+  ],
+  "deployments": {
+    "atlas": {
+      "adoption": 40,
+      "backlog": 3,
+      "maintenance": 97,
+    },
+    "ghost": {
+      "adoption": 5,
+      "backlog": 0,
+      "maintenance": 9,
+    },
+    "lumen": {
+      "adoption": 50,
+      "backlog": 0,
+      "maintenance": 97,
+    },
+  },
+  "flow": {
+    "consulting": 15,
+    "income": 12,
+    "inferenceAvailable": 18,
+    "inferenceDemand": 3,
+    "inferenceUsed": 3,
+    "projects": [
+      {
+        "adoption": 20,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Users arrive after reliable service settlements. Extra hardware alone cannot skip adoption.",
+          "kind": "adoption",
+        },
+        "id": "atlas",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 22,
+        "reliability": 100,
+        "revenue": 4,
+        "support": 3,
+        "supported": 3,
+        "users": 40,
+      },
+      {
+        "adoption": 15,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Maintain this service. Extra compute cannot repair worn equipment.",
+          "kind": "maintenance",
+        },
+        "id": "ghost",
+        "inference": 1,
+        "maintenance": 12,
+        "maximumRevenue": 29,
+        "reliability": 20,
+        "revenue": 0,
+        "support": 1,
+        "supported": 1,
+        "users": 12,
+      },
+      {
+        "adoption": 25,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Users arrive after reliable service settlements. Extra hardware alone cannot skip adoption.",
+          "kind": "adoption",
+        },
+        "id": "lumen",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 33,
+        "reliability": 100,
+        "revenue": 8,
+        "support": 1,
+        "supported": 1,
+        "users": 100,
+      },
+    ],
+    "supportCapacity": 20,
+    "supportDemand": 5,
+  },
+  "report": [
+    "atlas: 40 users, 20% adoption, 100% reliable; earned 4k of 22k maximum. Inference 1, support 3, queue 3; maintenance 97%.",
+    "ghost: 12 users, 15% adoption, 20% reliable; earned 0k of 29k maximum. Inference 1, support 1, queue 0; maintenance 9%.",
+    "lumen: 100 users, 25% adoption, 100% reliable; earned 8k of 33k maximum. Inference 1, support 1, queue 0; maintenance 97%.",
+  ],
+}
+`;
+
+exports[`shares 20 compute and 5 service workers at 100 maintenance 1`] = `
+{
+  "deliveries": [
+    true,
+    false,
+    true,
+  ],
+  "deployments": {
+    "atlas": {
+      "adoption": 40,
+      "backlog": 3,
+      "maintenance": 97,
+    },
+    "ghost": {
+      "adoption": 30,
+      "backlog": 0,
+      "maintenance": 97,
+    },
+    "lumen": {
+      "adoption": 50,
+      "backlog": 0,
+      "maintenance": 97,
+    },
+  },
+  "flow": {
+    "consulting": 15,
+    "income": 16,
+    "inferenceAvailable": 18,
+    "inferenceDemand": 3,
+    "inferenceUsed": 3,
+    "projects": [
+      {
+        "adoption": 20,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Users arrive after reliable service settlements. Extra hardware alone cannot skip adoption.",
+          "kind": "adoption",
+        },
+        "id": "atlas",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 22,
+        "reliability": 100,
+        "revenue": 4,
+        "support": 3,
+        "supported": 3,
+        "users": 40,
+      },
+      {
+        "adoption": 15,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Users arrive after reliable service settlements. Extra hardware alone cannot skip adoption.",
+          "kind": "adoption",
+        },
+        "id": "ghost",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 29,
+        "reliability": 100,
+        "revenue": 4,
+        "support": 1,
+        "supported": 1,
+        "users": 12,
+      },
+      {
+        "adoption": 25,
+        "baseSupport": 1,
+        "bottleneck": {
+          "advice": "Users arrive after reliable service settlements. Extra hardware alone cannot skip adoption.",
+          "kind": "adoption",
+        },
+        "id": "lumen",
+        "inference": 1,
+        "maintenance": 100,
+        "maximumRevenue": 33,
+        "reliability": 100,
+        "revenue": 8,
+        "support": 1,
+        "supported": 1,
+        "users": 100,
+      },
+    ],
+    "supportCapacity": 20,
+    "supportDemand": 5,
+  },
+  "report": [
+    "atlas: 40 users, 20% adoption, 100% reliable; earned 4k of 22k maximum. Inference 1, support 3, queue 3; maintenance 97%.",
+    "ghost: 12 users, 15% adoption, 100% reliable; earned 4k of 29k maximum. Inference 1, support 1, queue 0; maintenance 97%.",
+    "lumen: 100 users, 25% adoption, 100% reliable; earned 8k of 33k maximum. Inference 1, support 1, queue 0; maintenance 97%.",
+  ],
+}
+`;

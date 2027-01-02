@@ -3,7 +3,8 @@ import { evaluationComplete } from '../../../../logic/core/browser/game/neon-cov
 import { parseEvaluations } from '../../../../logic/boundary/browser/game/neon-covenant/evaluation.js';
 import { researchOptions } from '../../../../logic/core/browser/game/neon-covenant/research.js';
 import { parsePrograms } from '../../../../logic/boundary/browser/game/neon-covenant/research.js';
-import { deploymentDelivers, validDeployments } from './operations.js';
+import { deploymentDelivers } from '../../../../logic/core/browser/game/neon-covenant/operations.js';
+import { parseDeployments } from '../../../../logic/boundary/browser/game/neon-covenant/operations.js';
 import { validPersonnel } from './personnel.js';
 import {
   RELATIONSHIP_CONTENT,
@@ -539,7 +540,7 @@ export function migrateRelationships(state) {
     !validPersonnel(state.lab) ||
     !parsePrograms(state.lab).ok ||
     !parseEvaluations(state.lab).ok ||
-    !validDeployments(state.lab) ||
+    !parseDeployments(state.lab).ok ||
     !Array.isArray(state.lab.promises) ||
     !state.world ||
     !Number.isInteger(state.world.day)

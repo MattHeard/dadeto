@@ -29,10 +29,8 @@ import { labEntries } from '../../../../src/core/browser/game/neon-covenant/cont
 import { migratePrograms } from '../../../../src/logic/boundary/browser/game/neon-covenant/research.js';
 import { migrateEvaluations } from '../../../../src/logic/boundary/browser/game/neon-covenant/evaluation.js';
 import { migrateRelationships } from '../../../../src/core/browser/game/neon-covenant/relationships.js';
-import {
-  createDeployments,
-  migrateDeployments,
-} from '../../../../src/core/browser/game/neon-covenant/operations.js';
+import { createDeployments } from '../../../../src/logic/core/browser/game/neon-covenant/operations.js';
+import { migrateDeployments } from '../../../../src/logic/boundary/browser/game/neon-covenant/operations.js';
 import { serializeSave } from '../../../../src/core/browser/game/mosslight-valley/save.js';
 
 /**
