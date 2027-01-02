@@ -225,3 +225,10 @@ test('rejects unknown releases even with unused records and handles idle hardwar
   settleDeployments(lab, flow, []);
   expect(service.adoption).toBe(34);
 });
+
+test.each(['maintain', 'triage'])('accepts an authored %s order', verb => {
+  expect(parseDeploymentOrder(`service:${verb}:atlas`)).toEqual({
+    ok: true,
+    value: { verb, id: 'atlas' },
+  });
+});
