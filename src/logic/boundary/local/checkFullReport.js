@@ -188,7 +188,7 @@ function hasHeapFailure(reason, failureLog) {
     /^(?:javascript heap out of memory|heap out of memory|heap limit|allocation failed)$/i.test(
       failureLog.trim()
     ) ||
-    /^fatal error:.*(?:heap out of memory|heap limit|allocation failed)/im.test(
+    /^(?:\[test\]\[stderr\] )?fatal error:.*(?:heap out of memory|heap limit|allocation failed)/im.test(
       failureLog
     )
   );

@@ -282,6 +282,19 @@ describe('failure interpretation and outer error propagation', () => {
     ).toEqual({ kind: 'other', running: false });
   });
 
+  test('recognizes the full-check runner stderr prefix on a V8 fatal line', () => {
+    const fatal = 'FATAL ERROR: Reached heap limit Allocation failed';
+    const reason =
+      '{"failureReason":"Unit test shard failed with exit code 1"}';
+
+    expect(
+      evidence(parse(reason, '', `[test][stderr] ${fatal}`)).failure
+    ).toEqual({ kind: 'heap' });
+    expect(
+      evidence(parse('{}', '', `[test][stdout] ${fatal}`)).failure
+    ).toEqual({ kind: 'other', running: false });
+  });
+
   test.each([
     ['timed out', 'timeout'],
     ['TIMEOUT', 'timeout'],
