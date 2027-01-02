@@ -1,3 +1,4 @@
+import { manageLab } from '../../../../src/core/browser/game/neon-covenant/management.js';
 import {
   createNeonState,
   stepNeon,
@@ -9,7 +10,7 @@ import {
 import {
   orientationStage,
   orientationOrder,
-} from '../../../../src/core/browser/game/neon-covenant/orientation.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/orientation.js';
 import {
   forecastShift,
   labReportLines,
@@ -139,7 +140,7 @@ test('rejected repairs do not advance the curriculum or consume money or attenti
     { outcome: 'quiet-lab' },
   ]) {
     const blocked = { ...state, lab: { ...state.lab, ...condition } };
-    const next = orientationOrder(blocked, 'lesson:cooling');
+    const next = orientationOrder(blocked, 'lesson:cooling', manageLab);
     expect(next.lab).toEqual(blocked.lab);
     expect(orientationStage(next)).toBe(1);
   }

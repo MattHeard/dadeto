@@ -1,0 +1,102 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`each lesson retains its commands, controller labels and selection marker 1`] = `
+[
+  {
+    "commands": [
+      "lesson:clinic",
+      "lesson:decline",
+      "lesson:terms",
+    ],
+    "rows": [
+      "FIRST SHIFT / MAE + ION",
+      "MAE NEEDS CLINIC ATLAS",
+      "28k NOW; RELEASE BY SHIFT 12",
+      "> Accept clinic / +28k",
+      "  Decline for now",
+      "  Inspect contract terms",
+      "A CHOOSE B BACK X MENU",
+    ],
+  },
+  {
+    "commands": [
+      "lesson:cooling",
+      "lesson:decline",
+      "lesson:forecast",
+    ],
+    "rows": [
+      "FIRST SHIFT / MAE + ION",
+      "8 COMPUTE; ONLY 4 COOLING",
+      "20k REPAIR RESTORES 8",
+      "  Repair cooling / 20k",
+      "> Keep four cooling units",
+      "  Compare before buying",
+      "A CHOOSE B BACK X MENU",
+    ],
+  },
+  {
+    "commands": [
+      "page:recruitment",
+      "lesson:decline",
+      "page:inbox",
+    ],
+    "rows": [
+      "FIRST SHIFT / MAE + ION",
+      "ADA + JUN: RESEARCH",
+      "SABLE: SAFETY; ION: SERVICE",
+      "  Inspect named staff",
+      "  Keep current assignments",
+      "> Read employee concerns",
+      "A CHOOSE B BACK X MENU",
+    ],
+  },
+  {
+    "commands": [
+      "lesson:forecast",
+      "page:recruitment",
+      "close",
+    ],
+    "rows": [
+      "FIRST SHIFT / MAE + ION",
+      "INSPECTION COSTS NOTHING",
+      "READ CASH, FATIGUE, LIMITS",
+      "> Read closing forecast",
+      "  Inspect staff again",
+      "  Return to the lab",
+      "A CHOOSE B BACK X MENU",
+    ],
+  },
+  {
+    "commands": [
+      "shift",
+      "lesson:forecast",
+      "close",
+    ],
+    "rows": [
+      "FIRST SHIFT / MAE + ION",
+      "ONLY SETTLEMENT RUNS TIME",
+      "PAYROLL + RESEARCH THEN",
+      "  End shift / settle costs",
+      "> Review forecast again",
+      "  Keep planning / no time",
+      "A CHOOSE B BACK X MENU",
+    ],
+  },
+  {
+    "commands": [
+      "page:report",
+      "preview-shift",
+      "close",
+    ],
+    "rows": [
+      "FIRST SHIFT / MAE + ION",
+      "FIRST SHIFT SETTLED",
+      "NO RELEASE WITHOUT TESTS",
+      "  Read last shift report",
+      "  Inspect next forecast",
+      "> Return to the lab",
+      "A CHOOSE B BACK X MENU",
+    ],
+  },
+]
+`;
