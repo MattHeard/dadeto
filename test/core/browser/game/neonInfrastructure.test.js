@@ -4,7 +4,7 @@ import {
   createNeonState,
   stepNeon,
 } from '../../../../src/core/browser/game/neon-covenant/simulation.js';
-import { createDeployments } from '../../../../src/core/browser/game/neon-covenant/operations.js';
+import { createDeployments } from '../../../../src/logic/core/browser/game/neon-covenant/operations.js';
 import {
   labEntries,
   labMenuRows,

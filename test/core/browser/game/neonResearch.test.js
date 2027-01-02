@@ -36,7 +36,7 @@ import {
 } from '../../../../src/logic/boundary/browser/game/neon-covenant/research.js';
 import { wrapDialogueText } from '../../../../src/core/browser/game/mosslight-valley/renderer.js';
 import { migrateEvaluations } from '../../../../src/logic/boundary/browser/game/neon-covenant/evaluation.js';
-import { migrateDeployments } from '../../../../src/core/browser/game/neon-covenant/operations.js';
+import { migrateDeployments } from '../../../../src/logic/boundary/browser/game/neon-covenant/operations.js';
 import { migrateRelationships } from '../../../../src/core/browser/game/neon-covenant/relationships.js';
 import { migrateInfrastructure } from '../../../../src/logic/core/browser/game/neon-covenant/infrastructure.js';
 import { migrateCampaignAct } from '../../../../src/logic/boundary/browser/game/neon-covenant/campaign.js';

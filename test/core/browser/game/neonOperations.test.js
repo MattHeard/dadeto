@@ -9,10 +9,13 @@ import {
   deploymentDelivers,
   settleDeployments,
   deploymentOrder,
-  validDeployments,
-  migrateDeployments,
   deploymentPages,
-} from '../../../../src/core/browser/game/neon-covenant/operations.js';
+} from '../../../../src/logic/core/browser/game/neon-covenant/operations.js';
+import {
+  parseDeployments,
+  migrateDeployments,
+  parseDeploymentOrder,
+} from '../../../../src/logic/boundary/browser/game/neon-covenant/operations.js';
 import {
   createNeonState,
   stepNeon,
@@ -94,7 +97,7 @@ function choose(state, command) {
 
 test('idle labs retain opening costs and independent unopened service records', () => {
   const lab = createLab();
-  expect(validDeployments(lab)).toBe(true);
+  expect(parseDeployments(lab).ok).toBe(true);
   const records = createDeployments(lab);
   records.atlas.maintenance = 20;
   expect(lab.deployments.atlas.maintenance).toBe(100);
@@ -303,9 +306,12 @@ test('rejected and no-op service orders charge neither credits nor attention', (
   expect(manageLab(none, 'service:maintain:atlas').lab).toEqual(none.lab);
   const queued = active();
   queued.lab.deployments.atlas.backlog = 5;
-  expect(deploymentOrder(queued.lab, 'service:triage:atlas')).toContain(
-    'completed'
-  );
+  expect(
+    deploymentOrder(
+      queued.lab,
+      parseDeploymentOrder('service:triage:atlas').value
+    )
+  ).toContain('completed');
   expect(queued.lab.deployments.atlas.backlog).toBe(0);
 });
 
@@ -415,7 +421,7 @@ test('corrupt current operating records and invalid old candidates cannot replac
   ]) {
     const state = active();
     mutate(state.lab);
-    expect(validDeployments(state.lab)).toBe(false);
+    expect(parseDeployments(state.lab).ok).toBe(false);
     expect(() =>
       runtime.importSave(
         JSON.stringify({ game: 'neon-covenant', version: 2, state })

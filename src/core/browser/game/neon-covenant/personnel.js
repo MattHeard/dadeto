@@ -2,7 +2,7 @@ import {
   createIncidentChains,
   incidentThoughts,
 } from '../../../../logic/core/browser/game/neon-covenant/incidents.js';
-import { deploymentForecast } from './operations.js';
+import { deploymentForecast } from '../../../../logic/core/browser/game/neon-covenant/operations.js';
 
 /** @type {Record<string, any>} Authored employees and recruit candidates. */
 export const PERSONNEL = {
@@ -91,7 +91,7 @@ export function personnelTeams(employees) {
 
 /**
  * Generate actionable concerns from current conditions, never a random reroll.
- * @param {Record<string, any> & Parameters<typeof incidentThoughts>[0]} lab Lab ledger.
+ * @param {Record<string, any> & Parameters<typeof incidentThoughts>[0] & Parameters<typeof deploymentForecast>[0] & {teams:{safety:number}}} lab Lab ledger.
  * @param {Record<string, any>} person Employee to consult.
  * @returns {string[]} Current employee thoughts.
  */

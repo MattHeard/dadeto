@@ -34,7 +34,7 @@ import { migrateCampaignAct } from '../../../../src/logic/boundary/browser/game/
 import { migrateDistress } from '../../../../src/logic/boundary/browser/game/neon-covenant/distress.js';
 import { migratePlanning } from '../../../../src/core/browser/game/neon-covenant/planning.js';
 import { RELATIONSHIP_CONTENT } from '../../../../src/logic/core/browser/game/neon-covenant/relationshipContent.js';
-import { createDeployments } from '../../../../src/core/browser/game/neon-covenant/operations.js';
+import { createDeployments } from '../../../../src/logic/core/browser/game/neon-covenant/operations.js';
 
 /**
  * Create a solvent fixture without changing any commitment or operating proof.

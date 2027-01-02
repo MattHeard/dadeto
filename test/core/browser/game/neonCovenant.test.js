@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { createDeployments } from '../../../../src/core/browser/game/neon-covenant/operations.js';
+import { createDeployments } from '../../../../src/logic/core/browser/game/neon-covenant/operations.js';
 import { createRelationships } from '../../../../src/core/browser/game/neon-covenant/relationships.js';
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'node:fs';
