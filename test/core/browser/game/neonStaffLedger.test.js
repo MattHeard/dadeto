@@ -193,3 +193,35 @@ test('employee thoughts reflect current staffing, fatigue, consent and heat', ()
     'Support is overloaded. Assign an operator before taking more users.',
   ]);
 });
+
+test('accepts a recruit and rejects a single inconsistent team total', () => {
+  expect(parseStaffOrder('hire:kit')).toEqual({
+    ok: true,
+    value: { kind: 'hire', id: 'kit' },
+  });
+  const lab = createLab();
+  lab.teams.service++;
+  expect(parsePersonnel(lab)).toEqual({ ok: false, error: 'personnel' });
+});
+
+test('legacy teams prefer founders whose specialties match the job', () => {
+  const state = {
+    lab: {
+      teams: { research: 0, safety: 1, service: 1 },
+      hired: 2,
+      morale: 62,
+    },
+  };
+  expect(
+    migratePersonnel(state).lab.employees.map(person => person.id)
+  ).toEqual(['sable', 'ion']);
+});
+
+test('zero demand with no operators does not trigger a support warning', () => {
+  const lab = createLab();
+  lab.teams.service = 0;
+  lab.cooling = lab.compute;
+  expect(employeeThoughts(lab, lab.employees[0])).toEqual([
+    'My clinical reliability work has room to breathe. Thank you for listening.',
+  ]);
+});
