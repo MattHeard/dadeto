@@ -211,11 +211,78 @@ describe('normalized correlated count states', () => {
 });
 
 describe('failure interpretation and outer error propagation', () => {
+  test('preserves the shard failure when Jest metadata mentions heap errors', () => {
+    const reason = 'Unit test shard failed with exit code 1';
+    const log = JSON.stringify({
+      testResults: [
+        {
+          assertionResults: [
+            {
+              fullName: 'reports JavaScript heap exhaustion',
+              title: 'reports JavaScript heap exhaustion',
+              status: 'passed',
+            },
+            {
+              failureMessages: [
+                'Expected: "FATAL ERROR: Reached heap limit Allocation failed"',
+              ],
+              status: 'failed',
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(
+      evidence(parse(JSON.stringify({ failureReason: reason }), '', log))
+        .failure
+    ).toEqual({ kind: 'custom', message: reason });
+  });
+
   test.each([
-    ['heap out of memory', 'heap'],
-    ['javascript heap', 'heap'],
-    ['heap limit', 'heap'],
-    ['allocation failed', 'heap'],
+    'heap out of memory',
+    'JavaScript heap',
+    'heap limit',
+    'allocation failed',
+  ])('recognizes %p in the explicit runner reason', failureReason => {
+    expect(evidence(parse(JSON.stringify({ failureReason }))).failure).toEqual({
+      kind: 'heap',
+    });
+  });
+
+  test.each(['Heap out of memory', 'Reached heap limit', 'Allocation failed'])(
+    'recognizes %p in a fatal diagnostic after preceding output',
+    diagnostic => {
+      expect(
+        evidence(parse('{}', '', `Shard output\nFATAL ERROR: ${diagnostic}`))
+          .failure
+      ).toEqual({ kind: 'heap' });
+    }
+  );
+
+  test.each([
+    'JavaScript heap out of memory',
+    'Heap out of memory',
+    'Heap limit',
+    'Allocation failed',
+  ])('recognizes %p as an entire log', diagnostic => {
+    expect(evidence(parse('{}', '', `  ${diagnostic}\n`)).failure).toEqual({
+      kind: 'heap',
+    });
+    expect(
+      evidence(parse('{}', '', `Shard output\n${diagnostic}\nShard failed`))
+        .failure
+    ).toEqual({ kind: 'other', running: false });
+  });
+
+  test('requires the fatal marker and the heap diagnostic on the same line', () => {
+    expect(
+      evidence(parse('{}', '', 'FATAL ERROR: unknown\nreported a heap limit'))
+        .failure
+    ).toEqual({ kind: 'other', running: false });
+  });
+
+  test.each([
     ['timed out', 'timeout'],
     ['TIMEOUT', 'timeout'],
     ['SIGTERM', 'timeout'],
@@ -233,7 +300,9 @@ describe('failure interpretation and outer error propagation', () => {
 
   test('retains severity precedence across reason/log lines without joining words', () => {
     expect(
-      evidence(parse('{"failureReason":"timeout"}', '', 'heap limit')).failure
+      evidence(
+        parse('{"failureReason":"timeout"}', '', 'FATAL ERROR: heap limit')
+      ).failure
     ).toEqual({ kind: 'heap' });
     expect(
       evidence(parse('{"failureReason":"test failed"}', '', 'timeout')).failure
