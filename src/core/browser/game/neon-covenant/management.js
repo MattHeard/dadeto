@@ -200,6 +200,17 @@ function purchase(lab, cost, apply) {
 }
 
 /**
+ * Apply a staffing command only after resolving its team or recruit.
+ * @param {Parameters<typeof personnelOrder>[0]} lab Cloned payroll.
+ * @param {string} command Console selection.
+ * @returns {string} Staff feedback.
+ */
+function staffAction(lab, command) {
+  const order = parseStaffOrder(command);
+  return order.ok ? personnelOrder(lab, order.value) : order.error;
+}
+
+/**
  * Execute one specific management instruction.
  * @param {Record<string, any> & Parameters<typeof infrastructureOrder>[0] & Parameters<typeof rescueOrder>[0] & Parameters<typeof configureResearch>[0] & Parameters<typeof evaluationOrder>[0] & Parameters<typeof intervene>[0] & Parameters<typeof negotiateContract>[0] & Parameters<typeof deploymentOrder>[0] & Parameters<typeof forecast>[0] & Parameters<typeof personnelOrder>[0]} lab Mutable cloned ledger.
  * @param {string} command Authored operation.
@@ -235,10 +246,7 @@ function operate(lab, command, day) {
   }
   if (kind === 'rescue') return rescueOrder(lab, value, day);
   if (kind === 'infra') return infrastructureOrder(lab, value);
-  if (kind === 'assign' || kind === 'hire') {
-    const order = parseStaffOrder(command);
-    return order.ok ? personnelOrder(lab, order.value) : order.error;
-  }
+  if (kind === 'assign' || kind === 'hire') return staffAction(lab, command);
   if (kind === 'focus') {
     lab.focus = value;
     return `Research focus: ${LAB_CONTENT.projects[value].name}.`;
