@@ -69,6 +69,7 @@ async function readReader(client, project, day, cutoff) {
   const filter = [
     'resource.type="http_load_balancer"',
     'resource.labels.url_map_name="prod-dendrite-url-map"',
+    'NOT (httpRequest.requestUrl =~ "(?i)^https?://((www|staging)[.])?mattheard[.]net(:[0-9]+)?([/?]|$)")',
     '(httpRequest.requestMethod="GET" OR httpRequest.cacheLookup=true OR jsonPayload.parentInsertId:*)',
     `timestamp>="${day}T00:00:00Z"`,
     `timestamp<"${dayEnd}"`,

@@ -26,7 +26,10 @@ async function load() {
     }
   );
   if (!response.ok) {
-    status.textContent = billingError(response.status);
+    status.textContent = billingError(
+      response.status,
+      (await response.json().catch(() => null))?.error
+    );
     return;
   }
   const result = await response.json();
@@ -36,6 +39,7 @@ async function load() {
     result.summary,
     true
   );
+  document.querySelector('#offers').hidden = false;
   await startCheckout(result, getBillingToken, { createBillingController, bindEffectBoundary });
 }
 

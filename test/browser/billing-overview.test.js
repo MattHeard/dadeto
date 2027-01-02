@@ -34,3 +34,8 @@ it('shows zero balances, the funding policy and daily prices without interpretin
   expect(root.textContent).toContain('prices are unavailable');
   expect(billingError(402)).toContain('Insufficient credits');
 });
+
+it('distinguishes missing daily prices from other failures', () => {
+  expect(billingError(503, 'pricing_unavailable')).toContain('Daily prices');
+  expect(billingError(503)).toContain('Billing information');
+});

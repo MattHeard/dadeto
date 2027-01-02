@@ -148,3 +148,27 @@ test.each([
     'Log query exceeded its collection bounds'
   );
 });
+
+test('excludes blog traffic before applying the shared map log limit', async () => {
+  const client = api(okBilling, ({ filter }) => {
+    if (filter.includes('cloud_function')) return {};
+    const pattern = filter.match(
+      /NOT \(httpRequest.requestUrl =~ "\(\?i\)([^"]+)"/
+    );
+    if (!pattern) return { entries: Array(10000).fill({}) };
+    const excluded = new RegExp(pattern[1], 'i');
+    for (const host of [
+      'mattheard.net',
+      'www.mattheard.net',
+      'staging.mattheard.net',
+    ])
+      expect(excluded.test(`https://${host}/`)).toBe(true);
+    expect(excluded.test('https://www.dendritestories.co.nz/')).toBe(false);
+    return {};
+  });
+  const result = await createCdnEvidenceCollector(client, config)(
+    scheduledAt,
+    valuationDate
+  );
+  expect(JSON.parse(result).reader.inputRows).toBe(0);
+});
